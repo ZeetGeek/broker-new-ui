@@ -48,8 +48,8 @@ const SENT_SORT_OPTIONS: { value: RequestSort; label: string }[] = [
     { value: "recent", label: "Newest first" },
     { value: "oldest", label: "Oldest first" },
     { value: "waiting_longest", label: "Waiting longest" },
-    { value: "price_desc", label: "Price high" },
-    { value: "price_asc", label: "Price low" },
+    { value: "price_desc", label: "Price: high to low" },
+    { value: "price_asc", label: "Price: low to high" },
 ];
 
 export const DEALS_TOOLBAR_CLASS = "flex flex-wrap items-center justify-between gap-3 sm:gap-4";
@@ -59,8 +59,8 @@ export const DEALS_SORT_CLASS = "justify-between inline-24 sm:inline-40";
 const INVITE_SORT_OPTIONS: { value: InviteSort; label: string }[] = [
     { value: "recent", label: "Newest first" },
     { value: "oldest", label: "Oldest first" },
-    { value: "price_desc", label: "Price high" },
-    { value: "price_asc", label: "Price low" },
+    { value: "price_desc", label: "Price: high to low" },
+    { value: "price_asc", label: "Price: low to high" },
 ];
 
 function countTypeFilter(type: DealListingType): number {
@@ -78,7 +78,7 @@ function DealsSortMenu({
 }) {
     return (
         <ListToolbarSelect
-            label="Sort deals"
+            label="Sort requests"
             value={sort}
             options={options}
             onChange={onSortChange}
@@ -320,7 +320,7 @@ export function MyDealsHeader({
                                         }
                                     />
                                     <TooltipContent side="bottom">
-                                        Properties you can sell for the owner
+                                        Properties you represent
                                     </TooltipContent>
                                 </Tooltip>
                             </OwnerListingsChipsCarouselSlide>
@@ -348,7 +348,7 @@ export function MyDealsHeader({
                                         }
                                     />
                                     <TooltipContent side="bottom">
-                                        Requests you sent that are still waiting
+                                        Your requests still waiting for a reply
                                     </TooltipContent>
                                 </Tooltip>
                             </OwnerListingsChipsCarouselSlide>
@@ -379,7 +379,7 @@ export function MyDealsHeader({
                                         }
                                     />
                                     <TooltipContent side="bottom">
-                                        Owner invites waiting for your answer
+                                        Owner invitations waiting for your reply
                                     </TooltipContent>
                                 </Tooltip>
                             </OwnerListingsChipsCarouselSlide>
@@ -406,7 +406,7 @@ export function MyDealsHeader({
                                         }
                                     />
                                     <TooltipContent side="bottom">
-                                        Owner rejections and invites you turned down
+                                        Requests owners rejected and invitations you declined
                                     </TooltipContent>
                                 </Tooltip>
                             </OwnerListingsChipsCarouselSlide>
@@ -432,7 +432,7 @@ export function MyDealsHeader({
                                         }
                                     />
                                     <TooltipContent side="bottom">
-                                        Representations you or the owner cancelled
+                                        Properties you stopped selling or the owner removed you from
                                     </TooltipContent>
                                 </Tooltip>
                             </OwnerListingsChipsCarouselSlide>

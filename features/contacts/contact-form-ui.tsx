@@ -920,7 +920,7 @@ export function ContactFormDrawer({
     primaryLabel,
     onPrimary,
     onSaveAnother,
-    saveAnotherLabel = "Save & add another",
+    saveAnotherLabel = "Save and add another",
     footerError,
     children,
     header,

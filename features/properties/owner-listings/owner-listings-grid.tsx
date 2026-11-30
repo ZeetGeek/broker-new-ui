@@ -145,12 +145,14 @@ export function OwnerListingsGrid({
                     toast.message("property-saved");
                 } else {
                     await propertiesApi.unbookmark(item.id);
-                    toast.success("Removed from saved");
+                    toast.success("Removed from saved properties");
                 }
                 void queryClient.invalidateQueries({ queryKey: SAVED_PROPERTIES_QUERY_KEY });
             } catch (error) {
                 setSavedOverrides((prev) => ({ ...prev, [item.id]: !nextSaved }));
-                toast.error(mutationErrorMessage(error, "Could not update bookmark"));
+                toast.error(
+                    mutationErrorMessage(error, "Couldn't update saved properties. Try again."),
+                );
             } finally {
                 setBusyId(null);
                 setBusyKind(null);
@@ -254,7 +256,7 @@ export function OwnerListingsGrid({
                     }
                 }
                 if (!representationId) {
-                    toast.error("Could not cancel request");
+                    toast.error("Couldn't withdraw request. Try again.");
                     return;
                 }
                 await representativeApi.withdraw(representationId);
@@ -263,7 +265,7 @@ export function OwnerListingsGrid({
                 void queryClient.invalidateQueries({ queryKey: PENDING_REMINDER_COUNTS_QUERY_KEY });
                 toast.message("request-cancelled");
             } catch (error) {
-                toast.error(mutationErrorMessage(error, "Could not cancel request"));
+                toast.error(mutationErrorMessage(error, "Couldn't withdraw request. Try again."));
             } finally {
                 setBusyId(null);
                 setBusyKind(null);
@@ -290,7 +292,7 @@ export function OwnerListingsGrid({
                     }
                 }
                 if (!representationId) {
-                    toast.error("Could not send reminder");
+                    toast.error("Couldn't send reminder. Try again.");
                     return;
                 }
                 const updated = await representativeApi.remind(representationId);
@@ -304,7 +306,7 @@ export function OwnerListingsGrid({
                             : `${nextUsed} of ${REMINDER_LIMIT} reminders used.`,
                 });
             } catch (error) {
-                toast.error(mutationErrorMessage(error, "Could not send reminder"));
+                toast.error(mutationErrorMessage(error, "Couldn't send reminder. Try again."));
             } finally {
                 setBusyId(null);
                 setBusyKind(null);
@@ -326,7 +328,7 @@ export function OwnerListingsGrid({
                 }
             }
             if (!representationId) {
-                toast.error("Could not open chat");
+                toast.error("Couldn't open chat. Try again.");
                 return;
             }
             openChat(browseChatPeer(item, representationId));
@@ -358,14 +360,14 @@ export function OwnerListingsGrid({
             try {
                 const invitationId = await resolveInvitationId(item);
                 if (!invitationId) {
-                    toast.error("Could not accept invite");
+                    toast.error("Couldn't accept invitation. Try again.");
                     return;
                 }
                 await ownerInvitesApi.accept(invitationId);
                 setInviteOverrides((prev) => ({ ...prev, [item.id]: "accepted" }));
                 toast.message("request-approved", { title: "Invitation accepted" });
             } catch (error) {
-                toast.error(mutationErrorMessage(error, "Could not accept invite"));
+                toast.error(mutationErrorMessage(error, "Couldn't accept invitation. Try again."));
             } finally {
                 setBusyId(null);
                 setBusyKind(null);
@@ -383,14 +385,14 @@ export function OwnerListingsGrid({
             try {
                 const invitationId = await resolveInvitationId(item);
                 if (!invitationId) {
-                    toast.error("Could not cancel invitation");
+                    toast.error("Couldn't decline invitation. Try again.");
                     return;
                 }
                 await ownerInvitesApi.decline(invitationId);
                 setInviteOverrides((prev) => ({ ...prev, [item.id]: false }));
-                toast.success("Invitation cancelled");
+                toast.success("Invitation declined");
             } catch (error) {
-                toast.error(mutationErrorMessage(error, "Could not cancel invitation"));
+                toast.error(mutationErrorMessage(error, "Couldn't decline invitation. Try again."));
             } finally {
                 setBusyId(null);
                 setBusyKind(null);

@@ -14,9 +14,7 @@ export function showTaskCompletedToast(
     }
     toast.message("task-completed", {
         id: `task-completed-${task.id}`,
-        description: nextTaskDates(task, now)
-            ? "The next occurrence has been added."
-            : "One less thing on your list.",
+        description: nextTaskDates(task, now) ? "Next occurrence added." : undefined,
         detail: task.title,
         action: {
             label: "Undo",
@@ -26,12 +24,12 @@ export function showTaskCompletedToast(
                 void update((latest) => {
                     const current = latest.find((item) => item.id === task.id);
                     if (!current || current.deletedAt)
-                        throw new Error("This task is no longer available to reopen.");
+                        throw new Error("This task was deleted, so it can't be reopened.");
                     return setTaskCompleted(latest, task.id, false);
                 }).then(
                     () => toast.success("Task reopened"),
                     (error: unknown) =>
-                        toast.error("Could not undo task completion", {
+                        toast.error("Couldn't reopen task", {
                             description:
                                 error instanceof Error
                                     ? error.message

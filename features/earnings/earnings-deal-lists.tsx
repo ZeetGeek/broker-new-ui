@@ -114,11 +114,11 @@ export function EarningsOpenDeals({
                     heading={live.count === 0 ? "No open deals yet" : "No commission set yet"}
                     description={
                         live.count === 0
-                            ? "Link a client to a property to start a deal. Your biggest opportunities will appear here."
-                            : "Your open deals will appear here once the owner adds a commission."
+                            ? "Link a client to a property to start a deal. Your biggest deals will show up here."
+                            : "Your open deals show up here once owners add a commission."
                     }
                     action={{
-                        label: "Open pipeline",
+                        label: "View pipeline",
                         icon: LayoutGrid,
                         href: BROKER_PIPELINE_HREF,
                     }}
@@ -300,7 +300,7 @@ export function EarningsRecentSold({
                     size="card"
                     icon={CircleCheck}
                     heading="No deals sold in this period"
-                    description="Deals you mark as sold will appear here. Choose a longer period to see earlier sales."
+                    description="Deals you mark as sold show up here. Choose a longer period to see earlier sales."
                 />
             ) : (
                 <ol className="flex flex-col gap-3">

@@ -135,7 +135,7 @@ test("stage history rows: newest first, in-place updates named, board labels, pl
             ["stage", "Closed", null, "You"],
             ["stage", "Contacted", null, "You"],
             ["stage", "Lost", null, "Owner"],
-            ["stage", "Offer rejected", null, "Owner"],
+            ["stage", "Offer declined", null, "Owner"],
             ["stage", "Offer made", `Offer submitted: ${formatPrice(4_500_000)}`, "You"],
             ["note", "Note added", "Prefers east facing", "You"],
             ["call", "Call logged", null, "You"],

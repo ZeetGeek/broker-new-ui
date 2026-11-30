@@ -188,7 +188,7 @@ export function TaskLine({
                         <AlertCircle aria-hidden size={16} />
                         <span className="sr-only">Overdue</span>
                     </InfoTipTrigger>
-                    <InfoTipContent>Overdue — complete or reschedule this task</InfoTipContent>
+                    <InfoTipContent>Overdue. Complete or reschedule this task.</InfoTipContent>
                 </InfoTip>
             )}
             {task.deletedAt ? (

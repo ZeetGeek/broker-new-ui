@@ -21,7 +21,7 @@ export function propertyPublishAttachmentIssues(
 ): { path: "owner.contactId"; message: string }[] {
     if (portal !== "broker") return [];
     if (values.owner.contactId?.trim()) return [];
-    return [{ path: "owner.contactId", message: "Attach an owner before publishing." }];
+    return [{ path: "owner.contactId", message: "Attach an owner to publish" }];
 }
 
 /** Drafts can be incomplete, but values already entered must satisfy their constraints. */
@@ -109,7 +109,7 @@ export function quickAddValidationIssues(
     if (values.media.photos.some((photo) => photo.status === "processing")) {
         issues.set("media.photos", {
             path: "media.photos",
-            message: "Wait for your photos to finish preparing",
+            message: "Wait for your photos to finish processing",
         });
     }
     if (values.media.photos.length > MAX_PROPERTY_PHOTOS) {

@@ -366,7 +366,7 @@ function checkedTasks(data: unknown): Task[] {
                     TASK_PROPERTIES.some((property) => property.id === task.propertyId)),
         )
     )
-        throw new Error("Choose an existing Client, owner or property.");
+        throw new Error("Choose an existing client, owner or property.");
     return parsed.map((task) => {
         const configuredKeys = new Set(
             taskReminders(task)

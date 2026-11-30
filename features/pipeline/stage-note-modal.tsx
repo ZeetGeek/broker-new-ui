@@ -285,7 +285,7 @@ export function StageNoteModal({
                 : "Mark as sold"
           : asksLostReason
             ? "Mark as lost"
-            : "Confirm";
+            : "Move deal";
     const PrimaryIcon = asksFinalPrice ? BadgeCheck : asksLostReason ? LostIcon : StickyNote;
 
     return (
@@ -335,9 +335,7 @@ export function StageNoteModal({
                         role="alert"
                         className="body-sm flex flex-col items-start gap-2 text-danger"
                     >
-                        <p>
-                            Could not check the other clients. Try again before closing this deal.
-                        </p>
+                        <p>Couldn’t check the other clients. Try again before closing this deal.</p>
                         <Button variant="outline" onClick={() => void clients.refetch()}>
                             Try again
                         </Button>

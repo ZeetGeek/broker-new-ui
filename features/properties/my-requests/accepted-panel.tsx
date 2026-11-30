@@ -108,7 +108,7 @@ export function AcceptedPanel({
                 })
                 .catch(() => {
                     if (!cancelled) {
-                        setError("Could not load properties you represent. Try again.");
+                        setError("Couldn't load properties you represent. Try again.");
                     }
                 })
                 .finally(() => {
@@ -149,7 +149,7 @@ export function AcceptedPanel({
             await action();
             setRevision((prev) => prev + 1);
         } catch {
-            toast.error("Something went wrong. Try again.");
+            toast.error("Couldn't update this property. Try again.");
         } finally {
             setBusyId(null);
         }
@@ -224,7 +224,7 @@ export function AcceptedPanel({
                 size="page"
                 variant="error"
                 icon={Building2}
-                heading="Could not load approved properties"
+                heading="Couldn't load approved properties"
                 description={error}
                 action={{
                     label: "Try again",
@@ -248,7 +248,7 @@ export function AcceptedPanel({
                 heading="No approved properties yet"
                 description="Properties appear here when an owner approves your request or you accept their invitation."
                 action={{
-                    label: "Browse owner listings",
+                    label: "Browse Marketplace",
                     icon: Search,
                     href: "/broker/owner-listings",
                 }}

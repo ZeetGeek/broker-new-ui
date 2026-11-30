@@ -184,7 +184,7 @@ function ListingClients({ listing }: { listing: MyListingItem }) {
                             className={styles.moreClients}
                             aria-label={`View ${remaining.length} more clients`}
                         >
-                            +{remaining.length} {remaining.length === 1 ? "Client" : "Clients"}
+                            +{remaining.length} {remaining.length === 1 ? "client" : "clients"}
                         </button>
                     }
                 >
@@ -200,7 +200,7 @@ function ListingClients({ listing }: { listing: MyListingItem }) {
                         className={styles.moreClients}
                         aria-label={`View ${remaining.length} more clients`}
                     >
-                        +{remaining.length} {remaining.length === 1 ? "Client" : "Clients"}
+                        +{remaining.length} {remaining.length === 1 ? "client" : "clients"}
                     </PopoverTrigger>
                     <PopoverContent
                         align="start"
@@ -216,7 +216,7 @@ function ListingClients({ listing }: { listing: MyListingItem }) {
                 </Popover>
             ) : (
                 <span className={styles.clientTotal}>
-                    {clients.length} {clients.length === 1 ? "Client" : "Clients"}
+                    {clients.length} {clients.length === 1 ? "client" : "clients"}
                 </span>
             )}
         </div>
@@ -547,7 +547,9 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
             }
             setDeletingListing(null);
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Couldn't remove listing");
+            toast.error(
+                error instanceof Error ? error.message : "Couldn't delete listing. Try again.",
+            );
         } finally {
             setDeleteBusy(false);
         }
@@ -716,12 +718,12 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                             size="card"
                                             variant="error"
                                             icon={Building2}
-                                            heading="Could not load your listings"
-                                            description="Check your connection and try again."
+                                            heading="Couldn't load your listings"
+                                            description="Check your internet and try again."
                                             action={{
                                                 icon: RefreshCw,
                                                 label: listings.isFetching
-                                                    ? "Trying again..."
+                                                    ? "Trying again…"
                                                     : "Try again",
                                                 disabled: listings.isFetching,
                                                 onClick: () => void listings.refetch(),
@@ -738,7 +740,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                             }
                                             description={
                                                 selectedTab === "draft"
-                                                    ? "Properties you save as drafts will appear here, ready to finish later."
+                                                    ? "Save a listing as a draft to finish it later."
                                                     : "Add a property to keep its details and interested clients together."
                                             }
                                             action={{
@@ -797,7 +799,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                     href={`/broker/my-listings?status=${selectedTab}`}
                                     className={styles.footerLink}
                                 >
-                                    Open listings <ArrowRight aria-hidden />
+                                    View all listings <ArrowRight aria-hidden />
                                 </Link>
                                 {items.length > 0 &&
                                 !(!preview && (listings.isPending || listings.isError)) ? (
@@ -826,7 +828,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                         icon={Activity}
                         headingId="dashboard-updates-heading"
                         heading="No recent updates"
-                        description="Updates to your listings, clients and visits will appear here."
+                        description="Changes to your listings, clients, and visits show here."
                         action={{
                             label: "View all updates",
                             icon: Activity,
@@ -845,7 +847,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                 nativeButton={false}
                                 render={<Link href="/broker/recent-updates" />}
                             >
-                                View all <ArrowRight aria-hidden />
+                                View all updates <ArrowRight aria-hidden />
                             </Button>
                         </header>
                         <div
@@ -903,7 +905,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                         size="card"
                                         icon={Activity}
                                         heading="No recent updates"
-                                        description="Updates to your listings, clients and visits will appear here."
+                                        description="Changes to your listings, clients, and visits show here."
                                         action={{
                                             label: "View all updates",
                                             icon: Activity,

@@ -138,9 +138,9 @@ export function HistoryPage({
                     })}
                     summaryLoading={loading}
                     summaryPlaceholder={
-                        readStatus ? "Loading your notifications" : "Loading recent updates"
+                        readStatus ? "Loading your notifications…" : "Loading recent updates…"
                     }
-                    summaryError={error ? "Could not refresh your history. Try again." : undefined}
+                    summaryError={error ? "Couldn’t refresh your history. Try again." : undefined}
                 />
             </PortalSectionNav>
             <ResponsiveListToolbar
@@ -190,7 +190,7 @@ export function HistoryPage({
                         onChange={setSearch}
                         debounceMs={0}
                         aria-label={`Search ${title.toLowerCase()}`}
-                        placeholder="Search here..."
+                        placeholder="Search updates"
                         searchHelp={CRM_SEARCH_HELP.history}
                     />
                 }
@@ -224,7 +224,7 @@ export function HistoryPage({
                     icon={Activity}
                     variant="error"
                     heading="Couldn't load history"
-                    description="Check your connection and try again."
+                    description="Check your internet and try again."
                 >
                     <EmptyStateAction label="Try again" icon={RefreshCw} onClick={onRefresh} />
                 </EmptyState>
@@ -352,19 +352,11 @@ export function HistoryPage({
                     icon={Activity}
                     size="page"
                     variant={filtered ? "filtered" : "default"}
-                    heading={filtered ? "No matching updates" : "You're up to date"}
-                    description={
-                        filtered
-                            ? "Try a different search or type, or clear your filters."
-                            : emptyDescription
-                    }
+                    heading={filtered ? "No updates match these filters" : "You're up to date"}
+                    description={filtered ? "Try a different search or type." : emptyDescription}
                 >
                     {filtered ? (
-                        <EmptyStateAction
-                            label="Clear search & filters"
-                            icon={Search}
-                            onClick={clear}
-                        />
+                        <EmptyStateAction label="Clear filters" icon={Search} onClick={clear} />
                     ) : null}
                 </EmptyState>
             ) : null}

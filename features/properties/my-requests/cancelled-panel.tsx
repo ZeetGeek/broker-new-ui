@@ -116,7 +116,7 @@ export function CancelledPanel({
                     setRows(next);
                 })
                 .catch(() => {
-                    if (!cancelled) setError("Could not load cancelled deals. Try again.");
+                    if (!cancelled) setError("Couldn't load cancelled properties. Try again.");
                 })
                 .finally(() => {
                     if (!cancelled) setIsFetching(false);
@@ -189,7 +189,7 @@ export function CancelledPanel({
             <EmptyState
                 size="card"
                 icon={AlertCircle}
-                heading="Could not load cancelled deals"
+                heading="Couldn't load cancelled properties"
                 variant="error"
                 description={error}
             >
@@ -203,8 +203,8 @@ export function CancelledPanel({
             <EmptyState
                 size="card"
                 icon={Inbox}
-                heading="No cancelled deals"
-                description="When you stop selling a property, or an owner cancels your representation, it shows up here with the reason."
+                heading="No cancelled properties"
+                description="If you stop selling a property, or an owner removes you, it shows up here with the reason."
             />
         );
     } else if (rows.length === 0) {
@@ -223,7 +223,7 @@ export function CancelledPanel({
                     estimateRowHeight={520}
                     gap="card-grid"
                     breakpoints={REQUESTS_GRID_BREAKPOINTS}
-                    ariaLabel="Cancelled deals"
+                    ariaLabel="Cancelled properties"
                     renderItem={(row) =>
                         row.kind === "request" ? (
                             <RequestCard

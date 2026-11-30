@@ -96,7 +96,7 @@ export function TaskActionsMenu({
             const saved = await onQuickChange(task, change);
             if (!saved) setError("Couldn't save this change. Check the schedule and try again.");
         } catch {
-            setError("Couldn't save this change. Please try again.");
+            setError("Couldn't save this change. Try again.");
         } finally {
             pending.current = false;
             setSaving(false);
@@ -211,7 +211,7 @@ export function TaskActionsMenu({
                         onClick={() => act(() => onComplete(task))}
                     >
                         {task.completedAt ? <RotateCcw aria-hidden /> : <Check aria-hidden />}
-                        {task.completedAt ? "Reopen task" : "Mark complete"}
+                        {task.completedAt ? "Reopen task" : "Mark done"}
                     </button>
                 </div>
                 <div className={cn(mobileActionGroupClass, styles.mobileQuickControls)}>
@@ -331,7 +331,7 @@ export function TaskActionsMenu({
                     role={error ? "alert" : "status"}
                     data-error={!!error}
                 >
-                    {error || (saving ? "Saving?" : "Changes save automatically")}
+                    {error || (saving ? "Saving…" : "Changes save automatically")}
                 </p>
             </MobileActionDrawer>
         );
@@ -372,7 +372,7 @@ export function TaskActionsMenu({
                         onClick={() => act(() => onComplete(task))}
                     >
                         {task.completedAt ? <RotateCcw aria-hidden /> : <Check aria-hidden />}
-                        {task.completedAt ? "Reopen task" : "Mark complete"}
+                        {task.completedAt ? "Reopen task" : "Mark done"}
                     </DropdownMenuItem>
                 </div>
                 <PortalProfileMenuSeparator />

@@ -132,7 +132,7 @@ const optionalCount = (label: string, max: number) =>
     z
         .number()
         .int(`Enter ${label} as a whole number`)
-        .min(0, `${label} cannot be negative`)
+        .min(0, `Enter 0 or more for ${label}`)
         .max(max, `Enter ${label} up to ${max}`)
         .nullable();
 
@@ -178,13 +178,13 @@ export const propertyFormSchema = z
             .string()
             .trim()
             .refine((value) => value === "" || /^\d{6}$/.test(value), {
-                message: "PIN code should be 6 digits",
+                message: "Enter a 6-digit PIN code",
             }),
         saleAmountInr: z.number().nullable(),
         rentAmountInr: z.number().nullable(),
         areaSqft: z
-            .number({ message: "Enter area in sq.ft." })
-            .positive("Enter area in sq.ft.")
+            .number({ message: "Enter the area in sq.ft." })
+            .positive("Enter the area in sq.ft.")
             .max(1_000_000, "Enter area up to 10,00,000 sq.ft."),
         furnishing: furnishingSchema,
         // Drafts may have no photos; publish requires ≥1 via superRefine below.
@@ -199,7 +199,7 @@ export const propertyFormSchema = z
         parking: parkingSchema,
         maintenanceInr: z
             .number()
-            .min(0, "Maintenance cannot be negative")
+            .min(0, "Enter 0 or more for maintenance")
             .max(1_000_000, "Enter a smaller maintenance amount")
             .nullable(),
         availableFrom: z.string().nullable(),
@@ -252,7 +252,7 @@ export const propertyFormSchema = z
                 ctx.addIssue({
                     code: "custom",
                     path: ["rentAmountInr"],
-                    message: "Enter a monthly rent greater than 0",
+                    message: "Enter the monthly rent",
                 });
             } else if (rent < bounds.minRent || rent > bounds.maxRent) {
                 ctx.addIssue({
@@ -271,7 +271,7 @@ export const propertyFormSchema = z
             ctx.addIssue({
                 code: "custom",
                 path: ["floorNumber"],
-                message: "Floor cannot be higher than the total floors",
+                message: "Floor can't be higher than total floors",
             });
         }
 
@@ -291,7 +291,7 @@ export const propertyFormSchema = z
             ctx.addIssue({
                 code: "custom",
                 path: ["imageSrcs"],
-                message: "Add at least one photo before publishing",
+                message: "Add at least 1 photo to publish",
             });
         }
     });
@@ -463,11 +463,11 @@ export const PROPERTY_AMENITY_OPTIONS: { value: string; label: string }[] = [
     { value: "power_backup", label: "Power backup" },
     { value: "covered_parking", label: "Covered parking" },
     { value: "gated_community", label: "Gated community" },
-    { value: "security", label: "CCTV / Security" },
+    { value: "security", label: "CCTV / security" },
     { value: "gym", label: "Gym" },
     { value: "swimming_pool", label: "Swimming pool" },
     { value: "play_area", label: "Children's play area" },
-    { value: "garden", label: "Park / Garden" },
+    { value: "garden", label: "Park / garden" },
     { value: "clubhouse", label: "Clubhouse" },
     { value: "water_supply", label: "24x7 water supply" },
     { value: "ev_charging", label: "EV charging" },

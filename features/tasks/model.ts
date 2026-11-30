@@ -202,7 +202,7 @@ export function draftFromTask(task: Task): TaskDraft {
 
 export function validateTaskDraft(draft: TaskDraft) {
     const errors: Partial<Record<keyof TaskDraft, string>> = {};
-    if (!draft.title.trim()) errors.title = "Give your task a name.";
+    if (!draft.title.trim()) errors.title = "Enter a task name.";
     else if (draft.title.trim().length > 160)
         errors.title = "Keep the task name under 160 characters.";
     if (draft.details.length > MAX_CHARS.taskDetails)
@@ -220,7 +220,7 @@ export function validateTaskDraft(draft: TaskDraft) {
     if (draft.dueTime && !isTaskTime(draft.dueTime)) errors.dueTime = "Choose a valid time.";
     if (draft.dueTime && !draft.dueDate) errors.dueDate = "Choose a date for this time.";
     if (draft.startDate && draft.dueDate && draft.startDate > draft.dueDate)
-        errors.dueDate = "Due date must be on or after the start date.";
+        errors.dueDate = "Choose a due date on or after the start date.";
     if (
         draft.startDate &&
         draft.startDate === draft.dueDate &&
@@ -228,19 +228,17 @@ export function validateTaskDraft(draft: TaskDraft) {
         draft.dueTime &&
         draft.startTime > draft.dueTime
     )
-        errors.dueTime = "Due time must be on or after the start time.";
+        errors.dueTime = "Choose a due time on or after the start time.";
     if (draft.repeat && !taskRepeatSchema.safeParse(draft.repeat).success)
-        errors.repeat =
-            "Choose a whole repeat interval from 1 to 365 and at least one day for weekly repeats.";
+        errors.repeat = "Repeat every 1 to 365. For weekly repeats, pick at least one day.";
     if (draft.repeat && !draft.startDate && !draft.dueDate)
         errors.startDate = "Add a start date or due date to repeat this task.";
     if (draft.repeat?.until && draft.repeat.until < (draft.dueDate || draft.startDate))
-        errors.repeat = "Repeat end date must be on or after this task’s date.";
+        errors.repeat = "Choose a repeat end date on or after this task’s date.";
     if (draft.reminders.length > MAX_TASK_REMINDERS)
         errors.reminders = `You can add up to ${MAX_TASK_REMINDERS} reminders.`;
     else if (!remindersSchema.safeParse(draft.reminders).success)
-        errors.reminders =
-            "Use different reminders between 0 minutes and 365 days before the task.";
+        errors.reminders = "Choose different reminders, each up to 365 days before the task.";
     if (draft.reminders.length > 0 && (!draft.dueDate || !draft.dueTime))
         errors.reminders = "Add a due date and time to set reminders.";
     return { valid: Object.keys(errors).length === 0, errors };

@@ -204,7 +204,7 @@ export function AnalyticsFunnel({
                         size="card"
                         icon={Users}
                         heading="No client progress yet"
-                        description="Link clients to this property to follow their progress through your pipeline."
+                        description="Attach clients to this property to follow their progress in your pipeline."
                     />
                 )}
             </div>

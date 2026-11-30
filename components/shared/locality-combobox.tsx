@@ -110,9 +110,7 @@ export function LocalityCombobox({
                     (query.isFetching || search.trim() !== debouncedSearch.trim())
                 }
                 searchError={
-                    remoteSearch && query.isError
-                        ? "Couldn't load areas. Please try again."
-                        : undefined
+                    remoteSearch && query.isError ? "Couldn't load areas. Try again." : undefined
                 }
                 onRetry={() => void query.refetch()}
                 allowCustom={allowCustom}
@@ -120,7 +118,7 @@ export function LocalityCombobox({
                 disabled={disabled || (remoteSearch && !cityId)}
                 placeholder={
                     !remoteSearch || cityId
-                        ? (placeholder ?? "Search an area")
+                        ? (placeholder ?? "Search areas")
                         : "Choose a city first"
                 }
                 emptyText={emptyText}
@@ -151,9 +149,7 @@ export function LocalityCombobox({
                     (query.isFetching || search.trim() !== debouncedSearch.trim())
                 }
                 searchError={
-                    remoteSearch && query.isError
-                        ? "Couldn't load areas. Please try again."
-                        : undefined
+                    remoteSearch && query.isError ? "Couldn't load areas. Try again." : undefined
                 }
                 onRetry={() => void query.refetch()}
                 allowCustom={allowCustom}
@@ -161,7 +157,7 @@ export function LocalityCombobox({
                 disabled={disabled || (remoteSearch && !cityId)}
                 placeholder={
                     !remoteSearch || cityId
-                        ? (placeholder ?? "Search an area")
+                        ? (placeholder ?? "Search areas")
                         : "Choose a city first"
                 }
                 emptyText={emptyText}
@@ -185,14 +181,14 @@ export function LocalityCombobox({
                 (query.isFetching || search.trim() !== debouncedSearch.trim())
             }
             searchError={
-                remoteSearch && query.isError ? "Couldn't load areas. Please try again." : undefined
+                remoteSearch && query.isError ? "Couldn't load areas. Try again." : undefined
             }
             onRetry={() => void query.refetch()}
             allowCustom={allowCustom}
             startIcon={MapPinned}
             disabled={disabled || (remoteSearch && !cityId)}
             placeholder={
-                !remoteSearch || cityId ? (placeholder ?? "Search an area") : "Choose a city first"
+                !remoteSearch || cityId ? (placeholder ?? "Search areas") : "Choose a city first"
             }
             emptyText={emptyText}
         />

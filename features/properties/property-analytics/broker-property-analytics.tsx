@@ -354,7 +354,7 @@ export function BrokerPropertyAnalytics({
                             aria-expanded={showAllVisits}
                             onClick={() => setShowAllVisits(!showAllVisits)}
                         >
-                            {showAllVisits ? "Show fewer visits" : "Show all 5 appointments"}
+                            {showAllVisits ? "Show fewer visits" : "Show all 5 visits"}
                             <ChevronDown
                                 aria-hidden
                                 className={showAllVisits ? styles.rotated : undefined}

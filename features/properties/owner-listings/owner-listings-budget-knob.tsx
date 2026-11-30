@@ -293,7 +293,7 @@ export function BudgetRotaryKnob({
             </div>
 
             <p className="body-xs -mbs-3 mbe-1 text-center text-ink-subtle">
-                Drag the dial · snaps when you release
+                Drag the dial, then let go
             </p>
         </div>
     );

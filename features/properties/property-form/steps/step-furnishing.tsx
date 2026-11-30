@@ -393,7 +393,7 @@ export function StepFurnishing() {
 
             <WizardSection
                 title={<>Amenities</>}
-                description="Search what’s on site, or add your own. Keep it to what’s really there."
+                description="Search the list or add your own. Add only what’s really there."
             >
                 <div className={FORM_STACK_CLASS}>
                     <div className="flex items-start gap-2 min-inline-0">
@@ -539,7 +539,7 @@ export function StepFurnishing() {
 
                     {trimmedQuery && filtered.length === 0 && exactInCatalog === false ? (
                         <p className="text-sm text-ink-muted">
-                            No match in the list. Press Add to save it as custom.
+                            Not in the list. Tap Add to add it.
                         </p>
                     ) : null}
 

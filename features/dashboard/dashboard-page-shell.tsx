@@ -9,7 +9,7 @@ import { LoadingSpinner } from "@/components/shared/loading-spinner";
 export function DashboardLoading() {
     return (
         <div className="flex items-center justify-center min-block-[calc(100dvh-5rem)]">
-            <LoadingSpinner label="Loading dashboard" />
+            <LoadingSpinner label="Loading your dashboard…" />
         </div>
     );
 }
@@ -19,7 +19,7 @@ export function DashboardError({ message, onRetry }: { message: string; onRetry:
         <EmptyState
             size="card"
             icon={AlertCircle}
-            heading="Could not load your dashboard"
+            heading="Couldn't load your dashboard"
             variant="error"
             description={message}
         >

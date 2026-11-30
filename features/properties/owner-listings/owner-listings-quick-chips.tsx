@@ -33,7 +33,7 @@ const QUICK_CHIPS: QuickChipConfig[] = [
         key: "readyToMove",
         label: "Ready to move",
         mobileLabel: "Move-in",
-        description: "Available for immediate possession",
+        description: "Ready for possession now",
     },
 ];
 
@@ -87,7 +87,7 @@ export function OwnerListingsQuickChips({
                             clearable={sheetFilterCount > 0 && Boolean(onClearSheetFilters)}
                             onClick={onOpenFilters}
                             onClear={onClearSheetFilters}
-                            description="Advanced filters — layout, timing, and commission"
+                            description="More filters: rooms, listing date and commission"
                         />
                     </OwnerListingsChipsCarouselSlide>
 
@@ -118,7 +118,7 @@ export function OwnerListingsQuickChips({
 
                 <div className="flex shrink-0 items-center gap-2.5 max-inline-full">
                     <ListSearchField
-                        placeholder="Search listings"
+                        placeholder="Search properties"
                         aria-label="Search Marketplace"
                         value={filters.q}
                         onChange={onQueryChange}

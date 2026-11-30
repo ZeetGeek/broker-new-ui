@@ -118,7 +118,7 @@ export function AttachBuyerPropertiesModal({
                     toast.error(
                         error instanceof Error
                             ? error.message
-                            : "Could not link properties. Try again.",
+                            : "Couldn’t link properties. Try again.",
                     );
                 })
                 .finally(() => setIsSaving(false));
@@ -129,7 +129,7 @@ export function AttachBuyerPropertiesModal({
     const linkedCount = attachedIds.length;
     const description =
         linkedCount > 0
-            ? `Choose more properties to link to ${buyer.name}. ${linkedCount} already linked — those stay.`
+            ? `Choose more properties to link to ${buyer.name}. ${linkedCount === 1 ? "The 1 already linked stays" : `The ${linkedCount} already linked stay`} linked.`
             : `Choose properties to link to ${buyer.name}.`;
 
     return (
@@ -149,13 +149,13 @@ export function AttachBuyerPropertiesModal({
             confirmDisabled={isLoading || isSaving || loadError}
             closeOnConfirm={false}
             loading={isLoading}
-            errorText={loadError ? "Could not load properties. Try again." : undefined}
+            errorText={loadError ? "Couldn’t load properties. Try again." : undefined}
             onRetry={() => setRetryVersion((value) => value + 1)}
             emptyHeading="No available properties yet"
             emptyDescription={
                 linkedCount > 0
                     ? "This client is already linked to every listing you can attach."
-                    : "Add a property to My Listings, then link this client here."
+                    : "Add a property to My listings, then link this client here."
             }
             filteredEmptyHeading="No properties match your search"
             filteredEmptyDescription="Try a different title, locality or city."

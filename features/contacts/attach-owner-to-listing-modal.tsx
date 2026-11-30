@@ -80,13 +80,15 @@ export function AttachOwnerToListingModal({
             void propertiesApi
                 .attachExclusiveOwner(selectedId, owner.id)
                 .then(() => {
-                    toast.success(`Attached ${owner.name} to listing`);
+                    toast.success(`${owner.name} attached to listing`);
                     onSaved();
                     onOpenChange(false);
                 })
                 .catch((error) => {
                     toast.error(
-                        error instanceof Error ? error.message : "Couldn't attach owner to listing",
+                        error instanceof Error
+                            ? error.message
+                            : "Couldn’t attach this owner. Try again.",
                     );
                 })
                 .finally(() => setBusy(false));
@@ -113,7 +115,7 @@ export function AttachOwnerToListingModal({
             errorText={loadError ? "Couldn't load your listings. Try again." : undefined}
             onRetry={() => setRetryVersion((current) => current + 1)}
             emptyHeading="No listings yet"
-            emptyDescription="Add a property in My Listings first, then attach this owner."
+            emptyDescription="Add a property in My listings first, then attach this owner."
         />
     );
 }

@@ -16,7 +16,7 @@ export function PipelineFirstRunEmpty() {
         <EmptyStateCard
             icon={LayoutGrid}
             heading="No deals yet"
-            description="Add a property to My Listings, then link a client to it from Clients. The deal will appear here automatically."
+            description="Add a property to My listings, then link a client to it from Clients. The deal shows up here."
             action={{
                 label: "Link a client to a property",
                 icon: Link2,
@@ -32,9 +32,9 @@ export function PipelineFilteredEmpty({ onClear }: { onClear: () => void }) {
         <EmptyStateCard
             variant="filtered"
             icon={Search}
-            heading="No deals match"
-            description="Try a different client, property or stage, or clear your search and filters."
-            action={{ label: "Clear search & filters", icon: Search, onClick: onClear }}
+            heading="No deals match these filters"
+            description="Try a different search or stage."
+            action={{ label: "Clear filters", icon: Search, onClick: onClear }}
         />
     );
 }
@@ -45,7 +45,7 @@ export function PipelineDoneEmpty() {
         <EmptyStateCard
             icon={CircleSlash}
             heading="No active deals"
-            description="Your finished and lost deals are saved in their tabs. Active deals appear here."
+            description="Link a client to a property to start a deal. Finished and lost deals have their own tabs."
         />
     );
 }
@@ -56,13 +56,13 @@ export function PipelineOutcomeEmpty({ outcome }: { outcome: "sold" | "lost" }) 
         <EmptyStateCard
             icon={CircleCheck}
             heading="No finished deals yet"
-            description="When you mark a deal as sold, it moves here."
+            description="Deals you mark as sold or rented show up here."
         />
     ) : (
         <EmptyStateCard
             icon={LostIcon}
             heading="No lost deals"
-            description="Deals you mark as lost move here, so the board only shows what you are still working on."
+            description="Deals you mark as lost move here, so your board shows only active deals."
         />
     );
 }

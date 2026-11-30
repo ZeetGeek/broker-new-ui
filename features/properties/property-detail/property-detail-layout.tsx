@@ -155,7 +155,11 @@ export function PropertyDetailLayout({
             else toast.success("Removed from saved");
             void queryClient.invalidateQueries({ queryKey: SAVED_PROPERTIES_QUERY_KEY });
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Couldn't update saved property");
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : "Couldn't update your saved properties. Try again.",
+            );
         } finally {
             setSaving(false);
         }
@@ -312,7 +316,7 @@ export function PropertyDetailLayout({
 export function PropertyDetailContent({
     item,
     revealAddress,
-    locationHint = "Exact address is shared after representation is approved.",
+    locationHint = "The exact address is shared once the owner approves you.",
 }: {
     item: MyListingItem;
     revealAddress: boolean;
@@ -551,7 +555,7 @@ export function PropertyDetailContent({
                             <span>{revealAddress ? "Full address" : "Area"}</span>
                         </div>
                         <p>
-                            {address || "Location not provided"}
+                            {address || "Location not added"}
                             {revealAddress && item.pinCode ? `, ${item.pinCode}` : ""}
                         </p>
                         <small>{!revealAddress ? locationHint : ""}</small>

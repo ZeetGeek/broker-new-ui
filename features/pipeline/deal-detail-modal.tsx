@@ -193,7 +193,7 @@ function DealNotes({
             setError(
                 saveError instanceof Error
                     ? saveError.message
-                    : "Could not save your notes. Your text is still here. Try again.",
+                    : "Couldn't save your notes. Your text is still here. Try again.",
             );
         } finally {
             setSaving(false);
@@ -474,7 +474,7 @@ export function DealDetailModal({
                                     onClick={() => leaveNotes(() => onStageAction(target))}
                                 >
                                     <ActionIcon size={16} aria-hidden />
-                                    {isBusy ? "Please wait..." : actionLabel}
+                                    {isBusy ? "Saving…" : actionLabel}
                                 </Button>
                             ) : null}
                         </AppModalFooter>
@@ -518,7 +518,7 @@ export function DealDetailModal({
                     isLoading ? (
                         <Skeleton className="block-5 inline-28" />
                     ) : deal ? (
-                        `${deal.property.isRent ? "Rental" : "Sale"} deal${location ? ` - ${location}` : ""}`
+                        `${deal.property.isRent ? "Rental" : "Sale"} deal${location ? ` · ${location}` : ""}`
                     ) : (
                         "Property, people and progress in one place."
                     )
@@ -531,8 +531,8 @@ export function DealDetailModal({
                         size="card"
                         variant="error"
                         icon={Briefcase}
-                        heading="Could not load this deal"
-                        description="Check your connection and try again."
+                        heading="Couldn't load this deal"
+                        description="Check your internet and try again."
                         action={
                             onRetry
                                 ? { label: "Try again", icon: RefreshCw, onClick: onRetry }
@@ -687,7 +687,7 @@ export function DealDetailModal({
             <ConfirmDialog
                 open={pendingAction != null}
                 title="Discard unsaved notes?"
-                description="Your note changes have not been saved. Keep editing to save them first."
+                description="Your note changes aren't saved yet. If you leave now, they'll be lost."
                 confirmLabel="Discard changes"
                 cancelLabel="Keep editing"
                 onOpenChange={(next) => {

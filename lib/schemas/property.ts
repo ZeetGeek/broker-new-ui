@@ -60,13 +60,13 @@ const videoUrlSchema = optionalText
     .transform((value) => value.trim())
     .refine(
         (value) => !value || (isWebUrl(value) && Boolean(parseVideoEmbed(value))),
-        "Enter a full YouTube or Vimeo video link, or leave this blank",
+        "Enter a full YouTube or Vimeo link, or leave blank",
     );
 const tourUrlSchema = optionalText
     .transform((value) => value.trim())
     .refine(
         (value) => !value || isWebUrl(value),
-        "Enter a full http:// or https:// tour link, or leave this blank",
+        "Enter a full tour link (starts with https://), or leave blank",
     );
 
 const listingCopySchema = z.object({
@@ -136,7 +136,7 @@ const locationSchema = z.object({
     towerOrBlock: optionalText,
     unitNumber: optionalText,
     streetOrRoad: optionalText,
-    pincode: z.string().regex(/^[1-9]\d{5}$/, "Enter a valid 6 digit pincode"),
+    pincode: z.string().regex(/^[1-9]\d{5}$/, "Enter a 6-digit PIN code"),
     fullAddress: z
         .string()
         .max(
@@ -199,7 +199,7 @@ const detailsSchema = z
             .string()
             .refine(
                 (value) => value === "" || BEDROOM_OPTIONS.some((option) => option.value === value),
-                "Choose a valid BHK",
+                "Choose a BHK",
             ),
         bathrooms: z.number().int("Enter a whole number of bathrooms").min(0).max(10).nullable(),
         balconies: z.number().int("Enter a whole number of balconies").min(0).max(5).nullable(),
@@ -235,7 +235,7 @@ const detailsSchema = z
             context.addIssue({
                 code: "custom",
                 path: ["floorNumber"],
-                message: "Floor number cannot be more than total floors",
+                message: "Floor number can't be more than total floors",
             });
         }
     });
@@ -259,7 +259,7 @@ const areaSchema = z
             context.addIssue({
                 code: "custom",
                 path: ["carpetArea"],
-                message: "Carpet area cannot be more than the total area",
+                message: "Carpet area can't be more than total area",
             });
         }
         if (
@@ -270,7 +270,7 @@ const areaSchema = z
             context.addIssue({
                 code: "custom",
                 path: ["carpetArea"],
-                message: "Carpet area cannot be more than built-up area",
+                message: "Carpet area can't be more than built-up area",
             });
         }
         if (
@@ -281,7 +281,7 @@ const areaSchema = z
             context.addIssue({
                 code: "custom",
                 path: ["builtUpArea"],
-                message: "Built-up area cannot be more than super built-up area",
+                message: "Built-up area can't be more than super built-up area",
             });
         }
     });
@@ -297,8 +297,8 @@ const saleSchema = z.object({
     expectedPrice: z
         .number()
         .finite()
-        .positive("Enter a valid price")
-        .max(100_000_000_000, "Enter a valid price")
+        .positive("Enter a price above 0")
+        .max(100_000_000_000, "Enter a lower price")
         .nullable(),
     pricePerSqft: optionalNumber,
     maintenanceCharge: optionalNumber,
@@ -334,7 +334,7 @@ const rentSchema = z
         rentEscalationPercent: optionalNumber,
         availableFrom: optionalText.refine(
             (value) => !value || isCalendarDate(value),
-            "Choose a valid date",
+            "Choose a date",
         ),
         preferredTenant: stringArray,
         nonVegAllowed: z.boolean(),
@@ -363,7 +363,7 @@ const rentSchema = z
             context.addIssue({
                 code: "custom",
                 path: ["securityDeposit"],
-                message: `Deposit months must be a whole number between 0 and ${MAX_DEPOSIT_MONTHS}`,
+                message: `Enter deposit months from 0 to ${MAX_DEPOSIT_MONTHS}`,
             });
         }
         if (isCalendarDate(value.availableFrom ?? "") && isPastDate(value.availableFrom ?? "")) {
@@ -585,7 +585,7 @@ export const stepSchemas = {
                     context.addIssue({
                         code: "custom",
                         path: ["commission", "rent", "value"],
-                        message: "Commission amount cannot be negative",
+                        message: "Enter 0 or more for commission",
                     });
                 }
             }
@@ -613,14 +613,14 @@ export const stepSchemas = {
                 context.addIssue({
                     code: "custom",
                     path: ["media", "cover"],
-                    message: "Add a cover image for the listing card",
+                    message: "Choose a cover photo",
                 });
             }
             if (galleryCount < 3) {
                 context.addIssue({
                     code: "custom",
                     path: ["media", "photos"],
-                    message: "Add at least 3 property photos",
+                    message: "Add at least 3 photos",
                 });
             }
         }),
@@ -664,7 +664,7 @@ export function ownerCommissionIssues(
         if (value == null || !Number.isFinite(value)) {
             issues.push({
                 path: "commission.sale.value",
-                message: "Enter the sale commission you will share",
+                message: "Enter the sale commission",
             });
         } else if (value < OWNER_SALE_COMMISSION_MIN || value > OWNER_SALE_COMMISSION_MAX) {
             issues.push({
@@ -679,12 +679,12 @@ export function ownerCommissionIssues(
         if (value == null || !Number.isFinite(value)) {
             issues.push({
                 path: "commission.rent.value",
-                message: "Enter the rent commission. Put 0 for no commission",
+                message: "Enter the rent commission, or 0 for none",
             });
         } else if (value < 0) {
             issues.push({
                 path: "commission.rent.value",
-                message: "Rent commission cannot be negative",
+                message: "Enter 0 or more for rent commission",
             });
         }
     }

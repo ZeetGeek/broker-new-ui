@@ -15,8 +15,8 @@ export type OwnerListingsSortMenuProps = {
 
 const SORT_OPTIONS: { value: OwnerListingSort; label: string }[] = [
     { value: "newest", label: "Newest first" },
-    { value: "price_asc", label: "Price low" },
-    { value: "price_desc", label: "Price high" },
+    { value: "price_asc", label: "Price: low to high" },
+    { value: "price_desc", label: "Price: high to low" },
 ];
 
 export function OwnerListingsSortMenu({
@@ -26,7 +26,7 @@ export function OwnerListingsSortMenu({
 }: OwnerListingsSortMenuProps) {
     return (
         <ListToolbarSelect
-            label="Sort listings"
+            label="Sort properties"
             value={filters.sort}
             options={SORT_OPTIONS}
             onChange={onSortChange}

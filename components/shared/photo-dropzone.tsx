@@ -117,7 +117,7 @@ export function PhotoDropzone({
 
             {isFull ? (
                 <p className="body-sm font-semibold text-ink">
-                    All photo slots are full — remove one to add another
+                    All photo slots are full. Remove one to add another.
                 </p>
             ) : (
                 <>

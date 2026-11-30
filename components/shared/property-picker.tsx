@@ -91,7 +91,7 @@ type PropertyPickerMultiple = PropertyPickerBase & {
 export type PropertyPickerProps = PropertyPickerSingle | PropertyPickerMultiple;
 
 function defaultTitle(multiple: boolean): string {
-    return multiple ? "Select properties" : "Select a property";
+    return multiple ? "Select properties" : "Select property";
 }
 
 /**
@@ -247,7 +247,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
                 : "Select properties"
             : draftSingle
               ? "Confirm"
-              : "Select a property");
+              : "Select property");
 
     const primaryDisabled =
         listBusy ||
@@ -394,7 +394,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
             ) : filtered.length === 0 ? (
                 <EmptyState
                     icon={Search}
-                    heading={filteredEmptyHeading ?? "No properties match your search"}
+                    heading={filteredEmptyHeading ?? "No properties found"}
                     description={
                         filteredEmptyDescription ?? "Try a different title, locality or city."
                     }
@@ -557,7 +557,7 @@ export function PropertyPickerField(props: PropertyPickerFieldProps) {
         id,
         label,
         required,
-        placeholder = "Select a property",
+        placeholder = "Select property",
         disabled = false,
         errorText,
         helperText,

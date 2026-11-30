@@ -66,8 +66,8 @@ export function StepArea() {
     return (
         <div className={FORM_SECTIONS_CLASS}>
             <WizardSection
-                title={<>Measure once, compare everywhere</>}
-                description="Enter areas in sq ft. The same unit powers listing filters."
+                title={<>Area</>}
+                description="Enter areas in sq ft. Listing filters use the same unit."
             >
                 <div className={FORM_GRID_CLASS}>
                     <NumberField
@@ -75,7 +75,7 @@ export function StepArea() {
                         label="Area"
                         step={0.01}
                         placeholder="e.g. 1450"
-                        hint="Total area used on the listing."
+                        hint="Shown on the listing and used in filters."
                         startIcon={Ruler}
                     />
                     <NumberField
@@ -83,7 +83,7 @@ export function StepArea() {
                         label="Carpet area"
                         step={0.01}
                         placeholder="e.g. 1200"
-                        hint="The usable space inside the property."
+                        hint="Usable space inside the walls."
                         startIcon={Scale}
                     />
                 </div>

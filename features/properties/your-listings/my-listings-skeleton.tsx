@@ -103,7 +103,7 @@ export function MyListingsPageSkeleton({ portal = "broker" }: { portal?: "broker
 export function MyListingsResultsSkeleton({
     count = 10,
     portal = "broker",
-    label = "Loading your listings",
+    label = "Loading your listings…",
 }: {
     count?: number;
     portal?: "broker" | "owner";

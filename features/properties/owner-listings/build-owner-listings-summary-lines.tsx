@@ -1,7 +1,7 @@
 import type { OwnerListingsFilters } from "@/features/properties/owner-listings/types";
 
 export const OWNER_LISTINGS_APPROVAL_MESSAGE =
-    "Once the owner approves, it goes to Requests & Invitations. No need to add it again";
+    "Once the owner approves, it moves to Requests & invitations. No need to add it again";
 
 export type OwnerListingsPoolSummary = {
     slotsOpenCount: number;
@@ -37,8 +37,8 @@ export function buildOwnerListingsSummaryLines({
     if (totalCount === 0) {
         return [
             hasActiveFilters
-                ? "No properties match. Try changing your filters"
-                : "No properties listed here yet. Please check again later",
+                ? "No properties match these filters"
+                : "No properties listed here yet. Check again later",
         ];
     }
 

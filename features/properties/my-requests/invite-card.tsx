@@ -110,19 +110,19 @@ function inviteTimeline(item: InviteItem): RequestTimelineStep[] {
     if (item.stage === "accepted" && item.respondedAt) {
         steps.push({
             key: "approved",
-            label: "You accepted the invite",
+            label: "You accepted the invitation",
             at: item.respondedAt,
         });
     } else if (item.stage === "declined" && item.respondedAt) {
         steps.push({
             key: "declined",
-            label: "You declined the invite",
+            label: "You declined the invitation",
             at: item.respondedAt,
         });
     } else if (item.stage === "expired") {
         steps.push({
             key: "cancelled",
-            label: "Invite expired",
+            label: "Invitation expired",
             at: item.respondedAt ?? item.invitedAt,
         });
     }
@@ -160,7 +160,7 @@ function InviteCardFooter({
                     className={cn("flex-1 min-inline-0", secondaryClass)}
                 >
                     <X aria-hidden className="block-4 inline-4" strokeWidth={2} />
-                    Cancel
+                    Decline
                 </Button>
                 <Button
                     size="md"
@@ -193,7 +193,7 @@ function InviteCardFooter({
                     className="inline-full"
                 >
                     <Send aria-hidden className="block-4 inline-4" strokeWidth={1.75} />
-                    Ask to sell
+                    Request to represent
                 </Button>
             </DealOverlayFooter>
         );
@@ -331,7 +331,7 @@ export function InviteCard({
             <AppModal
                 open={isTimelineOpen}
                 onOpenChange={setIsTimelineOpen}
-                title="Request timeline"
+                title="Invitation timeline"
                 bodyClassName="p-0"
                 className="gap-0 p-0 max-inline-md"
             >

@@ -63,7 +63,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                     pinnedIds.includes(listing.id) ? "property-unpinned" : "property-pinned",
                 );
             } catch {
-                toast.error("Could not save your pin. Please try again.");
+                toast.error("Couldn't pin this property. Try again.");
             }
         },
         [userId, pinnedIds, setPinnedIds],
@@ -189,11 +189,13 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
             if (isDeletedView) await myListingsApi.removePermanently(deletingListing.id);
             else await myListingsApi.remove(deletingListing.id);
             setDeletingListing(null);
-            if (isDeletedView) toast.success("Property permanently deleted");
+            if (isDeletedView) toast.success("Property deleted permanently");
             else showPropertyRemovedToast(deletingListing.id, refreshListings);
             refreshListings();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Couldn't remove property");
+            toast.error(
+                error instanceof Error ? error.message : "Couldn't delete property. Try again.",
+            );
         } finally {
             setDeleteBusy(false);
         }
@@ -207,7 +209,11 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                 toast.message("property-restored");
                 refreshListings();
             } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Could not restore property");
+                toast.error(
+                    error instanceof Error
+                        ? error.message
+                        : "Couldn't restore property. Try again.",
+                );
             } finally {
                 setRestoringId(null);
             }
@@ -264,7 +270,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                 onAddProperty={isFirstRunEmpty ? undefined : () => setAddOpen(true)}
             />
 
-            <section aria-label="My Listings results" aria-busy={loading || query.isFetching}>
+            <section aria-label="My listings results" aria-busy={loading || query.isFetching}>
                 {!loading && (clientsUnavailable || pinsUnavailable) ? (
                     <div
                         role="status"
@@ -272,8 +278,8 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                     >
                         <p>
                             {clientsUnavailable
-                                ? "Properties loaded, but client details are unavailable."
-                                : "Properties loaded, but some pinned properties could not be loaded."}
+                                ? "Couldn't load client details."
+                                : "Couldn't load some pinned properties."}
                         </p>
                         <Button
                             variant="outline"
@@ -298,8 +304,8 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                         size="page"
                         variant="error"
                         icon={AlertCircle}
-                        heading="Your listings couldn’t be loaded"
-                        description="Check your connection and try again to see your properties."
+                        heading="Couldn’t load your listings"
+                        description="Check your internet and try again."
                     >
                         <EmptyStateAction
                             label="Try again"
@@ -324,7 +330,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                                   body-sm flex flex-wrap items-center gap-3 py-3 text-ink-muted
                                 "
                             >
-                                Could not refresh listings. Showing the last loaded results.
+                                Couldn&apos;t refresh. Showing the last results.
                                 <Button
                                     size="sm"
                                     variant="outline"

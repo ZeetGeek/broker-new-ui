@@ -14,7 +14,7 @@ export function resolveFinalCommission(
         return { amount: null, error: "Enter a valid commission, or leave it blank." };
     }
     if (type === "percent" && number > 100) {
-        return { amount: null, error: "Commission must be between 0 and 100%." };
+        return { amount: null, error: "Enter a commission between 0 and 100%." };
     }
     if (type === "amount" && (!Number.isSafeInteger(number) || number > 99_999_999_999)) {
         return { amount: null, error: "Enter the commission in whole rupees (up to 11 digits)." };

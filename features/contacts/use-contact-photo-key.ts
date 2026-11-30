@@ -21,7 +21,7 @@ export function useContactPhotoKey() {
             return key;
         } catch {
             throw new Error(
-                "The photo didn’t upload. Check your connection and try again, or remove the photo to save without it.",
+                "The photo didn’t upload. Check your internet and try again, or remove the photo to save without it.",
             );
         }
     }, []);

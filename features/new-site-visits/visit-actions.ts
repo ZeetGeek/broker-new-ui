@@ -11,5 +11,5 @@ export const VISIT_ACTIONS: Record<
     completed: { label: "Mark completed", icon: Check },
     cancelled: { label: "Cancel visit", icon: X, danger: true },
     not_attended: { label: "Mark not attended", icon: UserRoundX },
-    view: { label: "View visit", icon: Eye },
+    view: { label: "View details", icon: Eye },
 };

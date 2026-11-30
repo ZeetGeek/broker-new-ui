@@ -12,8 +12,8 @@ export type VisitState = VisitTab;
 
 export const VISIT_TABS: { value: VisitTab; label: string }[] = [
     { value: "upcoming", label: "Upcoming" },
-    { value: "running", label: "Running" },
-    { value: "needs_update", label: "Needs update" },
+    { value: "running", label: "In progress" },
+    { value: "needs_update", label: "Needs outcome" },
     { value: "completed", label: "Completed" },
     { value: "not_attended", label: "Not attended" },
     { value: "cancelled", label: "Cancelled" },
@@ -21,8 +21,8 @@ export const VISIT_TABS: { value: VisitTab; label: string }[] = [
 
 export const STATE_LABELS: Record<VisitState, string> = {
     upcoming: "Upcoming",
-    running: "Running",
-    needs_update: "Needs update",
+    running: "In progress",
+    needs_update: "Needs outcome",
     completed: "Completed",
     not_attended: "Not attended",
     cancelled: "Cancelled",
@@ -244,12 +244,11 @@ export function isTimeTaken(error: unknown): boolean {
 export function visitErrorMessage(error: unknown): string {
     if (error instanceof VisitSyncError) return error.message;
     if (error instanceof ApiError) {
-        if (error.status === 0)
-            return "You seem to be offline. Check your connection and try again.";
+        if (error.status === 0) return "You're offline. Check your internet and try again.";
         if (error.status >= 500) return "Something went wrong on our side. Try again in a minute.";
         if (error.message) return error.message;
     }
-    return "That didn't save. Check your connection and try again.";
+    return "Couldn't save. Check your internet and try again.";
 }
 
 export function bookableDates(now: number): string[] {

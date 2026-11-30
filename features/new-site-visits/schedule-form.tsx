@@ -215,7 +215,7 @@ export function ScheduleForm({
         if (busy) return;
         if (lockedLeadId && draft.leadId !== lockedLeadId) {
             setSaveError(
-                "This visit must use the deal you selected. Close and reopen the scheduler.",
+                "This visit must use the deal you chose. Close this form and open it again.",
             );
             return;
         }
@@ -287,12 +287,12 @@ export function ScheduleForm({
                     icon={leadsQuery.isError ? RefreshCw : CalendarPlus}
                     variant={leadsQuery.isError ? "error" : "default"}
                     heading={
-                        leadsQuery.isError ? "Could not load clients" : "No deals ready for a visit"
+                        leadsQuery.isError ? "Couldn't load clients" : "No deals ready for a visit"
                     }
                     description={
                         leadsQuery.isError
-                            ? "Check your connection and try again."
-                            : "Link a client to one of your listings in Pipeline, then return here."
+                            ? "Check your internet and try again."
+                            : "Add a client to one of your listings in the Pipeline, then come back."
                     }
                     action={
                         leadsQuery.isError
@@ -302,7 +302,7 @@ export function ScheduleForm({
                                   onClick: () => void leadsQuery.refetch(),
                                   disabled: leadsQuery.isFetching,
                               }
-                            : { label: "Open pipeline", icon: Briefcase, href: "/broker/pipeline" }
+                            : { label: "View pipeline", icon: Briefcase, href: "/broker/pipeline" }
                     }
                 />
             </VisitOverlay>
@@ -337,8 +337,8 @@ export function ScheduleForm({
                     <div className={FORM_SECTIONS_CLASS}>
                         {intentMissed && (
                             <p role="alert" className={styles.conflict}>
-                                This deal cannot be scheduled. Choose a client with an open deal on
-                                one of your listings.
+                                You can’t schedule a visit for this deal. Choose a client with an
+                                open deal on one of your listings.
                             </p>
                         )}
                         <WizardSection
@@ -376,7 +376,7 @@ export function ScheduleForm({
                                                 leadsQuery.isPending
                                             }
                                             errorText={show("clientId")}
-                                            placeholder="Select a client"
+                                            placeholder="Choose a client"
                                             size="md"
                                         />
                                     </div>
@@ -408,7 +408,7 @@ export function ScheduleForm({
                                                     ? "Choose a client first to see properties."
                                                     : undefined
                                             }
-                                            placeholder="Select a property"
+                                            placeholder="Choose a property"
                                             triggerSize="md"
                                         />
                                     </div>

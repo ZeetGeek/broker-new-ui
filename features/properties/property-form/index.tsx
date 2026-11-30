@@ -328,7 +328,7 @@ export function PropertyForm({
                     setCompletedSteps(new Set(mapped));
                 }
                 setSavedAt(parsed.savedAt ? new Date(parsed.savedAt) : new Date());
-                toast.success("Picked up where you left off.");
+                toast.success("Draft restored");
             })
             .catch(() => {
                 if (!cancelled) setStorageError("Couldn't restore the saved draft on this device.");
@@ -428,7 +428,7 @@ export function PropertyForm({
             await removePropertyDraft(localStorageKey);
         } catch {
             autosaveReadyRef.current = true;
-            toast.error("Couldn't remove the saved draft. Please try again.");
+            toast.error("Couldn't remove the saved draft. Try again.");
             return;
         }
         for (const url of photoFilesRef.current.keys()) {
@@ -444,7 +444,7 @@ export function PropertyForm({
         setFormBanner(null);
         setStorageError(null);
         autosaveReadyRef.current = true;
-        toast.success("Started a fresh listing.");
+        toast.success("New listing started");
     }
 
     function validateStep(target: PropertyFormStep): boolean {
@@ -564,9 +564,9 @@ export function PropertyForm({
             publish: { ...methods.getValues().publish, status: publishStatus },
         };
         if (current.media.photos.some((photo) => photo.status === "processing")) {
-            setFormBanner("Your photos are still being prepared. Please wait before saving.");
-            toast.info("Your photos are still being prepared", {
-                description: "Please wait before saving.",
+            setFormBanner("Your photos are still processing. Wait for them to finish, then save.");
+            toast.info("Photos are still processing", {
+                description: "Wait for them to finish, then save.",
             });
             persistInFlightRef.current = false;
             return;
@@ -578,7 +578,7 @@ export function PropertyForm({
                 setHighestUnlocked(FORM_STEPS.length - 1);
             }
             setFormBanner(
-                `Keep up to ${MAX_PROPERTY_PHOTOS} photos before saving. No photos have been removed.`,
+                `You can save up to ${MAX_PROPERTY_PHOTOS} photos. Remove some, then save.`,
             );
             showValidationToast();
             persistInFlightRef.current = false;
@@ -603,7 +603,7 @@ export function PropertyForm({
                         message: issue.message,
                     });
                 setFormBanner(
-                    `Keep or replace these saved details before saving: ${clears.map((issue) => issue.label).join(", ")}. Removing them is not supported yet.`,
+                    `You can't remove these saved details yet: ${clears.map((issue) => issue.label).join(", ")}. Keep or replace them, then save.`,
                 );
                 pendingFocusPathRef.current = first.path;
                 requestAnimationFrame(() => {
@@ -622,7 +622,7 @@ export function PropertyForm({
         ) {
             if (entryMode === "full") setStep("media");
             setFormBanner(
-                "Removing a saved owner is not supported yet. Keep this owner or choose a replacement.",
+                "You can't remove a saved owner yet. Keep this owner or choose another one.",
             );
             showValidationToast();
             persistInFlightRef.current = false;
@@ -638,7 +638,7 @@ export function PropertyForm({
                 }
                 for (const issue of issues)
                     methods.setError(issue.path, { type: "publish", message: issue.message });
-                setFormBanner("Attach an owner before publishing.");
+                setFormBanner("Attach an owner to publish this listing.");
                 pendingFocusPathRef.current = issues[0]!.path;
                 requestAnimationFrame(() => {
                     if (focusFieldByPath(issues[0]!.path)) pendingFocusPathRef.current = null;
@@ -741,8 +741,11 @@ export function PropertyForm({
                     status: forceDraft || publishAfterAttachments ? "draft" : "published",
                 });
                 if (!updated) {
-                    setFormBanner("Couldn't find that property.");
-                    showSaveFailure("Couldn't find that property.", intent);
+                    setFormBanner("Couldn't find this listing. It may have been deleted.");
+                    showSaveFailure(
+                        "Couldn't find this listing. It may have been deleted.",
+                        intent,
+                    );
                     return;
                 }
                 await attachBuyersAndFinish(updated, current, forceDraft);
@@ -754,7 +757,7 @@ export function PropertyForm({
             const message =
                 error instanceof Error
                     ? error.message
-                    : "Couldn't save the property. Your changes are still in this form. Please try again.";
+                    : "Couldn't save the listing. Your changes are still here. Try again.";
             setFormBanner(message);
             showSaveFailure(message, intent);
         } finally {
@@ -824,16 +827,16 @@ export function PropertyForm({
             setAttachmentRetry(pending);
             await writeLocalDraft(current).catch(() => {
                 setStorageError(
-                    "The property is saved, but the pending client links could not be saved on this device. Please retry before leaving.",
+                    "Listing saved, but this device couldn't keep the clients to attach. Try again before you leave.",
                 );
             });
             setFormBanner(
                 !draft && listing.status !== "published"
-                    ? "The property is saved as a draft. Contacts or publishing could not be completed. Retry below; this will not create another property."
-                    : "The property was saved, but its contacts could not be attached. Retry below; this will not create another property.",
+                    ? "Listing saved as a draft. Clients weren't attached and it wasn't published. Try again below. This won't create a copy."
+                    : "Listing saved, but clients weren't attached. Try again below. This won't create a copy.",
             );
             showSaveFailure(
-                "The property is saved. Retry the pending client links or publishing below.",
+                "Listing saved. Try attaching clients or publishing again below.",
                 draft ? "draft" : "publish",
                 true,
             );
@@ -845,7 +848,7 @@ export function PropertyForm({
         let saved = listing;
         if (!draft && portal === "broker" && listing.status !== "published") {
             const published = await myListingsApi.setStatus(listing.id, "published");
-            if (!published) throw new Error("Couldn't publish the saved property.");
+            if (!published) throw new Error("Couldn't publish the saved listing.");
             saved = published;
         }
         await finishSave(saved, draft);
@@ -866,10 +869,10 @@ export function PropertyForm({
             setAttachmentRetry(null);
         } catch {
             setFormBanner(
-                "The property is saved. Contact attachment or publishing could not be completed. Please retry.",
+                "Listing saved, but clients weren't attached or it wasn't published. Try again.",
             );
             showSaveFailure(
-                "The property is saved. Contact attachment or publishing could not be completed.",
+                "Listing saved, but clients weren't attached or it wasn't published.",
                 attachmentRetry.draft ? "draft" : "publish",
                 true,
             );
@@ -906,7 +909,7 @@ export function PropertyForm({
                 new Map(),
             );
         } catch {
-            toast.error("Property saved, but this device could not keep the device-only details.");
+            toast.error("Listing saved, but this device couldn't keep its device-only details.");
         }
         await removePropertyDraft(localStorageKey).catch(() => {});
         if (mode === "create") {
@@ -927,16 +930,16 @@ export function PropertyForm({
         toast.message(mode === "edit" ? "property-updated" : "property-created", {
             id: saveToastId,
             title: draft
-                ? "Property saved as a draft"
+                ? "Draft saved"
                 : mode === "edit"
-                  ? "Property updated"
-                  : "Property created",
+                  ? "Listing updated"
+                  : "Listing published",
             description: draft
-                ? "Find it in your drafts when you're ready to publish."
+                ? "Publish it from your drafts when you're ready."
                 : portal === "owner"
-                  ? "Your listing is live and ready for brokers to discover."
-                  : "Your listing is published and ready to work on.",
-            action: { label: "View property", onClick: () => router.push(href) },
+                  ? "Brokers can now see your listing."
+                  : "Your listing is live.",
+            action: { label: "View listing", onClick: () => router.push(href) },
         });
         onCancel?.();
         onOpenChange?.(false);
@@ -982,7 +985,7 @@ export function PropertyForm({
         if (saving || persistInFlightRef.current || confirmation) return;
         closeDraftSaved.current = false;
         if (attachmentRetry) {
-            toast.error("Please retry attaching clients before closing this form.");
+            toast.error("Try attaching clients again before you close this form.");
             return;
         }
         let locallySaved = false;
@@ -1003,7 +1006,7 @@ export function PropertyForm({
                     ? "Your changes to this property will be lost."
                     : locallySaved
                       ? "Your latest changes and photos are saved on this device."
-                      : "This device could not save your latest changes. Closing will lose those changes.",
+                      : "This device couldn't save your latest changes. If you close, they'll be lost.",
             });
             return;
         }
@@ -1348,7 +1351,7 @@ export function PropertyForm({
                             "
                         >
                             <p className="flex-1 text-sm text-danger">
-                                Property saved. Client attachment is pending.
+                                Listing saved. Clients aren’t attached yet.
                             </p>
                             <Button
                                 type="button"
@@ -1357,7 +1360,7 @@ export function PropertyForm({
                                 }}
                                 loading={saving}
                             >
-                                Retry attaching clients
+                                Attach clients again
                             </Button>
                         </div>
                     ) : null}
@@ -1480,8 +1483,8 @@ function PropertyFormHeader({
                             </Badge>
                         </PopoverTrigger>
                         <PopoverContent align="start" className="text-sm text-ink max-inline-xs">
-                            Changes you have not saved yet are kept as a draft on this device.
-                            Saving the property sends every detail to your account.
+                            Unsaved changes are kept as a draft on this device. Save the listing to
+                            add them to your account.
                         </PopoverContent>
                     </Popover>
                 )}
@@ -1514,7 +1517,7 @@ function PropertyFormHeader({
                         }}
                         className="hidden sm:inline-flex"
                     >
-                        Save as draft
+                        Save draft
                     </Button>
                     <Button
                         type="button"
@@ -1578,7 +1581,7 @@ function PropertyFormHeader({
                     }}
                     className="hidden sm:inline-flex"
                 >
-                    Save as draft
+                    Save draft
                 </Button>
                 <Button
                     type="button"
@@ -1654,7 +1657,7 @@ function PropertyFormActions({
                         onClick={onSaveDraft}
                         className="min-block-11"
                     >
-                        Save as draft
+                        Save draft
                     </Button>
                     <Button
                         type="button"

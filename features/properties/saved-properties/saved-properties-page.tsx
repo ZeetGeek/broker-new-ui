@@ -64,7 +64,7 @@ export function SavedPropertiesPage() {
             setHiddenIds((prev) => ({ ...prev, [id]: true }));
             try {
                 await propertiesApi.unbookmark(id);
-                toast.success("Removed from saved");
+                toast.success("Removed from saved properties");
                 void queryClient.invalidateQueries({ queryKey: SAVED_PROPERTIES_QUERY_KEY });
             } catch (error) {
                 setHiddenIds((prev) => {
@@ -72,7 +72,9 @@ export function SavedPropertiesPage() {
                     delete next[id];
                     return next;
                 });
-                toast.error(mutationErrorMessage(error, "Could not update bookmark"));
+                toast.error(
+                    mutationErrorMessage(error, "Couldn't update saved properties. Try again."),
+                );
             }
         },
         [queryClient],
@@ -93,9 +95,9 @@ export function SavedPropertiesPage() {
                 <EmptyState
                     size="card"
                     icon={AlertCircle}
-                    heading="Could not load saved properties"
+                    heading="Couldn't load saved properties"
                     variant="error"
-                    description="Check your connection and try again."
+                    description="Check your internet and try again."
                 >
                     <EmptyStateAction
                         label="Try again"

@@ -186,7 +186,7 @@ function MarketplaceSavedPropertiesGrid({ items, onUnsave }: SavedPropertiesGrid
                     representationId = await findPendingBrokerRepresentationId(item.id);
                 }
                 if (!representationId) {
-                    toast.error("Could not cancel request");
+                    toast.error("Couldn't withdraw request. Try again.");
                     return;
                 }
                 await representativeApi.withdraw(representationId);
@@ -195,7 +195,7 @@ function MarketplaceSavedPropertiesGrid({ items, onUnsave }: SavedPropertiesGrid
                 void queryClient.invalidateQueries({ queryKey: PENDING_REMINDER_COUNTS_QUERY_KEY });
                 toast.message("request-cancelled");
             } catch (error) {
-                toast.error(mutationErrorMessage(error, "Could not cancel request"));
+                toast.error(mutationErrorMessage(error, "Couldn't withdraw request. Try again."));
             } finally {
                 setBusyId(null);
                 setBusyKind(null);
@@ -222,7 +222,7 @@ function MarketplaceSavedPropertiesGrid({ items, onUnsave }: SavedPropertiesGrid
                     }
                 }
                 if (!representationId) {
-                    toast.error("Could not send reminder");
+                    toast.error("Couldn't send reminder. Try again.");
                     return;
                 }
                 const updated = await representativeApi.remind(representationId);
@@ -236,7 +236,7 @@ function MarketplaceSavedPropertiesGrid({ items, onUnsave }: SavedPropertiesGrid
                             : `${nextUsed} of ${REMINDER_LIMIT} reminders used.`,
                 });
             } catch (error) {
-                toast.error(mutationErrorMessage(error, "Could not send reminder"));
+                toast.error(mutationErrorMessage(error, "Couldn't send reminder. Try again."));
             } finally {
                 setBusyId(null);
                 setBusyKind(null);
@@ -258,7 +258,7 @@ function MarketplaceSavedPropertiesGrid({ items, onUnsave }: SavedPropertiesGrid
                 }
             }
             if (!representationId) {
-                toast.error("Could not open chat");
+                toast.error("Couldn't open chat. Try again.");
                 return;
             }
             openChat(browseChatPeer(item, representationId));

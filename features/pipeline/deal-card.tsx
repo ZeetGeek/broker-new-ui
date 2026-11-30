@@ -593,9 +593,7 @@ export function DealCard({
                                         size="sm"
                                         type="button"
                                         disabled={isBusy}
-                                        aria-label={
-                                            isPinned ? "Unpin property" : "Pin property to top"
-                                        }
+                                        aria-label={isPinned ? "Unpin deal" : "Pin deal to top"}
                                         aria-pressed={isPinned}
                                         onClick={(event) => {
                                             event.stopPropagation();
@@ -630,7 +628,7 @@ export function DealCard({
                                 )}
                             </TooltipTrigger>
                             <TooltipContent>
-                                {isPinned ? "Unpin property" : "Pin property to top"}
+                                {isPinned ? "Unpin deal" : "Pin deal to top"}
                             </TooltipContent>
                         </Tooltip>
                         <DealCardMenu

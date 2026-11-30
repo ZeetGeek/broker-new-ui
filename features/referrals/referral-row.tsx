@@ -179,7 +179,7 @@ export function ReferralRow({
                         {meta.label}
                     </Badge>
 
-                    {isStale ? <Badge variant="urgent">Gone quiet</Badge> : null}
+                    {isStale ? <Badge variant="urgent">Inactive</Badge> : null}
                 </div>
 
                 <p className="body-sm text-ink-muted">{referralStatusHint(referral)}</p>

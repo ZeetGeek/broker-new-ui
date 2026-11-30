@@ -23,7 +23,7 @@ export const REFERRAL_NOTE_MAX = 200;
  * Same reasoning as `lib/validation/buyer.ts`.
  */
 export const referralInviteSchema = z.object({
-    name: z.string().trim().min(2, "Enter their name").max(80, "Name is too long"),
+    name: z.string().trim().min(2, "Enter their name").max(80, "Use 80 characters or fewer"),
     phone: z.string().refine(
         // Indian mobile numbers start 6–9. A landline here would mean the
         // WhatsApp invite silently goes nowhere.
@@ -31,7 +31,7 @@ export const referralInviteSchema = z.object({
         "Enter a 10-digit mobile number",
     ),
     /** Optional. Empty means the default pitch is used. */
-    note: z.string().max(REFERRAL_NOTE_MAX, "Keep it under 200 characters"),
+    note: z.string().max(REFERRAL_NOTE_MAX, "Use 200 characters or fewer"),
 });
 
 export type ReferralInviteFormValues = z.infer<typeof referralInviteSchema>;

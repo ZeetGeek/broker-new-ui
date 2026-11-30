@@ -108,9 +108,7 @@ export function AttachExclusiveOwnerModal({
             void propertiesApi
                 .attachExclusiveOwner(listing.id, id)
                 .then(() => {
-                    toast.success(
-                        isReplace ? "Exclusive owner updated" : "Exclusive owner attached",
-                    );
+                    toast.success(isReplace ? "Exclusive owner changed" : "Exclusive owner added");
                     onAttached?.();
                     onOpenChange(false);
                 })
@@ -119,8 +117,8 @@ export function AttachExclusiveOwnerModal({
                         error instanceof Error
                             ? error.message
                             : isReplace
-                              ? "Couldn't change exclusive owner"
-                              : "Couldn't attach exclusive owner",
+                              ? "Couldn't change exclusive owner. Try again."
+                              : "Couldn't add exclusive owner. Try again.",
                     );
                 })
                 .finally(() => setBusy(false));
@@ -152,16 +150,16 @@ export function AttachExclusiveOwnerModal({
                             : "Attaching…"
                         : isReplace
                           ? "Replace owner"
-                          : "Attach owner"
+                          : "Add owner"
                 }
                 confirmDisabled={busy || loading || (ownersQuery.isError && people.length === 0)}
-                title={isReplace ? "Change exclusive owner" : "Attach exclusive owner"}
+                title={isReplace ? "Change exclusive owner" : "Add exclusive owner"}
                 description={
                     listing
                         ? isReplace
-                            ? `Replace the owner on ${listing.title}. One listing has one owner; the same owner can stay on your other listings.`
-                            : `Choose one exclusive owner for ${listing.title}. You can change them later.`
-                        : "Choose one exclusive owner for this listing."
+                            ? `Pick a new owner for ${listing.title}. Each listing has one owner.`
+                            : `Pick the exclusive owner for ${listing.title}. You can change this later.`
+                        : "Pick the exclusive owner for this listing."
                 }
                 searchPlaceholder="Search exclusive owners"
                 searchValue={query}
@@ -170,7 +168,7 @@ export function AttachExclusiveOwnerModal({
                 loading={loading}
                 errorText={
                     ownersQuery.isError && people.length === 0
-                        ? "Could not load owners. Please try again."
+                        ? "Couldn't load owners. Try again."
                         : undefined
                 }
                 onRetry={() => void ownersQuery.refetch()}
@@ -179,11 +177,11 @@ export function AttachExclusiveOwnerModal({
                 emptyHeading={query ? "No owners match your search" : "No exclusive owners yet"}
                 emptyDescription={
                     query
-                        ? "Try a different name, phone, or society."
-                        : "Create an owner above, then attach them here."
+                        ? "Try another name, phone number or society."
+                        : "Create an owner above, then add them here."
                 }
                 filteredEmptyHeading="No owners match your search"
-                filteredEmptyDescription="Try a different name, phone, or society."
+                filteredEmptyDescription="Try another name, phone number or society."
                 size="lg"
                 headerExtra={
                     isReplace && listing?.ownerName ? (
@@ -202,7 +200,7 @@ export function AttachExclusiveOwnerModal({
                         <div className="flex flex-col items-center gap-2 pbs-3" aria-live="polite">
                             {ownersQuery.isFetchNextPageError ? (
                                 <p role="alert" className="body-sm text-danger">
-                                    Could not load more owners. Please try again.
+                                    Couldn&apos;t load more owners. Try again.
                                 </p>
                             ) : null}
                             <Button

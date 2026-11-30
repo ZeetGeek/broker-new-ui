@@ -17,10 +17,10 @@ export function buildMyDealsSummaryLines({
     inviteSummary: InvitesSummary | null;
     isLoading?: boolean;
 }): string[] {
-    if (isLoading) return ["Loading your deals…"];
+    if (isLoading) return ["Loading your requests and invitations…"];
 
     if (activeTab === "sent") {
-        if (!sentSummary) return ["Your request count is unavailable right now"];
+        if (!sentSummary) return ["Couldn't load your request count"];
         const pending = sentSummary.counts.pending;
         if (pending === 0)
             return [
@@ -32,15 +32,15 @@ export function buildMyDealsSummaryLines({
         ];
         if (sentSummary.unseenCount > 0)
             lines.push(
-                `Owners have not opened ${countLabel(sentSummary.unseenCount, "request", "requests")} yet`,
+                `Owners haven't opened ${countLabel(sentSummary.unseenCount, "request", "requests")} yet`,
             );
-        lines.push("Once the owner approves, the property appears in Representing");
-        lines.push("You can send a reminder if the owner has not replied");
+        lines.push("Once the owner approves, the property moves to Representing");
+        lines.push("You can send a reminder if the owner hasn't replied");
         return lines;
     }
 
     if (activeTab === "invites") {
-        if (!inviteSummary) return ["Your invitation count is unavailable right now"];
+        if (!inviteSummary) return ["Couldn't load your invitation count"];
         const waiting = inviteSummary.waitingOnYouCount;
         if (waiting === 0)
             return [
@@ -51,12 +51,11 @@ export function buildMyDealsSummaryLines({
             `${countLabel(waiting, "invitation from an owner needs", "invitations from owners need")} your reply`,
             "Owners are asking you to sell or rent their properties",
             "Accept an invitation to add the property to Representing",
-            "Decline if you do not want to work on that property",
+            "Decline if you don't want to sell that property",
         ];
     }
 
-    if (!sentSummary || !inviteSummary)
-        return ["Some request and invitation counts are unavailable right now"];
+    if (!sentSummary || !inviteSummary) return ["Couldn't load some counts"];
 
     if (activeTab === "rejected") {
         const rejected = sentSummary.counts.declined;
@@ -77,9 +76,9 @@ export function buildMyDealsSummaryLines({
 
     if (activeTab === "cancelled") {
         const total = sentSummary.counts.ended + inviteSummary.counts.ended;
-        if (total === 0) return ["No cancelled representations"];
+        if (total === 0) return ["No cancelled properties"];
         return [
-            `${countLabel(total, "representation was", "representations were")} cancelled by you or the owner`,
+            `${countLabel(total, "property was", "properties were")} cancelled by you or the owner`,
         ];
     }
 
@@ -89,7 +88,7 @@ export function buildMyDealsSummaryLines({
     if (total === 0)
         return [
             "No approved properties yet",
-            "Send a request or accept an owner's invitation to get started",
+            "Send a request or accept an owner's invitation to start",
         ];
     const lines = [
         `${countLabel(total, "property approved", "properties approved")} for you to sell or rent`,

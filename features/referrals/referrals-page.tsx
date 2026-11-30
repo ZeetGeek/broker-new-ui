@@ -174,7 +174,7 @@ export function ReferralsPage() {
 
             {error ? (
                 <p role="alert" className="body-sm text-urgent">
-                    Could not load all referral activity. Check your connection and try again.
+                    Couldn’t load all your invite activity. Check your internet and try again.
                 </p>
             ) : null}
 

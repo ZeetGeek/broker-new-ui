@@ -125,14 +125,14 @@ export function ViewBuyerLeadsModal({
             description={
                 leads.length === 0
                     ? "No properties linked yet. Attach one to start tracking."
-                    : `${leads.length} ${leads.length === 1 ? "lead" : "leads"} · latest status on each`
+                    : `${leads.length} ${leads.length === 1 ? "deal" : "deals"} · latest status on each`
             }
         >
             {leads.length === 0 ? (
                 <EmptyState
                     icon={Building2}
                     heading="Not on any property yet"
-                    description="Use Attach to link this client to a property from My Listings."
+                    description="Use Attach property to link this client to a property from My listings."
                 />
             ) : (
                 <VirtualListBox

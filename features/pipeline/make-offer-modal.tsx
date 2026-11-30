@@ -89,7 +89,7 @@ export function MakeOfferModal({
         }
         const listPrice = deal?.property.amountInr ?? 0;
         if (listPrice > 0 && offerAmount > listPrice * MAX_OFFER_TO_LIST_RATIO) {
-            setError("That is more than 10 times the list price. Check the number of zeros.");
+            setError("That's more than 10 times the listed price. Check the number of zeros.");
             return;
         }
         setError(null);
@@ -123,7 +123,7 @@ export function MakeOfferModal({
                             : FEATURE_PLATFORM_OWNER
                               ? isRevise
                                   ? "Revise offer"
-                                  : "Submit offer"
+                                  : "Send offer"
                               : "Save offer"
                     }
                     primaryIcon={<Handshake aria-hidden strokeWidth={1.75} />}
@@ -177,7 +177,7 @@ export function MakeOfferModal({
                         }}
                         reference={
                             deal.property.amountInr > 0
-                                ? { amount: deal.property.amountInr, label: "list price" }
+                                ? { amount: deal.property.amountInr, label: "listed price" }
                                 : undefined
                         }
                         max={MAX_OFFER}

@@ -122,7 +122,7 @@ export function CreditsLedger({ ledger, total, footer, className }: CreditsLedge
                     icon={Gift}
                     headingId="credits-ledger-heading"
                     heading="No credits yet"
-                    description="Every broker you bring in who starts working a property earns you credits. They will be listed here."
+                    description="Credits you earn from your invites will show up here."
                 />
             </section>
         );

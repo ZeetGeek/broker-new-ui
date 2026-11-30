@@ -95,12 +95,12 @@ export function EarningsPage() {
                 <PageHeader
                     title="Earnings"
                     summaryLines={[]}
-                    summaryError="Could not load your commissions. Try again."
+                    summaryError="Couldn't load your earnings. Try again."
                 />
                 <EmptyState
                     icon={AlertCircle}
-                    heading="Couldn’t load your earnings"
-                    description="Check your internet connection and try again. Your deals are safe."
+                    heading="Couldn't load your earnings"
+                    description="Check your internet and try again. Your deals are safe."
                 >
                     <EmptyStateAction
                         label="Try again"

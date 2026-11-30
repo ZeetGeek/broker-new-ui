@@ -60,7 +60,7 @@ export function EarningsStatStrip({ report }: { report: EarningsReport }) {
             iconClass: "text-ink-muted",
             detail: (
                 <>
-                    <span>{report.lostCount > 0 ? "Did not go ahead" : "No lost deals"}</span>
+                    <span>{report.lostCount > 0 ? "Didn't go ahead" : "No lost deals"}</span>
                     {report.lostCount > 0 || (report.previousLostCount ?? 0) > 0 ? (
                         <CountDelta
                             invert
@@ -81,7 +81,7 @@ export function EarningsStatStrip({ report }: { report: EarningsReport }) {
             detail:
                 resolved > 0
                     ? `${report.closedCount} of ${plural(resolved, "finished deal")} sold`
-                    : "After a deal finishes",
+                    : "Shows after a deal ends",
         },
         {
             key: "time-to-sell",
@@ -90,7 +90,7 @@ export function EarningsStatStrip({ report }: { report: EarningsReport }) {
             value: plural(report.avgDaysToClose ?? 0, "day"),
             valueClass: report.avgDaysToClose == null ? "text-brand" : "text-ink",
             iconClass: "text-ink-muted",
-            detail: report.avgDaysToClose == null ? "After a sale" : "Average days to sell",
+            detail: report.avgDaysToClose == null ? "Shows after a sale" : "Average days to sell",
         },
     ];
 

@@ -882,7 +882,7 @@ export function earningsHeadline(report: EarningsReport): string {
     const change = percentChange(report.earnedInr, report.previousEarnedInr);
     if (report.comparison && change != null && report.earnedInr > 0) {
         if (change === 0) return `Same as ${report.comparison.phrase}.`;
-        return `${change > 0 ? "Up" : "Down"} ${Math.abs(change)}% on ${report.comparison.phrase}.`;
+        return `${change > 0 ? "Up" : "Down"} ${Math.abs(change)}% from ${report.comparison.phrase}.`;
     }
     return earningsOutcomesLine(report);
 }
@@ -907,7 +907,7 @@ export function earningsHeadlineLines(report: EarningsReport): string[] {
             lines.push(
                 change === 0
                     ? `Same as ${report.comparison.phrase}.`
-                    : `${change > 0 ? "Up" : "Down"} ${Math.abs(change)}% on ${report.comparison.phrase}.`,
+                    : `${change > 0 ? "Up" : "Down"} ${Math.abs(change)}% from ${report.comparison.phrase}.`,
             );
         } else if (report.earnedInr > 0 && report.previousEarnedInr === 0) {
             lines.push(`Nothing earned in ${report.comparison.phrase}.`);
@@ -917,7 +917,7 @@ export function earningsHeadlineLines(report: EarningsReport): string[] {
     if (report.winRate != null) {
         const resolved = report.closedCount + report.lostCount;
         lines.push(
-            `Win rate ${report.winRate}% — ${report.closedCount} of ${plural(resolved, "finished deal")} sold.`,
+            `Win rate ${report.winRate}%: ${report.closedCount} of ${plural(resolved, "finished deal")} sold.`,
         );
     }
 

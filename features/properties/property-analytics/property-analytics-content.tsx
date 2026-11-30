@@ -165,21 +165,17 @@ function LivePropertyAnalyticsContent({
             <div className="flex flex-col gap-6 pbe-6">
                 <EmptyState
                     icon={notFound ? Building2 : AlertCircle}
-                    heading={
-                        notFound
-                            ? "This listing is not in your listings"
-                            : "Couldn’t load this listing"
-                    }
+                    heading={notFound ? "Listing not found" : "Couldn’t load this listing"}
                     description={
                         notFound
-                            ? "It may have been deleted, or it is handled by someone else on your team."
+                            ? "It may have been deleted, or it's no longer in your listings."
                             : "Check your internet connection and try again."
                     }
                     className={CARD_CLASS}
                 >
                     {notFound ? (
                         <EmptyStateAction
-                            label="Go to My Listings"
+                            label="Go to My listings"
                             icon={Building2}
                             href={BROKER_YOUR_LISTINGS_HREF}
                         />

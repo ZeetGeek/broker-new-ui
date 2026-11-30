@@ -80,7 +80,7 @@ export function StepCommission({ portal = "broker" }: { portal?: "broker" | "own
 
     const commissionLabel = primaryIsSale
         ? `Commission at ${salePercent}%`
-        : `Brokerage · ${formatMoney(rentAmount)}`;
+        : `Commission · ${formatMoney(rentAmount)}`;
     const allInPrice =
         expectedPrice +
         (values.sale.plcCharge ?? 0) +
@@ -99,13 +99,13 @@ export function StepCommission({ portal = "broker" }: { portal?: "broker" | "own
                             ? "Broker commission"
                             : showSale
                               ? "Sale commission"
-                              : "Rental brokerage"}
+                              : "Rent commission"}
                     </>
                 }
                 description={
                     isOwner
-                        ? "Required. The commission you will pay the broker who closes this deal. Brokers see it on your listing."
-                        : "Record the agreed fee. Sale uses a percent; rent uses a fixed amount. Broker-only."
+                        ? "The commission you'll pay the broker who closes this deal. Brokers see it on your listing."
+                        : "Your agreed fee: a percent for sale, a fixed amount for rent. Only you see this."
                 }
                 tone={isOwner ? undefined : "private"}
             >
@@ -149,7 +149,7 @@ export function StepCommission({ portal = "broker" }: { portal?: "broker" | "own
                 description={
                     isOwner
                         ? "Estimated fee paid to the broker who closes the deal."
-                        : "Live estimate from the rate above. Broker-only."
+                        : "Estimate from the rate above. Only you see this."
                 }
             >
                 {earned ? (
@@ -208,7 +208,7 @@ export function StepCommission({ portal = "broker" }: { portal?: "broker" | "own
                                         : ""}
                                 </p>
                                 <p className="mbs-1 text-xs text-ink-muted">
-                                    Before applicable taxes and deductions.
+                                    Before taxes and deductions.
                                 </p>
                             </div>
                             <p
@@ -223,7 +223,7 @@ export function StepCommission({ portal = "broker" }: { portal?: "broker" | "own
                         {showSale && showRent ? (
                             <dl className="border-bs border-border-warm px-5 py-2">
                                 <IncomeRow
-                                    label={`Rent brokerage · ${formatMoney(rentAmount)}`}
+                                    label={`Rent commission · ${formatMoney(rentAmount)}`}
                                     value={formatMoney(rentResult.gross)}
                                     muted
                                 />

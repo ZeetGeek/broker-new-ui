@@ -142,7 +142,8 @@ function DuplicateWarning({
             role="status"
         >
             <p className="body-sm text-ink">
-                This number is already saved as <strong>{match.name}</strong> ({match.type}).
+                This number is already saved as <strong>{match.name}</strong> (
+                {match.type === "owner" ? "owner" : "client"}).
             </p>
             <div className="mbs-2 flex gap-2">
                 <Button
@@ -318,7 +319,7 @@ export function AddBuyerModal({
                     ? error.message
                     : error instanceof Error
                       ? error.message
-                      : "Could not save this client. Try again.";
+                      : "Couldn’t save this client. Try again.";
             setFormError(message);
         } finally {
             setBusy(false);
@@ -360,7 +361,7 @@ export function AddBuyerModal({
                     ? error.message
                     : error instanceof Error
                       ? error.message
-                      : "Could not save this client. Try again.";
+                      : "Couldn’t save this client. Try again.";
             setFormError(message);
         } finally {
             setBusy(false);
@@ -417,7 +418,7 @@ export function AddBuyerModal({
                                 })
                             }
                             error={form.formState.errors.name?.message}
-                            placeholder="Aarav Shah"
+                            placeholder="e.g. Aarav Shah"
                         />
                         <TextField
                             label="Mobile"
@@ -439,7 +440,7 @@ export function AddBuyerModal({
                                 )
                             }
                             error={form.formState.errors.phone?.message}
-                            placeholder="Enter mobile number"
+                            placeholder="e.g. 98765 43210"
                             hint={
                                 callingCode
                                     ? `${market?.name} (${callingCode}) mobile number`
@@ -633,7 +634,7 @@ export function AddBuyerModal({
                         <ComboboxField
                             label="Source"
                             value={values.source ?? "walk_in"}
-                            placeholder="Source"
+                            placeholder="Choose a source"
                             emptyText="No source matches"
                             options={SOURCE_OPTIONS.map((option) => ({
                                 value: option.value,

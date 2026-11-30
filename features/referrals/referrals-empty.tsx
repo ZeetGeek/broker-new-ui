@@ -29,11 +29,11 @@ export function ReferralsFilteredEmpty({ onClear }: { onClear: () => void }) {
     return (
         <EmptyState
             icon={Search}
-            heading="No invites match"
+            heading="No invites match these filters"
             description="Try a different name, number or status."
             className="py-14"
         >
-            <EmptyStateAction label="Clear the filters" icon={Search} onClick={onClear} />
+            <EmptyStateAction label="Clear filters" icon={Search} onClick={onClear} />
         </EmptyState>
     );
 }

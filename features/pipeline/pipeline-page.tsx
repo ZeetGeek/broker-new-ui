@@ -345,7 +345,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 })
                 .catch(() => {
                     if (!cancelled && stageGate.revision === requestRevision) {
-                        setError("Could not load your deals. Check your connection and try again.");
+                        setError("Couldn't load your deals. Check your internet and try again.");
                     }
                 })
                 .finally(() => {
@@ -430,7 +430,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 setViewError(
                     loadError instanceof Error
                         ? loadError.message
-                        : "Could not load this deal. Check your connection and try again.",
+                        : "Couldn't load this deal. Check your internet and try again.",
                 );
             })
             .finally(() => {
@@ -510,7 +510,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                                     if (!mounted.current) return;
                                     if (stageGate.begin(dealId, version) == null) {
                                         setActionError(
-                                            "Could not undo: this deal changed or is still saving. Check its current stage.",
+                                            "Couldn't undo. This deal changed or is still saving. Check its current stage.",
                                         );
                                         return;
                                     }
@@ -539,7 +539,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                                         .catch(() => {
                                             if (mounted.current)
                                                 setActionError(
-                                                    "Could not undo the move. The board now shows the saved stage.",
+                                                    "Couldn't undo the move. The board now shows the saved stage.",
                                                 );
                                         })
                                         .finally(() => {
@@ -564,7 +564,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                     setActionError(
                         moveError instanceof Error
                             ? moveError.message
-                            : "Could not move that deal. It is back where it was. Try again.",
+                            : "Couldn't move this deal. It's back where it was. Try again.",
                     );
                 })
                 .finally(() => {
@@ -600,7 +600,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 setMoveRequest(null);
                 toast.success(
                     result === "owner"
-                        ? "Sent to the owner to confirm."
+                        ? "Sent to the owner to confirm"
                         : moveRequest.status === "closed"
                           ? details.closedAs === "rent" ||
                             (!details.closedAs && deal.property.isRent)
@@ -612,7 +612,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 setMoveError(
                     saveError instanceof Error
                         ? saveError.message
-                        : "Could not save that. Your note is still here. Try again.",
+                        : "Couldn't save that. Your note is still here. Try again.",
                 );
             } finally {
                 stageGate.end();
@@ -661,7 +661,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 setOfferError(
                     saveError instanceof Error
                         ? saveError.message
-                        : "Could not save the offer. Your amount is still here. Try again.",
+                        : "Couldn't save the offer. Your amount is still here. Try again.",
                 );
             } finally {
                 stageGate.end();
@@ -692,7 +692,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 setNoteError(
                     saveError instanceof Error
                         ? saveError.message
-                        : "Could not save the note. Your text is still here. Try again.",
+                        : "Couldn't save the note. Your text is still here. Try again.",
                 );
             } finally {
                 stageGate.end();
@@ -729,7 +729,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                         setActionError(
                             logError instanceof Error
                                 ? logError.message
-                                : "Could not log that call. Try again.",
+                                : "Couldn't log that call. Try again.",
                         );
                     })
                     .finally(() => {
@@ -981,7 +981,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
             >
                 {isFetching && !isFirstLoad && !resultsLoading ? (
                     <span role="status" className="sr-only">
-                        Updating your deals
+                        Updating your deals…
                     </span>
                 ) : null}
                 {error && isStale ? (
@@ -989,8 +989,8 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                         size="page"
                         variant="error"
                         icon={AlertCircle}
-                        heading="Could not load these results"
-                        description="Try again to see deals matching your current filters."
+                        heading="Couldn't load these deals"
+                        description="Check your internet and try again."
                     />
                 ) : resultsLoading ? (
                     <PipelineBoardSkeleton view={view} mobileStage={mobileStage} />
@@ -999,11 +999,11 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                         size="page"
                         variant="error"
                         icon={AlertCircle}
-                        heading="Your pipeline couldn’t be loaded"
-                        description="Check your connection and try again to see your deals."
+                        heading="Couldn't load your pipeline"
+                        description="Check your internet and try again."
                     >
                         <EmptyStateAction
-                            label="Try loading again"
+                            label="Try again"
                             icon={RefreshCw}
                             onClick={() => setRevision((value) => value + 1)}
                         />

@@ -71,9 +71,9 @@ export function ContactDetailsOverlay({
                     query.isError
                         ? query.error instanceof AmbiguousContactNameError
                             ? query.error.message
-                            : "Could not load this contact. Check your connection and try again."
+                            : "Couldn’t load these details. Check your internet and try again."
                         : query.isSuccess && !contact
-                          ? "This name is not linked to a saved contact in your account."
+                          ? "No saved client or owner has this name."
                           : undefined
                 }
                 onRetryLoad={query.isError ? () => void query.refetch() : undefined}
@@ -104,7 +104,9 @@ export function ContactDetailsOverlay({
                         toast.success("Property removed from this client");
                     } catch (error) {
                         toast.error(
-                            error instanceof Error ? error.message : "Could not remove property",
+                            error instanceof Error
+                                ? error.message
+                                : "Couldn’t remove this property. Try again.",
                         );
                         throw error;
                     }

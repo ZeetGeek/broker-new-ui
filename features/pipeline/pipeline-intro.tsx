@@ -25,7 +25,7 @@ export function PipelineIntro({
             summaryLines={pipelineSummary(deals, view, hasActiveFilters)}
             summaryLoading={isLoading}
             summaryPlaceholder="Loading your deals"
-            summaryError={hasError ? "Could not load your pipeline summary. Try again." : undefined}
+            summaryError={hasError ? "Couldn't load your pipeline summary. Try again." : undefined}
         />
     );
 }

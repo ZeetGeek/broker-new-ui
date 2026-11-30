@@ -77,8 +77,8 @@ export function OwnerListingsBudgetMenu({
         lookingFor === "rent"
             ? "Turn the dial to set monthly rent"
             : lookingFor === "sale"
-              ? "Turn the dial to set purchase budget"
-              : "Turn the dial to set your range";
+              ? "Turn the dial to set your budget"
+              : "Turn the dial to set your budget";
 
     const handleStepChange = useCallback(
         (nextIndex: number) => {

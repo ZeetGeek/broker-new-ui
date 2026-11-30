@@ -146,13 +146,13 @@ export function buildRepresentationTimeline(
     } else if (stage === "cancelled") {
         steps.push({
             key: "cancelled",
-            label: `You cancelled attempt ${attemptNumber}`,
+            label: `You withdrew request ${attemptNumber} of ${ATTEMPT_LIMIT}`,
             at: resolvedAt,
         });
     } else if (stage === "locked") {
         steps.push({
             key: "locked",
-            label: "No attempts left — owner never approved",
+            label: "No attempts left. The owner didn't approve.",
             at: resolvedAt,
         });
     } else if (stage === "ended") {
@@ -160,7 +160,7 @@ export function buildRepresentationTimeline(
         const reason = rep.cancelReason?.trim();
         const who =
             representationEndedBy(rep.status) === "owner"
-                ? "Owner cancelled the representation"
+                ? "Owner removed you from this property"
                 : "You stopped selling this property";
         steps.push({
             key: "cancelled",

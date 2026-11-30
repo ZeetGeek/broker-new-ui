@@ -4,6 +4,39 @@ export type PropertyOption<T extends string = string> = {
     description?: string;
 };
 
+/** Labels that sentence case alone cannot produce. Keys are option values. */
+const LABEL_OVERRIDES: Record<string, string> = {
+    bank_atm: "Bank / ATM",
+    hotel_resort: "Hotel / resort",
+    bachelor_male: "Bachelor (male)",
+    bachelor_female: "Bachelor (female)",
+    per_sqft_monthly: "Per sq.ft. per month",
+    within_3m: "Within 3 months",
+    within_6m: "Within 6 months",
+    within_1y: "Within 1 year",
+    "7_12_extract": "7/12 extract",
+    "8a_extract": "8A extract",
+    swimming_pool_kids: "Kids' swimming pool",
+};
+
+/** Words that stay upper case inside an otherwise sentence-case label. */
+const UPPERCASE_WORDS = new Set([
+    "ac",
+    "atm",
+    "bbq",
+    "cctv",
+    "clp",
+    "dg",
+    "ev",
+    "id",
+    "it",
+    "na",
+    "noc",
+    "rera",
+    "tv",
+    "ups",
+]);
+
 export const LISTING_FOR_OPTIONS = [
     { value: "sell", label: "Sell", description: "Find a buyer" },
     { value: "rent", label: "Rent", description: "Find a tenant" },
@@ -595,10 +628,15 @@ export const FORM_STEPS = [
 export type PropertyFormStep = (typeof FORM_STEPS)[number]["id"];
 
 export function toLabel(value: string): string {
-    return value
+    const override = LABEL_OVERRIDES[value];
+    if (override) return override;
+    const text = value
         .replace(/_/g, " ")
-        .replace(/\b\w/g, (character) => character.toUpperCase())
+        .replace(/\b\w+\b/g, (word) =>
+            UPPERCASE_WORDS.has(word.toLowerCase()) ? word.toUpperCase() : word,
+        )
         .replace("24x7", "24×7");
+    return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function propertyTypeOptions(category: PropertyCategory): PropertyOption[] {

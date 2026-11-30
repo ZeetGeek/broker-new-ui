@@ -123,12 +123,10 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
             removeBuyer(buyerToDetach.id);
             setBuyerToDetach(null);
             void queryClient.invalidateQueries();
-            toast.success("Client detached from this property.");
+            toast.success("Client detached");
         } catch (error) {
             toast.error(
-                error instanceof Error
-                    ? error.message
-                    : "Couldn’t detach this client. Please try again.",
+                error instanceof Error ? error.message : "Couldn’t detach this client. Try again.",
             );
         } finally {
             setDetaching(false);
@@ -146,7 +144,7 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                         </span>
                     </>
                 }
-                description="Required to publish. Pick one exclusive owner from your owner list."
+                description="Required to publish. Choose the owner from your contacts."
                 tone="private"
             >
                 <ContactSearchPanel
@@ -168,7 +166,7 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
 
             <WizardSection
                 title={<>Attach clients</>}
-                description="Optional. Attach clients from your list who may be interested."
+                description="Optional. Attach clients who may be interested."
                 tone="private"
             >
                 {existingBuyers.length ? (
@@ -209,14 +207,14 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                             ))}
                         </div>
                         <p className="text-xs/5 text-ink-muted">
-                            Select an attached client to detach them, or add more clients below.
+                            Tap a client to detach them, or add more below.
                         </p>
                     </div>
                 ) : null}
                 {buyerLoadError ? (
                     <p role="alert" className="mbe-4 text-sm text-danger">
-                        Existing clients could not be loaded. Saving new selections will keep
-                        existing links.
+                        Couldn’t load attached clients. Saving won’t remove the ones already
+                        attached.
                     </p>
                 ) : null}
                 {attachedBuyers.length ? (
@@ -533,7 +531,7 @@ function ContactSearchPanel({
                             data-control-value
                             className="flex-1 truncate text-control text-ink-subtle"
                         >
-                            Select an owner
+                            Choose an owner
                         </span>
                         <ChevronDown
                             className="shrink-0 text-ink-subtle block-4.5 inline-4.5"
@@ -668,7 +666,7 @@ function ContactSearchPanel({
                     onCreate={() => setCreateOpen(true)}
                     createLabel="Create client"
                     emptyHeading="No clients yet"
-                    emptyDescription="Create a client above, then select them here."
+                    emptyDescription="Create a client above, then choose them here."
                     size="lg"
                 />
             )}

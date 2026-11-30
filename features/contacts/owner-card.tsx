@@ -150,7 +150,7 @@ export function OwnerCard({
                                 aria-label={
                                     attach
                                         ? `Attach a property to ${owner.name}`
-                                        : `View ${propertyCount} linked properties for ${owner.name}`
+                                        : `View ${propertyCount} linked ${propertyCount === 1 ? "property" : "properties"} for ${owner.name}`
                                 }
                                 onClick={(event) => {
                                     event.stopPropagation();

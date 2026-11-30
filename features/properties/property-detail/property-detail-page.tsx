@@ -86,7 +86,7 @@ function OwnedPropertyDetail({
         portal === "owner" ? ownerPropertyEditHref(item.id) : brokerPropertyEditHref(item.id);
     const requestsHref =
         portal === "owner" ? OWNER_REQUESTS_HREF : `${BROKER_YOUR_LISTINGS_HREF}?tab=requests`;
-    const backLabel = portal === "owner" ? "Properties" : "My Listings";
+    const backLabel = portal === "owner" ? "Properties" : "My listings";
 
     const changeTab = (tab: "info" | "analytics") => {
         if (tab === activeTab) return;
@@ -105,19 +105,21 @@ function OwnedPropertyDetail({
             const nextStatus: MyListingStatus =
                 item.status === "published" ? "unpublished" : "published";
             const updated = await myListingsApi.setStatus(item.id, nextStatus);
-            if (!updated) throw new Error("Couldn't update status");
+            if (!updated) throw new Error("Couldn't update the listing. Try again.");
             setItem(updated);
             if (nextStatus === "published") {
                 toast.message("property-available", {
                     title: "Property published",
                     description:
                         portal === "owner"
-                            ? "Brokers can discover your listing again."
-                            : "Your listing is published.",
+                            ? "Brokers can see your listing again."
+                            : "Your listing is live.",
                 });
             } else toast.success("Property unpublished");
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Couldn't update status");
+            toast.error(
+                error instanceof Error ? error.message : "Couldn't update the listing. Try again.",
+            );
         } finally {
             setBusy(false);
         }
@@ -136,7 +138,9 @@ function OwnedPropertyDetail({
             });
             router.push(listHref);
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Couldn't remove property");
+            toast.error(
+                error instanceof Error ? error.message : "Couldn't delete the property. Try again.",
+            );
         } finally {
             setBusy(false);
         }
@@ -209,7 +213,7 @@ function OwnedPropertyDetail({
                                 })
                                 .catch(() =>
                                     toast.error(
-                                        "Owner attached, but details could not refresh. Reload this page to try again.",
+                                        "Owner attached, but the page didn't refresh. Reload to see the details.",
                                     ),
                                 );
                         }}
@@ -253,7 +257,7 @@ function BrowsePropertyFallback({ portal }: { propertyId: string; portal: "broke
                 size="card"
                 icon={Building2}
                 heading="Property not found"
-                description="This listing isn't in your inventory (or was removed)."
+                description="It may have been deleted, or it's not in your account."
             >
                 <EmptyStateAction
                     label="Back to properties"
@@ -269,8 +273,12 @@ function BrowsePropertyFallback({ portal }: { propertyId: string; portal: "broke
             size="page"
             icon={Building2}
             heading="Property no longer available"
-            description="It may have been removed. Open My Listings to choose another property."
-            action={{ label: "Open My Listings", icon: Building2, href: BROKER_YOUR_LISTINGS_HREF }}
+            description="It may have been deleted. Go to My listings to choose another."
+            action={{
+                label: "Go to My listings",
+                icon: Building2,
+                href: BROKER_YOUR_LISTINGS_HREF,
+            }}
         />
     );
 }
@@ -293,8 +301,8 @@ export function PropertyDetailPage({ portal = "broker" }: { portal?: "broker" | 
                     size="page"
                     variant="error"
                     icon={Building2}
-                    heading="Could not load this property"
-                    description="Check your connection and try again."
+                    heading="Couldn't load this property"
+                    description="Check your internet connection and try again."
                     action={{
                         label: "Try again",
                         icon: RefreshCw,
@@ -307,12 +315,12 @@ export function PropertyDetailPage({ portal = "broker" }: { portal?: "broker" | 
             <EmptyState
                 size="card"
                 icon={AlertCircle}
-                heading="Could not load property"
+                heading="Couldn't load this property"
                 variant="error"
-                description="The property could not be loaded. Check your connection or account access and try again."
+                description="Check your internet connection and try again."
             >
                 <EmptyStateAction
-                    label="Retry"
+                    label="Try again"
                     icon={RefreshCw}
                     onClick={() => void query.refetch()}
                     disabled={query.isFetching}

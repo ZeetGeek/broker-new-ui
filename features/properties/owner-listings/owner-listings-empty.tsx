@@ -24,7 +24,7 @@ export function OwnerListingsEmpty({
             return (
                 <EmptyState
                     icon={MapPin}
-                    heading="Tell us where you work"
+                    heading="Add the areas you work in"
                     description="We'll show you new properties in those areas."
                 >
                     <EmptyStateAction
@@ -62,8 +62,8 @@ export function OwnerListingsEmpty({
                 variant="filtered"
                 description={
                     searchQuery?.trim()
-                        ? `No results for "${searchQuery.trim()}". Try a wider budget or a different locality.`
-                        : "Try a wider budget or a different locality."
+                        ? `Nothing found for "${searchQuery.trim()}". Try a wider budget or another area.`
+                        : "Try a wider budget or another area."
                 }
             >
                 {onClearFilters ? (
@@ -81,7 +81,7 @@ export function OwnerListingsEmpty({
         <EmptyState
             icon={Search}
             heading="Nothing new in your areas"
-            description="We'll show properties added in the areas you work in."
+            description="New properties listed in your areas will show up here."
         />
     );
 }

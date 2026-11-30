@@ -68,7 +68,9 @@ export function TaskWorkflow({ target, onClose }: { target: Target; onClose: () 
     };
     const retry = () => {
         void reset().catch((failure) =>
-            setError(failure instanceof Error ? failure.message : "Could not reload tasks."),
+            setError(
+                failure instanceof Error ? failure.message : "Couldn’t load tasks. Try again.",
+            ),
         );
         void client.invalidateQueries({ queryKey: TASK_CATALOGS_QUERY_KEY });
     };
@@ -106,13 +108,13 @@ export function TaskWorkflow({ target, onClose }: { target: Target; onClose: () 
 
     if ((loadError && !tasks.length) || (view.mode === "create" && catalogs.loadError))
         return (
-            <TaskPanel title="Could not load task data" onClose={onClose}>
+            <TaskPanel title="Couldn’t load task" onClose={onClose}>
                 <EmptyState
                     size="card"
                     variant="error"
                     icon={List}
-                    heading="Could not load tasks"
-                    description="Check your connection and try again."
+                    heading="Couldn’t load tasks"
+                    description="Check your internet and try again."
                     action={{ label: "Try again", icon: RefreshCw, onClick: retry }}
                 />
             </TaskPanel>
@@ -124,7 +126,7 @@ export function TaskWorkflow({ target, onClose }: { target: Target; onClose: () 
                     Loading task and linked records…
                 </p>
                 <Button variant="outline" onClick={retry}>
-                    Retry
+                    Try again
                 </Button>
             </TaskPanel>
         );

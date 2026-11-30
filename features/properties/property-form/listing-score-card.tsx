@@ -50,7 +50,7 @@ export function ListingScoreCard({
             </div>
             <p className="mbs-2 text-xs/5 font-medium text-ink-muted">
                 {allComplete
-                    ? "All score improvements complete."
+                    ? "Your listing score is complete."
                     : "Complete each task to unlock the next."}
             </p>
             <ol className="mbs-3 flex flex-col">

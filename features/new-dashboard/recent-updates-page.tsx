@@ -54,11 +54,11 @@ export function RecentUpdatesPage() {
             error={query.isError}
             refreshing={query.isRefetching}
             onRefresh={() => void query.refetch()}
-            emptyDescription="Updates to your listings, clients and visits will appear here."
+            emptyDescription="Changes to your listings, clients, and visits show here."
             footer={
                 (query.data?.activity?.remainingCount ?? 0) > 0 ? (
                     <p className="body-sm text-ink-muted">
-                        Showing the latest updates available. Older updates are not available yet.
+                        Showing your latest updates. Older updates aren’t available yet.
                     </p>
                 ) : null
             }

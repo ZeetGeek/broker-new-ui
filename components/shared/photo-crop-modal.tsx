@@ -53,7 +53,7 @@ function canvasToFile(canvas: HTMLCanvasElement, fileName: string): Promise<File
         canvas.toBlob(
             (blob) => {
                 if (!blob) {
-                    reject(new Error("Could not crop that image. Try another photo."));
+                    reject(new Error("Couldn't crop this photo. Try another one."));
                     return;
                 }
                 const base = fileName.replace(/\.[^.]+$/, "") || "profile-photo";
@@ -79,7 +79,7 @@ async function getCroppedFile(
 
     const ctx = canvas.getContext("2d");
     if (!ctx) {
-        throw new Error("Could not crop that image. Try another photo.");
+        throw new Error("Couldn't crop this photo. Try another one.");
     }
 
     ctx.imageSmoothingEnabled = true;
@@ -159,7 +159,7 @@ export function PhotoCropModal({
             setError(
                 err instanceof Error && err.message
                     ? err.message
-                    : "Could not crop that image. Try another photo.",
+                    : "Couldn't crop this photo. Try another one.",
             );
         } finally {
             setIsCropping(false);
@@ -238,12 +238,12 @@ export function PhotoCropModal({
                 <div className={styles.stage} aria-busy={!loaded && !imageFailed}>
                     {!loaded && !imageFailed ? (
                         <p role="status" className="body-sm text-ink-muted">
-                            Loading photo?
+                            Loading photo…
                         </p>
                     ) : null}
                     {imageFailed ? (
                         <p role="alert" className="body-sm text-danger">
-                            This photo could not open. Choose another JPG, PNG or WebP image.
+                            Couldn’t open this photo. Choose a JPG, PNG or WebP image.
                         </p>
                     ) : imageUrl ? (
                         <ReactCrop

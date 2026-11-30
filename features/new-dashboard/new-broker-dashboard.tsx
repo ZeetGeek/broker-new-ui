@@ -203,10 +203,12 @@ export function NewBrokerDashboard() {
                 <PageHeader
                     title="Dashboard"
                     summaryLines={[]}
-                    summaryError="Could not load your dashboard summary. Try again."
+                    summaryError="Couldn't load your dashboard summary. Try again."
                 />
                 <DashboardError
-                    message={error || "Failed to load dashboard"}
+                    message={
+                        error || "Couldn't load your dashboard. Check your internet and try again."
+                    }
                     onRetry={() => void dispatch(fetchBrokerDashboard())}
                 />
             </div>
@@ -269,7 +271,7 @@ export function NewBrokerDashboard() {
                         : "Loading today's visits…"
                     : visitTotal === 0
                       ? "No visits scheduled today"
-                      : `${counts?.upcoming ?? upcoming} upcoming · ${counts?.needs_update ?? needsUpdate} need an update`,
+                      : `${counts?.upcoming ?? upcoming} upcoming · ${counts?.needs_update ?? needsUpdate} ${(counts?.needs_update ?? needsUpdate) === 1 ? "needs" : "need"} an outcome`,
             href: "/broker/visits?range=today&tab=upcoming",
         },
         {
@@ -322,7 +324,7 @@ export function NewBrokerDashboard() {
                 id="new-dashboard-heading"
                 title="Dashboard"
                 summaryLines={lines}
-                summaryPlaceholder="Loading your day"
+                summaryPlaceholder="Loading your day…"
             >
                 <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 inline-full max-md:hidden">
                     <div className={`body-sm ${styles.metadata}`}>
@@ -358,7 +360,7 @@ export function NewBrokerDashboard() {
                         />
                         <DropdownMenuContent
                             align="end"
-                            aria-label="Add actions"
+                            aria-label="Quick add"
                             className={cn(
                                 portalProfileMenuSurfaceClass,
                                 "inline-auto min-inline-56",

@@ -37,23 +37,31 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * Same reasoning as `lib/validation/buyer.ts`.
  */
 export const profileFormSchema = z.object({
-    fullName: z.string().trim().min(2, "Enter your full name").max(80, "Name is too long"),
+    fullName: z
+        .string()
+        .trim()
+        .min(2, "Enter your full name")
+        .max(80, "Use 80 characters or fewer"),
     phone: z.string().refine(
         // Indian mobile numbers start 6–9. Owners call this number.
         (value) => /^[6-9]\d{9}$/.test(normalizeProfilePhone(value)),
         "Enter a 10-digit mobile number",
     ),
-    city: z.string().trim().min(2, "Enter the city you work in").max(60, "City is too long"),
+    city: z
+        .string()
+        .trim()
+        .min(2, "Enter the city you work in")
+        .max(60, "Use 60 characters or fewer"),
     /** Optional so profiles saved before the state field can still be saved. */
-    state: z.string().trim().max(60, "State name is too long"),
-    country: z.string().trim().max(60, "Country is too long"),
+    state: z.string().trim().max(60, "Use 60 characters or fewer"),
+    country: z.string().trim().max(60, "Use 60 characters or fewer"),
     /** Owner-only. Blank until a city is chosen and a locality is picked. */
-    locality: z.string().trim().max(80, "Locality is too long"),
+    locality: z.string().trim().max(80, "Use 80 characters or fewer"),
     /** Blank for an independent broker — most of them are. */
-    orgName: z.string().trim().max(120, "Name is too long"),
-    bio: z.string().trim().max(BIO_MAX, `Keep it under ${BIO_MAX} characters`),
+    orgName: z.string().trim().max(120, "Use 120 characters or fewer"),
+    bio: z.string().trim().max(BIO_MAX, `Use ${BIO_MAX} characters or fewer`),
     // Owner fields
-    companyName: z.string().trim().max(120, "Name is too long"),
+    companyName: z.string().trim().max(120, "Use 120 characters or fewer"),
     gstin: z.string().trim().max(30, "That GSTIN is too long"),
     preferredCities: z.string(),
     preferredLocalities: z.string(),
@@ -64,8 +72,8 @@ export const profileFormSchema = z.object({
         const years = Number(value);
         return Number.isInteger(years) && years >= 0 && years <= 60;
     }, "Enter a whole number of years, up to 60"),
-    licenseNumber: z.string().trim().max(40, "That number is too long"),
-    reraState: z.string().trim().max(60, "State name is too long"),
+    licenseNumber: z.string().trim().max(40, "Use 40 characters or fewer"),
+    reraState: z.string().trim().max(60, "Use 60 characters or fewer"),
     publicSlug: z
         .string()
         .trim()
@@ -73,13 +81,10 @@ export const profileFormSchema = z.object({
             (value) => value === "" || SLUG_PATTERN.test(value),
             "Use lowercase letters, numbers and hyphens only",
         )
-        .refine((value) => value.length <= 60, "That is too long for a web address"),
+        .refine((value) => value.length <= 60, "Use 60 characters or fewer"),
     serviceAreas: z
         .array(z.string())
-        .max(
-            MAX_SERVICE_AREAS,
-            `Pick your best ${MAX_SERVICE_AREAS} areas — a broker who covers everywhere covers nothing`,
-        ),
+        .max(MAX_SERVICE_AREAS, `Pick up to ${MAX_SERVICE_AREAS} areas, the ones you know best`),
     specializations: z.string(),
 });
 

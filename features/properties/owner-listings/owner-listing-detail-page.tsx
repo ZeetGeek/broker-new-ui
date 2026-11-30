@@ -77,7 +77,7 @@ function standingLabel(standing: RepresentationStanding | null): string {
     if (!standing) return "Available to request";
     if (standing.status === "accepted") return "Representing";
     if (standing.status === "pending") {
-        return standing.initiatedBy === "owner" ? "Invite pending" : "Request pending";
+        return standing.initiatedBy === "owner" ? "Invitation pending" : "Request pending";
     }
     return "Available to request";
 }
@@ -105,7 +105,7 @@ function OwnerContactCard({ detail }: { detail: OwnerListingDetail }) {
                             ? formatPhoneIn(phone)
                             : accepted
                               ? "Representation approved"
-                              : "Contact shared after approval"}
+                              : "Contact shown after approval"}
                     </p>
                 </div>
             </div>
@@ -132,7 +132,7 @@ function OwnerContactCard({ detail }: { detail: OwnerListingDetail }) {
                 </div>
             ) : accepted ? (
                 <p className={styles.actionDescription}>
-                    Owner contact details aren&apos;t available right now.
+                    The owner&apos;s contact details aren&apos;t available right now.
                 </p>
             ) : null}
         </section>
@@ -188,12 +188,12 @@ function OwnerListingActionRail({
                 </h2>
                 <p className={styles.actionDescription}>
                     {accepted
-                        ? "This property is ready to work in Requests & Invitations."
+                        ? "Find it in Requests & invitations, ready to work on."
                         : ownerInvite
-                          ? "Accept the invitation to start working with this owner."
+                          ? "Accept the invitation to start working on this property."
                           : pending
                             ? "We’ll notify you when the owner responds."
-                            : "Interested in working this property? Send the owner a request to represent it."}
+                            : "Want to sell this property? Ask the owner to let you represent it."}
                 </p>
                 <div className={styles.actionButtons}>
                     {accepted ? (
@@ -202,7 +202,7 @@ function OwnerListingActionRail({
                             size="lg"
                             render={<Link href={BROKER_MY_DEALS_HREF} />}
                         >
-                            Open in Requests & Invitations
+                            Open in Requests & invitations
                         </Button>
                     ) : ownerInvite ? (
                         <>
@@ -233,7 +233,7 @@ function OwnerListingActionRail({
                             loading={busy}
                             onClick={onCancelRequest}
                         >
-                            Cancel request
+                            Withdraw request
                         </Button>
                     ) : (
                         <Button
@@ -250,7 +250,7 @@ function OwnerListingActionRail({
                 {!accepted ? (
                     <p className={styles.railNote}>
                         <Lock size={14} aria-hidden />
-                        Owner contact details unlock after approval.
+                        You get the owner&apos;s contact details after they approve.
                     </p>
                 ) : null}
             </section>
@@ -305,7 +305,7 @@ function OwnerListingDetailView({
                 representationId = await findPendingBrokerRepresentationId(item.id);
             }
             if (!representationId) {
-                toast.error("Could not cancel request");
+                toast.error("Couldn't withdraw request. Try again.");
                 return;
             }
             await representativeApi.withdraw(representationId);
@@ -317,7 +317,7 @@ function OwnerListingDetailView({
                     ? error.message
                     : error instanceof Error
                       ? error.message
-                      : "Could not cancel request";
+                      : "Couldn't withdraw request. Try again.";
             toast.error(message);
         } finally {
             setBusy(false);
@@ -333,7 +333,7 @@ function OwnerListingDetailView({
                 invitationId = await findPendingOwnerInvitationId(item.id);
             }
             if (!invitationId) {
-                toast.error("Could not accept invite");
+                toast.error("Couldn't accept invitation. Try again.");
                 return;
             }
             await ownerInvitesApi.accept(invitationId);
@@ -347,7 +347,10 @@ function OwnerListingDetailView({
             }));
             const refreshed = await onRefresh();
             if (refreshed) setDetail(refreshed);
-            else toast.error("Invitation accepted. Reload the page to load owner contact details.");
+            else
+                toast.error(
+                    "Invitation accepted. Reload the page to see the owner's contact details.",
+                );
             toast.message("request-approved", { title: "Invitation accepted" });
         } catch (error) {
             const message =
@@ -355,7 +358,7 @@ function OwnerListingDetailView({
                     ? error.message
                     : error instanceof Error
                       ? error.message
-                      : "Could not accept invite";
+                      : "Couldn't accept invitation. Try again.";
             toast.error(message);
         } finally {
             setInviteActionPending(null);
@@ -371,19 +374,19 @@ function OwnerListingDetailView({
                 invitationId = await findPendingOwnerInvitationId(item.id);
             }
             if (!invitationId) {
-                toast.error("Could not cancel invitation");
+                toast.error("Couldn't decline invitation. Try again.");
                 return;
             }
             await ownerInvitesApi.decline(invitationId);
             setDetail((prev) => ({ ...prev, representation: null }));
-            toast.success("Invitation cancelled");
+            toast.success("Invitation declined");
         } catch (error) {
             const message =
                 error instanceof ApiError
                     ? error.message
                     : error instanceof Error
                       ? error.message
-                      : "Could not cancel invitation";
+                      : "Couldn't decline invitation. Try again.";
             toast.error(message);
         } finally {
             setInviteActionPending(null);
@@ -449,7 +452,7 @@ function OwnerListingDetailView({
                         loading={busy}
                         onClick={() => void handleCancelRequest()}
                     >
-                        Cancel request
+                        Withdraw request
                     </Button>
                 ) : (
                     <Button
@@ -457,7 +460,7 @@ function OwnerListingDetailView({
                         size="lg"
                         render={<Link href={BROKER_MY_DEALS_HREF} />}
                     >
-                        Open in Requests & Invitations
+                        Open in Requests & invitations
                     </Button>
                 )
             }
@@ -470,10 +473,10 @@ function NotFoundState() {
         <EmptyState
             size="page"
             icon={Building2}
-            heading="Listing no longer available"
-            description="The owner may have made this listing private or unpublished it. Browse other owner listings."
+            heading="This property is no longer available"
+            description="The owner may have removed it or made it private. Find similar properties in Marketplace."
             action={{
-                label: "Browse owner listings",
+                label: "Browse Marketplace",
                 icon: Search,
                 href: BROKER_OWNER_LISTINGS_HREF,
             }}
@@ -527,8 +530,8 @@ export function OwnerListingDetailPage() {
                 size="page"
                 variant="error"
                 icon={Building2}
-                heading="Could not load this property"
-                description="Check your connection and try again."
+                heading="Couldn't load this property"
+                description="Check your internet and try again."
                 action={{
                     label: "Try again",
                     icon: RefreshCw,

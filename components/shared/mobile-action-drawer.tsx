@@ -17,9 +17,11 @@ export function MobileActionDrawer({
     description,
     children,
     headerClassName,
+    headerActions,
     bodyClassName,
     edgeToEdge = false,
 }: {
+    headerActions?: ReactNode;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onOpenChangeComplete?: AppModalProps["onOpenChangeComplete"];
@@ -41,6 +43,7 @@ export function MobileActionDrawer({
             title={title}
             description={description}
             headerClassName={headerClassName}
+            headerActions={headerActions}
             descriptionClassName="line-clamp-2 wrap-break-word"
             padding="sm"
             nativeScroll

@@ -59,9 +59,9 @@ const CHART_CONFIG = {
 } satisfies ChartConfig;
 
 const PERIOD_OPTIONS = [
-    { value: 3, label: "3 Months" },
-    { value: 6, label: "6 Months" },
-    { value: 12, label: "1 Year" },
+    { value: 3, label: "3 months" },
+    { value: 6, label: "6 months" },
+    { value: 12, label: "1 year" },
 ];
 
 function CommissionShell({ children }: { children: React.ReactNode }) {
@@ -102,8 +102,16 @@ export function CommissionEarned({ now }: { now: Date }) {
                 scrollWidth - clientWidth - scrollLeft > 1,
             );
         };
+        // Latest month sits on the right — start scrolled to the end so the
+        // newest data is visible first; user scrolls left for history.
+        let lastScrollWidth = 0;
         const updateOverflow = () => {
-            setChartScrollable(viewport.scrollWidth - viewport.clientWidth > 1);
+            const { scrollWidth, clientWidth } = viewport;
+            setChartScrollable(scrollWidth - clientWidth > 1);
+            if (scrollWidth !== lastScrollWidth) {
+                lastScrollWidth = scrollWidth;
+                viewport.scrollLeft = scrollWidth - clientWidth;
+            }
             updateEdges();
         };
 
@@ -148,8 +156,8 @@ export function CommissionEarned({ now }: { now: Date }) {
                     icon={HandCoins}
                     headingId="commission-earned-heading"
                     heading="No commission earned yet"
-                    description="Commission from closed deals will appear here, month by month."
-                    action={{ label: "Open pipeline", icon: ChartBar, href: "/broker/pipeline" }}
+                    description="When you close a deal, your commission shows here by month."
+                    action={{ label: "View pipeline", icon: ChartBar, href: "/broker/pipeline" }}
                 />
             </section>
         );
@@ -313,7 +321,7 @@ export function CommissionEarned({ now }: { now: Date }) {
                         nativeButton={false}
                         render={<Link href={BROKER_EARNINGS_HREF} />}
                     >
-                        Open earnings
+                        View earnings
                     </Button>
                 </header>
                 <div className={styles.chartFrame} data-scrollable={chartScrollable}>

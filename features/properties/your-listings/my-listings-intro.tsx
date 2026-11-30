@@ -24,7 +24,7 @@ export function MyListingsAddFab({
         <AddFab
             onClick={onClick}
             label="Add property"
-            hint="Add a new property to your inventory"
+            hint="Add a new property to your listings"
             className={cn("md:hidden", className)}
         />
     );
@@ -52,8 +52,8 @@ export function MyListingsIntro({
             title="My listings"
             summaryLines={listingsSummary({ summary, resultTotal, hasActiveFilters, status })}
             summaryLoading={isLoading}
-            summaryPlaceholder="Loading your listings"
-            summaryError={hasError ? "Could not load your listing summary. Try again." : undefined}
+            summaryPlaceholder="Loading your listings…"
+            summaryError={hasError ? "Couldn't load your listing summary. Try again." : undefined}
         />
     );
 }

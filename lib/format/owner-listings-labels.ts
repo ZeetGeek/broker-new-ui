@@ -170,8 +170,8 @@ export function formatFurnishingLabel(furnishing: OwnerListingFurnishing | ""): 
 }
 
 export function formatSortLabel(sort: OwnerListingSort): string {
-    if (sort === "price_asc") return "Price low";
-    if (sort === "price_desc") return "Price high";
+    if (sort === "price_asc") return "Price: low to high";
+    if (sort === "price_desc") return "Price: high to low";
     return "Newest first";
 }
 

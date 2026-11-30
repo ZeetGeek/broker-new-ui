@@ -368,9 +368,7 @@ export function NearbyPlacesField() {
             ) : null}
 
             {trimmedQuery && filtered.length === 0 && exactInCatalog === false ? (
-                <p className="text-sm text-ink-muted">
-                    No match in the list. Press Add to save it as custom.
-                </p>
+                <p className="text-sm text-ink-muted">Not in the list. Tap Add to add it.</p>
             ) : null}
 
             {!trimmedQuery && morePlaces.length ? (

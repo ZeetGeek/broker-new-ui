@@ -33,7 +33,10 @@ test(
             nextStep: "schedule_followup",
             followUpAt: "2026-11-01T05:30:00Z",
         } as VisitOutcome;
-        await assert.rejects(brokerVisitsApi.recordOutcome(visit, outcome), /not available yet/);
+        await assert.rejects(
+            brokerVisitsApi.recordOutcome(visit, outcome),
+            /can.t save visit outcomes here yet/,
+        );
         assert.deepEqual(visit, original);
         assert.equal(requests, 0);
     },

@@ -190,9 +190,7 @@ export function AddOwnerModal({
 
     const save = handleSubmit(async (parsed) => {
         if (isEdit && !canEditExclusiveOwners()) {
-            setSubmitError(
-                "Owner editing is not available yet. Your existing details have not changed.",
-            );
+            setSubmitError("You can’t edit owners yet. Their details haven’t changed.");
             return;
         }
         setBusy(true);
@@ -216,7 +214,7 @@ export function AddOwnerModal({
                     ? error.message
                     : error instanceof Error
                       ? error.message
-                      : "Could not save this owner. Try again.";
+                      : "Couldn’t save this owner. Try again.";
             setSubmitError(message);
         } finally {
             setBusy(false);
@@ -237,7 +235,7 @@ export function AddOwnerModal({
                     ? error.message
                     : error instanceof Error
                       ? error.message
-                      : "Could not save this owner. Try again.";
+                      : "Couldn’t save this owner. Try again.";
             setSubmitError(message);
         } finally {
             setBusy(false);
@@ -286,7 +284,7 @@ export function AddOwnerModal({
                                 })
                             }
                             error={errors.fullName?.message}
-                            placeholder="Ramesh Patel"
+                            placeholder="e.g. Ramesh Patel"
                         />
                         <TextField
                             label="Mobile"
@@ -302,7 +300,7 @@ export function AddOwnerModal({
                                 })
                             }
                             error={errors.phone?.message}
-                            placeholder="Enter mobile number"
+                            placeholder="e.g. 98765 43210"
                             hint="India (+91) mobile number"
                         />
                     </div>
@@ -411,7 +409,7 @@ export function AddOwnerModal({
                                 })
                             }
                             error={errors.fullAddress?.message}
-                            placeholder="Flat, tower, landmark"
+                            placeholder="e.g. Flat 302, Shanti Tower, near City Mall"
                         />
 
                         {/* RERA verification temporarily hidden; retain UI for later. */}
@@ -433,7 +431,7 @@ export function AddOwnerModal({
                         <ComboboxField
                             label="Source"
                             value={values.source ?? ""}
-                            placeholder="Source"
+                            placeholder="Choose a source"
                             emptyText="No source matches"
                             options={SOURCE_OPTIONS.map((option) => ({
                                 value: option.value,

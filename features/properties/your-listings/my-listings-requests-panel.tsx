@@ -203,7 +203,7 @@ function PlatformMyListingsRequestsPanel() {
             toast.message("reminder-sent");
             setRevision((prev) => prev + 1);
         } catch {
-            toast.error("Could not send reminder. Try again.");
+            toast.error("Couldn't send reminder. Try again.");
         } finally {
             setBusyId(null);
         }
@@ -265,8 +265,8 @@ function PlatformMyListingsRequestsPanel() {
                     size="page"
                     variant="error"
                     icon={AlertCircle}
-                    heading="Your requests couldn’t be loaded"
-                    description="Check your connection and try again to see your requests to owners."
+                    heading="Couldn’t load your requests"
+                    description="Check your internet and try again."
                 >
                     <EmptyStateAction
                         label="Try again"
@@ -282,7 +282,7 @@ function PlatformMyListingsRequestsPanel() {
                     variant="filtered"
                     icon={Search}
                     heading={`No ${status} requests`}
-                    description="Requests with this status will appear here. View all requests to see the rest."
+                    description="Requests with this status will show up here."
                 >
                     <EmptyStateAction
                         label="View all requests"
@@ -296,7 +296,7 @@ function PlatformMyListingsRequestsPanel() {
                     getKey={(item) => item.id}
                     estimateRowHeight={128}
                     gap="card-grid"
-                    ariaLabel="Requests for your properties"
+                    ariaLabel="Your requests to owners"
                     renderItem={(item) => (
                         <RequestRow item={item} busy={busyId === item.id} onRemind={handleRemind} />
                     )}

@@ -307,7 +307,7 @@ export function DocumentUploader({
 
                 {isFull ? (
                     <p className="body-sm font-medium text-ink">
-                        You have attached the most files allowed
+                        You’ve added the maximum number of files.
                     </p>
                 ) : (
                     <>

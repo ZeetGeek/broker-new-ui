@@ -35,7 +35,7 @@ export function setTaskCompleted(
                 successor.updatedAt !== successor.createdAt)
         ) {
             throw new Error(
-                "The next occurrence has already been changed. Keep this occurrence completed and work on the next task.",
+                "The next occurrence was already changed, so this task stays completed.",
             );
         }
         return tasks
@@ -48,7 +48,7 @@ export function setTaskCompleted(
     const dates = nextTaskDates(task, now);
     if (!dates || successor) return finished;
     if (tasks.some((item) => item.id === nextId))
-        throw new Error("Couldn’t create the next occurrence. Try again.");
+        throw new Error("Couldn’t add the next occurrence. Try again.");
     return [
         ...finished,
         {

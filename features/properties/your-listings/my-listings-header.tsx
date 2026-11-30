@@ -43,7 +43,7 @@ const STATUS_TABS: {
     {
         key: "published",
         label: "Published",
-        description: "Visible listings",
+        description: "Live and visible",
         dotClassName: "bg-emerald-400",
     },
     {
@@ -61,15 +61,15 @@ const STATUS_TABS: {
     {
         key: "deleted",
         label: "Deleted",
-        description: "Restore a property or delete it permanently",
+        description: "Restore or delete permanently",
         dotClassName: "bg-red-400",
     },
 ];
 
 const SORT_OPTIONS: { value: MyListingSort; label: string }[] = [
     { value: "newest", label: "Newest first" },
-    { value: "price_asc", label: "Price low" },
-    { value: "price_desc", label: "Price high" },
+    { value: "price_asc", label: "Price: low to high" },
+    { value: "price_desc", label: "Price: high to low" },
 ];
 
 function tabCount(summary: MyListingsSummary | null, key: StatusTab): number | undefined {
@@ -124,7 +124,7 @@ function MyListingsFilterDialog({
             showDiscoveryFilters
             peopleFilterScope={showPeopleFilters ? "my-listings" : undefined}
             peopleFilters={showPeopleFilters ? filters : undefined}
-            discoveryDescription="Narrow your listings by location, budget and property type."
+            discoveryDescription="Filter by location, budget and property type."
             onApply={(patch, discovery, people) => {
                 const criteriaPatch = Object.fromEntries(
                     Object.keys(EMPTY_PROPERTY_CRITERIA)
@@ -304,7 +304,7 @@ export function MyListingsHeader({
                                             page: 1,
                                         })
                                     }
-                                    description="Location, budget and property filters"
+                                    description="Location, budget and property type"
                                 />
                                 <ResponsiveListStatus
                                     label="Status"

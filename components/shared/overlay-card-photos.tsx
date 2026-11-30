@@ -166,7 +166,7 @@ export function OverlayCardPhotos({
                 >
                     <PropertyPlaceholderImage
                         sizes={imageSizes}
-                        alt={`${imageAlt} — no photos yet`}
+                        alt={`${imageAlt}, no photos yet`}
                         priority={priority}
                         className={cn("pointer-events-none", muted && "grayscale-60")}
                     />
@@ -211,7 +211,7 @@ export function OverlayCardPhotos({
                                             alt={
                                                 index === 0
                                                     ? imageAlt
-                                                    : `${imageAlt} — photo ${index + 1}`
+                                                    : `${imageAlt}, photo ${index + 1}`
                                             }
                                             fill
                                             sizes={imageSizes}

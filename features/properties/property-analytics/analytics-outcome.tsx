@@ -172,7 +172,7 @@ export function AnalyticsOutcome({
                             ? "A price is needed to calculate this estimate."
                             : "Not included in earnings until commission is set."
                         : isClosed
-                          ? "This estimate does not confirm payment received."
+                          ? "This is an estimate. It doesn't confirm payment."
                           : "Not earned yet. The deal must close first."}
                 </span>
             </p>

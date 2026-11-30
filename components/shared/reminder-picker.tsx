@@ -312,9 +312,7 @@ export function ReminderPicker({
                     })}
                 </ul>
             ) : (
-                <p className={styles.empty}>
-                    No reminders set. Add one or more when you need a nudge.
-                </p>
+                <p className={styles.empty}>No reminders set. Add one to get an alert.</p>
             )}
             {mobile ? (
                 <MobileActionDrawer

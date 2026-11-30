@@ -464,7 +464,7 @@ export function TaskLists({
                                             onDelete={() =>
                                                 void change(
                                                     (latest) => deleteNotebookList(latest, list.id),
-                                                    "List deleted. Its tasks are safe in your default list.",
+                                                    "List deleted. Its tasks moved to your default list.",
                                                 )
                                             }
                                             onMoveTab={(tabId) =>
@@ -579,7 +579,7 @@ function NotebookTabManageMenu({
                         onClick={() => runAfterClose(onCreateList)}
                     >
                         <Plus aria-hidden />
-                        Create new list
+                        Create list
                     </button>
                     <button
                         type="button"
@@ -635,7 +635,7 @@ function NotebookTabManageMenu({
             <DropdownMenuContent align={menuAlign}>
                 <DropdownMenuItem onClick={() => runAfterClose(onCreateList)}>
                     <Plus aria-hidden />
-                    Create new list
+                    Create list
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     onClick={(event) => {
@@ -900,10 +900,10 @@ function NameEditor({
         setSaving(true);
         try {
             if (!(await onSave(result.data))) {
-                setError("The name couldn't be saved. Please try again.");
+                setError("Couldn't save the name. Try again.");
             }
         } catch {
-            setError("The name couldn't be saved. Please try again.");
+            setError("Couldn't save the name. Try again.");
         } finally {
             setSaving(false);
         }

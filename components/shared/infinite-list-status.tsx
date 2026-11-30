@@ -47,7 +47,9 @@ export function InfiniteListStatus({
         >
             {error ? (
                 <div className="flex flex-col items-center gap-2">
-                    <p className="body-sm text-urgent">Could not load more results.</p>
+                    <p className="body-sm text-urgent">
+                        Couldn’t load more. Check your internet and try again.
+                    </p>
                     <Button type="button" variant="outline" size="sm" onClick={loadMore}>
                         Try again
                     </Button>

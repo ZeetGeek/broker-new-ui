@@ -108,7 +108,7 @@ export function StepDetails() {
             {roomDetails ? (
                 <WizardSection
                     title={<>Rooms and layout</>}
-                    description="Record the configuration people compare first."
+                    description="Buyers and tenants compare these first."
                 >
                     <div className="grid grid-cols-1 gap-4 min-inline-0 sm:grid-cols-2 lg:grid-cols-4">
                         <CounterField
@@ -134,7 +134,7 @@ export function StepDetails() {
                         />
                         <CounterField
                             name="details.coveredParking"
-                            label="No. of parking"
+                            label="Parking spots"
                             max={10}
                             startIcon={SquareParking}
                         />
@@ -180,7 +180,7 @@ export function StepDetails() {
                     <TextAreaField
                         name="basics.description"
                         label="Description"
-                        placeholder="Describe the layout, condition, surroundings, and what makes this property worth a visit."
+                        placeholder="e.g. Corner flat with good light, 5 minutes from the metro, ready to move."
                         minLength={MIN_PROPERTY_DESCRIPTION_LENGTH}
                         maxLength={MAX_PROPERTY_DESCRIPTION_LENGTH}
                         hint={
@@ -202,7 +202,7 @@ export function StepDetails() {
             {buildingFacts ? (
                 <WizardSection
                     title={derived.isPlot ? <>Plot facts</> : <>Building facts</>}
-                    description="These details help brokers qualify a visit before they call."
+                    description="These help clients decide before they visit."
                 >
                     <div className={FORM_STACK_CLASS}>
                         <div className={FORM_GRID_3_CLASS}>
@@ -225,14 +225,14 @@ export function StepDetails() {
                                 name="details.facing"
                                 label="Facing"
                                 options={FACING_OPTIONS}
-                                placeholder="Select facing"
+                                placeholder="Choose facing"
                                 startIcon={Compass}
                             />
                         </div>
                         <div className={FORM_GRID_CLASS}>
                             <NumberField
                                 name="details.propertyAge"
-                                label="How many years old?"
+                                label="Property age (years)"
                                 min={0}
                                 max={MAX_PROPERTY_AGE_YEARS}
                                 placeholder="e.g. 5"
@@ -243,7 +243,7 @@ export function StepDetails() {
                                 name="details.propertyCondition"
                                 label="Property condition"
                                 options={PROPERTY_CONDITION_OPTIONS}
-                                placeholder="Select condition"
+                                placeholder="Choose condition"
                                 startIcon={ShieldCheck}
                             />
                         </div>
@@ -262,7 +262,7 @@ export function StepDetails() {
             {commercial ? (
                 <WizardSection
                     title={<>Commercial setup</>}
-                    description="Capture the details that determine business fit and operating cost."
+                    description="Details a business needs to judge fit and running cost."
                 >
                     <div className={FORM_GRID_CLASS}>
                         <NumberField

@@ -65,7 +65,7 @@ export function unsupportedPropertyClears(previous: MyListingItem, current: Prop
                 path,
                 step,
                 label,
-                message: `Keep or replace the saved ${label.toLowerCase().replace(/\.$/, "")}. Removing it is not supported yet.`,
+                message: `You can't remove the saved ${label.toLowerCase().replace(/\.$/, "")} yet. Keep it or replace it.`,
             },
         ];
     });

@@ -298,9 +298,7 @@ export function ProfilePage() {
             })
             .catch(() => {
                 if (!cancelled) {
-                    setLoadError(
-                        "Could not load your profile. Check your connection and try again.",
-                    );
+                    setLoadError("Couldn't load your profile. Check your internet and try again.");
                 }
             })
             .finally(() => {
@@ -420,7 +418,7 @@ export function ProfilePage() {
                 setSubmitError(
                     error instanceof Error && error.message
                         ? error.message
-                        : "Could not save your profile. Check your connection and try again.",
+                        : "Couldn't save your profile. Check your internet and try again.",
                 );
             }
         },
@@ -437,7 +435,7 @@ export function ProfilePage() {
                 <PageHeader
                     title="My profile"
                     summaryLines={[]}
-                    summaryError="Could not load your profile. Try again."
+                    summaryError="Couldn't load your profile. Try again."
                 />
                 <p role="alert" className="body text-urgent">
                     {loadError}
@@ -465,7 +463,7 @@ export function ProfilePage() {
                 title="My profile"
                 summaryLines={profileSummary(profile, isDirty, isSubmitting)}
                 summaryLoading={isLoading && !profile}
-                summaryError={loadError ? "Could not refresh your profile. Try again." : undefined}
+                summaryError={loadError ? "Couldn't refresh your profile. Try again." : undefined}
                 actionsOnDesktopOnly
                 actions={
                     <Button
@@ -827,7 +825,7 @@ export function ProfilePage() {
                                                 id="profile-company"
                                                 size="lg"
                                                 startIcon={Building2}
-                                                placeholder="Desai Estates"
+                                                placeholder="e.g. Desai Estates"
                                                 errorText={fieldState.error?.message}
                                             />
                                         </div>
@@ -894,7 +892,7 @@ export function ProfilePage() {
                                             id="profile-preferred-cities"
                                             size="lg"
                                             startIcon={MapPin}
-                                            placeholder="Mumbai, Ahmedabad"
+                                            placeholder="e.g. Mumbai, Ahmedabad"
                                             errorText={fieldState.error?.message}
                                             helperText="Separate them with commas."
                                         />
@@ -953,7 +951,7 @@ export function ProfilePage() {
                         <Section
                             title="Your work"
                             icon={Briefcase}
-                            description="Owners read this before they accept a request. It is the strongest part of your profile."
+                            description="Owners read this before they accept a request. It's the most important part of your profile."
                         >
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <Controller
@@ -1014,7 +1012,7 @@ export function ProfilePage() {
                                                         id="profile-rera-state"
                                                         size="lg"
                                                         startIcon={Landmark}
-                                                        placeholder="Gujarat"
+                                                        placeholder="e.g. Gujarat"
                                                         errorText={fieldState.error?.message}
                                                     />
                                                 </div>
@@ -1039,7 +1037,7 @@ export function ProfilePage() {
                                                     startIcon={Link2}
                                                     placeholder="rajesh-patel"
                                                     errorText={fieldState.error?.message}
-                                                    helperText="Public profile links are not available yet."
+                                                    helperText="Public profile links aren't available yet."
                                                 />
                                             </div>
                                         )}
@@ -1060,7 +1058,7 @@ export function ProfilePage() {
                                             id="profile-specializations"
                                             size="lg"
                                             startIcon={Tags}
-                                            placeholder="Residential, commercial"
+                                            placeholder="e.g. Residential, commercial"
                                             errorText={fieldState.error?.message}
                                             helperText="Separate them with commas."
                                         />
@@ -1077,7 +1075,7 @@ export function ProfilePage() {
                                         value={field.value}
                                         onChange={field.onChange}
                                         onBlur={field.onBlur}
-                                        placeholder="Two lines on what you know that other brokers do not."
+                                        placeholder="Two lines on what you know that other brokers don't."
                                         errorMessage={fieldState.error?.message}
                                     />
                                 )}

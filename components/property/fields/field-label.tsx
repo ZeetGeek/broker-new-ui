@@ -23,7 +23,7 @@ export function FieldLabel({ path, children }: { path: string; children: ReactNo
             ) : level === "recommended" ? (
                 <span
                     aria-label="recommended"
-                    title="Recommended — improves your listing score"
+                    title="Recommended: improves your listing score"
                     className="
                       ms-1.5 inline-block rounded-full bg-urgent align-middle block-1.5 inline-1.5
                     "

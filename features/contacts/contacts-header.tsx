@@ -71,7 +71,7 @@ export function ContactsHeader({
                 <ResponsiveListToolbar
                     selection={
                         <ResponsiveListStatus
-                            label="Contacts"
+                            label="Show"
                             mobileDrawer
                             value={filters.tab}
                             options={[

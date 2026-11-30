@@ -113,7 +113,7 @@ export function OwnerListingsPropertyTypeMenu({
             label: "Any type",
             description: category
                 ? `All ${toLabel(category).toLowerCase()} types`
-                : "Pick a category to narrow types",
+                : "Pick a category to see more types",
         };
 
         if (category) {
@@ -174,8 +174,8 @@ export function OwnerListingsPropertyTypeMenu({
                         <OwnerListingsBandMenuHeader
                             description={
                                 category
-                                    ? "Subtype for this category"
-                                    : "Choose a category for full subtypes"
+                                    ? "Types in this category"
+                                    : "Pick a category to see all types"
                             }
                             showReset={value !== ""}
                             onClear={() => {

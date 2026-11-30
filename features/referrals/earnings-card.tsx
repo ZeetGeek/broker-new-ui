@@ -120,13 +120,13 @@ export function EarningsCard({ summary, earnings, className }: EarningsCardProps
                 <Stat
                     value={String(summary.qualifiedCount)}
                     label="qualified"
-                    hint="Signed up and completed the step their side qualifies on."
+                    hint="Signed up and finished the step that earns you credits."
                     tone="brand"
                 />
                 <Stat
                     value={String(summary.creditsEarnedTotal)}
                     label="credits earned"
-                    hint="Everything you have ever earned, before anything you spent."
+                    hint="Everything you've earned, before any spending."
                 />
                 <Stat
                     // A rate over no invites is not zero — it does not exist.

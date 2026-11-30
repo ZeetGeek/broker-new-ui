@@ -35,8 +35,8 @@ export function NotFoundPage() {
                     </p>
                     <h1 className="h1 text-balance text-ink-muted">Page not found</h1>
                     <p className="body mbs-4 text-pretty text-ink-muted">
-                        This page may have moved, or the link may be incorrect. Check the address or
-                        head back home.
+                        This page may have moved, or the link may be wrong. Check the link or go to
+                        the home page.
                     </p>
 
                     <div className="mbs-8 flex flex-col justify-center gap-3 sm:flex-row">

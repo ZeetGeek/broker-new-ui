@@ -78,7 +78,7 @@ function OwnerListingsToolbarSkeleton({ filters }: { filters: OwnerListingsFilte
 
 export function OwnerListingsCardsSkeleton({
     count = 10,
-    label = "Loading properties",
+    label = "Loading properties…",
 }: {
     count?: number;
     label?: string;

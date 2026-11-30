@@ -84,8 +84,8 @@ const BROWSE_ASK_PENDING_LABEL = "Sending…";
 const BROWSE_REPRESENTING_LABEL = "You're representing";
 const BROWSE_INVITE_ACCEPT_LABEL = "Accept";
 const BROWSE_INVITE_ACCEPTING_LABEL = "Accepting…";
-const BROWSE_INVITE_DECLINE_LABEL = "Cancel";
-const BROWSE_INVITE_DECLINING_LABEL = "Cancelling…";
+const BROWSE_INVITE_DECLINE_LABEL = "Decline";
+const BROWSE_INVITE_DECLINING_LABEL = "Declining…";
 
 const BROWSE_STATUS = {
     waiting: "Waiting for the owner",
@@ -100,8 +100,8 @@ const BROWSE_REQUEST_TOOLTIP = {
     remindersUsed: "You already used both reminders for this request",
     withdraw: "Cancel this request. You can ask again later.",
     representing: "The owner already approved you for this listing",
-    inviteAccept: "Accept the invite and get the owner's number",
-    inviteDecline: "Cancel this invite. The owner can ask someone else",
+    inviteAccept: "Accept the invite to get the owner's number",
+    inviteDecline: "Decline this invite. The owner can invite another broker.",
 } as const;
 
 const BROWSE_WITHDRAW_LABEL = "Cancel request";
@@ -685,7 +685,7 @@ function PropertyCardPhoto({
             ) : (
                 <PropertyPlaceholderImage
                     sizes={imageSizes}
-                    alt={`${alt} — no photos yet`}
+                    alt={`${alt}, no photos yet`}
                     priority={priority}
                 />
             )}
@@ -1037,7 +1037,7 @@ function OwnedOverlayPropertyCard({
         !isSold && onAddBuyer
             ? () => {
                   if (isAddBuyerBlocked) {
-                      toast.error("Attach an owner first to enable attaching clients.", {
+                      toast.error("Attach an owner before attaching clients.", {
                           id: "listing-owner-required",
                       });
                       return;
@@ -1328,7 +1328,7 @@ function OwnedOverlayPropertyCard({
                               font-medium text-ink-muted
                             "
                         >
-                            Sold — no longer shown to brokers
+                            Sold, no longer shown to brokers
                         </p>
                     ) : onInviteBroker ? (
                         <>
@@ -1393,7 +1393,7 @@ function OwnedOverlayPropertyCard({
                               font-medium text-danger inline-full min-block-11
                             "
                         >
-                            Attach an owner to enable calls and WhatsApp.
+                            Attach an owner to call or WhatsApp them.
                         </p>
                     ) : null}
                 </OverlayCardActions>
@@ -1500,7 +1500,7 @@ function DeletedOwnedPropertyCard({
                     onClick={deleted.onRestore}
                 >
                     <RotateCcw aria-hidden strokeWidth={1.75} />
-                    Restore to Draft
+                    Restore as draft
                 </Button>
                 <Button
                     variant="destructive"

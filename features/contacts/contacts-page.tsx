@@ -250,7 +250,7 @@ export function ContactsPage({
                         ? error.message
                         : error instanceof Error
                           ? error.message
-                          : "Could not remove property";
+                          : "Couldn’t remove this property. Try again.";
                 toast.error(message);
                 throw error;
             }
@@ -275,7 +275,7 @@ export function ContactsPage({
                     ? error.message
                     : error instanceof Error
                       ? error.message
-                      : "Could not delete this client. Try again.",
+                      : "Couldn’t delete this client. Try again.",
             );
         } finally {
             setDeleteBusy(false);
@@ -299,7 +299,7 @@ export function ContactsPage({
                     ? error.message
                     : error instanceof Error
                       ? error.message
-                      : "Could not delete this owner. Try again.",
+                      : "Couldn’t delete this owner. Try again.",
             );
         } finally {
             setDeleteBusy(false);
@@ -312,7 +312,6 @@ export function ContactsPage({
         if (mode === "created") toast.message("owner-added", { detail: name });
         else
             toast.success("Owner updated", {
-                description: "The latest details have been saved.",
                 detail: name,
             });
     }, []);
@@ -486,8 +485,8 @@ export function ContactsPage({
                     "
                     >
                         <p className="body-sm text-ink-muted">
-                            Choose a client and use Attach properties to start a deal. Add a client
-                            first if needed. New deals start in New.
+                            Choose a client and tap Attach property to start a deal. New deals start
+                            in New.
                         </p>
                         <Button variant="outline" onClick={() => setIsAddOpen(true)}>
                             Add client
@@ -516,11 +515,9 @@ export function ContactsPage({
                         variant="error"
                         icon={AlertCircle}
                         heading={
-                            isBuyers
-                                ? "Your clients couldn’t be loaded"
-                                : "Your owners couldn’t be loaded"
+                            isBuyers ? "Couldn’t load your clients" : "Couldn’t load your owners"
                         }
-                        description="Check your connection and try again to see your contacts."
+                        description="Check your internet and try again."
                     >
                         <EmptyStateAction
                             label="Try again"
@@ -540,13 +537,13 @@ export function ContactsPage({
                             icon={Search}
                             heading={
                                 isBuyers
-                                    ? "No clients match your search"
+                                    ? "No clients match these filters"
                                     : "No owners match these filters"
                             }
-                            description="Try a different name, number or area, or clear your search and filters."
+                            description="Try a different name, number or area."
                         >
                             <EmptyStateAction
-                                label="Clear search & filters"
+                                label="Clear filters"
                                 icon={Search}
                                 onClick={() =>
                                     setFilters((prev) => ({ ...prev, q: "", ownerOrigin: "all" }))
@@ -561,9 +558,9 @@ export function ContactsPage({
                                 heading={isBuyers ? "No clients yet" : "No owners yet"}
                                 description={
                                     isBuyers
-                                        ? "Add the people looking to buy or rent. You can link them to a property once they are on your list."
+                                        ? "Add people who want to buy or rent. Then link them to a property."
                                         : FEATURE_PLATFORM_OWNER
-                                          ? "Platform owners appear after accepting your request. You can also add an owner for a private listing."
+                                          ? "Owners appear here after they accept your request. You can also add an owner for a private listing."
                                           : "Add an owner to start linking their properties to your listings."
                                 }
                                 action={{
@@ -728,9 +725,9 @@ export function ContactsPage({
                         contactLookup.isError
                             ? contactLookup.error instanceof AmbiguousContactNameError
                                 ? contactLookup.error.message
-                                : "Could not load this contact. Check your connection and try again."
+                                : "Couldn’t load these details. Check your internet and try again."
                             : requestedContact && contactLookup.isSuccess && !contactLookup.data
-                              ? "This name is not linked to a saved contact in your account."
+                              ? "No saved client or owner has this name."
                               : undefined
                     }
                     onRetryLoad={

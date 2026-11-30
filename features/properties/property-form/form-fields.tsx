@@ -724,7 +724,7 @@ export function DateField({
     hint,
     visibility,
     className,
-    placeholder = "Pick a date",
+    placeholder = "Choose a date",
 }: {
     name: Path;
     label: string;

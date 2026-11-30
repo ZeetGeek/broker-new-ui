@@ -19,12 +19,12 @@ export function CardError({
             size="card"
             variant="error"
             icon={AlertCircle}
-            heading={`Could not load ${what}`}
-            description="Check your connection and try again."
+            heading={`Couldn't load ${what}`}
+            description="Check your internet and try again."
             className={className}
             action={{
                 icon: RefreshCw,
-                label: retrying ? "Trying again..." : "Try again",
+                label: retrying ? "Trying again…" : "Try again",
                 disabled: retrying,
                 onClick: onRetry,
             }}

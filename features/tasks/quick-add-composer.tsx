@@ -437,7 +437,7 @@ export function QuickAddComposer({
         const text = draft.text.trim();
         if (!editing && !text) return;
         if (text && !bareTitle) {
-            setNotice({ message: "Add a task name alongside the date or tag.", error: true });
+            setNotice({ message: "Add a task name with the date or tag.", error: true });
             return;
         }
         if (tooLong) {
@@ -772,7 +772,7 @@ export function QuickAddComposer({
                                             ? "No matching clients"
                                             : peopleScope === "owner"
                                               ? "No matching owners"
-                                              : "No matching Clients or owners"}
+                                              : "No matching clients or owners"}
                                     </p>
                                 )}
                             </div>

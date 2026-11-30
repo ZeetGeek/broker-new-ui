@@ -64,10 +64,10 @@ export function EarningsHero({
                     heading="No commission earned yet"
                     description={
                         report.unvaluedClosedCount > 0
-                            ? `${plural(report.unvaluedClosedCount, "sold deal")} had no commission set, so there is no commission to add up.`
+                            ? `${plural(report.unvaluedClosedCount, "sold deal")} had no commission set, so there's nothing to add up.`
                             : "Commission from deals you mark as sold will appear here for the selected period."
                     }
-                    action={{ label: "Open pipeline", icon: ChartBar, href: BROKER_PIPELINE_HREF }}
+                    action={{ label: "View pipeline", icon: ChartBar, href: BROKER_PIPELINE_HREF }}
                 />
             </section>
         );

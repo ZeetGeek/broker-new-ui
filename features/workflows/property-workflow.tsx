@@ -111,8 +111,8 @@ export function PropertyWorkflow({
             size="card"
             variant="error"
             icon={Building2}
-            heading="Could not load this property"
-            description="Check your connection and try again."
+            heading="Couldn’t load this property"
+            description="Check your internet and try again."
             action={{
                 label: "Try again",
                 icon: RefreshCw,
@@ -125,9 +125,9 @@ export function PropertyWorkflow({
             size="card"
             icon={Building2}
             heading="Property no longer available"
-            description="It may have been removed. Open My Listings to choose another property."
+            description="It may have been removed. Open My listings to choose another property."
             action={{
-                label: "Open My Listings",
+                label: "Open My listings",
                 icon: Building2,
                 href: "/broker/my-listings",
             }}
@@ -137,9 +137,9 @@ export function PropertyWorkflow({
             size="card"
             icon={Building2}
             heading="Property is deleted"
-            description="Restore this property from the Deleted view in My Listings before editing it."
+            description="Restore this property from the Deleted view in My listings before editing it."
             action={{
-                label: "Open My Listings",
+                label: "Open My listings",
                 icon: Building2,
                 href: "/broker/my-listings",
             }}
@@ -227,7 +227,7 @@ export function PropertyWorkflow({
                         </DrawerSection>
                         <DrawerSection
                             title="Owner"
-                            description="Open the linked owner or change the contact."
+                            description="Open the linked owner, or change the owner."
                         >
                             <div className="flex items-center justify-between gap-3">
                                 <span className="body-sm font-semibold">
@@ -252,7 +252,7 @@ export function PropertyWorkflow({
                         </DrawerSection>
                         <DrawerSection
                             title="Clients"
-                            description="See the clients working on this property."
+                            description="See the clients linked to this property."
                         >
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 {clients.isPending ? (
@@ -264,8 +264,8 @@ export function PropertyWorkflow({
                                         size="card"
                                         variant="error"
                                         icon={Users}
-                                        heading="Could not load clients"
-                                        description="Check your connection and try again."
+                                        heading="Couldn’t load clients"
+                                        description="Check your internet and try again."
                                         action={{
                                             label: "Try again",
                                             icon: RefreshCw,

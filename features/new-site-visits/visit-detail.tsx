@@ -43,12 +43,12 @@ const CONFIRM_COPY: Record<VisitIntent, { title: string; description: string; ac
     },
     not_attended: {
         title: "Mark visit as not attended?",
-        description: "The visit stays in your history. You can book another when ready.",
+        description: "The visit stays in your history. You can schedule another visit later.",
         action: "Mark not attended",
     },
     cancelled: {
         title: "Cancel this visit?",
-        description: "The time is freed for other visits. The visit stays in your history.",
+        description: "The time opens up for other visits. The visit stays in your history.",
         action: "Cancel visit",
     },
 };
@@ -75,8 +75,10 @@ export function AttendanceConfirmation({
             compact
             title={
                 correcting
-                    ? `Change to ${intent === "completed" ? "Completed" : "Not attended"}?`
-                    : copy.title
+                    ? `Change to ${intent === "completed" ? "completed" : "not attended"}?`
+                    : intent === "cancelled"
+                      ? `Cancel visit with ${visit.clientName}?`
+                      : copy.title
             }
             description={correcting ? "Correct what happened at this visit." : copy.description}
             busy={busy}
@@ -157,7 +159,7 @@ export function VisitDetail({
             {visit.isExclusive && (
                 <Button size="sm" variant="outline" disabled={busy} onClick={onScheduleAnother}>
                     <CalendarPlus aria-hidden />
-                    Book another visit
+                    Schedule another visit
                 </Button>
             )}
             <Button

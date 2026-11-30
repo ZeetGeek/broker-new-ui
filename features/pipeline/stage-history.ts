@@ -25,7 +25,7 @@ const STAGE_TITLE: Record<string, string> = {
     site_visit: DEAL_STAGE_META.visit.label,
     negotiation: DEAL_STAGE_META.negotiation.label,
     offer_made: "Offer made",
-    offer_rejected: "Offer rejected",
+    offer_rejected: "Offer declined",
     closed_won: DEAL_OUTCOME_META.closed.label,
     closed_lost: DEAL_OUTCOME_META.lost.label,
 };

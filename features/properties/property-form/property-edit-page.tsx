@@ -24,7 +24,7 @@ export function PropertyEditPage({ portal = "broker" }: { portal?: "broker" | "o
     });
     const listing = query.data;
     const listHref = portal === "owner" ? OWNER_PROPERTIES_HREF : BROKER_YOUR_LISTINGS_HREF;
-    const backLabel = portal === "owner" ? "Back to properties" : "Back to My Listings";
+    const backLabel = portal === "owner" ? "Back to properties" : "Back to My listings";
 
     if (query.isPending) {
         return (
@@ -40,8 +40,8 @@ export function PropertyEditPage({ portal = "broker" }: { portal?: "broker" | "o
                     size="page"
                     variant="error"
                     icon={Building2}
-                    heading="Could not load this property"
-                    description="Check your connection and try again."
+                    heading="Couldn't load this property"
+                    description="Check your internet connection and try again."
                     action={{
                         label: "Try again",
                         icon: RefreshCw,
@@ -54,12 +54,12 @@ export function PropertyEditPage({ portal = "broker" }: { portal?: "broker" | "o
             <EmptyState
                 size="card"
                 icon={AlertCircle}
-                heading="Could not load property"
+                heading="Couldn't load this property"
                 variant="error"
-                description="Check your connection or account access and try again."
+                description="Check your internet connection and try again."
             >
                 <EmptyStateAction
-                    label="Retry"
+                    label="Try again"
                     icon={RefreshCw}
                     onClick={() => void query.refetch()}
                     disabled={query.isFetching}
@@ -76,9 +76,9 @@ export function PropertyEditPage({ portal = "broker" }: { portal?: "broker" | "o
                     size="page"
                     icon={Building2}
                     heading="Property no longer available"
-                    description="It may have been removed. Open My Listings to choose another property."
+                    description="It may have been deleted. Go to My listings to choose another."
                     action={{
-                        label: "Open My Listings",
+                        label: "Go to My listings",
                         icon: Building2,
                         href: BROKER_YOUR_LISTINGS_HREF,
                     }}
@@ -89,7 +89,7 @@ export function PropertyEditPage({ portal = "broker" }: { portal?: "broker" | "o
                 size="card"
                 icon={Building2}
                 heading="Property not found"
-                description="This listing isn't in your inventory (or was removed)."
+                description="It may have been deleted, or it's not in your account."
             >
                 <EmptyStateAction label={backLabel} icon={Building2} href={listHref} />
             </EmptyState>

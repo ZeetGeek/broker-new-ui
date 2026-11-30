@@ -21,7 +21,7 @@ export const notebookPreviewStore = {
             return notebookSchema.parse(JSON.parse(value));
         } catch {
             throw new Error(
-                "Your lists couldn't load. Your saved data is still here; try reloading the page.",
+                "Couldn't load your lists. Your saved data is safe. Reload the page to try again.",
             );
         }
     },

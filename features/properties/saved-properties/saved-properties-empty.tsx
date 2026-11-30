@@ -13,12 +13,12 @@ export function SavedPropertiesEmpty() {
             heading="No saved properties yet"
             description={
                 FEATURE_PLATFORM_OWNER
-                    ? "Save a property from Marketplace or My Listings, and it will show up here."
-                    : "Save a property from My Listings, and it will show up here."
+                    ? "Save a property from Marketplace or My listings to find it here later."
+                    : "Save a property from My listings to find it here later."
             }
         >
             <EmptyStateAction
-                label={FEATURE_PLATFORM_OWNER ? "Browse Marketplace" : "View My Listings"}
+                label={FEATURE_PLATFORM_OWNER ? "Browse Marketplace" : "View My listings"}
                 icon={Search}
                 href={
                     FEATURE_PLATFORM_OWNER ? BROKER_OWNER_LISTINGS_HREF : BROKER_YOUR_LISTINGS_HREF

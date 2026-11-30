@@ -109,8 +109,7 @@ export function QuickAdd({
                     Quick add
                 </h1>
                 <p className="text-sm/6 text-ink-muted max-inline-3xl">
-                    Fill in the essentials and publish. You can add more details later from Full
-                    details.
+                    Fill in the basics and publish. You can add more details later in Full details.
                 </p>
             </header>
 
@@ -131,11 +130,7 @@ export function QuickAdd({
                             loading={countriesLoading}
                             emptyText="No countries match"
                             disabled={Boolean(market)}
-                            hint={
-                                market
-                                    ? "Listings are offered in your account's country"
-                                    : undefined
-                            }
+                            hint={market ? "Listings use your account's country" : undefined}
                             onValueChange={() => {
                                 setValue("location.state", "", { shouldDirty: true });
                                 setValue("location.city", "", { shouldDirty: true });
@@ -184,12 +179,12 @@ export function QuickAdd({
                             label="PIN code"
                             inputMode="numeric"
                             maxLength={6}
-                            placeholder="400001"
+                            placeholder="e.g. 400001"
                         />
                         <TextField
                             name="location.landmark"
                             label="Landmark"
-                            placeholder="e.g. Near Mart, opposite Mall"
+                            placeholder="e.g. Opposite City Mall"
                         />
                         <TextField
                             name="location.projectOrSociety"
@@ -202,7 +197,7 @@ export function QuickAdd({
 
                 <WizardSection
                     title={<>Size, price & title</>}
-                    description="Enough for a usable draft listing."
+                    description="The basics clients check first."
                 >
                     <div className={FORM_GRID_CLASS}>
                         {showBhk ? (
@@ -263,7 +258,7 @@ export function QuickAdd({
                             label="Owner phone"
                             inputMode="tel"
                             maxLength={10}
-                            placeholder="9876543210"
+                            placeholder="e.g. 98765 43210"
                             visibility="private"
                         />
                         <TextField

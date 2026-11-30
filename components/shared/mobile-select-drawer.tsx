@@ -209,7 +209,7 @@ export function MobileSelectDrawer({
                         ) : null}
                         {!filtered.length && !custom ? (
                             <p role="status" className={styles.message}>
-                                {needle ? "No matching options. Try another search." : emptyText}
+                                {needle ? "No options found. Try another search." : emptyText}
                             </p>
                         ) : null}
                     </div>
@@ -331,7 +331,7 @@ export function MobileMultiSelectDrawer({
                         className={cn(styles.trigger, !value.length && styles.placeholder)}
                     >
                         {StartIcon ? <StartIcon aria-hidden /> : null}
-                        <span>{loading ? "Loading..." : summary}</span>
+                        <span>{loading ? "Loading…" : summary}</span>
                         <ChevronDown aria-hidden />
                     </button>
                 }
@@ -351,7 +351,7 @@ export function MobileMultiSelectDrawer({
                 </div>
                 {searching ? (
                     <p role="status" className={styles.message}>
-                        Searching...
+                        Searching…
                     </p>
                 ) : null}
                 {searchError && !searching ? (
@@ -399,7 +399,7 @@ export function MobileMultiSelectDrawer({
                         ) : null}
                         {!filtered.length && !custom ? (
                             <p role="status" className={styles.message}>
-                                {needle ? "No matching options. Try another search." : emptyText}
+                                {needle ? "No options found. Try another search." : emptyText}
                             </p>
                         ) : null}
                     </div>

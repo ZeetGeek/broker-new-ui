@@ -45,8 +45,8 @@ export function PropertyBuyersCard({ item }: { item: MyListingItem }) {
                     size="card"
                     variant="error"
                     icon={Users}
-                    heading="Could not load clients"
-                    description="Check your connection and try again."
+                    heading="Couldn't load clients"
+                    description="Check your internet connection and try again."
                     action={{
                         label: "Try again",
                         icon: RefreshCw,

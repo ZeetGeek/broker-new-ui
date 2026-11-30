@@ -264,7 +264,7 @@ function joinTitleChips(bare: string, chips: string[]): string {
     let title = bare.trim();
     if (title.length > TITLE_MAX)
         throw new Error(
-            "This task name needs extra space to preserve literal date or shortcut words. Shorten it slightly before saving; your text has not been changed.",
+            "This task name is too long to keep the quoted words as typed. Shorten it, then save. Your text has not changed.",
         );
     for (const chip of chips) {
         const next = title ? `${title} ${chip}` : chip;
@@ -650,10 +650,10 @@ export function syncQuickAddEntities(
 }
 
 const REMINDER_ERROR: Record<QuickAddReminderIssueReason, string> = {
-    "need-time": "Reminders need a due time — add due 5pm (or similar).",
+    "need-time": "Reminders need a due time, for example due 5pm.",
     "too-many": `You can add up to ${MAX_TASK_REMINDERS} reminders.`,
     "already-passed":
-        "That reminder time has already passed. Choose a shorter lead time or a later due time.",
+        "That reminder time has already passed. Choose a shorter reminder or a later due time.",
     duplicate: "That reminder is already added.",
 };
 
@@ -770,7 +770,7 @@ export function resolveQuickAddValues(
             dueTime = null;
         } else if (typedDue && !dueDate) {
             dueIssues.push(...dueClauseRanges(parse));
-            dueError = "Add a due date after due, like due tomorrow 6pm.";
+            dueError = 'Add a date after "due", for example due tomorrow 6pm.';
             dueTime = null;
         }
     }

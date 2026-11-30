@@ -125,7 +125,7 @@ export function DealWorkflow({ target, onClose }: { target: DealTarget; onClose:
         save.error instanceof Error
             ? save.error.message
             : save.isError
-              ? "Could not save your changes. Please try again."
+              ? "Couldn’t save your changes. Try again."
               : null;
     const requestStage = (status: DealStatus) => {
         if (!deal || save.isPending) return;
@@ -205,11 +205,11 @@ export function DealWorkflow({ target, onClose }: { target: DealTarget; onClose:
                     <EmptyState
                         size="card"
                         icon={AlertCircle}
-                        heading="Could not load this deal. Check your connection and try again."
+                        heading="Couldn’t load this deal. Check your internet and try again."
                         variant="error"
                     >
                         <EmptyStateAction
-                            label="Retry"
+                            label="Try again"
                             icon={RefreshCw}
                             onClick={() => void query.refetch()}
                         />
@@ -251,7 +251,7 @@ export function DealWorkflow({ target, onClose }: { target: DealTarget; onClose:
                 error={
                     actionError ??
                     (query.isError
-                        ? "Could not load this deal. Check your connection and try again."
+                        ? "Couldn’t load this deal. Check your internet and try again."
                         : null)
                 }
                 onClose={close}
@@ -304,9 +304,9 @@ export function DealWorkflow({ target, onClose }: { target: DealTarget; onClose:
                 >
                     {otherClients.isError ? (
                         <div role="alert" className="flex flex-col items-start gap-3">
-                            <p>Could not check the other clients on this property.</p>
+                            <p>Couldn’t check the other clients on this property.</p>
                             <Button variant="outline" onClick={() => void otherClients.refetch()}>
-                                Retry
+                                Try again
                             </Button>
                         </div>
                     ) : (

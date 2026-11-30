@@ -23,8 +23,12 @@ export function ContactsIntro({
             title={tab === "owners" ? "Owners" : "Clients"}
             summaryLines={contactsSummary(summary, tab, FEATURE_PLATFORM_OWNER)}
             summaryLoading={isLoading}
-            summaryPlaceholder={tab === "owners" ? "Loading your owners" : "Loading your clients"}
-            summaryError={hasError ? "Could not load your contact summary. Try again." : undefined}
+            summaryPlaceholder={tab === "owners" ? "Loading your owners…" : "Loading your clients…"}
+            summaryError={
+                hasError
+                    ? `Couldn’t load your ${tab === "owners" ? "owner" : "client"} summary. Try again.`
+                    : undefined
+            }
         />
     );
 }

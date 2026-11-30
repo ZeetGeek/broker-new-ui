@@ -79,7 +79,7 @@ export function NotificationPreferences({ profile, onSaved }: NotificationPrefer
                 if (updated) onSaved(updated);
             } catch {
                 setErrorChannel(channel);
-                setErrorMessage("Could not save that. Check your connection and try again.");
+                setErrorMessage("Couldn't save that. Check your internet and try again.");
             } finally {
                 setPendingChannel(null);
             }

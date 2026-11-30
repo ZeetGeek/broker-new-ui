@@ -107,7 +107,7 @@ export function MobileFormHeader({
                     }
                 >
                     <LayoutGrid aria-hidden />{" "}
-                    {entryMode === "full" ? "Switch to Quick add" : "Switch to Full details"}
+                    {entryMode === "full" ? "Switch to quick add" : "Switch to full details"}
                 </button>
             </div>
             {showStartFresh ? (

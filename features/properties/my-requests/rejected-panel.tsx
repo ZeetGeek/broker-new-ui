@@ -118,7 +118,7 @@ export function RejectedPanel({
                     setRows(next);
                 })
                 .catch(() => {
-                    if (!cancelled) setError("Could not load rejected deals. Try again.");
+                    if (!cancelled) setError("Couldn't load rejected requests. Try again.");
                 })
                 .finally(() => {
                     if (!cancelled) setIsFetching(false);
@@ -158,7 +158,7 @@ export function RejectedPanel({
             await action();
             setRevision((prev) => prev + 1);
         } catch {
-            toast.error("Something went wrong. Try again.");
+            toast.error("Couldn't update this request. Try again.");
         } finally {
             setBusyId(null);
         }
@@ -239,7 +239,7 @@ export function RejectedPanel({
             <EmptyState
                 size="card"
                 icon={AlertCircle}
-                heading="Could not load rejected deals"
+                heading="Couldn't load rejected requests"
                 variant="error"
                 description={error}
             >
@@ -262,8 +262,8 @@ export function RejectedPanel({
             <EmptyState
                 size="card"
                 icon={Inbox}
-                heading="No rejected deals"
-                description="When an owner turns down your request, or you turn down their invite, it shows up here."
+                heading="No rejected requests"
+                description="Requests an owner rejects and invitations you decline show up here."
             />
         );
     } else if (rows.length === 0) {
@@ -283,7 +283,7 @@ export function RejectedPanel({
                     gap="card-grid"
                     breakpoints={REQUESTS_GRID_BREAKPOINTS}
                     gridClassName={REQUESTS_GRID_CLASS}
-                    ariaLabel="Rejected deals"
+                    ariaLabel="Rejected requests and invitations"
                     renderItem={(row) =>
                         row.kind === "request" ? (
                             <RequestCard

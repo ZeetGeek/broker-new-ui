@@ -92,7 +92,7 @@ export function PropertyActionRail({
                                 ? "This property is no longer available in Marketplace."
                                 : isPublished
                                   ? "Brokers can discover your property and ask to represent it."
-                                  : "Publish your property when you are ready to receive broker requests."}
+                                  : "Publish it when you're ready for broker requests."}
                         </p>
                         <div className={styles.actionButtons}>
                             {!item.isSold ? (
@@ -135,7 +135,7 @@ export function PropertyActionRail({
                                 ? "This exclusive listing is sold. Open deals on it were closed."
                                 : item.visibility === "marketplace"
                                   ? "Manage the property details and the owner linked to this listing."
-                                  : "A private property in your inventory. Keep its details up to date as you work the deal."}
+                                  : "A private listing in My listings. Keep its details up to date as you work the deal."}
                         </p>
                         <div className={styles.actionButtons}>
                             {!item.isSold ? (

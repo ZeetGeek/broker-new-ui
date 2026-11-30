@@ -169,18 +169,17 @@ export function ShortcutsCheatsheet({
             footer={
                 <AppModalFooter className="flex-col items-stretch gap-2 text-center">
                     <p className="body-xs text-ink-subtle">
-                        Navigation and quick actions pause while you type or use a menu, dropdown,
-                        or dialog.
+                        Shortcuts pause while you type or while a menu or dialog is open.
                     </p>
                     <p className="body-xs text-ink-subtle">
-                        Close menus and dialogs with{" "}
+                        Press{" "}
                         <Kbd
                             variant="surface"
                             className="border-border-warm px-1.5 py-0 align-middle text-ink block-5"
                         >
                             Esc
-                        </Kbd>
-                        , then use your shortcut.
+                        </Kbd>{" "}
+                        to close it, then use your shortcut.
                     </p>
                 </AppModalFooter>
             }

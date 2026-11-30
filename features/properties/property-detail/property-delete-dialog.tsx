@@ -42,7 +42,7 @@ export function PropertyDeleteDialog({
                     secondaryDisabled={busy}
                     onSecondary={() => onOpenChange(false)}
                     primaryLabel={
-                        busy ? "Removing…" : permanent ? "Delete permanently" : "Delete property"
+                        busy ? "Deleting…" : permanent ? "Delete permanently" : "Delete property"
                     }
                     primaryType="button"
                     primaryVariant="destructive"
@@ -54,8 +54,8 @@ export function PropertyDeleteDialog({
         >
             <p className="body text-ink-muted">
                 {permanent
-                    ? "This cannot be undone. The property, its photos, its visits and its client links will be permanently removed. Your clients stay."
-                    : "It comes off the market straight away: brokers can no longer find it, pending broker requests are declined and open visit times are closed. You can restore it as a draft from Deleted."}
+                    ? "You can't undo this. The property, its photos, visits and client links will be deleted. Your clients stay."
+                    : "It comes off the market right away. Brokers can't find it, pending broker requests are declined and open visit times close. You can restore it as a draft from Deleted."}
             </p>
         </AppModal>
     );

@@ -195,11 +195,7 @@ export function StepLocation() {
                             loading={countriesLoading}
                             emptyText="No countries match"
                             disabled={Boolean(market)}
-                            hint={
-                                market
-                                    ? "Listings are offered in your account's country"
-                                    : undefined
-                            }
+                            hint={market ? "Listings use your account's country" : undefined}
                             onValueChange={() => {
                                 // State, city and locality belong to the old country.
                                 setValue("location.state", "", { shouldDirty: true });
@@ -250,8 +246,8 @@ export function StepLocation() {
                             label="PIN code"
                             inputMode="numeric"
                             maxLength={6}
-                            placeholder="400001"
-                            hint="Enter the 6-digit PIN for this property."
+                            placeholder="e.g. 400001"
+                            hint="6 digits"
                             startIcon={Hash}
                         />
                         <TextField
@@ -263,7 +259,7 @@ export function StepLocation() {
                         <TextField
                             name="location.unitNumber"
                             label="Unit number"
-                            placeholder="Flat, shop, or plot number"
+                            placeholder="e.g. A-402"
                             visibility="private"
                             startIcon={Hash}
                         />
@@ -272,24 +268,24 @@ export function StepLocation() {
                         <TextField
                             name="location.streetOrRoad"
                             label="Street or road"
-                            placeholder="Road name"
+                            placeholder="e.g. MG Road"
                             startIcon={Route}
                         />
                         <TextField
                             name="location.landmark"
                             label="Nearby landmark"
-                            placeholder="Near Mart, opposite Mall"
+                            placeholder="e.g. Opposite City Mall"
                             startIcon={Landmark}
                         />
                         <TextAreaField
                             name="location.fullAddress"
                             label="Full address"
-                            placeholder="Fills from the fields above — tap Edit to customize"
+                            placeholder="Fills in from the fields above"
                             hint={
                                 <CharacterCount
                                     value={fullAddress}
                                     maxChars={MAX_PROPERTY_ADDRESS_LENGTH}
-                                    hint="Auto-built as one line. Edit to customize, Reset to restore the generated address."
+                                    hint="Built from the fields above. Tap Edit to change it, or Reset to rebuild it."
                                 />
                             }
                             visibility="private"

@@ -35,8 +35,8 @@ export function OverdueFollowUpsPage() {
             <header className="flex flex-col gap-2">
                 <h1 className="h2">Overdue follow-ups</h1>
                 <p className="body-sm text-ink-muted">
-                    Review who needs a follow-up. Open a client to see their details, or contact
-                    them directly.
+                    Clients you planned to follow up with by now. Open a client to see details or
+                    contact them.
                 </p>
             </header>
             {query.isPending && !isMockMode() ? (
@@ -72,7 +72,7 @@ export function OverdueFollowUpsPage() {
                         <EmptyState
                             icon={BellRing}
                             heading="No overdue follow-ups"
-                            description="You're caught up on overdue follow-ups."
+                            description="You're all caught up."
                         />
                     ) : null}
                 </div>

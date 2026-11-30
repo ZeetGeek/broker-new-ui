@@ -32,13 +32,13 @@ export type NavItem = {
 export const OWNER_NAV_ITEMS: NavItem[] = [
     { label: "Overview", href: OWNER_OVERVIEW_HREF, mobileLabel: "Home" },
     {
-        label: "My Properties",
+        label: "My properties",
         href: OWNER_PROPERTIES_HREF,
         mobileLabel: "Properties",
         activePrefixes: ["/owner/properties"],
     },
     {
-        label: "Browse Brokers",
+        label: "Browse brokers",
         href: OWNER_BROKERS_HREF,
         mobileLabel: "Brokers",
         activePrefixes: ["/owner/brokers"],
@@ -63,7 +63,7 @@ const BROKER_MARKETPLACE_NAV_ITEMS: NavItem[] = [
     {
         // Covers both directions — requests the broker sent and invites owners
         // sent them. "Requests" only named half the page.
-        label: "Requests & Invitations",
+        label: "Requests & invitations",
         mobileLabel: "Requests",
         href: BROKER_MY_DEALS_HREF,
         shortcutId: "my_deals",

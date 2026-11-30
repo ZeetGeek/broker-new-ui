@@ -30,7 +30,7 @@ test("qualifies partial new-property counts and suppresses incomplete feature to
     );
     assert.ok(
         lines.some(
-            (line) => line.includes("owner approves") && line.includes("Requests & Invitations"),
+            (line) => line.includes("owner approves") && line.includes("Requests & invitations"),
         ),
     );
 });
@@ -53,7 +53,7 @@ test("empty and loading states do not rotate through misleading inventory claims
     ]);
     assert.deepEqual(
         buildOwnerListingsSummaryLines({ ...base, totalCount: 0, hasActiveFilters: true }),
-        ["No properties match. Try changing your filters"],
+        ["No properties match these filters"],
     );
 });
 

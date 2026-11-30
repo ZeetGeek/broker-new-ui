@@ -108,7 +108,7 @@ test("a length chip must be chosen", () => {
         },
         before,
     );
-    assert.equal(errors.durationMinutes, "Choose how long the visit is.");
+    assert.equal(errors.durationMinutes, "Choose a visit length.");
 });
 
 test("a new visit needs a client, property, date and start time", () => {
@@ -221,7 +221,7 @@ test("the pipeline link reschedules the deal's booked visit only when the deal i
 test("save errors never show server addresses or internal failures", () => {
     assert.equal(
         visitErrorMessage(new ApiError("Unable to reach the server at http://api.local", 0)),
-        "You seem to be offline. Check your connection and try again.",
+        "You're offline. Check your internet and try again.",
     );
     assert.equal(
         visitErrorMessage(new ApiError("Internal server error", 500)),
@@ -233,7 +233,7 @@ test("save errors never show server addresses or internal failures", () => {
     );
     assert.equal(
         visitErrorMessage(new Error("boom")),
-        "That didn't save. Check your connection and try again.",
+        "Couldn't save. Check your internet and try again.",
     );
 });
 

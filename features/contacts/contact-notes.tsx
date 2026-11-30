@@ -37,7 +37,7 @@ export function ContactNotes({
             setSavedValue(notes);
             setStatus("saved");
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "Could not save notes. Try again.");
+            setError(cause instanceof Error ? cause.message : "Couldn’t save notes. Try again.");
             setStatus("error");
         } finally {
             saving.current = false;

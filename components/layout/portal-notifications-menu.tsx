@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { ApiError } from "@/lib/api/client";
 import type { NotificationItem } from "@/lib/api/notifications";
@@ -135,11 +136,13 @@ function NotificationTile({ item }: { item: NotificationItem }) {
 function HeaderAction({
     label,
     tone,
+    size = "sm",
     onClick,
     children,
 }: {
     label: string;
     tone: "neutral" | "danger";
+    size?: "sm" | "md";
     onClick: () => void;
     children: ReactNode;
 }) {
@@ -149,7 +152,7 @@ function HeaderAction({
                 render={
                     <IconButton
                         type="button"
-                        size="sm"
+                        size={size}
                         tone={tone}
                         aria-label={label}
                         onClick={onClick}
@@ -172,8 +175,11 @@ function NotificationsHeader({
     onClearAll,
     onTabChange,
     hideTitle = false,
+    showActions = true,
 }: {
     hideTitle?: boolean;
+    /** Mobile renders the actions in the drawer header beside close. */
+    showActions?: boolean;
     unreadCount: number;
     hasItems: boolean;
     activeTab: NotificationTab;
@@ -182,11 +188,11 @@ function NotificationsHeader({
     onClearAll: () => void;
     onTabChange: (tab: NotificationTab) => void;
 }) {
-    const hasActions = unreadCount > 0 || hasItems;
+    const hasActions = showActions && (unreadCount > 0 || hasItems);
     // On mobile the drawer shows the title, so this row only exists for the
     // "N new" count and actions. When both are gone, drop it instead of
     // leaving an empty strip above the tabs.
-    const showTopRow = !hideTitle || hasActions;
+    const showTopRow = !hideTitle || hasActions || unreadCount > 0;
 
     return (
         <div className="flex shrink-0 flex-col gap-3 px-4 pbs-4 pbe-3">
@@ -202,22 +208,12 @@ function NotificationsHeader({
                         ) : null}
                     </div>
                     {hasActions ? (
-                        <div className="flex items-center gap-2">
-                            {unreadCount > 0 ? (
-                                <HeaderAction
-                                    label="Mark all read"
-                                    tone="neutral"
-                                    onClick={onMarkAllRead}
-                                >
-                                    <CheckCheck aria-hidden className="block-4 inline-4" />
-                                </HeaderAction>
-                            ) : null}
-                            {hasItems ? (
-                                <HeaderAction label="Clear all" tone="danger" onClick={onClearAll}>
-                                    <Trash2 aria-hidden className="block-4 inline-4" />
-                                </HeaderAction>
-                            ) : null}
-                        </div>
+                        <NotificationsActions
+                            unreadCount={unreadCount}
+                            hasItems={hasItems}
+                            onMarkAllRead={onMarkAllRead}
+                            onClearAll={onClearAll}
+                        />
                     ) : null}
                 </div>
             ) : null}
@@ -235,17 +231,52 @@ function NotificationsHeader({
     );
 }
 
+function NotificationsActions({
+    unreadCount,
+    hasItems,
+    size = "sm",
+    onMarkAllRead,
+    onClearAll,
+}: {
+    unreadCount: number;
+    hasItems: boolean;
+    size?: "sm" | "md";
+    onMarkAllRead: () => void;
+    onClearAll: () => void;
+}) {
+    const iconClass = size === "md" ? "block-5 inline-5" : "block-4 inline-4";
+    return (
+        <div className="flex items-center gap-2">
+            {unreadCount > 0 ? (
+                <HeaderAction
+                    label="Mark all read"
+                    tone="neutral"
+                    size={size}
+                    onClick={onMarkAllRead}
+                >
+                    <CheckCheck aria-hidden className={iconClass} />
+                </HeaderAction>
+            ) : null}
+            {hasItems ? (
+                <HeaderAction label="Clear all" tone="danger" size={size} onClick={onClearAll}>
+                    <Trash2 aria-hidden className={iconClass} />
+                </HeaderAction>
+            ) : null}
+        </div>
+    );
+}
+
 function NotificationsEmpty({ onShowAll }: { onShowAll?: () => void }) {
     const filtered = Boolean(onShowAll);
     return (
         <EmptyState
             size="card"
             icon={filtered ? CheckCheck : Bell}
-            heading={filtered ? "Nothing new here" : "You're up to date"}
+            heading={filtered ? "No notifications here" : "You're up to date"}
             description={
                 filtered
                     ? "Other tabs may still have updates."
-                    : "When something needs your attention, it shows up here."
+                    : "When something needs your attention, it shows here."
             }
             action={onShowAll ? { label: "Show all", icon: Bell, onClick: onShowAll } : undefined}
         />
@@ -302,7 +333,7 @@ function RequestActions({
                     ? error.message
                     : error instanceof Error
                       ? error.message
-                      : "Couldn't send your answer. Check your connection and try again.";
+                      : "Couldn't send your answer. Check your internet and try again.";
             toast.error(message);
         } finally {
             setSaving(null);
@@ -550,6 +581,7 @@ export function PortalNotificationsMenu({
 }: PortalNotificationsMenuProps) {
     const mobile = useMobileMenu();
     const [open, setOpen] = useState(false);
+    const router = useRouter();
     const changeOpen = (value: boolean) => {
         setOpen(value);
         if (value) void refresh();
@@ -682,6 +714,7 @@ export function PortalNotificationsMenu({
         <>
             <NotificationsHeader
                 hideTitle={mobile}
+                showActions={!mobile}
                 unreadCount={unreadCount}
                 hasItems={items.length > 0}
                 activeTab={activeTab}
@@ -727,7 +760,15 @@ export function PortalNotificationsMenu({
             >
                 <Link
                     href={viewAllHref}
-                    onClick={() => setOpen(false)}
+                    onClick={(event) => {
+                        // Closing the drawer unmounts this link before Next's
+                        // own navigation runs; navigate explicitly, then close.
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)
+                            return;
+                        event.preventDefault();
+                        router.push(viewAllHref);
+                        setOpen(false);
+                    }}
                     className={cn(
                         buttonVariants({ variant: "outline", size: "default" }),
                         "font-medium inline-full",
@@ -751,6 +792,20 @@ export function PortalNotificationsMenu({
                 onOpenChange={changeOpen}
                 title="Notifications"
                 edgeToEdge
+                headerActions={
+                    unreadCount > 0 || items.length > 0 ? (
+                        <>
+                            <NotificationsActions
+                                size="md"
+                                unreadCount={unreadCount}
+                                hasItems={items.length > 0}
+                                onMarkAllRead={handleMarkAllRead}
+                                onClearAll={handleClearAll}
+                            />
+                            <span aria-hidden className="block-6 inline-px bg-border-warm" />
+                        </>
+                    ) : null
+                }
                 trigger={
                     <Button
                         type="button"

@@ -22,9 +22,9 @@ import styles from "./pipeline-toolbar.module.css";
 const SORT_OPTIONS: { value: DealSort; label: string }[] = [
     { value: "recent", label: "Newest first" },
     { value: "stalled", label: "Longest in stage" },
-    { value: "visit_soon", label: "Visit soonest" },
-    { value: "price_desc", label: "Costliest first" },
-    { value: "price_asc", label: "Cheapest first" },
+    { value: "visit_soon", label: "Next visit first" },
+    { value: "price_desc", label: "Highest price" },
+    { value: "price_asc", label: "Lowest price" },
 ];
 
 /** Updates as the broker types. The pipeline page debounces the request itself. */

@@ -319,7 +319,7 @@ export function validateBuyerStep(values: BuyerContactForm, step: number): Error
             values.intent === "buy" ? values.budgetUnit : undefined,
         );
         if (min > 0 && max > 0 && max < min)
-            errors.budgetMax = "Maximum must be at least the minimum";
+            errors.budgetMax = "Enter a maximum that is equal to or above the minimum";
         if (values.propertyTypes.includes("Plot") && !values.areaMin && !values.areaMax)
             errors.areaMin = "Add the plot area";
         if (!values.localities.length) errors.localities = "Add at least one locality";
@@ -327,10 +327,10 @@ export function validateBuyerStep(values: BuyerContactForm, step: number): Error
     if (step === 2 && values.loanStatus === "required" && !values.loanAmount)
         errors.loanAmount = "Enter the loan amount needed";
     if (step === 3) {
-        if (!values.source) errors.source = "Choose a lead source";
+        if (!values.source) errors.source = "Choose a source";
         if (values.source === "reference" && !values.referredBy.trim())
             errors.referredBy = "Enter who referred this client";
-        if (!values.stage) errors.stage = "Choose a lead stage";
+        if (!values.stage) errors.stage = "Choose a stage";
     }
     return errors;
 }
@@ -347,7 +347,7 @@ export function validateOwnerStep(values: OwnerContactForm, step: number): Error
         if (!validEmail(values.email)) errors.email = "Enter a valid email address";
         if (!values.ownerType) errors.ownerType = "Choose an owner type";
         if (values.idProof && values.idProof.size > 5 * 1024 * 1024)
-            errors.idProof = "File must be under 5 MB";
+            errors.idProof = "Choose a file under 5 MB";
         if (
             values.idProof &&
             !["image/jpeg", "image/png", "application/pdf"].includes(values.idProof.type)

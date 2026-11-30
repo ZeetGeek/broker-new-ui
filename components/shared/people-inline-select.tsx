@@ -84,7 +84,7 @@ export function PeopleInlineSelect({
     onValueChange,
     defaultScope = "all",
     lockedScope,
-    placeholder = "Select a client or owner",
+    placeholder = "Select client or owner",
     allowClear = false,
     clearLabel = "Anyone",
     onCreate,
@@ -184,7 +184,7 @@ export function PeopleInlineSelect({
                             <StartIcon aria-hidden />
                             <span>
                                 {loading
-                                    ? "Loading..."
+                                    ? "Loading…"
                                     : selectedPerson
                                       ? formatPersonName(selectedPerson.name)
                                       : placeholder}
@@ -248,7 +248,7 @@ export function PeopleInlineSelect({
                     {!filteredPeople.length && !showCreate ? (
                         <p role="status" className={mobileSelectMessageClass}>
                             {query.trim()
-                                ? "No matching people"
+                                ? "No people found"
                                 : activeScope === "client"
                                   ? "No clients yet"
                                   : activeScope === "owner"
@@ -359,7 +359,7 @@ export function PeopleInlineSelect({
                     ) : null}
                     <ComboboxEmpty className="py-4">
                         {query.trim()
-                            ? "No matching people"
+                            ? "No people found"
                             : activeScope === "client"
                               ? "No clients yet"
                               : activeScope === "owner"

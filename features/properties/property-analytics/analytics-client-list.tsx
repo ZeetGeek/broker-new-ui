@@ -83,9 +83,9 @@ function visitText(client: ClientRow, now: Date): string | null {
     if (!visit) return count;
     const when = visit.upcoming ? formatShowingWhen(visit.at, now) : formatDateShort(visit.at);
     const status = visit.running
-        ? "Happening now"
+        ? "In progress"
         : visit.needsUpdate
-          ? "Needs update"
+          ? "Needs outcome"
           : visitStatusLabel(visit.status);
     return `${count} · ${visit.upcoming ? "Next" : "Latest"} ${when}${status ? ` (${status})` : ""}`;
 }
@@ -299,12 +299,14 @@ export function AnalyticsClientList({
                             icon={Users}
                             variant={clients.length ? "filtered" : "default"}
                             heading={
-                                clients.length ? "No clients in this view" : "No clients linked yet"
+                                clients.length
+                                    ? "No clients in this view"
+                                    : "No clients attached yet"
                             }
                             description={
                                 clients.length
-                                    ? "Try another view to see clients linked to this property."
-                                    : "Link clients to this property to track their visits, offers and progress."
+                                    ? "Choose another view to see more clients."
+                                    : "Attach clients to this property to track their visits, offers and progress."
                             }
                             action={
                                 clients.length

@@ -88,12 +88,12 @@ export function InvitesPanel({
             setBusyId(id);
             try {
                 await action();
-                if (ok === "Invite accepted — you can sell this property")
+                if (ok === "Invitation accepted. You can now sell this property.")
                     toast.message("request-approved", { title: "Invitation accepted" });
                 else if (ok) toast.success(ok);
                 setRevision((prev) => prev + 1);
             } catch {
-                toast.error("Something went wrong. Try again.");
+                toast.error("Couldn't update the invitation. Try again.");
             } finally {
                 setBusyId(null);
             }
@@ -106,13 +106,14 @@ export function InvitesPanel({
             void runMutation(
                 id,
                 () => ownerInvitesApi.accept(id),
-                "Invite accepted — you can sell this property",
+                "Invitation accepted. You can now sell this property.",
             ),
         [runMutation],
     );
 
     const handleDecline = useCallback(
-        (id: string) => void runMutation(id, () => ownerInvitesApi.decline(id), "Invite declined"),
+        (id: string) =>
+            void runMutation(id, () => ownerInvitesApi.decline(id), "Invitation declined"),
         [runMutation],
     );
 
@@ -151,7 +152,7 @@ export function InvitesPanel({
                 size="card"
                 icon={Inbox}
                 heading="No invitations waiting"
-                description="Invites you already answered are under Representing."
+                description="Invitations you accepted are in Representing."
             />
         );
     } else if (!result) {

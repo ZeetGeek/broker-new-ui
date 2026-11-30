@@ -75,7 +75,7 @@ export function resolveFinalPrice(
     if (listed > 0 && amount > listed * MAX_PRICE_TO_LIST_RATIO) {
         return {
             amountInr: null,
-            error: "That is more than 10 times the listed price. Check the number of zeros.",
+            error: "That's more than 10 times the listed price. Check the number of zeros.",
         };
     }
     return { amountInr: amount, error: null };
@@ -187,7 +187,7 @@ export function FinalPriceField({
                     detail={
                         listed > 0
                             ? "Agreed on another price"
-                            : "This listing has no price. Enter what the deal closed at"
+                            : "This listing has no price. Enter the final amount"
                     }
                 >
                     {choice === "custom" ? (

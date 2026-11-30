@@ -48,7 +48,7 @@ function buildCoverEntry(
             order: 0,
             alt: "",
             status: "error",
-            errorMessage: "File is larger than 10 MB. Choose a smaller copy.",
+            errorMessage: "This photo is over 10 MB. Choose a smaller one.",
         };
     }
     if (!PHOTO_TYPES.has(file.type)) {
@@ -96,11 +96,11 @@ async function processCoverPhoto(
     } catch {
         patchPhoto(photoId, {
             status: "error",
-            errorMessage: "This photo could not be compressed on this device.",
+            errorMessage: "Couldn't compress this photo on this device.",
         });
         toast.message("upload-error", {
             id: `photo-error-${photoId}`,
-            title: "Photo preparation failed",
+            title: "Couldn't process photo",
             description: "Choose another cover photo or try again.",
             action: {
                 label: "Try again",
@@ -129,7 +129,7 @@ export async function replaceCoverPhoto({
 }): Promise<void> {
     if (!photos.some((photo) => photo.isCover) && photos.length >= MAX_PROPERTY_PHOTOS) {
         toast.message("photo-limit", {
-            detail: `The limit is ${MAX_PROPERTY_PHOTOS} photos in total, including the cover.`,
+            detail: `You can add up to ${MAX_PROPERTY_PHOTOS} photos, including the cover.`,
         });
         return;
     }

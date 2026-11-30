@@ -209,9 +209,9 @@ export function OwnerListingsPage() {
                 <EmptyState
                     size="card"
                     icon={AlertCircle}
-                    heading="Could not load your profile"
+                    heading="Couldn't load your profile"
                     variant="error"
-                    description="Check your connection and try again."
+                    description="Check your internet and try again."
                 >
                     <EmptyStateAction
                         label="Try again"
@@ -256,9 +256,9 @@ export function OwnerListingsPage() {
                     <EmptyState
                         size="card"
                         icon={AlertCircle}
-                        heading="Could not load Marketplace properties"
+                        heading="Couldn't load properties"
                         variant="error"
-                        description="Check your connection and try again."
+                        description="Check your internet and try again."
                     >
                         <EmptyStateAction
                             label="Try again"
@@ -281,7 +281,7 @@ export function OwnerListingsPage() {
                                   body-sm flex flex-wrap items-center gap-3 py-3 text-ink-muted
                                 "
                             >
-                                Could not refresh listings. Showing the last loaded results.
+                                Couldn&apos;t refresh. Showing the last results.
                                 <Button
                                     size="sm"
                                     variant="outline"
@@ -296,7 +296,7 @@ export function OwnerListingsPage() {
                             <div className="pbs-6">
                                 <OwnerListingsCardsSkeleton
                                     count={5}
-                                    label="Loading more properties"
+                                    label="Loading more properties…"
                                 />
                             </div>
                         ) : null}

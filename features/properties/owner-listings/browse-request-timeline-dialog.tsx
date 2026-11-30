@@ -93,8 +93,8 @@ export function BrowseRequestTimelineDialog({
                         size="card"
                         variant="error"
                         icon={Clock}
-                        heading="Could not load the timeline"
-                        description="Check your connection and try again."
+                        heading="Couldn't load the timeline"
+                        description="Check your internet and try again."
                         action={{
                             label: "Try again",
                             icon: RefreshCw,
@@ -108,7 +108,7 @@ export function BrowseRequestTimelineDialog({
                         size="card"
                         icon={Clock}
                         heading="No updates yet"
-                        description="Request and approval updates will appear here as they happen."
+                        description="Updates on your request will show up here."
                     />
                 ) : null}
                 {!isLoading && !query.isError && steps.length > 0 ? (

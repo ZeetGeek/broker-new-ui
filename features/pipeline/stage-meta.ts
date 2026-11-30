@@ -59,7 +59,7 @@ export type StageMeta = {
 export const DEAL_STAGE_META: Record<DealStage, StageMeta> = {
     new: {
         label: "New",
-        hint: "You have matched this client to this property but not spoken to them about it yet.",
+        hint: "You've matched this client to this property but haven't spoken to them about it yet.",
         emptyHint: "Deals start here when you attach a client to a property",
         icon: Sparkles,
         dotClass: "bg-stage-1",
@@ -72,7 +72,7 @@ export const DEAL_STAGE_META: Record<DealStage, StageMeta> = {
     },
     contacted: {
         label: "Contacted",
-        hint: "You have spoken to the client about this property. Next step is booking a visit.",
+        hint: "You've spoken to the client about this property. Next step: book a visit.",
         emptyHint: "Deals move here after you speak to the client",
         icon: PhoneCall,
         dotClass: "bg-stage-2",
@@ -85,7 +85,7 @@ export const DEAL_STAGE_META: Record<DealStage, StageMeta> = {
     },
     visit: {
         label: "Site visit",
-        hint: "A visit is booked or done. Next step is an offer from the client.",
+        hint: "A visit is booked or done. Next step: an offer from the client.",
         emptyHint: "Deals move here once a site visit is booked",
         icon: CalendarCheck,
         dotClass: "bg-stage-3",
@@ -98,7 +98,7 @@ export const DEAL_STAGE_META: Record<DealStage, StageMeta> = {
     },
     negotiation: {
         label: "Negotiation",
-        hint: "The client has made an offer and you are agreeing a price with the owner.",
+        hint: "The client has made an offer and you're agreeing on a price with the owner.",
         emptyHint: "Deals move here when the client makes an offer",
         icon: Handshake,
         dotClass: "bg-stage-4",
@@ -122,14 +122,14 @@ export type OutcomeMeta = {
 export const DEAL_OUTCOME_META: Record<DealOutcome, OutcomeMeta> = {
     closed: {
         label: "Closed",
-        hint: "The client bought this property. The deal is done.",
+        hint: "The client bought or rented this property. The deal is done.",
         icon: CircleCheck,
         badgeVariant: "brand",
         toneClass: "text-success",
     },
     lost: {
         label: "Lost",
-        hint: "This client will not be buying this property.",
+        hint: "This client won't take this property.",
         icon: LostIcon,
         badgeVariant: "neutral",
         toneClass: "text-ink-muted",
@@ -138,7 +138,7 @@ export const DEAL_OUTCOME_META: Record<DealOutcome, OutcomeMeta> = {
 
 /** Why a deal was lost, in the words a broker would use out loud. */
 export const DEAL_LOST_REASON_LABEL: Record<DealLostReason, string> = {
-    price: "Could not agree a price",
+    price: "Couldn't agree on price",
     bought_elsewhere: "Bought somewhere else",
     not_responding: "Client stopped replying",
     changed_mind: "Client changed their mind",
@@ -146,7 +146,7 @@ export const DEAL_LOST_REASON_LABEL: Record<DealLostReason, string> = {
 
 /** Short line under each reason so the four never blur together. */
 export const DEAL_LOST_REASON_DETAIL: Record<DealLostReason, string> = {
-    price: "Client and owner could not meet on the amount",
+    price: "Client and owner couldn't agree on the amount",
     bought_elsewhere: "Client took another property",
     not_responding: "No reply to calls or messages",
     changed_mind: "Client is no longer looking",

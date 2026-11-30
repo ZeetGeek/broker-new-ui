@@ -72,7 +72,7 @@ export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhoto
             setError(null);
 
             if (!ACCEPTED_TYPES.includes(file.type)) {
-                setError("That file type will not work. Use a PNG, JPG or WEBP.");
+                setError("That file type won't work. Use a PNG, JPG or WEBP photo.");
                 return;
             }
             if (file.size > MAX_SIZE_MB * 1024 * 1024) {
@@ -97,15 +97,15 @@ export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhoto
         try {
             const response = await fetch(savedUrl);
             if (!response.ok) {
-                throw new Error("Could not open that photo for editing.");
+                throw new Error("Couldn't open that photo for editing.");
             }
             const blob = await response.blob();
             if (!blob.type.startsWith("image/")) {
-                throw new Error("Could not open that photo for editing.");
+                throw new Error("Couldn't open that photo for editing.");
             }
             openCropper(URL.createObjectURL(blob), "profile-photo.png", true);
         } catch {
-            setError("Could not open that photo for editing. Try choosing a new one.");
+            setError("Couldn't open that photo for editing. Try choosing a new one.");
         } finally {
             setIsPreparingEdit(false);
         }
@@ -129,7 +129,7 @@ export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhoto
                 const updated = await profileApi.uploadAvatar(file);
                 onUploaded(updated);
             } catch {
-                setError("Could not upload that photo. Check your connection and try again.");
+                setError("Couldn't upload that photo. Check your internet and try again.");
             } finally {
                 setIsUploading(false);
             }
@@ -181,7 +181,7 @@ export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhoto
                         <p className="mbs-1.5 text-sm/6 text-ink-muted max-inline-2xl">
                             {isOwner
                                 ? "Brokers see this on your listings. A clear photo of you builds trust faster than any field below."
-                                : "Owners are deciding whether to trust you with their property. A real photo of your face does more than anything else on this page."}
+                                : "Owners decide whether to trust you with their property. A clear photo of your face helps more than anything else here."}
                         </p>
                     </div>
 

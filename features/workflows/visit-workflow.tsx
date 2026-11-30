@@ -151,7 +151,7 @@ export function VisitWorkflow({
                         secondaryLabel="Close"
                         secondaryVariant="outline"
                         onSecondary={close}
-                        primaryLabel="Schedule a new visit"
+                        primaryLabel="Schedule visit"
                         primaryVariant="accent"
                         onPrimary={() =>
                             setView({ kind: "schedule", intent: null, intentMissed: false })
@@ -160,8 +160,7 @@ export function VisitWorkflow({
                 )}
             >
                 <p className="body text-ink-muted">
-                    This dashboard card is sample data and is not linked to a saved visit. Its
-                    details and time cannot be changed here.
+                    This is a sample visit, not a saved one. You can’t change its details or time.
                 </p>
                 {sample ? (
                     <dl className="mbs-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -200,8 +199,8 @@ export function VisitWorkflow({
                 )}
             >
                 <p className="body text-ink-muted">
-                    Visits can currently be scheduled only for active deals on your exclusive
-                    listings. This deal has stayed in its original stage.
+                    You can only schedule visits for active deals on your exclusive listings. This
+                    deal stays in its current stage.
                 </p>
             </VisitOverlay>
         );
@@ -230,7 +229,7 @@ export function VisitWorkflow({
             );
         return (
             <VisitOverlay
-                title="Visit cannot be rescheduled"
+                title="Can’t reschedule this visit"
                 onClose={onClose}
                 footer={(close) => (
                     <AppModalFooter
@@ -244,8 +243,8 @@ export function VisitWorkflow({
                 )}
             >
                 <p className="body text-ink-muted">
-                    This visit cannot be moved with its current status or listing type. Open its
-                    details to review the available actions.
+                    This visit can’t be moved because of its status or listing type. Open its
+                    details to see what you can do.
                 </p>
             </VisitOverlay>
         );
@@ -299,7 +298,7 @@ export function VisitWorkflow({
     return (
         <VisitOverlay
             title={
-                missing ? "Visit not found" : query.isError ? "Visit unavailable" : "Loading visit"
+                missing ? "Visit not found" : query.isError ? "Visit unavailable" : "Loading visit…"
             }
             onClose={onClose}
             footer={(close) => (
@@ -309,7 +308,7 @@ export function VisitWorkflow({
                     </Button>
                     {query.isError ? (
                         <Button variant="accent" onClick={() => void query.refetch()}>
-                            Retry
+                            Try again
                         </Button>
                     ) : null}
                 </AppModalFooter>
@@ -321,11 +320,11 @@ export function VisitWorkflow({
                     icon={CalendarCheck}
                     variant={query.isError ? "error" : "default"}
                     heading={
-                        query.isError ? "Could not load this visit" : "Visit no longer available"
+                        query.isError ? "Couldn’t load this visit" : "Visit no longer available"
                     }
                     description={
                         query.isError
-                            ? "Check your connection and try again."
+                            ? "Check your internet and try again."
                             : "It may have been removed. Open Visits to choose another visit."
                     }
                     action={

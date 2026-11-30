@@ -142,7 +142,7 @@ function TaskContactsField({
     const owners = catalogs.owners.map(mapTaskOwnerToPicker);
 
     return (
-        <FormField label="Contacts" htmlFor={id} hint="Link a Client, an owner, or both.">
+        <FormField label="People" htmlFor={id} hint="Link a client, an owner, or both.">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <PeopleInlineSelect
                     id={`${id}-client`}
@@ -150,7 +150,7 @@ function TaskContactsField({
                     people={clients}
                     value={clientId || null}
                     onValueChange={(next) => onChange({ clientId: next ?? "", ownerId })}
-                    placeholder="Any client"
+                    placeholder="Choose a client"
                     allowClear
                     clearLabel="No client"
                     disabled={disabled}
@@ -162,7 +162,7 @@ function TaskContactsField({
                     people={owners}
                     value={ownerId || null}
                     onValueChange={(next) => onChange({ clientId, ownerId: next ?? "" })}
-                    placeholder="Any owner"
+                    placeholder="Choose an owner"
                     allowClear
                     clearLabel="No owner"
                     disabled={disabled}
@@ -267,7 +267,7 @@ export function TaskForm({
             setSaveError(
                 failure instanceof Error
                     ? failure.message
-                    : "Your task couldn’t be saved. Your changes are still here; try again.",
+                    : "Couldn’t save your task. Your changes are still here. Try again.",
             );
         }
     };
@@ -279,11 +279,11 @@ export function TaskForm({
     }[mode];
     const description =
         mode === "reschedule"
-            ? "Choose a new date and time. All times are in India time (IST)."
+            ? "Choose a new date and time. All times are in IST."
             : mode === "reminder"
               ? "Add one or more reminders, including your own custom times."
               : "";
-    const primary = mode === "create" ? "Create task" : "Save changes";
+    const primary = mode === "create" ? "Add task" : "Save changes";
     return (
         <TaskPanel
             title={title}
@@ -320,7 +320,7 @@ export function TaskForm({
                     {fullForm ? (
                         <WizardSection
                             title="Task details"
-                            description="Start with the next small step. Add schedule and links when you need them."
+                            description="Name the next step. Add a schedule and links if needed."
                         >
                             <div className={FORM_STACK_CLASS}>
                                 <FormField label="Task name" htmlFor={`${formId}-title`} required>
@@ -360,7 +360,7 @@ export function TaskForm({
                                         maxLength={MAX_CHARS.taskDetails}
                                         rows={4}
                                         disabled={busy}
-                                        placeholder="Anything you’ll want to remember when you pick this up."
+                                        placeholder="e.g. Ask about parking and the final price"
                                         aria-invalid={
                                             submitted && !!validation.errors.details
                                                 ? true
@@ -426,7 +426,7 @@ export function TaskForm({
                                     label="Start time (IST)"
                                     htmlFor={`${formId}-start-time`}
                                     required={needsSchedule}
-                                    hint="Leave the schedule empty for an unscheduled task. Scheduled tasks include a start reminder."
+                                    hint="Leave empty for an unscheduled task. Scheduled tasks get a reminder at the start time."
                                 >
                                     <AppTimePicker
                                         id={`${formId}-start-time`}
@@ -570,8 +570,8 @@ export function TaskForm({
                                         aria-hidden
                                         className="mbs-0.5 shrink-0 text-brand block-4 inline-4"
                                     />
-                                    Your task-start reminder is included. Add a due date and time to
-                                    set extra reminders.
+                                    You get a reminder at the start time. Add a due date and time
+                                    for extra reminders.
                                 </p>
                             )}
                         </div>
@@ -580,7 +580,7 @@ export function TaskForm({
                     {mode !== "reminder" ? (
                         <WizardSection
                             title="Repeat"
-                            description="Completing this task can create the next occurrence with the same links and reminders."
+                            description="When you complete this task, the next one is added with the same links and reminders."
                         >
                             <div className={FORM_STACK_CLASS}>
                                 <TaskRepeatFields
@@ -609,7 +609,7 @@ export function TaskForm({
                         <>
                             <WizardSection
                                 title="Links"
-                                description="Optionally connect this task to a Client, owner, or property."
+                                description="Link this task to a client, owner or property if needed."
                             >
                                 <div className={FORM_STACK_CLASS}>
                                     <TaskContactsField
@@ -639,7 +639,7 @@ export function TaskForm({
 
                             <WizardSection
                                 title="Priority"
-                                description="Use this when you need to scan for what matters first."
+                                description="Set what matters most so it stands out in your list."
                             >
                                 <TaskSelect
                                     label="Priority"
@@ -665,7 +665,7 @@ export function TaskForm({
                                 aria-hidden
                                 className="mbs-0.5 shrink-0 block-4 inline-4"
                             />
-                            Only you can see this task. Linked contacts and property records stay
+                            Only you can see this task. Linked clients, owners and properties stay
                             unchanged.
                         </p>
                     ) : null}

@@ -88,8 +88,8 @@ function describe(item: AttentionItem, closedWord: string, now: Date): Row {
             return {
                 icon: CalendarCheck,
                 tone: "neutral",
-                title: `Visit on ${formatDateShort(client.visit!.at)} needs an update`,
-                detail: "Mark how it went",
+                title: `Visit on ${formatDateShort(client.visit!.at)} needs an outcome`,
+                detail: "Record how it went",
                 call: false,
             };
         case "not_contacted":
@@ -213,7 +213,7 @@ export function AnalyticsAttention({
                     size="card"
                     icon={CircleCheck}
                     heading="No follow-ups pending"
-                    description="Every active client was updated in the last two weeks."
+                    description="All active clients were updated in the last 2 weeks."
                 />
             ) : (
                 <>

@@ -59,7 +59,7 @@ export function PropertySaveButton({
                 {iconOnly ? null : isSaved ? "Saved" : "Save"}
             </TooltipTrigger>
             <TooltipContent side="bottom">
-                {isSaved ? "Remove from your saved properties" : "Save to check again later"}
+                {isSaved ? "Remove from your saved properties" : "Save to view later"}
             </TooltipContent>
         </Tooltip>
     );

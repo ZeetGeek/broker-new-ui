@@ -124,13 +124,13 @@ export function StepMedia({
         } catch {
             updatePhoto(photoId, {
                 status: "error",
-                errorMessage: "This photo could not be compressed on this device.",
+                errorMessage: "Couldn't compress this photo on this device.",
             });
             toast.message("upload-error", {
                 id: `photo-error-${photoId}`,
-                title: "Photo preparation failed",
+                title: "Couldn't process photo",
                 description:
-                    "This photo could not be prepared on this device. Try again or choose another photo.",
+                    "Couldn't process this photo on this device. Try again or choose another one.",
                 action: {
                     label: "Try again",
                     onClick: () => {
@@ -167,7 +167,7 @@ export function StepMedia({
                 order: 0,
                 alt: "",
                 status: "error",
-                errorMessage: "File is larger than 10 MB. Choose a smaller copy.",
+                errorMessage: "This photo is over 10 MB. Choose a smaller one.",
             };
         }
         if (!PHOTO_TYPES.has(file.type)) {
@@ -235,7 +235,7 @@ export function StepMedia({
         for (const file of Array.from(files)) {
             if (gallery.length + accepted.length >= galleryCap) {
                 toast.message("photo-limit", {
-                    detail: `You can add up to ${galleryCap} property photos.`,
+                    detail: `You can add up to ${galleryCap} photos.`,
                 });
                 break;
             }
@@ -265,7 +265,7 @@ export function StepMedia({
         if (file.size > MAX_PHOTO_BYTES || !PHOTO_TYPES.has(file.type)) {
             toast.error(
                 file.size > MAX_PHOTO_BYTES
-                    ? "This photo is still larger than 10 MB."
+                    ? "This photo is still over 10 MB. Choose a smaller one."
                     : "Use a JPG, PNG, WebP, HEIC, or HEIF photo.",
             );
             return;
@@ -281,8 +281,8 @@ export function StepMedia({
                 title={<>Property photos</>}
                 description={
                     photosOnly
-                        ? "Add a cover to save your draft. Add at least 3 property photos before publishing."
-                        : "Add one cover image and at least 3 property photos. Both are required to publish."
+                        ? "Add a cover photo to save a draft. Add at least 3 more photos to publish."
+                        : "Add a cover photo and at least 3 more photos to publish."
                 }
             >
                 <div id="media-photos" tabIndex={-1} className={FORM_STACK_CLASS}>
@@ -299,7 +299,7 @@ export function StepMedia({
                                       flex items-center gap-2 text-sm font-semibold text-ink
                                     "
                                 >
-                                    <FieldLabel path="media.cover">Cover image</FieldLabel>
+                                    <FieldLabel path="media.cover">Cover photo</FieldLabel>
                                 </p>
                             </div>
 
@@ -370,10 +370,10 @@ export function StepMedia({
                                         <ImagePlus className="block-5 inline-5" aria-hidden />
                                     </DropzoneIcon>
                                     <span className="mbs-3 text-base font-bold text-ink">
-                                        Add property photos
+                                        Add photos
                                     </span>
                                     <span className="mbs-1 text-sm text-ink-muted">
-                                        Multiple allowed · JPG, PNG, WebP or HEIC · up to 10 MB each
+                                        JPG, PNG, WebP or HEIC · up to 10 MB each
                                     </span>
                                 </Label>
                             ) : null}
@@ -442,7 +442,7 @@ export function StepMedia({
                             </span>
                             <span className="ms-2">Keep the property centered.</span>
                         </p>
-                        <p>JPG, PNG, WebP, HEIC · Max 10 MB per photo</p>
+                        <p>JPG, PNG, WebP or HEIC · up to 10 MB each</p>
                     </div>
 
                     <div
@@ -468,8 +468,8 @@ export function StepMedia({
                                 {hasUsableCover
                                     ? "Done"
                                     : coverPhoto?.status === "processing"
-                                      ? "Preparing image…"
-                                      : "Add a cover image"}
+                                      ? "Processing photo…"
+                                      : "Add a cover photo"}
                             </p>
                         </div>
                         <div
@@ -511,7 +511,7 @@ export function StepMedia({
             {!photosOnly ? (
                 <WizardSection
                     title={<>Video and virtual tour</>}
-                    description="Optional links for clients. Paste a hosted URL — no file upload here."
+                    description="Optional. Paste a link to a video or tour that's already online."
                 >
                     <div className={FORM_GRID_CLASS}>
                         <div className="flex flex-col gap-3 min-inline-0">
@@ -542,7 +542,7 @@ export function StepMedia({
                                 <MediaEmbedPreview embed={tourEmbed} />
                             ) : hasNonEmptyUrl(virtualTourUrl) ? (
                                 <p className="text-sm text-ink-muted">
-                                    Paste a full https link to preview the tour.
+                                    Paste a full link (starts with https://) to preview the tour.
                                 </p>
                             ) : null}
                         </div>
@@ -612,7 +612,7 @@ function CoverPreview({
             {hasImage ? (
                 <AppImage
                     src={photo.url}
-                    alt={photo.alt || photo.name || "Cover image"}
+                    alt={photo.alt || photo.name || "Cover photo"}
                     fill
                     sizes="(max-width: 767px) 100vw, 288px"
                     className="object-cover"
@@ -670,7 +670,7 @@ function CoverPreview({
                             className="text-surface hover:bg-surface/15 hover:text-surface"
                             onClick={onRetry}
                         >
-                            Retry
+                            Try again
                         </Button>
                     ) : null}
                     <Button
@@ -711,7 +711,7 @@ function photoStatusLabel(photo: DraftPhoto, badge?: string): string | null {
         photo.status === "processing"
             ? "Compressing…"
             : photo.status === "error"
-              ? (photo.errorMessage ?? "Upload failed. Try again.")
+              ? (photo.errorMessage ?? "Couldn't upload. Try again.")
               : null;
     if (badge && status) return `${badge} · ${status}`;
     return badge ?? status;
@@ -770,7 +770,7 @@ function PhotoAttachment({
                 {photo.status === "error" ? (
                     <AttachmentAction
                         type="button"
-                        aria-label={`Retry ${photo.name}`}
+                        aria-label={`Upload ${photo.name} again`}
                         onClick={onRetry}
                     >
                         <RefreshCw aria-hidden strokeWidth={2} />

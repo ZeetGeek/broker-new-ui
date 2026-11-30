@@ -67,7 +67,7 @@ export function visitWhenLabel(visit: Pick<BrokerVisit, "startsAt" | "endsAt">, 
 /** Status line from the clock, so a card never lags behind a visit that just began. */
 export function visitStatusLabel(visit: BrokerVisit, now: Date): string {
     const phase = dashboardVisitPhase(visit, now.getTime());
-    if (phase === "needs_update") return "Ended · needs update";
+    if (phase === "needs_update") return "Ended · needs outcome";
     if (phase === "running") return "Happening now";
     return `Starts ${formatDurationUntil(new Date(visit.startsAt), now).label}`;
 }

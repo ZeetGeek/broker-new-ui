@@ -49,8 +49,8 @@ export function TimeChips({
                 size="card"
                 variant="error"
                 icon={Clock}
-                heading="Could not load available times"
-                description="Check your connection and try again."
+                heading="Couldn't load available times"
+                description="Check your internet and try again."
                 action={
                     onRetry ? { label: "Try again", icon: RefreshCw, onClick: onRetry } : undefined
                 }
@@ -62,7 +62,7 @@ export function TimeChips({
             <EmptyState
                 size="card"
                 icon={CalendarCheck}
-                heading="No times are available"
+                heading="No times available"
                 description="Try another date or a shorter visit length."
             />
         );

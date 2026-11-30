@@ -232,7 +232,7 @@ export function SearchCombobox(props: SearchComboboxProps) {
                         </span>
                         <span className="flex flex-col gap-0.5">
                             <span className="font-medium text-ink">
-                                {typed ? "No matching areas" : emptyText}
+                                {typed ? "No areas found" : emptyText}
                             </span>
                             <span className="text-xs text-ink-muted">
                                 {typed

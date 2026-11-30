@@ -30,7 +30,7 @@ export function MyDealsIntro({
         <h1 className="h3 min-inline-0">
             {isLoading ? (
                 <span aria-hidden className="relative inline-block align-bottom">
-                    <span className="invisible">Requests & Invitations.</span>
+                    <span className="invisible">Requests & invitations.</span>
                     <span
                         className="
                       absolute inset-s-0 inset-bs-[0.12em] overflow-hidden rounded-control
@@ -41,14 +41,14 @@ export function MyDealsIntro({
                     </span>
                 </span>
             ) : (
-                <span className="text-ink">Requests & Invitations.</span>
+                <span className="text-ink">Requests & invitations.</span>
             )}{" "}
             <RotatingHeaderSummary
                 key={activeTab}
                 lines={lines}
                 isLoading={isLoading}
-                loadingLabel="Loading request and invitation counts"
-                loadingPlaceholder="Add interested clients or tenants to start working on a property"
+                loadingLabel="Loading your requests and invitations…"
+                loadingPlaceholder="Add interested clients to start working on a property"
                 reservePlaceholder
             />
         </h1>

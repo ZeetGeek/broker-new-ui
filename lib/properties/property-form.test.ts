@@ -364,7 +364,7 @@ test("text fallback survives blocked photo storage and reports unsaved photos", 
             { values, savedAt: new Date().toISOString() },
             new Map([["0", file]]),
         ),
-        /photos could not be saved/,
+        /couldn.t save the photos/,
     );
     const restored = await loadPropertyDraft(key, new Map());
     assert.equal(restored!.values.basics.title, values.basics.title);

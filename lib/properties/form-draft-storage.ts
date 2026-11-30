@@ -45,7 +45,8 @@ async function withStore<T>(
         request.onupgradeneeded = () => request.result.createObjectStore(STORE);
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
-        request.onblocked = () => reject(new Error("Local photo storage is busy."));
+        request.onblocked = () =>
+            reject(new Error("Photo storage on this device is busy. Try again."));
     });
     try {
         return await new Promise<T>((resolve, reject) => {
@@ -104,11 +105,11 @@ export function savePropertyDraft(
         try {
             localStorage.setItem(key, JSON.stringify(fallback));
         } catch {
-            if (!storedPhotos) throw new Error("This device could not save your draft.");
+            if (!storedPhotos) throw new Error("This device couldn't save your draft.");
         }
         if (record.files.length && !storedPhotos) {
             throw new Error(
-                "Text saved, but photos could not be saved on this device. Keep this form open or save the property before leaving.",
+                "Text saved, but this device couldn't save the photos. Keep this form open, or save the listing before you leave.",
             );
         }
     });

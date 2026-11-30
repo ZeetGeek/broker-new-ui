@@ -28,9 +28,9 @@ function hourInUserTz(nowMs: number): number {
 /** Plain day-part greeting for the phone app bar — India timezone. */
 export function dayPartGreeting(nowMs = Date.now()): string {
     const hour = hourInUserTz(nowMs);
-    if (hour < 12) return "Good morning!";
-    if (hour < 17) return "Good afternoon!";
-    return "Good evening!";
+    if (hour < 12) return "Good morning";
+    if (hour < 17) return "Good afternoon";
+    return "Good evening";
 }
 
 function subscribeToMinute(onStoreChange: () => void) {
@@ -42,7 +42,7 @@ export function useDayPartGreeting() {
     return useSyncExternalStore(
         subscribeToMinute,
         () => dayPartGreeting(Date.now()),
-        () => "Good morning!",
+        () => "Good morning",
     );
 }
 

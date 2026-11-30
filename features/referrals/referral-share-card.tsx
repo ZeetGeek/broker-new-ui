@@ -78,7 +78,7 @@ function CodeField({ code, shareUrl }: { code: string; shareUrl: string }) {
 
             {failed ? (
                 <p role="alert" className="body-xs text-white/70">
-                    Copying did not work on this phone. Press and hold the code to copy it.
+                    Couldn’t copy on this phone. Press and hold the code to copy it.
                 </p>
             ) : (
                 <p className="body-xs break-all text-white/45">{shareUrl}</p>
@@ -158,7 +158,7 @@ export function ReferralShareCard({
                     Invite someone you trust
                 </h2>
                 <p className="body-sm text-white/60">
-                    Anyone who joins with your code earns you credits —{" "}
+                    Anyone who joins with your code earns you credits:{" "}
                     {REFERRAL_REWARD_CREDITS.broker} for a broker once an owner accepts them,{" "}
                     {REFERRAL_REWARD_CREDITS.owner} for an owner once they list.
                 </p>

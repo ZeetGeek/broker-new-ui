@@ -56,7 +56,7 @@ export function PersonDetailsProvider({
             const target = personDetailsTarget(href, name, portal);
             if (!target) return false;
             if (selection && working.current) {
-                toast("Finish or close this form before opening another contact.", {
+                toast("Finish or close this form before opening another person.", {
                     id: "person-form-active",
                 });
                 return true;

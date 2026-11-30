@@ -40,8 +40,8 @@ export function MyListingsEmpty({
                 heading={`No ${subject} match these filters`}
                 description={
                     searchQuery?.trim()
-                        ? `No results for "${searchQuery.trim()}" in this view. Try another search or clear your filters.`
-                        : "Try changing your filters, or clear them to see all properties in this view."
+                        ? `Nothing found for "${searchQuery.trim()}". Try another search or clear filters.`
+                        : "Try other filters, or clear them to see everything."
                 }
                 action={
                     onClearFilters
@@ -57,7 +57,7 @@ export function MyListingsEmpty({
             <ListingsEmptyCard
                 icon={Trash2}
                 heading="No deleted properties"
-                description="Properties you delete appear here. You can restore them as drafts or delete them permanently."
+                description="Properties you delete show up here. You can restore them as drafts."
             />
         );
     }
@@ -67,7 +67,7 @@ export function MyListingsEmpty({
             <ListingsEmptyCard
                 icon={CheckCircle2}
                 heading="No sold properties yet"
-                description="Properties marked as sold appear here, so you can keep track of your past listings."
+                description="Properties you mark as sold show up here."
             />
         );
     }
@@ -77,7 +77,7 @@ export function MyListingsEmpty({
             <ListingsEmptyCard
                 icon={FileText}
                 heading="No draft listings"
-                description="Save a property as a draft to finish its details and publish it later."
+                description="Save a property as a draft to finish and publish it later."
                 action={addPropertyAction}
             />
         );
@@ -88,7 +88,7 @@ export function MyListingsEmpty({
             <ListingsEmptyCard
                 icon={Building2}
                 heading="No published listings"
-                description="Publish a draft or add a new property to see it here. You can then link clients and track deals."
+                description="Publish a draft or add a property to see it here."
                 action={addPropertyAction}
             />
         );
@@ -98,7 +98,7 @@ export function MyListingsEmpty({
         <ListingsEmptyCard
             icon={Building2}
             heading="No properties yet"
-            description="Add a property, then link a client to start tracking a deal."
+            description="Add a property, then add a client to start a deal."
             action={addPropertyAction}
         />
     );
@@ -109,7 +109,7 @@ export function MyListingsRequestsEmpty() {
         <ListingsEmptyCard
             icon={Search}
             heading="No requests sent yet"
-            description="Find a property you'd like to sell and ask the owner."
+            description="Find a property in Marketplace and ask the owner to let you sell it."
             action={{
                 label: "Browse Marketplace",
                 icon: Search,

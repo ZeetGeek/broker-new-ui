@@ -5,7 +5,7 @@ import { DEFAULT_CONTACTS_FILTERS } from "@/features/contacts/types";
 export class AmbiguousContactNameError extends Error {
     constructor() {
         super(
-            "Several contacts have this name. Close this panel and choose the correct person in Contacts.",
+            "More than one person has this name. Close this panel and choose the right one from your list.",
         );
         this.name = "AmbiguousContactNameError";
     }

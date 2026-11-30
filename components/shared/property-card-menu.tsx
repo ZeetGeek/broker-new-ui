@@ -352,7 +352,9 @@ export function PropertyCardMenu({
             manage.push(
                 action("Attach client", "client", onAddBuyer, {
                     disabled: isAddBuyerBlocked,
-                    hint: isAddBuyerBlocked ? "Attach an owner first to attach clients" : undefined,
+                    hint: isAddBuyerBlocked
+                        ? "Attach an owner before attaching clients"
+                        : undefined,
                 }),
             );
         if (contact?.phoneDigits)
@@ -375,7 +377,7 @@ export function PropertyCardMenu({
         if (FEATURE_SAVED_PROPERTIES && onToggleSave)
             activity.push(
                 action(
-                    isSaved ? "Unsave property" : "Save property",
+                    isSaved ? "Remove from saved" : "Save property",
                     isSaved ? "bookmark-filled" : "bookmark",
                     onToggleSave,
                     {
@@ -511,7 +513,7 @@ export function PropertyCardMenu({
                             aria-disabled={isAddBuyerBlocked || undefined}
                             title={
                                 isAddBuyerBlocked
-                                    ? "Attach an owner first to attach clients"
+                                    ? "Attach an owner before attaching clients"
                                     : undefined
                             }
                             onClick={() => {
@@ -757,7 +759,7 @@ export function PropertyCardMenu({
                                 aria-hidden
                                 className={ICON_CLASS}
                             />
-                            {isSaved ? "Unsave property" : "Save property"}
+                            {isSaved ? "Remove from saved" : "Save property"}
                         </DropdownMenuItem>
                     ) : null}
                 </DropdownMenuGroup>

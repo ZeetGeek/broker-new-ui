@@ -25,7 +25,7 @@ export function TaskReminderPicker({
             presets={TASK_REMINDERS}
             subjectLabel="task"
             scheduleLabel="due date"
-            hint="At task start is included automatically. These extra reminders are before the due time. In-app reminders appear while the app is open. All times are IST."
+            hint="You always get a reminder at task start. Extra reminders go off before the due time while the app is open. Times are in IST."
         />
     );
 }

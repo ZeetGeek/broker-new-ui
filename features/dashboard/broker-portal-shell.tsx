@@ -154,12 +154,12 @@ function BrokerPortalShellInner({ children }: { children: ReactNode }) {
                                     },
                                     {
                                         href: BROKER_PROPERTIES_NEW_HREF,
-                                        label: "Add property",
+                                        label: "Add listing",
                                         icon: Building2,
                                     },
                                     {
                                         href: "/broker/visits?view=schedule",
-                                        label: "Site visit",
+                                        label: "Schedule visit",
                                         icon: Calendar,
                                     },
                                     {

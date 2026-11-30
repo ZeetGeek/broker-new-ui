@@ -93,14 +93,14 @@ const LIST_COPY: Record<VisitTab, string> = {
 };
 
 const EMPTY_TAB_COPY: Record<VisitTab, { heading: string; description: string }> = {
-    upcoming: { heading: "No visits coming up", description: "Visits you book appear here." },
+    upcoming: { heading: "No visits coming up", description: "Visits you schedule show here." },
     running: {
-        heading: "No visit is happening now",
-        description: "A visit shows here from its start time until it ends.",
+        heading: "No visits in progress",
+        description: "Visits show here while they're happening.",
     },
     needs_update: {
-        heading: "You're all up to date",
-        description: "Visits whose time has ended wait here until you mark what happened.",
+        heading: "No visits need an outcome",
+        description: "Visits that ended without an outcome show here.",
     },
     completed: {
         heading: "No completed visits yet",
@@ -108,7 +108,7 @@ const EMPTY_TAB_COPY: Record<VisitTab, { heading: string; description: string }>
     },
     not_attended: {
         heading: "No missed visits",
-        description: "Visits a client didn't come to show here.",
+        description: "Visits the client didn't attend show here.",
     },
     cancelled: {
         heading: "No cancelled visits",
@@ -207,12 +207,12 @@ export function VisitList({
         >
             <PortalSectionNav>
                 <PageHeader
-                    title="Site visits"
+                    title="Visits"
                     summaryLines={visitsSummary(counts, tab, filtered)}
                     summaryLoading={loading}
-                    summaryPlaceholder="Loading your visits"
+                    summaryPlaceholder="Loading your visits…"
                     summaryError={
-                        loadError ? "Could not load your visit summary. Try again." : undefined
+                        loadError ? "Couldn't load your visit summary. Try again." : undefined
                     }
                     actions={
                         firstRun && (
@@ -318,8 +318,8 @@ export function VisitList({
                     <EmptyStateCard
                         variant="error"
                         icon={AlertCircle}
-                        heading="Your visits couldn’t be loaded"
-                        description="Check your connection and try again, or change your search and filters."
+                        heading="Couldn't load visits"
+                        description="Check your internet and try again."
                         action={{ label: "Try again", icon: RefreshCw, onClick: onRetry }}
                     />
                 ) : loading ? (
@@ -337,16 +337,16 @@ export function VisitList({
                         variant="filtered"
                         icon={Search}
                         heading="No visits match these filters"
-                        description="Try a different client, property or date range, or clear your search and filters."
-                        action={{ label: "Clear search & filters", icon: Search, onClick: onClear }}
+                        description="Try a different client, property, or date range."
+                        action={{ label: "Clear filters", icon: Search, onClick: onClear }}
                     />
                 ) : firstRun && visits.length === 0 ? (
                     <EmptyStateCard
                         icon={CalendarDays}
-                        heading="Schedule your first site visit"
-                        description="Choose a client, a property and a time. Keep every visit and its outcome together here."
+                        heading="Schedule your first visit"
+                        description="Choose a client, a property, and a time. Each visit and its outcome stay here."
                         action={{
-                            label: "Schedule a visit",
+                            label: "Schedule visit",
                             icon: CalendarPlus,
                             onClick: onSchedule,
                         }}
@@ -359,7 +359,7 @@ export function VisitList({
                         action={
                             tab === "upcoming"
                                 ? {
-                                      label: "Schedule a visit",
+                                      label: "Schedule visit",
                                       icon: CalendarPlus,
                                       onClick: onSchedule,
                                   }
@@ -387,7 +387,7 @@ export function VisitList({
                                         </time>
                                     </h2>
                                     <span className={styles.groupCount}>
-                                        {rows.length} {rows.length === 1 ? "Visit" : "Visits"}
+                                        {rows.length} {rows.length === 1 ? "visit" : "visits"}
                                     </span>
                                 </div>
                                 <div className={styles.list}>

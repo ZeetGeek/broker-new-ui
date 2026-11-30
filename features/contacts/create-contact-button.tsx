@@ -51,7 +51,7 @@ export function CreateContactButton({
                 onClick={() => setOpen(true)}
             >
                 <UserPlus aria-hidden />
-                {kind === "owner" ? "Create owner" : "Create client"}
+                {kind === "owner" ? "Add owner" : "Add client"}
             </Button>
             {kind === "owner" ? (
                 <AddOwnerModal

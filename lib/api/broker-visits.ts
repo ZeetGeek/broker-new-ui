@@ -172,12 +172,12 @@ async function resolveLeadIdForBuyer(propertyId: string, clientId: string): Prom
         totalPages = Math.max(1, response.totalPages ?? 1);
         page += 1;
     }
-    throw new Error("Could not link this client to the property. Try again from Clients.");
+    throw new Error("Couldn't link this client to the property. Try again from Clients.");
 }
 
 export class SlotTakenError extends Error {
     constructor(public slot: VisitSlot) {
-        super("This slot just got taken");
+        super("This time was just booked. Choose another time.");
         this.name = "SlotTakenError";
     }
 }
@@ -330,7 +330,7 @@ export const brokerVisitsApi = withTestNetwork({
 
         if (input.buyers.length !== 1) throw new Error("Choose exactly one client per visit.");
         const primaryBuyer = input.buyers[0];
-        if (!primaryBuyer) throw new Error("Select a client to book this visit.");
+        if (!primaryBuyer) throw new Error("Choose a client for this visit.");
 
         try {
             const leadId = await resolveLeadIdForBuyer(input.item.property.id, primaryBuyer.id);
@@ -438,7 +438,7 @@ export const brokerVisitsApi = withTestNetwork({
                 buyers: _input.buyers,
             };
         }
-        throw new Error("Custom time requests aren’t available yet. Book an open slot instead.");
+        throw new Error("Custom time requests aren’t available yet. Choose an open time instead.");
     },
 
     async withdrawRequest(id: string): Promise<string> {
@@ -490,7 +490,7 @@ export const brokerVisitsApi = withTestNetwork({
     ): Promise<OutcomeTransactionResult> {
         if (!USE_MOCK_VISITS) {
             throw new Error(
-                "Saving visit outcomes is not available yet. Manage client notes and stages in Pipeline.",
+                "You can't save visit outcomes here yet. Update notes and stages in the Pipeline.",
             );
         }
         return {
@@ -509,7 +509,7 @@ export const brokerVisitsApi = withTestNetwork({
     ): Promise<{ id: string; startsAt: string; endsAt: string }> {
         if (USE_MOCK_VISITS) return { id, startsAt, endsAt };
         throw new Error(
-            "Reschedule isn’t available yet. Cancel this visit and book another open slot.",
+            "Reschedule isn’t available yet. Cancel this visit and schedule another open time.",
         );
     },
 

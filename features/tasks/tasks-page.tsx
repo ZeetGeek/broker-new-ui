@@ -79,7 +79,7 @@ const DUE_FILTERS = [
 ];
 const LINK_FILTERS = [
     { value: "", label: "Any task" },
-    { value: "client", label: "Linked to a Client" },
+    { value: "client", label: "Linked to a client" },
     { value: "owner", label: "Linked to an owner" },
     { value: "property", label: "Linked to a property" },
     { value: "personal", label: "Personal tasks only" },
@@ -246,7 +246,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
             const message =
                 failure instanceof Error
                     ? failure.message
-                    : "Your change couldn’t be saved. Try again.";
+                    : "Couldn’t save your change. Try again.";
             setError(message);
             throw new Error(message);
         }
@@ -275,7 +275,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
             setError(
                 failure instanceof Error
                     ? failure.message
-                    : "Your change couldn’t be saved. Try again.",
+                    : "Couldn’t save your change. Try again.",
             );
         }
     };
@@ -290,7 +290,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
             setError(
                 failure instanceof Error
                     ? failure.message
-                    : "Your change couldn't be saved. Please try again.",
+                    : "Couldn’t save your change. Try again.",
             );
             return false;
         }
@@ -404,7 +404,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                     summaryLoading={isLoading}
                     summaryPlaceholder="Loading your tasks"
                     summaryError={
-                        loadError ? "Could not load your task summary. Try again." : undefined
+                        loadError ? "Couldn’t load your task summary. Try again." : undefined
                     }
                 />
             </PortalSectionNav>
@@ -535,10 +535,10 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                         <EmptyStateCard
                             variant="error"
                             icon={AlertCircle}
-                            heading="Your tasks couldn’t be loaded"
+                            heading="Couldn’t load your tasks"
                             description={
                                 isLive
-                                    ? "Check your connection and try again to see your follow-ups."
+                                    ? "Check your internet and try again."
                                     : "Allow storage in this browser, or reset the task list to start empty."
                             }
                             action={{
@@ -549,7 +549,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                                     void reset().catch(() =>
                                         setError(
                                             isLive
-                                                ? "Your tasks still couldn’t be loaded. Check your connection and try again."
+                                                ? "Still couldn’t load your tasks. Check your internet and try again."
                                                 : "Allow storage in this browser, then try loading tasks again.",
                                         ),
                                     ),
@@ -576,10 +576,10 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                           lists.notebook.lists.length === 1 ? (
                             <EmptyStateCard
                                 icon={CheckCircle2}
-                                heading="Make room for your next follow-up"
-                                description="Add a call, a reminder or something to do. Link it to a client, owner or property when needed."
+                                heading="No tasks yet"
+                                description="Add a call, follow-up or reminder. Link it to a client, owner or property if needed."
                                 action={{
-                                    label: "Add your first task",
+                                    label: "Add task",
                                     icon: Plus,
                                     onClick: create,
                                 }}
@@ -598,7 +598,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                                         setError(
                                             failure instanceof Error
                                                 ? failure.message
-                                                : "Your lists couldn't be saved. Try again.",
+                                                : "Couldn’t save your lists. Try again.",
                                         );
                                         return false;
                                     }
@@ -643,19 +643,19 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                                           ? "No deleted tasks"
                                           : tab === "overdue"
                                             ? "No overdue tasks"
-                                            : "Your finished tasks will live here"
+                                            : "No completed tasks"
                                 }
                                 description={
                                     filtered
-                                        ? "Try another search or clear your filters to see more tasks."
+                                        ? "Try another search or clear filters."
                                         : tab === "deleted"
-                                          ? "Tasks you delete will appear here. You can restore them whenever you need."
+                                          ? "Deleted tasks show here. You can restore them anytime."
                                           : tab === "overdue"
-                                            ? "You're caught up. Overdue follow-ups will show up here when a due date has passed."
-                                            : "Check off a task when it's done. You can reopen it whenever plans change."
+                                            ? "You’re all caught up. Tasks show here when their due date passes."
+                                            : "Tasks you mark done show here. You can reopen them anytime."
                                 }
                                 action={{
-                                    label: filtered ? "Clear search & filters" : "Back to To do",
+                                    label: filtered ? "Clear filters" : "Back to To do",
                                     icon: filtered ? Search : List,
                                     onClick: filtered
                                         ? clear
@@ -832,7 +832,7 @@ function TaskFilters({
                 </fieldset>
             </DrawerSection>
             <p className="body-sm mbs-4 text-ink-muted">
-                Filters apply to the selected tab. Tasks can link to Clients, owners and properties.
+                Filters apply to the selected tab. Tasks can link to clients, owners and properties.
             </p>
         </TaskPanel>
     );

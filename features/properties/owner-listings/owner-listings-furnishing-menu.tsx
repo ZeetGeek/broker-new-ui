@@ -45,7 +45,7 @@ const FURNISHING_OPTIONS: {
         value: "furnished",
         radioValue: "furnished",
         label: "Furnished",
-        description: "Fully ready to move in",
+        description: "Furniture and appliances included",
         icon: Sofa,
     },
     {
@@ -59,7 +59,7 @@ const FURNISHING_OPTIONS: {
         value: "unfurnished",
         radioValue: "unfurnished",
         label: "Unfurnished",
-        description: "Empty shell, bring your own",
+        description: "No furniture included",
         icon: PackageOpen,
     },
 ];
@@ -185,7 +185,7 @@ export function OwnerListingsFurnishingMenu({
                 >
                     <div className="flex flex-col gap-3 px-3 pe-3 pbs-3 pbe-3">
                         <OwnerListingsBandMenuHeader
-                            description="How ready is the home"
+                            description="How much is furnished"
                             showReset={value !== ""}
                             onClear={() => {
                                 onValueChange("");

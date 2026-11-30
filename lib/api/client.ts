@@ -74,7 +74,7 @@ function toApiError(error: unknown): ApiError {
     if (axios.isAxiosError(error)) {
         if (!error.response) {
             return new ApiError(
-                `Unable to reach the server at ${API_URL}. Please check your connection and try again.`,
+                "Couldn't connect. Check your internet and try again.",
                 0,
                 error.message,
             );
@@ -85,11 +85,15 @@ function toApiError(error: unknown): ApiError {
         if (error.response.status === 429) {
             return new ApiError(RATE_LIMITED_MESSAGE, 429, data);
         }
-        const message = extractErrorMessage(data, error.response.statusText || "Request failed");
+        const message = extractErrorMessage(data, "Something went wrong. Try again.");
         return new ApiError(message, error.response.status, data);
     }
 
-    return new ApiError(error instanceof Error ? error.message : "Request failed", 0, error);
+    return new ApiError(
+        error instanceof Error ? error.message : "Something went wrong. Try again.",
+        0,
+        error,
+    );
 }
 
 function forceLogout() {
@@ -137,7 +141,7 @@ async function refreshAccessToken(): Promise<string> {
     // closed) must not resurrect it from the still-present refresh cookie.
     if (!getAccessToken()) {
         forceLogout();
-        throw new ApiError("Not authenticated", 401);
+        throw new ApiError("Sign in to continue.", 401);
     }
     if (!refreshPromise) {
         const version = getSessionVersion();
@@ -147,7 +151,7 @@ async function refreshAccessToken(): Promise<string> {
                 if (version !== getSessionVersion()) throw new ApiError("Session changed", 0);
                 const { accessToken, user } = res.data;
                 if (!accessToken || !user) {
-                    throw new ApiError("Refresh response missing tokens", 401, res.data);
+                    throw new ApiError("Your session has ended. Sign in again.", 401, res.data);
                 }
                 setSession({ accessToken, user });
                 notifyTokenRefreshed(accessToken, user);

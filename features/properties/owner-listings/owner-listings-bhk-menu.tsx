@@ -80,7 +80,7 @@ export function OwnerListingsBhkMenu({
                 >
                     <div className="flex flex-col gap-4 p-5">
                         <OwnerListingsBandMenuHeader
-                            description="Select one or more"
+                            description="Pick one or more"
                             showReset={value.length > 0}
                             onClear={() => {
                                 onClear();

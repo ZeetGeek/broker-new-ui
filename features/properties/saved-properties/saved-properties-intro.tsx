@@ -23,11 +23,11 @@ function buildSummaryLines(
     }
 
     if (hasError && total === 0) {
-        return ["Could not load saved properties"];
+        return ["Couldn't load saved properties"];
     }
 
     if (total === 0) {
-        return ["Save a property to come back to it later"];
+        return ["Save a property to find it again later"];
     }
 
     return [hasMore ? `${countLabel(total)} loaded` : countLabel(total)];
@@ -71,8 +71,8 @@ export function SavedPropertiesIntro({
             </h1>
             <p className="body hidden text-ink-muted max-inline-[52ch] sm:block">
                 {FEATURE_PLATFORM_OWNER
-                    ? "Properties you save from Marketplace and My Listings, in one place."
-                    : "Properties you save from My Listings, in one place."}
+                    ? "Properties you save from Marketplace and My listings, in one place."
+                    : "Properties you save from My listings, in one place."}
             </p>
         </div>
     );

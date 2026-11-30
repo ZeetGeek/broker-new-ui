@@ -81,7 +81,7 @@ export function AttachBuyersModal({
                 })
                 .catch(() => {
                     if (cancelled) return;
-                    toast.error("Could not load your clients. Try again.");
+                    toast.error("Couldn't load your clients. Try again.");
                     setLoadError(true);
                     setClients([]);
                     setAttachedIds([]);
@@ -109,7 +109,7 @@ export function AttachBuyersModal({
                 warning: mismatchReason(client, request),
                 selectionLocked: attachedIds.includes(client.id),
                 statusChips: attachedIds.includes(client.id)
-                    ? [{ label: "Already linked", color: "stone" as const }]
+                    ? [{ label: "Already added", color: "stone" as const }]
                     : [],
             })),
         [clients, request, attachedIds],
@@ -130,17 +130,15 @@ export function AttachBuyersModal({
                     toast.message("client-attached", {
                         title:
                             toAttach.length === 1
-                                ? "Client attached to property"
-                                : `${toAttach.length} clients attached to property`,
+                                ? "Client added to property"
+                                : `${toAttach.length} clients added to property`,
                     });
                     onSaved();
                     onOpenChange(false);
                 })
                 .catch((error) => {
                     toast.error(
-                        error instanceof Error
-                            ? error.message
-                            : "Could not link clients. Try again.",
+                        error instanceof Error ? error.message : "Couldn't add clients. Try again.",
                     );
                 })
                 .finally(() => setIsSaving(false));
@@ -160,17 +158,17 @@ export function AttachBuyersModal({
                 value={selectedIds}
                 onConfirm={handleSave}
                 title="Add clients"
-                description={`Choose clients to add to ${request.title}. Already linked clients stay selected.`}
+                description={`Pick clients to add to ${request.title}. Clients already added stay selected.`}
                 confirmLabel={isSaving ? "Saving…" : "Save clients"}
                 confirmDisabled={isLoading || isSaving || loadError}
                 closeOnConfirm={false}
                 loading={isLoading}
-                errorText={loadError ? "Could not load your clients. Please try again." : undefined}
+                errorText={loadError ? "Couldn't load your clients. Try again." : undefined}
                 onRetry={() => setRevision((value) => value + 1)}
                 onCreate={() => setCreateOpen(true)}
                 createLabel="Create client"
-                emptyHeading="You have no clients yet"
-                emptyDescription="Create a client above, then link them to this property."
+                emptyHeading="No clients yet"
+                emptyDescription="Create a client above, then add them to this property."
                 filteredEmptyHeading="No clients match your search"
                 filteredEmptyDescription="Try a different name or phone number."
                 size="lg"
@@ -201,7 +199,7 @@ export function AttachBuyersModal({
                         .catch(() => {
                             setLoadError(true);
                             toast.error(
-                                "Client created, but the list could not refresh. Reopen this dialog to try again.",
+                                "Client created, but the list didn't refresh. Close and reopen this window.",
                             );
                         })
                         .finally(() => setIsLoading(false));

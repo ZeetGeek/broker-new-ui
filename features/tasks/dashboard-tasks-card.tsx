@@ -179,7 +179,7 @@ export function DashboardTasksCard() {
             toast.error(
                 failure instanceof Error
                     ? failure.message
-                    : "Your change couldn’t be saved. Please try again.",
+                    : "Couldn’t save your change. Try again.",
             );
             return false;
         }
@@ -223,7 +223,7 @@ export function DashboardTasksCard() {
             toast.error(
                 failure instanceof Error
                     ? failure.message
-                    : "Your change couldn’t be saved. Try again.",
+                    : "Couldn’t save your change. Try again.",
             );
         }
     };
@@ -379,7 +379,7 @@ export function DashboardTasksCard() {
                                 size="card"
                                 variant="error"
                                 icon={AlertCircle}
-                                heading="Could not load your tasks"
+                                heading="Couldn’t load your tasks"
                                 description="Open Tasks to try again."
                                 action={{
                                     label: "Open Tasks",
@@ -477,7 +477,7 @@ export function DashboardTasksCard() {
                                         description={
                                             filter === "overdue"
                                                 ? "Tasks that pass their due date will appear here."
-                                                : "Add a follow-up or reminder for this day using the field above."
+                                                : "Use the field above to add a follow-up or reminder for this day."
                                         }
                                     />
                                 ) : null}

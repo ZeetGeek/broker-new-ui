@@ -71,7 +71,7 @@ export function AddContactModal({
                         <SlidingTabs
                             stretch
                             height={52}
-                            label="Contact type"
+                            label="Type"
                             value={tab}
                             onValueChange={setTab}
                             panelId={`${id}-panel`}

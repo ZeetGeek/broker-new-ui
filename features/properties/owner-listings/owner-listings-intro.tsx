@@ -89,9 +89,13 @@ function OwnerListingsBrowseSummary({
         <RotatingHeaderSummary
             lines={lines}
             isLoading={isLoading}
-            loadingLabel="Loading property count"
+            loadingLabel="Counting properties…"
             loadingPlaceholder={OWNER_LISTINGS_APPROVAL_MESSAGE}
-            errorMessage={hasError ? "Could not load properties. Please try again." : undefined}
+            errorMessage={
+                hasError
+                    ? "Couldn't load properties. Check your internet and try again."
+                    : undefined
+            }
         />
     );
 }

@@ -208,16 +208,14 @@ export function LiveSummaryPanel({
               ? [
                     `Monthly rent: ${formatMoney(values.rent.monthlyRent)}`,
                     deposit > 0 ? `Deposit: ${formatMoney(deposit)}` : null,
-                    `Gross brokerage: ${formatMoney(result.gross)}`,
+                    `Gross commission: ${formatMoney(result.gross)}`,
                     coBrokerShare > 0
                         ? `Co-broker (${coBrokerPercent}%): ${formatMoney(coBrokerShare)}`
                         : null,
                     `Estimated commission: ${formatMoney(brokerAfterSplit)}`,
                 ].filter((line): line is string => Boolean(line))
               : [];
-    const summaryText = [title, ...dealSheetLines, "Before applicable taxes and deductions."].join(
-        "\n",
-    );
+    const summaryText = [title, ...dealSheetLines, "Before taxes and deductions."].join("\n");
 
     async function copySummary() {
         try {
@@ -225,7 +223,7 @@ export function LiveSummaryPanel({
             setCopiedSummary(summaryText);
             toast.message("copied", { title: "Deal summary copied" });
         } catch {
-            toast.error("Couldn't copy the summary.");
+            toast.error("Couldn't copy the summary. Try again.");
         }
     }
 
@@ -272,12 +270,10 @@ export function LiveSummaryPanel({
                         value={money(brokerAfterSplit)}
                         className="text-base text-brand-text"
                     />
-                    <p className="text-xs text-ink-muted">
-                        Before applicable taxes and deductions.
-                    </p>
+                    <p className="text-xs text-ink-muted">Before taxes and deductions.</p>
                 </div>
                 <p className="truncate text-xs text-ink-muted">
-                    {price ? formatMoneyCompact(price) : "Add a price to calculate"}
+                    {price ? formatMoneyCompact(price) : "Add a price to see this"}
                 </p>
             </div>
         );
@@ -605,19 +601,19 @@ export function LiveSummaryPanel({
                                         <MoneyRow
                                             label="Monthly rent"
                                             value={values.rent.monthlyRent}
-                                            title="The agreed monthly asking rent."
+                                            title="The monthly asking rent."
                                         />
                                         {deposit > 0 ? (
                                             <MoneyRow
                                                 label="Deposit"
                                                 value={money(deposit)}
-                                                title="The security deposit in rupees."
+                                                title="The security deposit amount."
                                             />
                                         ) : null}
                                     </>
                                 ) : null}
                                 <MoneyRow
-                                    label={isSale ? "Gross commission" : "Gross brokerage"}
+                                    label="Gross commission"
                                     value={money(result.gross)}
                                     title="Agreed fee before any co-broker split."
                                 />
@@ -639,7 +635,7 @@ export function LiveSummaryPanel({
                                     className="mbs-1 block text-3xl tracking-[-0.02em] text-brand-text"
                                 />
                                 <p className="mbs-2 text-xs/5 text-ink-muted">
-                                    Before applicable taxes and deductions.
+                                    Before taxes and deductions.
                                 </p>
                                 <Button
                                     type="button"

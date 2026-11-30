@@ -115,7 +115,7 @@ export function ReferralDetailModal({
                         // that cannot affect it would be a lie about who is in
                         // control (docs/EMPTY_STATES.md rule 6).
                         <p className="body-sm self-center text-ink-muted">
-                            Nothing to do — the owner has their request.
+                            Nothing to do. The owner has their request.
                         </p>
                     ) : null}
                 </AppModalFooter>
@@ -174,7 +174,7 @@ export function ReferralDetailModal({
                 </div>
 
                 <section className="flex flex-col gap-3">
-                    <h3 className="eyebrow">What has happened</h3>
+                    <h3 className="eyebrow">Activity</h3>
 
                     <VirtualListBox
                         items={history}

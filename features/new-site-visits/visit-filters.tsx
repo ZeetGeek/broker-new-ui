@@ -63,7 +63,7 @@ export function VisitFiltersDialog({
             footer={
                 <AppModalFooter
                     className={`justify-between ${styles.filtersFooter}`}
-                    secondaryLabel="Clear"
+                    secondaryLabel="Clear filters"
                     onSecondary={() => onApply({ ...draft, client: "", property: "" })}
                     primaryLabel="Show visits"
                     onPrimary={() => onApply(draft)}

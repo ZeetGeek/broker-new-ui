@@ -31,7 +31,7 @@ export function HowToEarnCard({ className }: { className?: string }) {
                     referral schemes have one, so a broker will assume this does
                     until told otherwise. */}
                 <p className="body-sm text-ink-muted">
-                    Every person, every time. There is no minimum to reach first.
+                    You earn for every person who qualifies. There’s no minimum.
                 </p>
             </div>
 
@@ -65,7 +65,7 @@ export function HowToEarnCard({ className }: { className?: string }) {
 
             <p className="body-xs border-bs border-border-warm pbs-3 text-ink-subtle">
                 Credits are spent inside {/* no rupee figure: credits are not money */}
-                the app — publishing one listing costs {LISTING_COST_CREDITS}. They cannot be
+                the app. Publishing one listing costs {LISTING_COST_CREDITS}. They can’t be
                 withdrawn as cash.
             </p>
         </section>

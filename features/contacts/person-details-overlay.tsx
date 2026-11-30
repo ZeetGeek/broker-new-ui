@@ -89,8 +89,8 @@ function ProfileOverlay({
                     size="card"
                     variant="error"
                     icon={UserRound}
-                    heading="Could not load this owner"
-                    description="Check your connection and try again."
+                    heading="Couldn’t load this owner"
+                    description="Check your internet and try again."
                     action={{
                         label: "Try again",
                         icon: RefreshCw,
@@ -102,11 +102,11 @@ function ProfileOverlay({
                 <EmptyState
                     size="card"
                     icon={AlertCircle}
-                    heading="Could not load this profile. Check your connection and try again."
+                    heading="Couldn’t load this profile. Check your internet and try again."
                     variant="error"
                 >
                     <EmptyStateAction
-                        label="Retry"
+                        label="Try again"
                         icon={RefreshCw}
                         onClick={() => void query.refetch()}
                     />

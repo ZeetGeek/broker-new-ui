@@ -172,7 +172,7 @@ test("typed reminders wait for a due time before they are saved", () => {
     const typed = type(newQuickAddDraft("2030-11-16"), "Call !30m").draft;
     const values = resolveQuickAddValues(typed, parse(typed), now);
     assert.deepEqual(values.reminders, []);
-    assert.equal(values.reminderError, "Reminders need a due time — add due 5pm (or similar).");
+    assert.equal(values.reminderError, "Reminders need a due time, for example due 5pm.");
     assert.equal(values.reminderIssues[0]?.reason, "need-time");
 
     const timed = type(typed, "Call today 5pm due 6pm !30m").draft;

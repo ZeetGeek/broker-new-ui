@@ -54,7 +54,7 @@ export function AppDateRangeFields({
                 />
                 {invalid && (
                     <p id={`${id}-error`} role="alert" className="body-xs text-danger">
-                        End date must be on or after start date.
+                        Choose an end date on or after the start date.
                     </p>
                 )}
             </div>

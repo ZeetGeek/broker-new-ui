@@ -56,7 +56,7 @@ export function ContactAreaChips({
                             type="button"
                             onClick={(event) => event.stopPropagation()}
                             className={moreClassName}
-                            aria-label={`View ${remainingAreas.length} more areas`}
+                            aria-label={`View ${remainingAreas.length} more ${remainingAreas.length === 1 ? "area" : "areas"}`}
                         >
                             +{remainingAreas.length} more
                         </button>
@@ -92,7 +92,7 @@ export function ContactAreaChips({
                     <PopoverTrigger
                         onClick={(event) => event.stopPropagation()}
                         className={moreClassName}
-                        aria-label={`View ${remainingAreas.length} more areas`}
+                        aria-label={`View ${remainingAreas.length} more ${remainingAreas.length === 1 ? "area" : "areas"}`}
                     >
                         +{remainingAreas.length} more
                     </PopoverTrigger>

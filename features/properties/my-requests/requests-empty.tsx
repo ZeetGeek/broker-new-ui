@@ -9,11 +9,11 @@ export function RequestsFirstRunEmpty() {
     return (
         <EmptyState
             icon={Inbox}
-            heading="You have not sent any requests yet"
-            description="Browse what owners have listed, then send a request for the ones your clients want."
+            heading="No requests sent yet"
+            description="Find properties your clients want in Marketplace, then ask the owner to let you sell them."
         >
             <EmptyStateAction
-                label="See owner properties"
+                label="Browse Marketplace"
                 icon={Search}
                 href={BROKER_OWNER_LISTINGS_HREF}
             />
@@ -33,12 +33,12 @@ export function RequestsFilteredEmpty({
         <EmptyState
             size="card"
             icon={Search}
-            heading="Nothing matches what you picked"
+            heading="Nothing matches these filters"
             variant="filtered"
             description={
                 searchQuery?.trim()
-                    ? `No results for "${searchQuery.trim()}". Try clearing a filter.`
-                    : "Try another option above, or clear it to see every deal."
+                    ? `Nothing found for "${searchQuery.trim()}". Try another search or clear filters.`
+                    : "Try other filters, or clear them to see everything."
             }
         >
             {onClearFilters ? (
@@ -52,8 +52,8 @@ export function InvitesFirstRunEmpty() {
     return (
         <EmptyState
             icon={Inbox}
-            heading="No invites yet"
-            description="When an owner picks you to sell their property, their invite shows up here."
+            heading="No invitations yet"
+            description="When an owner invites you to sell their property, it shows up here."
         />
     );
 }

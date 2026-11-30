@@ -16,11 +16,11 @@ export function showPropertyRemovedToast(propertyId: string, onRestored: () => v
                         onRestored();
                     },
                     (error: unknown) => {
-                        toast.error("Could not restore property", {
+                        toast.error("Couldn't restore property", {
                             description:
                                 error instanceof Error
                                     ? error.message
-                                    : "Open Deleted and try again.",
+                                    : "Open the Deleted tab and try again.",
                         });
                     },
                 );

@@ -64,21 +64,21 @@ export function referralStatusHint(item: ReferralItem): string {
         case "sent":
             return "Waiting for them to open the link.";
         case "opened":
-            return "They looked. They have not signed up yet.";
+            return "They opened the link but haven't signed up yet.";
         case "joined":
-            return "Signed up, but their email is not confirmed yet. Nothing counts until it is.";
+            return "Signed up, but their email isn't confirmed yet. Nothing counts until it is.";
         case "verified":
             return item.role === "owner"
-                ? "Signed up. They have not listed a property yet."
-                : "Signed up. They have not asked an owner for a property yet.";
+                ? "Signed up. They haven't listed a property yet."
+                : "Signed up. They haven't asked an owner for a property yet.";
         case "awaiting_approval":
-            return "They asked an owner to represent a property. Waiting on the next milestone.";
+            return "They asked an owner to represent a property. Waiting for the owner to reply.";
         case "qualified":
             return item.role === "owner"
                 ? "Listed their first property. Credits paid."
                 : "Requested an owner property. Credits paid.";
         case "expired":
-            return "The link ran out. Send a fresh one if they are still interested.";
+            return "The link expired. Send a new one if they're still interested.";
     }
 }
 
@@ -180,9 +180,9 @@ export function nudgeBlockedReason(state: NudgeState): string | null {
                 ? "You nudged them just now. You can nudge again in an hour."
                 : `You nudged them recently. You can nudge again in ${state.hoursLeft} hours.`;
         case "exhausted":
-            return "You have nudged them three times. A phone call will do more than a fourth.";
+            return "You've nudged them 3 times. Try a phone call instead.";
         case "owner_deciding":
-            return "Nothing to chase — the owner has their request and has not answered yet.";
+            return "Nothing to do. The owner has their request and hasn't replied yet.";
         case "not_applicable":
         case "allowed":
             return null;
@@ -208,7 +208,7 @@ export function buildInviteMessage({
 }): string {
     const opening = note?.trim()
         ? note.trim()
-        : `I have been using this to find properties direct from owners. No listing fees, and the owner approves you before you work the property.`;
+        : `I've been using this to find properties direct from owners. No listing fees, and the owner approves you before you work the property.`;
 
-    return [opening, "", `Sign up here: ${shareUrl}`, "", `— ${inviterName}`].join("\n");
+    return [opening, "", `Sign up here: ${shareUrl}`, "", inviterName].join("\n");
 }

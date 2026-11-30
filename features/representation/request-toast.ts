@@ -15,5 +15,7 @@ export function showDuplicateRequestToast() {
 /** This conflict mapping applies only to sending a representation request. */
 export function showRepresentationRequestError(error: unknown) {
     if (error instanceof ApiError && error.status === 409) return showDuplicateRequestToast();
-    return toast.error(error instanceof Error ? error.message : "Could not send request");
+    return toast.error(
+        error instanceof Error ? error.message : "Couldn’t send request. Try again.",
+    );
 }

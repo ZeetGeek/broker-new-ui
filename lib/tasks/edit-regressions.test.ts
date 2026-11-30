@@ -124,7 +124,7 @@ test("oversized protected names reject saving instead of silently truncating", (
     assert.equal(title.length, 160);
     assert.throws(
         () => encodeTaskDraftTitle({ ...newTaskDraft(now), title }, catalogs, now),
-        /Shorten it slightly/,
+        /Shorten it, then save/,
     );
 });
 

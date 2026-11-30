@@ -40,10 +40,10 @@ function VisitRow({ client, now }: { client: ClientRow; now: Date }) {
         ? formatShowingWhen(visit.at, now)
         : `On ${formatDateShort(visit.at)}`;
     const status = visit.running
-        ? "Happening now"
+        ? "In progress"
         : visit.needsUpdate
-          ? "Needs update"
-          : (visitStatusLabel(visit.status) ?? (visit.upcoming ? "Booked" : "Visit logged"));
+          ? "Needs outcome"
+          : (visitStatusLabel(visit.status) ?? (visit.upcoming ? "Upcoming" : "Visit logged"));
     const Icon =
         visit.upcoming || visit.running ? CalendarClock : visit.needsUpdate ? Clock : CircleCheck;
 
@@ -203,13 +203,13 @@ export function AnalyticsVisits({
                     icon={CalendarCheck}
                     heading={
                         report.visits.total > 0
-                            ? "No appointment details available"
-                            : "Book the first site visit"
+                            ? "Visit details not available"
+                            : "No visits booked yet"
                     }
                     description={
                         report.visits.total > 0
                             ? "Visits are recorded, but their dates and outcomes aren't available here."
-                            : "Choose a client below, then open their deal to schedule a visit."
+                            : "Choose a client below, then open their deal to book a visit."
                     }
                     action={
                         report.visits.total === 0 && report.counts.total > 0

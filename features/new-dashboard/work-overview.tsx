@@ -88,8 +88,8 @@ import visitStyles from "./visit-card.module.css";
 
 const VISIT_FILTER_TABS: { value: DashboardVisitPhase; label: string }[] = [
     { value: "upcoming", label: "Upcoming" },
-    { value: "running", label: "Running" },
-    { value: "needs_update", label: "Needs update" },
+    { value: "running", label: "In progress" },
+    { value: "needs_update", label: "Needs outcome" },
 ];
 
 const CARD =
@@ -131,7 +131,7 @@ function PipelineHeader() {
                 render={<Link href="/broker/pipeline" />}
             >
                 <ChartBar aria-hidden />
-                Open pipeline
+                View pipeline
             </Button>
         </div>
     );
@@ -578,7 +578,7 @@ function VisitCard({
                             nativeButton={false}
                             render={<Link href={visitHref(visit)} />}
                         >
-                            View visit
+                            View details
                             <ArrowRight aria-hidden />
                         </Button>
                         {visit.clientPhone ? (
@@ -663,7 +663,7 @@ function NextVisit({
                     icon={CalendarPlus}
                     headingId="dashboard-next-visit-title"
                     heading="No upcoming visits"
-                    description="Schedule a property visit with a client. Your next visit will appear here."
+                    description="Schedule a visit and it shows here."
                     action={{
                         label: "Schedule visit",
                         icon: CalendarPlus,
@@ -853,16 +853,16 @@ function TodayVisits({
                                 }
                                 heading={
                                     filter === "needs_update"
-                                        ? "No visits need an update"
+                                        ? "No visits need an outcome"
                                         : filter === "running"
                                           ? "No visits in progress"
                                           : "No upcoming visits today"
                                 }
                                 description={
                                     filter === "needs_update"
-                                        ? "Visits waiting for attendance or an outcome will appear here."
+                                        ? "Visits that ended without an outcome show here."
                                         : filter === "running"
-                                          ? "When a scheduled visit starts, you will find it here."
+                                          ? "Visits show here while they're happening."
                                           : "Schedule a visit to show a property to a client."
                                 }
                                 action={
@@ -888,19 +888,16 @@ function TodayVisits({
                 )}
             >
                 <Link href="/broker/visits" className={LINK}>
-                    Open visits
+                    View all visits
                     <ArrowRight aria-hidden className="block-4 inline-4" />
                 </Link>
                 {needsUpdate > 0 ? (
                     <p className={visitStyles.footerNote}>
                         <Clock aria-hidden />
-                        <span className="sr-only">
+                        <span>
                             {needsUpdate === 1
-                                ? "1 visit needs an update"
-                                : `${needsUpdate} visits need an update`}
-                        </span>
-                        <span aria-hidden>
-                            {needsUpdate === 1 ? "1 needs update" : `${needsUpdate} need update`}
+                                ? "1 visit needs an outcome"
+                                : `${needsUpdate} visits need an outcome`}
                         </span>
                     </p>
                 ) : query.isPending ? null : (
@@ -1012,7 +1009,7 @@ export function WorkOverview({ now, onAddClient }: { now: Date; onAddClient?: ()
                 onOpenChange={(open) => {
                     if (!open) setCancelling(null);
                 }}
-                title="Cancel this visit?"
+                title={cancelling ? `Cancel visit with ${cancelling.clientName}?` : "Cancel visit?"}
                 description={
                     cancelling
                         ? `${cancelling.propertyTitle} with ${cancelling.clientName}, ${visitWhenLabel(cancelling, now)}.`

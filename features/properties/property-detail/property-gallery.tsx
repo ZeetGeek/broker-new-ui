@@ -154,7 +154,7 @@ export function PropertyGallery({
                 <div className={styles.noPhotos}>
                     <PropertyPlaceholderImage sizes="(max-width: 1199px) 100vw, 1200px" priority />
                     <h2 className="sr-only">No property photos yet</h2>
-                    {editHref ? <Link href={editHref}>Add property photos</Link> : null}
+                    {editHref ? <Link href={editHref}>Add photos</Link> : null}
                 </div>
                 {navigation ? (
                     <div className={styles.emptyGalleryNavigation}>{navigation}</div>

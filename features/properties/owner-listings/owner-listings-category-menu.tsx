@@ -60,28 +60,28 @@ const CATEGORY_OPTIONS: {
         value: "commercial",
         radioValue: "commercial",
         label: "Commercial",
-        description: "Shops, offices, retail",
+        description: "Shops and offices",
         icon: Building2,
     },
     {
         value: "land",
         radioValue: "land",
         label: "Land",
-        description: "Plots ready to build",
+        description: "Plots to build on",
         icon: LandPlot,
     },
     {
         value: "industrial",
         radioValue: "industrial",
         label: "Industrial",
-        description: "Factory, warehouse, shed",
+        description: "Factories, warehouses, sheds",
         icon: Factory,
     },
     {
         value: "agricultural",
         radioValue: "agricultural",
         label: "Agricultural",
-        description: "Farm land and orchards",
+        description: "Farmland and orchards",
         icon: Trees,
     },
 ];
@@ -201,7 +201,7 @@ export function OwnerListingsCategoryMenu({
                 >
                     <div className="flex flex-col gap-3 px-3 pe-3 pbs-3 pbe-3">
                         <OwnerListingsBandMenuHeader
-                            description="What kind of property"
+                            description="Type of property"
                             showReset={value !== ""}
                             onClear={() => {
                                 onValueChange("");

@@ -119,7 +119,7 @@ function mapReraStatus(profile: UserProfile | null): ReraStatus {
 }
 
 function visitStateLabel(visit: DashboardVisit, portal: "broker" | "owner" = "broker"): string {
-    if (visit.status === "no_show") return "No-show recorded";
+    if (visit.status === "no_show") return "Not attended";
     if (visit.status?.startsWith("cancelled_by_")) return "Visit cancelled";
     if (portal === "owner") {
         if (visit.status === "confirmed") return "Confirmed";
@@ -130,13 +130,13 @@ function visitStateLabel(visit: DashboardVisit, portal: "broker" | "owner" = "br
     if (!FEATURE_PLATFORM_OWNER) {
         if (visit.status === "confirmed") return "Visit confirmed";
         if (visit.status === "cancelled") return "Visit cancelled";
-        if (visit.status === "completed") return "Visit done";
-        return "Awaiting confirmation";
+        if (visit.status === "completed") return "Visit completed";
+        return "Waiting for confirmation";
     }
-    if (visit.status === "confirmed") return "Owner confirmed the slot";
+    if (visit.status === "confirmed") return "Owner confirmed the time";
     if (visit.status === "cancelled") return "Visit cancelled";
-    if (visit.status === "completed") return "Visit done";
-    return visit.statusLabel ? "Owner hasn't confirmed yet" : "Awaiting owner";
+    if (visit.status === "completed") return "Visit completed";
+    return visit.statusLabel ? "Owner hasn't confirmed yet" : "Waiting for owner";
 }
 
 function mapTodayAgenda(
@@ -160,7 +160,7 @@ function mapTodayAgenda(
                 kind: "site_visit",
                 time,
                 timeLabel,
-                title: `Site visit · ${visit.propertyTitle}`,
+                title: `Visit · ${visit.propertyTitle}`,
                 clientName: person,
                 subtitle: `${visitStateLabel(visit, portal)}${agendaVisitState(visit.status, scheduledAt, now) === "elapsed" ? " · Start time passed" : ""}`,
                 state: agendaVisitState(visit.status, scheduledAt, now),
@@ -235,16 +235,16 @@ function requestNote(request: DashboardBrokerRequest, daysWaiting: number): stri
     const status = request.status.toLowerCase();
 
     if (status === "declined" || status === "rejected") {
-        return "The owner said no to this one";
+        return "The owner declined this request";
     }
     if (status === "approved" || status === "accepted") {
-        return "Approved - you can start working this property";
+        return "Approved: you can start working on this property";
     }
     if (daysWaiting <= 0) {
-        return "Sent today - waiting on the owner";
+        return "Sent today, waiting for the owner";
     }
     const days = daysWaiting === 1 ? "1 day" : `${daysWaiting} days`;
-    return `Waiting ${days} - the owner hasn't replied yet`;
+    return `No reply from the owner in ${days}`;
 }
 
 function mapRequestRow(request: DashboardBrokerRequest, now: Date): RequestRowItem {
@@ -275,7 +275,7 @@ function mapRequestRow(request: DashboardBrokerRequest, now: Date): RequestRowIt
     if (request.attentionType === "pending_stale") {
         return {
             ...base,
-            note: `No reply in ${waitingDays} days - worth a nudge`,
+            note: `No reply in ${waitingDays} days, consider following up`,
             type: "pending_stale",
             requestedAt: request.createdAt,
             daysWaiting: waitingDays,

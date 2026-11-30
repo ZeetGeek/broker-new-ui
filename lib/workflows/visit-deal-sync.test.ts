@@ -303,6 +303,6 @@ test("sync recovery instructions are shown without exposing arbitrary runtime er
     assert.equal(visitErrorMessage(new VisitSyncError(message)), message);
     assert.equal(
         visitErrorMessage(new Error("https://private-server.invalid stack trace")),
-        "That didn't save. Check your connection and try again.",
+        "Couldn't save. Check your internet and try again.",
     );
 });

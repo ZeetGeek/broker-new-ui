@@ -81,7 +81,7 @@ export function NotificationsPage() {
     const handleRefresh = async () => {
         const result = await query.refetch();
         if (result.isError) {
-            toast.error("Couldn't refresh notifications. Check your connection and try again.", {
+            toast.error("Couldn't refresh notifications. Check your internet and try again.", {
                 id: "notifications-refresh-error",
             });
         }
@@ -142,7 +142,7 @@ export function NotificationsPage() {
                     Mark all read
                 </Button>
             }
-            emptyDescription="Notifications about your property work will appear here."
+            emptyDescription="When something needs your attention, it shows here."
             footer={
                 !query.isPending && (!query.isError || items.length > 0) ? (
                     <InfiniteListStatus

@@ -11,7 +11,7 @@ const SHORTCUTS = [
     {
         label: "Start date",
         examples: ["tomorrow", "today", "25/12", "next Monday"],
-        tip: "Sets when the task starts. Only needed when it should leave this day column.",
+        tip: "When the task starts. Use it to move the task to another day.",
     },
     {
         label: "Start time",
@@ -25,7 +25,7 @@ const SHORTCUTS = [
     {
         label: "Priority",
         examples: ["p1", "p2", "p3", "p4"],
-        tip: "p1 is urgent — the row colour shows it after you save.",
+        tip: "p1 is urgent. The row colour shows it after you save.",
     },
     {
         label: "Property",
@@ -35,12 +35,12 @@ const SHORTCUTS = [
     {
         label: "Client or owner",
         examples: ["@ Aarav Shah"],
-        tip: "Type @ and pick a Client or owner.",
+        tip: "Type @ and pick a client or owner.",
     },
     {
         label: "Reminder",
         examples: ["!30m", "!1h", "!1d"],
-        tip: "Needs a due time — add due 5pm (or similar). Up to 5, and only before due.",
+        tip: "Needs a due time, for example due 5pm. Up to 5, all before the due time.",
     },
     {
         label: "Repeat",
@@ -49,12 +49,12 @@ const SHORTCUTS = [
     {
         label: "Keep as plain text",
         examples: ['"tomorrow"', '"due 20m"', "click chip", "Backspace"],
-        tip: "Wrap the word in quotes, click the green chip, or press Backspace once at the end of it — then it stays as normal words, not a shortcut.",
+        tip: "Wrap the word in quotes, click the green chip, or press Backspace once at its end. It then stays as plain text.",
     },
     {
         label: "Undo",
         examples: ["Ctrl+Z", "Ctrl+Shift+Z"],
-        tip: "Ctrl+Shift+Z (or Ctrl+Y) redoes.",
+        tip: "Redo with Ctrl+Shift+Z or Ctrl+Y.",
     },
 ] as const;
 
@@ -94,8 +94,8 @@ export function QuickAddHelp({ fieldRef, onOpenChange }: QuickAddHelpProps) {
                 nativeScroll
                 size="sm"
                 padding="md"
-                title="Type it once"
-                description="Drop these into the task name. They light up as you type and fill in the details for you."
+                title="Quick entry tips"
+                description="Type these in the task name. They highlight as you type and fill in the details."
                 onOpenChange={setHelpOpen}
             >
                 <ul className={styles.helpList}>

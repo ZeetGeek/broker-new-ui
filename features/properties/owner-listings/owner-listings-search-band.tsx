@@ -248,11 +248,11 @@ export function OwnerListingsSearchBand({
                         variant="link"
                         size="sm"
                         onClick={clearAllBandFilters}
-                        aria-label="Reset top bar filters"
+                        aria-label="Clear search filters"
                         className="shrink-0 gap-1.5 px-5 text-brand hover:text-brand"
                     >
                         <X aria-hidden className="block-3.5 inline-3.5" strokeWidth={2} />
-                        Reset filter
+                        Clear filters
                     </Button>
                 </>
             ) : null}

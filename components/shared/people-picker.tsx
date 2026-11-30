@@ -142,7 +142,7 @@ function roleNoun(kinds: PeoplePickerProps["kinds"], plural = false): string {
 
 function defaultTitle(kinds: PeoplePickerProps["kinds"], multiple: boolean): string {
     const noun = roleNoun(kinds, multiple);
-    return multiple ? `Select ${noun}` : `Select a ${noun}`;
+    return `Select ${noun}`;
 }
 
 function defaultSearchPlaceholder(kinds: PeoplePickerProps["kinds"]): string {
@@ -153,7 +153,7 @@ function defaultSearchPlaceholder(kinds: PeoplePickerProps["kinds"]): string {
 
 function defaultCreateLabel(kinds: PeoplePickerProps["kinds"]): string {
     if (kinds === "owner") return "Create owner";
-    if (kinds === "both") return "Create contact";
+    if (kinds === "both") return "Create client or owner";
     return "Create client";
 }
 
@@ -427,7 +427,7 @@ export function PeoplePicker(props: PeoplePickerProps) {
                 : `Select ${nounPlural}`
             : draftSingle
               ? "Confirm"
-              : `Select a ${nounSingular}`);
+              : `Select ${nounSingular}`);
 
     const primaryDisabled =
         listBusy ||
@@ -588,7 +588,7 @@ export function PeoplePicker(props: PeoplePickerProps) {
             ) : filtered.length === 0 ? (
                 <EmptyState
                     icon={Search}
-                    heading={filteredEmptyHeading ?? `No ${nounPlural} match your search`}
+                    heading={filteredEmptyHeading ?? `No ${nounPlural} found`}
                     description={
                         filteredEmptyDescription ?? "Try a different name or phone number."
                     }
@@ -713,10 +713,10 @@ export function PeoplePickerField(props: PeoplePickerFieldProps) {
     const facePlaceholder =
         placeholder ??
         (kinds === "both"
-            ? "Select a client or owner"
+            ? "Select client or owner"
             : kinds === "owner"
-              ? "Select an owner"
-              : "Select a client");
+              ? "Select owner"
+              : "Select client");
 
     const StartIcon = kinds === "both" ? Users : UserRound;
 

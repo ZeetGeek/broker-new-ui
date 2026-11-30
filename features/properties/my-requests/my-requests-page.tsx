@@ -76,7 +76,7 @@ function SentRequestsPanel({
                     if (!cancelled) setResult(next);
                 })
                 .catch(() => {
-                    if (!cancelled) setError("Could not load your requests. Try again.");
+                    if (!cancelled) setError("Couldn't load your requests. Try again.");
                 })
                 .finally(() => {
                     if (!cancelled) setIsFetching(false);
@@ -121,7 +121,7 @@ function SentRequestsPanel({
                     toast.message("reminder-sent", { description: successMessage });
                 setRevision((prev) => prev + 1);
             } catch {
-                toast.error("Something went wrong. Try again.");
+                toast.error("Couldn't update this request. Try again.");
             } finally {
                 setBusyId(null);
             }
@@ -136,7 +136,7 @@ function SentRequestsPanel({
             const successMessage =
                 nextUsed >= REMINDER_LIMIT
                     ? `Reminder sent. You've used all ${REMINDER_LIMIT} reminders.`
-                    : `Reminder sent to the owner (${nextUsed} of ${REMINDER_LIMIT} used).`;
+                    : `Reminder sent (${nextUsed} of ${REMINDER_LIMIT} used).`;
             void runMutation(id, () => myRequestsApi.nudge(id), successMessage);
         },
         [result?.items, runMutation],
@@ -192,8 +192,8 @@ function SentRequestsPanel({
             <EmptyState
                 size="card"
                 icon={Inbox}
-                heading="Nothing waiting right now"
-                description="Properties you can sell are under Representing. Send a new request from Marketplace when you need more."
+                heading="No requests waiting"
+                description="Approved properties are in Representing. Find more in Marketplace."
             />
         );
     } else if (error) {
@@ -201,7 +201,7 @@ function SentRequestsPanel({
             <EmptyState
                 size="card"
                 icon={AlertCircle}
-                heading="Could not load your requests"
+                heading="Couldn't load your requests"
                 variant="error"
                 description={error}
             >
@@ -237,7 +237,7 @@ function SentRequestsPanel({
                     gap="card-grid"
                     breakpoints={REQUESTS_GRID_BREAKPOINTS}
                     gridClassName={REQUESTS_GRID_CLASS}
-                    ariaLabel="Waiting representation requests"
+                    ariaLabel="Requests waiting for a reply"
                     renderItem={(item) => (
                         <RequestCard
                             item={item}

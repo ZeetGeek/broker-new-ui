@@ -142,7 +142,7 @@ function CenterFab({ action }: { action: PortalMobileCenterAction }) {
                 open={open}
                 onOpenChange={setOpen}
                 title="Quick add"
-                description="Choose what you want to create"
+                description="Choose what to add"
                 trigger={
                     <button
                         type="button"

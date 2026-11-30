@@ -126,7 +126,7 @@ export function PropertyInlineSuggestions({
                     ))
                 ) : (
                     <p role="status" className="body-sm px-3 py-4 text-ink-muted">
-                        No matching properties
+                        No properties found
                     </p>
                 )}
             </div>
@@ -178,7 +178,7 @@ export function PropertyInlineSelect({
     defaultScope = "all",
     lockedScope,
     audience = "broker",
-    placeholder = "Select a property",
+    placeholder = "Select property",
     allowClear = false,
     clearLabel = "Any property",
     onCreate,
@@ -280,7 +280,7 @@ export function PropertyInlineSelect({
                             <Building2 aria-hidden />
                             <span>
                                 {loading
-                                    ? "Loading..."
+                                    ? "Loading…"
                                     : selected
                                       ? propertyInfoLine(selected)
                                       : placeholder}
@@ -346,7 +346,7 @@ export function PropertyInlineSelect({
                     {!filtered.length && !showCreate ? (
                         <p role="status" className={mobileSelectMessageClass}>
                             {query.trim()
-                                ? "No matching properties"
+                                ? "No properties found"
                                 : activeScope === "sale"
                                   ? "No sale listings yet"
                                   : activeScope === "rent"
@@ -451,7 +451,7 @@ export function PropertyInlineSelect({
                     ) : null}
                     <ComboboxEmpty className="py-4">
                         {query.trim()
-                            ? "No matching properties"
+                            ? "No properties found"
                             : activeScope === "sale"
                               ? "No sale listings yet"
                               : activeScope === "rent"

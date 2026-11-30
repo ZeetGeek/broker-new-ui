@@ -64,7 +64,13 @@ export function CancelRepresentationDialog({
             onOpenChange(false);
             onCancelled?.();
         } catch (error) {
-            toast.error(error instanceof ApiError ? error.message : "Could not cancel. Try again.");
+            toast.error(
+                error instanceof ApiError
+                    ? error.message
+                    : isBroker
+                      ? "Couldn’t stop representing. Try again."
+                      : "Couldn’t remove this broker. Try again.",
+            );
         } finally {
             setBusy(false);
         }
@@ -73,12 +79,12 @@ export function CancelRepresentationDialog({
     const losses = isBroker
         ? [
               `${counterpartName}'s phone number and the chat on this deal`,
-              "Every open deal on this property — each one is closed as lost with your reason in its note",
+              "Every open deal on this property (each is closed as lost, with your reason in its note)",
               "The card leaves your Representing tab",
           ]
         : [
               `${counterpartName}'s access to your phone number and the chat on this deal`,
-              "Every open deal this broker has on the property — closed as lost with your reason in the note",
+              "Every open deal this broker has on the property (each is closed as lost, with your reason in its note)",
           ];
 
     return (
@@ -89,7 +95,7 @@ export function CancelRepresentationDialog({
             title={isBroker ? "Stop selling this property?" : "Remove this broker?"}
             description={
                 isBroker
-                    ? `You will stop representing ${propertyTitle}. This happens right away — the owner does not need to approve it.`
+                    ? `You will stop representing ${propertyTitle}. This happens right away. The owner doesn’t need to approve it.`
                     : `${counterpartName} will stop representing ${propertyTitle}. This happens right away.`
             }
             footer={

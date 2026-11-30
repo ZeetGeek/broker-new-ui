@@ -37,7 +37,7 @@ export function NegotiationStageBlock({
     const compactStatus = OFFER_STATUS_LABEL[deal.offerStatus ?? "pending"];
     const StatusIcon = accepted ? CircleCheck : rejected ? CircleX : Clock;
     const ActionIcon = offer == null ? Plus : Pencil;
-    const actionLabel = offer == null ? "Record offer" : "Update recorded offer";
+    const actionLabel = offer == null ? "Record offer" : "Update offer";
 
     return (
         <div

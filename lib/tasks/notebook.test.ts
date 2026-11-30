@@ -164,7 +164,7 @@ test("notebook storage survives reads, isolates accounts and refuses corrupted d
         values.set(key, "damaged data");
         assert.throws(
             () => notebookPreviewStore.update("broker-a", defaultNotebook),
-            /couldn't load/,
+            /Couldn't load/,
         );
         assert.equal(values.get(key), "damaged data");
         assert.equal(

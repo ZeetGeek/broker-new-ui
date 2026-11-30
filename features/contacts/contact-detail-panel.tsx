@@ -165,7 +165,7 @@ function DetailSection({
         <DrawerSection
             sectionRef={sectionRef}
             title={title}
-            description="See the properties linked to this contact."
+            description="See the properties linked to them."
             headingLevel={3}
         >
             {locked ? (
@@ -396,7 +396,7 @@ function ContactSummary({
                         className="min-block-11"
                         onClick={onEdit}
                         disabled={!editAvailable}
-                        title={editAvailable ? undefined : "Owner editing is not available yet"}
+                        title={editAvailable ? undefined : "You can’t edit owners yet"}
                     >
                         <Pencil aria-hidden />
                         Edit
@@ -609,7 +609,7 @@ function BuyerPanel({
                 }
             >
                 <p className="body text-ink-muted">
-                    The listing stays in My Listings. You can attach it again later.
+                    The listing stays in My listings. You can attach it again later.
                 </p>
             </AppModal>
 
@@ -803,9 +803,9 @@ function OwnerPanel({ owner, onEdit, onAttach, onQuickUpdate, propertiesRef }: O
                     onSave={(notes) => onQuickUpdate({ notes })}
                     readOnlyMessage={
                         isPlatform
-                            ? "Platform owner details are managed by the owner."
+                            ? "The owner manages these details."
                             : !canEditExclusiveOwners()
-                              ? "Owner notes are read-only until owner updates are available."
+                              ? "You can’t edit owner notes yet."
                               : undefined
                     }
                 />
@@ -901,7 +901,7 @@ export function ContactDetailPanel({
                 title={
                     loadError
                         ? `${contactType === "owner" ? "Owner" : "Client"} unavailable`
-                        : `Loading ${contactType === "owner" ? "owner" : "client"}`
+                        : `Loading ${contactType === "owner" ? "owner" : "client"}…`
                 }
                 size="md"
                 padding="md"

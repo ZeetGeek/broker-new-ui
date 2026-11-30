@@ -88,7 +88,7 @@ export function TaskDetail({
     return (
         <TaskPanel
             title="Task details"
-            description="Your next step, with everything in context."
+            description="Schedule, reminders and linked records."
             onClose={onClose}
             busy={busy}
             footer={
@@ -263,7 +263,7 @@ export function TaskDetail({
             {(client || owner || property) && (
                 <DrawerSection
                     title="Linked records"
-                    description="See the clients, owners and property connected to this task."
+                    description="Clients, owners and property linked to this task."
                 >
                     {client && (
                         <details className={styles.record}>
@@ -420,7 +420,7 @@ export function TaskReminders({
     return (
         <TaskPanel
             title="Your reminders"
-            description="A nudge at the right time, just for you."
+            description="Upcoming and past reminders for your tasks."
             onClose={onClose}
             footer={
                 <AppModalFooter>
@@ -438,7 +438,7 @@ export function TaskReminders({
                 <EmptyState
                     className="py-10"
                     icon={Bell}
-                    heading="Nothing to remind you about"
+                    heading="No reminders yet"
                     description="Add a date and time to a task, then choose when you’d like a reminder."
                 />
             )}
@@ -454,7 +454,7 @@ export function TaskReminders({
                         description={
                             group.label === "Scheduled"
                                 ? "Upcoming reminders for your tasks."
-                                : "Reminders that have already been delivered."
+                                : "Reminders you’ve already received."
                         }
                     >
                         {group.tasks.map(({ task, at, minutes, key, kind }) => {

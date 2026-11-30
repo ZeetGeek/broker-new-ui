@@ -35,7 +35,7 @@ function resolveVerification(profile: UserProfile, isOwner: boolean): Verificati
         if (status === "PENDING_VERIFICATION")
             return {
                 label: "Under review",
-                hint: "We are checking your RERA number.",
+                hint: "We're checking your RERA number.",
                 tone: "pending",
                 Icon: ShieldQuestion,
             };
@@ -69,8 +69,8 @@ function resolveVerification(profile: UserProfile, isOwner: boolean): Verificati
         return {
             label: "Awaiting review",
             hint: isOwner
-                ? "We are checking your account details."
-                : "We are checking your RERA number.",
+                ? "We're checking your account details."
+                : "We're checking your RERA number.",
             tone: "pending",
             Icon: ShieldQuestion,
         };

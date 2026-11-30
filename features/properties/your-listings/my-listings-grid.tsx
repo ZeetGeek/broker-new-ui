@@ -97,7 +97,7 @@ export function MyListingsGrid({
             estimateRowHeight={520}
             gap="card-grid"
             breakpoints={portal === "broker" ? BROKER_GRID_BREAKPOINTS : GRID_BREAKPOINTS}
-            ariaLabel="My Listings"
+            ariaLabel="My listings"
             gridClassName={
                 portal === "broker" ? BROKER_MY_LISTINGS_GRID_CLASS : MY_LISTINGS_GRID_CLASS
             }

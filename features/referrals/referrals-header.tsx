@@ -28,7 +28,7 @@ type StatusOption = { value: ReferralStatusFilter; label: string; countKey?: Cou
  */
 const STATUS_OPTIONS: StatusOption[] = [
     { value: "all", label: "All" },
-    { value: "pending", label: "In flight", countKey: "pendingCount" },
+    { value: "pending", label: "In progress", countKey: "pendingCount" },
     { value: "joined", label: "Email pending", countKey: "emailPendingCount" },
     {
         value: "awaiting_approval",

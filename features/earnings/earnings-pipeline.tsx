@@ -130,7 +130,7 @@ export function EarningsPipeline({
                         render={<Link href={BROKER_PIPELINE_HREF} />}
                     >
                         <ChartBar aria-hidden />
-                        Open pipeline
+                        View pipeline
                     </Button>
                 ) : undefined
             }
@@ -142,7 +142,7 @@ export function EarningsPipeline({
                     icon={Handshake}
                     heading="No money in your pipeline yet"
                     description="Link a client to a property. Possible commission will appear here as you work the deal."
-                    action={{ label: "Open pipeline", icon: ChartBar, href: BROKER_PIPELINE_HREF }}
+                    action={{ label: "View pipeline", icon: ChartBar, href: BROKER_PIPELINE_HREF }}
                 />
             ) : (
                 <div className="mbs-1 flex flex-1 flex-col">
@@ -180,7 +180,7 @@ export function EarningsPipeline({
                             </dl>
                         ) : (
                             <p className="body-sm rounded-inner bg-surface-muted p-4 text-center text-ink-muted">
-                                Owners have not set a commission on your open deals yet, so there is
+                                Owners haven’t set a commission on your open deals yet, so there’s
                                 nothing to add up.
                             </p>
                         )}

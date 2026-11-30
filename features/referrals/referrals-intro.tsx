@@ -30,15 +30,15 @@ function headlineClauses(summary: ReferralsSummary): { fact: string; meaning: st
 
     if (summary.needsNudgeCount > 0) {
         return {
-            fact: `${plural(summary.needsNudgeCount, "invite")} gone quiet.`,
-            meaning: "A nudge takes a second and usually does the job.",
+            fact: `${plural(summary.needsNudgeCount, "invite")} with no activity.`,
+            meaning: "Send a quick nudge to remind them.",
         };
     }
 
     if (summary.awaitingApprovalCount > 0) {
         return {
             fact: `${plural(summary.awaitingApprovalCount, "invite")} with an owner.`,
-            meaning: "Your credits land as soon as the owner accepts.",
+            meaning: "You get credits as soon as the owner accepts.",
         };
     }
 
@@ -47,21 +47,21 @@ function headlineClauses(summary: ReferralsSummary): { fact: string; meaning: st
             fact: `${plural(summary.qualifiedCount, "person", "people")} qualified.`,
             meaning:
                 summary.pendingCount > 0
-                    ? `${plural(summary.pendingCount, "invite")} still in flight.`
+                    ? `${plural(summary.pendingCount, "invite")} still in progress.`
                     : `${summary.creditBalance} credits to spend.`,
         };
     }
 
     if (summary.pendingCount > 0) {
         return {
-            fact: `${plural(summary.pendingCount, "invite")} in flight.`,
-            meaning: "Credits land when one of them finishes signing up.",
+            fact: `${plural(summary.pendingCount, "invite")} in progress.`,
+            meaning: "You get credits when one of them qualifies.",
         };
     }
 
     return {
-        fact: "No invites live right now.",
-        meaning: "Every one you sent has run its course. Send a fresh one.",
+        fact: "No active invites.",
+        meaning: "All your invites have ended. Send a new one.",
     };
 }
 

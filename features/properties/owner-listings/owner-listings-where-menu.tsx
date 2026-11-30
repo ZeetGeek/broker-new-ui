@@ -453,13 +453,13 @@ export function OwnerListingsWhereMenu({
     const serviceableMeta =
         serviceAreas.length > 0
             ? serviceAreas.map(formatPlaceName).join(" · ")
-            : "Set areas in your profile";
+            : "Add your areas in your profile";
 
     const headerDescription = isSearching
         ? "Matching places"
         : browseLevel.kind === "root"
           ? "Pick a country, state, city, or area"
-          : "Select one or more, or open a place to browse";
+          : "Pick one or more, or open a place to see inside";
 
     const emitWhere = (patch: Partial<OwnerListingsWhereSelection>) => {
         onWhereChange({
@@ -600,8 +600,8 @@ export function OwnerListingsWhereMenu({
                     allowCustom={false}
                     value={selectedLocalities}
                     onValueChange={(localities: string[]) => emitWhere({ localities })}
-                    placeholder="Search areas with listings"
-                    helperText="Choose one or more areas."
+                    placeholder="Search areas with properties"
+                    helperText="Pick one or more areas."
                 />
             </div>
         );
@@ -952,14 +952,14 @@ export function OwnerListingsWhereMenu({
                     </div>
                     {isLoading ? (
                         <p role="status" className="body-sm px-3 py-8 text-center text-ink-muted">
-                            Loading places...
+                            Loading places…
                         </p>
                     ) : hasError ? (
                         <EmptyState
                             size="card"
                             variant="error"
                             icon={AlertCircle}
-                            heading="Could not load places"
+                            heading="Couldn't load places"
                             action={
                                 onRetry
                                     ? { label: "Try again", icon: RefreshCw, onClick: onRetry }
@@ -970,7 +970,7 @@ export function OwnerListingsWhereMenu({
                         <WhereMenuEmptyState
                             icon={Search}
                             title="No properties here yet"
-                            description={`No one has listed a property for "${query.trim()}" yet. Try another place.`}
+                            description={`No properties listed in "${query.trim()}" yet. Try another place.`}
                         />
                     ) : isSearching ? (
                         renderSearchResults()
@@ -979,8 +979,8 @@ export function OwnerListingsWhereMenu({
                     ) : (
                         <WhereMenuEmptyState
                             icon={MapPinOff}
-                            title="No listings yet"
-                            description="Marketplace will appear here once properties are live in a city."
+                            title="No properties yet"
+                            description="Places will show up here once owners list properties."
                         />
                     )}
                 </MobileActionDrawer>
@@ -1097,7 +1097,7 @@ export function OwnerListingsWhereMenu({
                             size="card"
                             variant="error"
                             icon={AlertCircle}
-                            heading="Could not load places"
+                            heading="Couldn't load places"
                             action={
                                 onRetry
                                     ? { label: "Try again", icon: RefreshCw, onClick: onRetry }
@@ -1114,7 +1114,7 @@ export function OwnerListingsWhereMenu({
                             <WhereMenuEmptyState
                                 icon={Search}
                                 title="No properties here yet"
-                                description={`No one has listed a property for "${query.trim()}" yet. Try another place, or check back later.`}
+                                description={`No properties listed in "${query.trim()}" yet. Try another place.`}
                             />
                         </div>
                     ) : (
@@ -1265,8 +1265,8 @@ export function OwnerListingsWhereMenu({
                                 <div className="flex items-center justify-center py-10">
                                     <WhereMenuEmptyState
                                         icon={MapPinOff}
-                                        title="No listings yet"
-                                        description="Marketplace will appear here once they are live in a city."
+                                        title="No properties yet"
+                                        description="Places will show up here once owners list properties."
                                     />
                                 </div>
                             )}

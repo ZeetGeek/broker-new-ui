@@ -83,7 +83,7 @@ export function PropertyOwnerContactActions({
                         type="button"
                         disabled
                         className={cn(styles.contactButton, "inline-full")}
-                        aria-label="WhatsApp unavailable — attach an owner first"
+                        aria-label="WhatsApp unavailable. Attach an owner first."
                     >
                         <WhatsAppIcon
                             aria-hidden
@@ -118,7 +118,7 @@ export function PropertyOwnerContactActions({
                             strokeWidth={1.75}
                             className="shrink-0 block-4.5 inline-4.5"
                         />
-                        Call Owner
+                        Call owner
                     </TooltipTrigger>
                     <TooltipContent side="top">{tip}</TooltipContent>
                 </Tooltip>
@@ -130,14 +130,14 @@ export function PropertyOwnerContactActions({
                         type="button"
                         disabled
                         className={cn(styles.contactButton, "inline-full")}
-                        aria-label="Call owner unavailable — attach an owner first"
+                        aria-label="Call unavailable. Attach an owner first."
                     >
                         <CallIcon
                             aria-hidden
                             strokeWidth={1.75}
                             className="shrink-0 block-4.5 inline-4.5"
                         />
-                        Call Owner
+                        Call owner
                     </Button>
                 </DisabledContactHint>
             )}

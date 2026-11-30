@@ -128,7 +128,7 @@ function LivePropertyAttention({ propertyId }: { propertyId: string }) {
                             : "Try again to check all records."}
                     </p>
                     <Button variant="ghost" size="sm" onClick={retry}>
-                        Retry
+                        Try again
                     </Button>
                 </div>
             )}

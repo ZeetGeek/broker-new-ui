@@ -107,7 +107,7 @@ function RequestCardFooter({
                                         className={cn("inline-full", secondaryClass)}
                                     >
                                         {isBusy ? (
-                                            "Cancelling…"
+                                            "Withdrawing…"
                                         ) : (
                                             <>
                                                 <Icon
@@ -117,7 +117,7 @@ function RequestCardFooter({
                                                     className="shrink-0 block-4 inline-4"
                                                     aria-hidden
                                                 />
-                                                Cancel request
+                                                Withdraw request
                                             </>
                                         )}
                                     </Button>
@@ -125,7 +125,7 @@ function RequestCardFooter({
                             }
                         />
                         <TooltipContent>
-                            Cancel this request. You can ask again later.
+                            Withdraw this request. You can ask again later.
                         </TooltipContent>
                     </Tooltip>
                 </div>
@@ -145,7 +145,7 @@ function RequestCardFooter({
                     className="inline-full"
                 >
                     <Send aria-hidden className="block-4 inline-4" strokeWidth={1.75} />
-                    Ask to sell
+                    Request again
                 </Button>
             </DealOverlayFooter>
         );

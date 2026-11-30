@@ -130,7 +130,7 @@ export function InviteBrokerModal({
                             <Input
                                 {...field}
                                 id="referral-name"
-                                placeholder="Kalpesh Chauhan"
+                                placeholder="e.g. Kalpesh Chauhan"
                                 autoComplete="name"
                                 startIcon={UserRound}
                                 errorText={fieldState.error?.message}
@@ -159,7 +159,7 @@ export function InviteBrokerModal({
                             />
                             <p className="body-xs text-ink-subtle">
                                 The number they use on WhatsApp. Paste it straight from your
-                                contacts — we tidy up the spacing and country code.
+                                contacts. We fix the spacing and country code.
                             </p>
                         </div>
                     )}
@@ -178,7 +178,7 @@ export function InviteBrokerModal({
                                 id="referral-note"
                                 rows={3}
                                 maxLength={REFERRAL_NOTE_MAX}
-                                placeholder="Optional — leave blank and we write it for you."
+                                placeholder="Optional. Leave blank and we'll write it for you."
                                 aria-describedby="referral-note-count"
                             />
                             {fieldState.error?.message ? (
@@ -197,7 +197,7 @@ export function InviteBrokerModal({
                 />
 
                 <div className="flex flex-col gap-2 rounded-inner bg-surface-muted p-3">
-                    <p className="eyebrow">What they will get</p>
+                    <p className="eyebrow">What they’ll get</p>
                     {/* The exact text, not a paraphrase. A broker will not
                         send a message they have not read. */}
                     <p className="body-sm whitespace-pre-line text-ink-muted">{previewMessage}</p>

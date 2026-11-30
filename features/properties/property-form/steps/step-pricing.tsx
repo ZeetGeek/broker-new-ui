@@ -93,7 +93,7 @@ function RentAndDepositSection({
                             name="rent.maintenanceAmount"
                             label="Society maintenance"
                             placeholder="e.g. 3,000"
-                            helperText="Monthly society / AMC — same if the flat is later sold"
+                            helperText="Monthly society or AMC charge"
                             onValueChange={onMaintenanceChange}
                         />
                     ) : null}
@@ -167,7 +167,7 @@ function RentAndDepositSection({
                                 label="Deposit amount"
                                 allowZero
                                 placeholder="e.g. 50,000"
-                                helperText="Exact rupees collected as deposit"
+                                helperText="A fixed amount, not months of rent"
                             />
                         )}
                     </div>
@@ -176,7 +176,7 @@ function RentAndDepositSection({
                 <DateField
                     name="rent.availableFrom"
                     label="Available from"
-                    placeholder="Pick move-in date"
+                    placeholder="Choose a date"
                     hint="Date the tenant can move in"
                 />
             </div>
@@ -257,7 +257,7 @@ export function StepPricing() {
             <div className={FORM_SECTIONS_CLASS}>
                 <WizardSection
                     title={<>Asking price</>}
-                    description="The asking price is public. The owner's floor stays in the broker file."
+                    description="Clients see the asking price. The owner's lowest price stays private."
                 >
                     <div className={FORM_GRID_CLASS}>
                         <CurrencyField
@@ -273,8 +273,8 @@ export function StepPricing() {
                             placeholder="e.g. 5500 or 5.5k"
                             hint={
                                 areaSqft > 0
-                                    ? `Based on ${areaSqft.toLocaleString("en-IN")} sq ft — edit either side to sync`
-                                    : "Add Area on the previous step to sync these fields"
+                                    ? `Based on ${areaSqft.toLocaleString("en-IN")} sq ft. Edit either one to update the other.`
+                                    : "Add the area first to link these fields"
                             }
                             onValueChange={handlePricePerSqftChange}
                         />
@@ -306,7 +306,7 @@ export function StepPricing() {
                                     name="sale.maintenanceCharge"
                                     label="Society maintenance"
                                     placeholder="e.g. 3,000"
-                                    helperText="Monthly society / AMC — same for sale or rent"
+                                    helperText="Monthly society or AMC charge, same for sale or rent"
                                     onValueChange={syncMaintenance}
                                     className={
                                         isVisible("sale.plcCharge") ||
@@ -348,24 +348,21 @@ export function StepPricing() {
             />
 
             {derived.isPg ? (
-                <WizardSection
-                    title={<>PG details</>}
-                    description="Record the service and price per bed."
-                >
+                <WizardSection title={<>PG details</>} description="Services and price per bed.">
                     <div className={FORM_STACK_CLASS}>
                         <div className={FORM_GRID_CLASS}>
                             <SelectField
                                 name="rent.pg.bedType"
                                 label="Bed type"
                                 options={PG_BED_TYPE_OPTIONS}
-                                placeholder="Select bed type"
+                                placeholder="Choose bed type"
                                 startIcon={BedDouble}
                             />
                             <SelectField
                                 name="rent.pg.genderAllowed"
                                 label="Gender allowed"
                                 options={PG_GENDER_OPTIONS}
-                                placeholder="Select gender"
+                                placeholder="Choose gender"
                                 startIcon={Users}
                             />
                             <CurrencyField
@@ -378,7 +375,7 @@ export function StepPricing() {
                                 name="rent.pg.housekeepingFrequency"
                                 label="Housekeeping"
                                 options={HOUSEKEEPING_OPTIONS}
-                                placeholder="Select frequency"
+                                placeholder="Choose frequency"
                                 startIcon={Utensils}
                             />
                         </div>
