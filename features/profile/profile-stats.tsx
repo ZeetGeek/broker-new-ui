@@ -7,9 +7,6 @@ import {
     BadgeCheck,
     Calendar,
     Clock,
-    Eye,
-    Handshake,
-    Home,
     ShieldCheck,
     ShieldQuestion,
     Users,
@@ -24,7 +21,7 @@ type Metric = {
     value: string;
     hint: string;
     emphasize: boolean;
-    Icon: AppIcon;
+    Icon?: AppIcon;
 };
 
 type VerificationState = {
@@ -121,7 +118,6 @@ function buildMetrics(
                     ? "Listings on your account"
                     : "Add your first property to get started",
                 emphasize: properties.hasValue,
-                Icon: Home,
             },
             secondary: [
                 {
@@ -152,7 +148,6 @@ function buildMetrics(
             value: dealsClosed > 0 ? String(dealsClosed) : "None yet",
             hint: dealsClosed > 0 ? "Since you joined" : "Your first one will show here",
             emphasize: dealsClosed > 0,
-            Icon: Handshake,
         },
         secondary: [
             {
@@ -221,7 +216,6 @@ export function ProfileStats({
     const { primary, secondary } = buildMetrics(profile, isOwner);
     const joined = memberSinceLabel(profile);
     const VerificationIcon = verification.Icon;
-    const PrimaryIcon = primary.Icon;
 
     return (
         <aside className="flex flex-col gap-3" aria-label="Account at a glance">
@@ -232,42 +226,22 @@ export function ProfileStats({
                       bg-surface-muted/70 px-4 py-3
                     "
                 >
-                    <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                        <Eye
-                            className="text-brand block-4 inline-4"
-                            strokeWidth={1.75}
-                            aria-hidden
-                        />
-                        At a glance
-                    </p>
+                    <p className="text-sm font-semibold text-ink">At a glance</p>
                     {joined ? <Badge color="emerald">{joined}</Badge> : null}
                 </div>
 
                 <div className="flex flex-col gap-4 p-4">
-                    <div className="flex items-start gap-3">
-                        <span
-                            aria-hidden
-                            className="
-                              flex shrink-0 items-center justify-center rounded-full bg-brand-soft
-                              text-brand-text block-11 inline-11
-                            "
+                    <div className="min-inline-0">
+                        <p
+                            className={cn(
+                                "font-display tabular text-3xl font-semibold tracking-[-0.03em]",
+                                primary.emphasize ? "text-brand" : "text-ink-muted",
+                            )}
                         >
-                            <PrimaryIcon className="block-5 inline-5" strokeWidth={1.75} />
-                        </span>
-                        <div className="min-inline-0">
-                            <p
-                                className={cn(
-                                    "font-display tabular text-3xl font-semibold tracking-[-0.03em]",
-                                    primary.emphasize ? "text-brand" : "text-ink-muted",
-                                )}
-                            >
-                                {primary.value}
-                            </p>
-                            <p className="mts-0.5 text-sm/5 font-semibold text-ink">
-                                {primary.label}
-                            </p>
-                            <p className="mts-0.5 text-xs/4 text-ink-muted">{primary.hint}</p>
-                        </div>
+                            {primary.value}
+                        </p>
+                        <p className="mts-0.5 text-sm/5 font-semibold text-ink">{primary.label}</p>
+                        <p className="mts-0.5 text-xs/4 text-ink-muted">{primary.hint}</p>
                     </div>
 
                     <div className="grid grid-cols-2 overflow-hidden rounded-control border border-border-warm bg-surface-muted/60">
@@ -281,15 +255,13 @@ export function ProfileStats({
                                         index === 0 && "border-e border-border-warm",
                                     )}
                                 >
-                                    <span
-                                        aria-hidden
-                                        className="
-                                          flex items-center justify-center rounded-full bg-surface
-                                          text-brand shadow-xs block-7 inline-7
-                                        "
-                                    >
-                                        <Icon className="block-3.5 inline-3.5" strokeWidth={1.75} />
-                                    </span>
+                                    {Icon ? (
+                                        <Icon
+                                            aria-hidden
+                                            className="text-brand block-5 inline-5"
+                                            strokeWidth={1.75}
+                                        />
+                                    ) : null}
                                     <div className="min-inline-0">
                                         <p
                                             className={cn(

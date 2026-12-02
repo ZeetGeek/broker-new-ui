@@ -973,6 +973,27 @@ export function ProfilePage() {
                                             )}
                                         />
 
+                                        <Controller
+                                            name="specializations"
+                                            control={control}
+                                            render={({ field, fieldState }) => (
+                                                <div className="flex flex-col gap-2 min-inline-0">
+                                                    <FieldLabel htmlFor="profile-specializations">
+                                                        What you deal in
+                                                    </FieldLabel>
+                                                    <Input
+                                                        {...field}
+                                                        id="profile-specializations"
+                                                        size="lg"
+                                                        startIcon={Tags}
+                                                        placeholder="e.g. Residential, commercial"
+                                                        errorText={fieldState.error?.message}
+                                                        helperText="Separate them with commas."
+                                                    />
+                                                </div>
+                                            )}
+                                        />
+
                                         {/* RERA verification temporarily hidden; retain UI for later. */}
                                         {FEATURE_RERA_VERIFICATION && (
                                             <>
@@ -1048,27 +1069,6 @@ export function ProfilePage() {
                                     </div>
 
                                     <Controller
-                                        name="specializations"
-                                        control={control}
-                                        render={({ field, fieldState }) => (
-                                            <div className="flex flex-col gap-2 min-inline-0">
-                                                <FieldLabel htmlFor="profile-specializations">
-                                                    What you deal in
-                                                </FieldLabel>
-                                                <Input
-                                                    {...field}
-                                                    id="profile-specializations"
-                                                    size="lg"
-                                                    startIcon={Tags}
-                                                    placeholder="e.g. Residential, commercial"
-                                                    errorText={fieldState.error?.message}
-                                                    helperText="Separate them with commas."
-                                                />
-                                            </div>
-                                        )}
-                                    />
-
-                                    <Controller
                                         name="bio"
                                         control={control}
                                         render={({ field, fieldState }) => (
@@ -1096,7 +1096,12 @@ export function ProfilePage() {
                     </div>
                 </div>
 
-                <aside className="min-inline-0 xl:sticky xl:inset-bs-0">
+                <aside
+                    className="
+                      min-inline-0 xl:sticky
+                      xl:inset-bs-[calc(var(--portal-sticky-offset)+0.25rem)]
+                    "
+                >
                     <ProfileStats profile={profile} layout="stack" />
                 </aside>
             </div>
