@@ -490,9 +490,13 @@ export function DashboardTasksCard() {
                 data-scroll-shadow={hasMore}
                 className={cn(
                     styles.fixedFooter,
-                    "flex flex-wrap items-center justify-between gap-2 border-bs border-border-warm",
+                    "flex flex-nowrap items-center justify-between gap-2 border-bs border-border-warm",
                 )}
             >
+                <span className={styles.privacyStatus}>
+                    <LockKeyhole aria-hidden className="block-3 inline-3" />
+                    Only you can see this
+                </span>
                 <Button
                     variant="link"
                     size="sm"
@@ -503,10 +507,6 @@ export function DashboardTasksCard() {
                     View all tasks
                     <ArrowRight aria-hidden className="block-4 inline-4" />
                 </Button>
-                <span className={styles.privacyStatus}>
-                    <LockKeyhole aria-hidden className="block-3 inline-3" />
-                    Only you can see this
-                </span>
             </footer>
         </section>
     );

@@ -225,12 +225,14 @@
 }
 .footer {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
     flex-shrink: 0;
-    min-block-size: 3.5rem;
+    block-size: 56px;
+    min-block-size: 56px;
+    max-block-size: 56px;
     margin: auto -1rem -1rem;
     padding-inline: 1rem;
     border-block-start: 1px solid var(--color-border-warm);

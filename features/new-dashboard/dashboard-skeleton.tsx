@@ -330,9 +330,12 @@ export function DashboardSkeleton() {
                         </div>
                         <Footer />
                     </section>
-                    <section className={inventory.panel}>
+                    <section className={cn(inventory.panel, inventory.updatesPanel)}>
                         <CardHeader />
-                        <UpdatesSkeleton />
+                        <div className={inventory.updatesContent}>
+                            <UpdatesSkeleton />
+                            <Footer />
+                        </div>
                     </section>
                 </div>
             </div>

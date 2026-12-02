@@ -95,8 +95,8 @@ const VISIT_FILTER_TABS: { value: DashboardVisitPhase; label: string }[] = [
 
 const CARD =
     "flex min-inline-0 flex-col rounded-card bg-surface p-4 shadow-sm ring-1 ring-border-warm/50 sm:p-5";
-const LINK =
-    "body-sm inline-flex min-block-11 items-center gap-2 rounded-control font-semibold text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
+const FOOTER_LINK =
+    "body-sm inline-flex items-center gap-2 rounded-control font-semibold text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
 /** Track remaining content so fixed footers only cast a shadow over a scrollable list. */
 function useScrollFooter(contentKey: string) {
     const viewportRef = useRef<HTMLDivElement>(null);
@@ -891,10 +891,6 @@ function TodayVisits({
                     "flex items-center justify-between gap-2 border-bs border-border-warm",
                 )}
             >
-                <Link href="/broker/visits" className={LINK}>
-                    View all visits
-                    <ArrowRight aria-hidden className="block-4 inline-4" />
-                </Link>
                 {needsUpdate > 0 ? (
                     <p className={visitStyles.footerNote}>
                         <Clock aria-hidden />
@@ -907,6 +903,10 @@ function TodayVisits({
                 ) : query.isPending ? null : (
                     <p className="caption whitespace-nowrap text-ink-muted">All up to date</p>
                 )}
+                <Link href="/broker/visits" className={FOOTER_LINK}>
+                    View all visits
+                    <ArrowRight aria-hidden className="block-4 inline-4" />
+                </Link>
             </footer>
         </section>
     );

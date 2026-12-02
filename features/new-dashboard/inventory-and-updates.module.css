@@ -61,6 +61,7 @@
 .listingsPanel {
     container: dashboard-listings / inline-size;
     --listings-inset: 1.25rem;
+    --footer-inset: var(--listings-inset);
     overflow: hidden;
 }
 /* Viewport reaches the card edges so the scrolled header line can span them. */
@@ -506,14 +507,17 @@
     flex-shrink: 0;
     display: flex;
     justify-content: space-between;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 0.25rem 1rem;
+    block-size: 56px;
     min-block-size: 56px;
+    max-block-size: 56px;
     margin-block-start: auto;
-    margin-inline: calc(-1 * var(--listings-inset));
-    margin-block-end: calc(-1 * var(--listings-inset));
-    padding: 0.375rem var(--listings-inset);
+    margin-inline: calc(-1 * var(--footer-inset));
+    margin-block-end: calc(-1 * var(--footer-inset));
+    padding-inline: var(--footer-inset);
+    padding-block: 0;
     border-block-start: 1px solid var(--color-border-warm);
     background: var(--color-surface);
 }
@@ -522,13 +526,15 @@
 }
 .footerLink {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 0.5rem;
-    min-block-size: 2.75rem;
+    margin-inline-start: auto;
     border-radius: var(--radius-control);
     color: var(--color-brand-text);
     font-size: 0.875rem;
     font-weight: 600;
+    white-space: nowrap;
 }
 .footerLink svg {
     inline-size: 1rem;
@@ -547,17 +553,31 @@
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.5;
+    min-inline-size: 0;
 }
 /* Each update is its own bordered box, matching the listing rows. */
 .updates {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    padding-block: 0.125rem 0.75rem;
+    /* No bottom padding — the shared footer owns the bottom edge (and scroll shadow). */
+    padding-block: 0.125rem 0;
 }
 .updatesPanel {
     --updates-inset: 1.25rem;
+    --footer-inset: var(--updates-inset);
     position: relative;
+}
+.updatesContent {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+.updatesPanel .scrollViewport {
+    padding-inline: var(--updates-inset);
+    margin-inline: calc(-1 * var(--updates-inset));
 }
 /*
   Scroll divider (same cue as Today's visits): the header bleeds to the card
@@ -573,16 +593,6 @@
 }
 .updatesPanel .header[data-scrolled="true"] {
     border-block-end-color: var(--color-border-warm);
-}
-.updatesPanel[data-scroll-fade="true"]::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    block-size: 3.5rem;
-    z-index: 2;
-    background: linear-gradient(to bottom, transparent, var(--color-surface) 85%);
-    pointer-events: none;
 }
 .updateLink {
     display: flex;
@@ -660,6 +670,10 @@
     .layout {
         grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
         align-items: stretch;
+    }
+    .panel {
+        block-size: 100%;
+        min-block-size: 100%;
     }
 }
 

@@ -218,15 +218,15 @@ export function ProfileStats({
     const VerificationIcon = verification.Icon;
 
     return (
-        <aside className="flex flex-col gap-3" aria-label="Account at a glance">
-            <article className="overflow-hidden rounded-card border border-border-warm bg-surface shadow-md">
+        <aside className="flex flex-col gap-3 min-inline-0" aria-label="Account at a glance">
+            <article className="overflow-hidden rounded-card border border-border-warm bg-surface shadow-md min-inline-0">
                 <div
                     className="
                       flex flex-wrap items-center justify-between gap-2 border-be border-border-warm/80
                       bg-surface-muted/70 px-4 py-3
                     "
                 >
-                    <p className="text-sm font-semibold text-ink">At a glance</p>
+                    <p className="text-sm font-semibold text-ink min-inline-0">At a glance</p>
                     {joined ? <Badge color="emerald">{joined}</Badge> : null}
                 </div>
 
@@ -234,14 +234,19 @@ export function ProfileStats({
                     <div className="min-inline-0">
                         <p
                             className={cn(
-                                "font-display tabular text-3xl font-semibold tracking-[-0.03em]",
+                                `
+                                  font-display tabular text-2xl font-semibold tracking-[-0.03em]
+                                  sm:text-3xl
+                                `,
                                 primary.emphasize ? "text-brand" : "text-ink-muted",
                             )}
                         >
                             {primary.value}
                         </p>
                         <p className="mts-0.5 text-sm/5 font-semibold text-ink">{primary.label}</p>
-                        <p className="mts-0.5 text-xs/4 text-ink-muted">{primary.hint}</p>
+                        <p className="mts-0.5 text-xs/4 text-ink-muted break-words">
+                            {primary.hint}
+                        </p>
                     </div>
 
                     <div className="grid grid-cols-2 overflow-hidden rounded-control border border-border-warm bg-surface-muted/60">
@@ -265,13 +270,13 @@ export function ProfileStats({
                                     <div className="min-inline-0">
                                         <p
                                             className={cn(
-                                                "tabular truncate text-base font-semibold tracking-[-0.02em]",
+                                                "tabular truncate text-sm font-semibold tracking-[-0.02em] sm:text-base",
                                                 metric.emphasize ? "text-ink" : "text-ink-muted",
                                             )}
                                         >
                                             {metric.value}
                                         </p>
-                                        <p className="mts-0.5 text-xs font-medium text-ink-muted">
+                                        <p className="mts-0.5 truncate text-xs font-medium text-ink-muted">
                                             {metric.label}
                                         </p>
                                     </div>

@@ -30,12 +30,17 @@
 
 .footer {
     flex-wrap: nowrap;
-    padding-block: 0.5rem;
+    /* Height comes from task-card .fixedFooter (56px) — no extra padding. */
+    padding-block: 0;
+    block-size: 56px;
+    min-block-size: 56px;
 }
 
 .footer > a {
     flex-shrink: 0;
     white-space: nowrap;
+    /* Match tasks footer link — touch target is the 56px footer, not the link. */
+    min-block-size: 0;
 }
 
 .list {

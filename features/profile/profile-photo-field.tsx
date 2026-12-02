@@ -29,7 +29,11 @@ type ProfilePhotoFieldProps = {
  * Both pick and re-crop open `PhotoCropModal`, then upload the square PNG.
  * Section title/description live on the parent `WizardSection`.
  */
-export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhotoFieldProps) {
+export function ProfilePhotoField({
+    profile,
+    isOwner: _isOwner,
+    onUploaded,
+}: ProfilePhotoFieldProps) {
     const inputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
     const [isPreparingEdit, setIsPreparingEdit] = useState(false);
@@ -142,11 +146,16 @@ export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhoto
         <>
             <div
                 className={cn(
-                    "rounded-inner border border-border-warm bg-surface-muted/40 p-4 min-inline-0",
+                    "rounded-inner border border-border-warm bg-surface-muted/40 p-3 min-inline-0 sm:p-4",
                     busy && "opacity-80",
                 )}
             >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                <div
+                    className="
+                      flex flex-col items-center gap-3 min-inline-0
+                      min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-4
+                    "
+                >
                     <button
                         type="button"
                         disabled={busy}
@@ -161,19 +170,28 @@ export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhoto
                         <UserAvatar name={name} imageUrl={savedUrl} size="lg" />
                     </button>
 
-                    <div className="flex flex-1 flex-col gap-2 min-inline-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                    <div
+                        className="
+                          flex min-inline-0 flex-col gap-2.5 inline-full
+                          max-[479px]:items-center max-[479px]:text-center
+                          min-[480px]:flex-1 min-[480px]:items-stretch min-[480px]:text-start
+                        "
+                    >
                         <div className="flex flex-col gap-1 min-inline-0">
                             <p className="body-sm font-semibold text-ink">
                                 {hasPhoto ? "Your photo" : "Add a photo"}
                             </p>
-                            <p className="body-xs text-ink-muted max-inline-2xl">
-                                {isOwner
-                                    ? "Brokers see this on your listings. JPG, PNG or WEBP · up to 5 MB."
-                                    : "Owners see this on your requests. JPG, PNG or WEBP · up to 5 MB."}
+                            <p className="body-xs text-ink-muted break-words">
+                                JPG, PNG or WEBP · up to {MAX_SIZE_MB} MB
                             </p>
                         </div>
 
-                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <div
+                            className="
+                              flex flex-wrap items-center justify-center gap-2 min-inline-0
+                              min-[480px]:justify-start
+                            "
+                        >
                             <Button
                                 type="button"
                                 variant="outline"
@@ -221,7 +239,7 @@ export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhoto
                 />
 
                 {error ? (
-                    <p role="alert" className="body-sm mbs-3 text-danger">
+                    <p role="alert" className="body-sm mbs-3 text-danger break-words">
                         {error}
                     </p>
                 ) : null}

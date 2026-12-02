@@ -613,16 +613,19 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
         const content = updateContentRef.current;
         if (!viewport || !content) return;
         const measure = () => {
-            setHasMoreUpdates(
-                viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop > 1,
-            );
+            // Sub-pixel / padding noise can leave 1–2px “overflow” with no real scrollbar.
+            const remaining = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
+            setHasMoreUpdates(remaining > 2);
             setUpdatesScrolled(viewport.scrollTop > 1);
         };
         const observer = new ResizeObserver(measure);
         observer.observe(viewport);
         observer.observe(content);
         viewport.addEventListener("scroll", measure, { passive: true });
+        // Remeasure after layout (equal-height stretch with listings) settles.
+        const frame = requestAnimationFrame(measure);
         return () => {
+            cancelAnimationFrame(frame);
             observer.disconnect();
             viewport.removeEventListener("scroll", measure);
         };
@@ -633,9 +636,8 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
         const content = listingContentRef.current;
         if (!viewport || !content) return;
         const measure = () => {
-            setHasMoreListings(
-                viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop > 1,
-            );
+            const remaining = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
+            setHasMoreListings(remaining > 2);
             setListingsScrolled(viewport.scrollTop > 1);
         };
         const observer = new ResizeObserver(measure);
@@ -794,13 +796,10 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                     )}
                                 </div>
                             </div>
-                            <footer className={styles.footer} data-scroll-shadow={hasMoreListings}>
-                                <Link
-                                    href={`/broker/my-listings?status=${selectedTab}`}
-                                    className={styles.footerLink}
-                                >
-                                    View all listings <ArrowRight aria-hidden />
-                                </Link>
+                            <footer
+                                className={styles.footer}
+                                data-scroll-shadow={hasMoreListings ? "true" : undefined}
+                            >
                                 {items.length > 0 &&
                                 !(!preview && (listings.isPending || listings.isError)) ? (
                                     <p className={styles.footerNote}>
@@ -810,7 +809,15 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                             items.length}{" "}
                                         {selectedTab === "draft" ? "draft" : "active"} listings
                                     </p>
-                                ) : null}
+                                ) : (
+                                    <span aria-hidden className={styles.footerNote} />
+                                )}
+                                <Link
+                                    href={`/broker/my-listings?status=${selectedTab}`}
+                                    className={styles.footerLink}
+                                >
+                                    View all listings <ArrowRight aria-hidden />
+                                </Link>
                             </footer>
                         </div>
                     </>
@@ -819,7 +826,6 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
             <section
                 className={`${styles.panel} ${styles.updatesPanel}`}
                 data-empty={!updates.length}
-                data-scroll-fade={hasMoreUpdates}
                 aria-labelledby="dashboard-updates-heading"
             >
                 {!updates.length ? (
@@ -841,79 +847,85 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                             <h2 id="dashboard-updates-heading" className="h5 text-ink">
                                 Recent updates
                             </h2>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                nativeButton={false}
-                                render={<Link href="/broker/recent-updates" />}
-                            >
-                                View all updates <ArrowRight aria-hidden />
-                            </Button>
                         </header>
-                        <div
-                            className={styles.scrollViewport}
-                            role="region"
-                            aria-label="Recent update list"
-                            ref={updateViewportRef}
-                            tabIndex={0}
-                        >
-                            <div ref={updateContentRef}>
-                                {updates.length ? (
-                                    <ol className={styles.updates}>
-                                        {updates.map((item) => (
-                                            <li key={item.id}>
-                                                <Link
-                                                    data-linked-card
-                                                    href={item.href || "/broker/recent-updates"}
-                                                    className={styles.updateLink}
-                                                >
-                                                    <span className={styles.eventIcon}>
-                                                        <item.icon aria-hidden strokeWidth={1.75} />
-                                                    </span>
-                                                    <span className={styles.updateText}>
-                                                        <span
-                                                            data-card-title
-                                                            className={styles.eventTitle}
-                                                            title={item.title}
-                                                        >
-                                                            {item.title}
-                                                        </span>
-                                                        {item.subtitle?.trim() ? (
-                                                            <span
-                                                                className={styles.secondary}
-                                                                title={item.subtitle}
-                                                            >
-                                                                {item.subtitle}
-                                                            </span>
-                                                        ) : null}
-                                                    </span>
-                                                    <time
-                                                        dateTime={item.occurredAt}
-                                                        className={styles.eventTime}
+                        <div className={styles.updatesContent}>
+                            <div
+                                className={styles.scrollViewport}
+                                role="region"
+                                aria-label="Recent update list"
+                                ref={updateViewportRef}
+                                tabIndex={0}
+                            >
+                                <div ref={updateContentRef}>
+                                    {updates.length ? (
+                                        <ol className={styles.updates}>
+                                            {updates.map((item) => (
+                                                <li key={item.id}>
+                                                    <Link
+                                                        data-linked-card
+                                                        href={item.href || "/broker/recent-updates"}
+                                                        className={styles.updateLink}
                                                     >
-                                                        {formatRelativePast(
-                                                            new Date(item.occurredAt),
-                                                            now,
-                                                        )}
-                                                    </time>
-                                                </Link>
-                                            </li>
-                                        ))}
-                                    </ol>
-                                ) : (
-                                    <EmptyState
-                                        size="card"
-                                        icon={Activity}
-                                        heading="No recent updates"
-                                        description="Changes to your listings, clients, and visits show here."
-                                        action={{
-                                            label: "View all updates",
-                                            icon: Activity,
-                                            href: "/broker/recent-updates",
-                                        }}
-                                    />
-                                )}
+                                                        <span className={styles.eventIcon}>
+                                                            <item.icon
+                                                                aria-hidden
+                                                                strokeWidth={1.75}
+                                                            />
+                                                        </span>
+                                                        <span className={styles.updateText}>
+                                                            <span
+                                                                data-card-title
+                                                                className={styles.eventTitle}
+                                                                title={item.title}
+                                                            >
+                                                                {item.title}
+                                                            </span>
+                                                            {item.subtitle?.trim() ? (
+                                                                <span
+                                                                    className={styles.secondary}
+                                                                    title={item.subtitle}
+                                                                >
+                                                                    {item.subtitle}
+                                                                </span>
+                                                            ) : null}
+                                                        </span>
+                                                        <time
+                                                            dateTime={item.occurredAt}
+                                                            className={styles.eventTime}
+                                                        >
+                                                            {formatRelativePast(
+                                                                new Date(item.occurredAt),
+                                                                now,
+                                                            )}
+                                                        </time>
+                                                    </Link>
+                                                </li>
+                                            ))}
+                                        </ol>
+                                    ) : (
+                                        <EmptyState
+                                            size="card"
+                                            icon={Activity}
+                                            heading="No recent updates"
+                                            description="Changes to your listings, clients, and visits show here."
+                                            action={{
+                                                label: "View all updates",
+                                                icon: Activity,
+                                                href: "/broker/recent-updates",
+                                            }}
+                                        />
+                                    )}
+                                </div>
                             </div>
+                            <footer
+                                className={styles.footer}
+                                data-scroll-shadow={hasMoreUpdates ? "true" : undefined}
+                            >
+                                <span aria-hidden className={styles.footerNote} />
+                                <Link href="/broker/recent-updates" className={styles.footerLink}>
+                                    View all updates <ArrowRight aria-hidden />
+                                </Link>
+                            </footer>
                         </div>
                     </>
                 )}

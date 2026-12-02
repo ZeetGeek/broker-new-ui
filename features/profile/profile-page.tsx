@@ -14,7 +14,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { profileApi, type UpdateProfileInput, type UserProfile } from "@/lib/api/profile";
 import { profileSummary } from "@/lib/format/broker-page-summary";
-import { cn } from "@/lib/utils";
 import {
     BIO_MAX,
     MAX_SERVICE_AREAS,
@@ -32,7 +31,6 @@ import {
     BadgeCheck,
     Building2,
     EmailFieldIcon,
-    FileText,
     Globe2,
     Landmark,
     Link2,
@@ -75,8 +73,8 @@ const CITY_SEARCH_DEBOUNCE_MS = 300;
 
 /** Matches property-form TextAreaField — same height language as Input size="lg". */
 const PROFILE_TEXTAREA_CLASS = `
-  field-sizing-fixed resize-y rounded-control border-2 border-border-warm bg-surface
-  px-4 py-3 text-[15px]/6 text-ink shadow-xs outline-none min-block-28
+  !block field-sizing-fixed resize-y rounded-control border-2 border-border-warm bg-surface
+  px-4 py-3 text-[15px]/6 text-ink shadow-xs outline-none !inline-full min-block-28
   placeholder:text-ink-subtle
   hover:border-ink-subtle
   focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30
@@ -99,37 +97,32 @@ function BioField({
     errorMessage?: string;
 }) {
     return (
-        <div className="flex flex-col gap-2 min-inline-0">
+        <div className="flex flex-col gap-2 min-inline-0 inline-full">
             <FieldLabel htmlFor="profile-bio">About you</FieldLabel>
-            <div className="relative">
-                <FileText
-                    aria-hidden
-                    strokeWidth={1.75}
-                    className="
-                      pointer-events-none absolute inset-s-3.5 inset-bs-3.5 z-10 text-ink-muted
-                      block-4 inline-4
-                    "
-                />
-                <Textarea
-                    id="profile-bio"
-                    name={name}
-                    value={value}
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    rows={4}
-                    maxLength={BIO_MAX}
-                    placeholder={placeholder}
-                    aria-invalid={Boolean(errorMessage) || undefined}
-                    aria-describedby="profile-bio-help"
-                    className={cn(PROFILE_TEXTAREA_CLASS, "ps-11")}
-                />
-            </div>
+            <Textarea
+                id="profile-bio"
+                name={name}
+                value={value}
+                onChange={onChange}
+                onBlur={onBlur}
+                rows={4}
+                maxLength={BIO_MAX}
+                placeholder={placeholder}
+                aria-invalid={Boolean(errorMessage) || undefined}
+                aria-describedby="profile-bio-help"
+                className={PROFILE_TEXTAREA_CLASS}
+            />
             {errorMessage ? (
                 <p id="profile-bio-help" className="body-xs text-danger">
                     {errorMessage}
                 </p>
             ) : (
-                <CharacterCount id="profile-bio-help" value={value} maxChars={BIO_MAX} />
+                <CharacterCount
+                    id="profile-bio-help"
+                    value={value}
+                    maxChars={BIO_MAX}
+                    className="inline-full"
+                />
             )}
         </div>
     );
@@ -419,7 +412,7 @@ export function ProfilePage() {
     return (
         <form
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-4 min-inline-0 lg:gap-5"
+            className="flex flex-col gap-3 min-inline-0 overflow-x-clip sm:gap-4 lg:gap-5"
         >
             <PageHeader
                 title="My profile"
@@ -443,13 +436,14 @@ export function ProfilePage() {
             {/* Same shell as listing form: elevated panel + sticky summary rail. */}
             <div
                 className="
-                  grid grid-cols-1 items-start gap-4 min-inline-0
+                  grid grid-cols-1 items-start gap-4 min-inline-0 px-0.5
+                  sm:px-0
                   xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-4
                 "
             >
                 <div
                     className="
-                      flex flex-col rounded-card border border-border-warm bg-surface p-3
+                      flex flex-col rounded-card border border-border-warm bg-surface p-4
                       shadow-md min-inline-0
                       sm:p-6
                       xl:p-7
@@ -472,8 +466,8 @@ export function ProfilePage() {
                             title={<>Profile photo</>}
                             description={
                                 ownerAccount
-                                    ? "Brokers see this on your listings. A clear photo of you builds trust faster than any field below."
-                                    : "Owners decide whether to trust you with their property. A clear photo of your face helps more than anything else here."
+                                    ? "Brokers see this on your listings."
+                                    : "Owners see this on your requests."
                             }
                         >
                             <ProfilePhotoField
@@ -1110,8 +1104,9 @@ export function ProfilePage() {
             {isDirty ? (
                 <div
                     className="
-                      fixed inset-x-0 inset-be-[calc(4.75rem+env(safe-area-inset-bottom))] z-30
-                      border-bs border-border-warm bg-surface/95 p-3 shadow-md backdrop-blur-sm
+                      fixed inset-x-0 z-30 border-bs border-border-warm bg-surface/95 px-3
+                      py-3 shadow-md backdrop-blur-sm
+                      inset-be-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))]
                       md:hidden
                     "
                 >
