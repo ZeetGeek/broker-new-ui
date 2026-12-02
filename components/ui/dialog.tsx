@@ -78,8 +78,11 @@ function DialogPopup({
             >
                 {children}
                 {showCloseButton ? (
-                    <DialogClose
-                        render={<IconButton size="md" aria-label="Close" />}
+                    /* IconButton owns the face; DialogClose owns dismiss — Base UI render composition. */
+                    <IconButton
+                        size="md"
+                        aria-label="Close"
+                        render={<DialogClose />}
                         className="
                           absolute inset-e-[calc(var(--dialog-pad)-0.75rem)]
                           inset-bs-[calc(var(--dialog-pad)-0.75rem)]
@@ -87,7 +90,7 @@ function DialogPopup({
                     >
                         <XIcon className="block-4 inline-4" strokeWidth={1.7} aria-hidden />
                         <span className="sr-only">Close</span>
-                    </DialogClose>
+                    </IconButton>
                 ) : null}
             </DialogPrimitive.Popup>
         </DialogPortal>

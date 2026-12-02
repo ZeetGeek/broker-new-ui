@@ -47,6 +47,10 @@
     inline-size: 100%;
     min-inline-size: 0;
 }
+.trigger > [data-slot="select-value"] {
+    display: block;
+    flex: 0 1 auto;
+}
 .trigger > span:last-child svg {
     inline-size: 0.875rem;
     block-size: 0.875rem;

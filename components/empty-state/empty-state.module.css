@@ -24,9 +24,11 @@
     display: grid;
     place-items: center;
     flex: none;
+    box-sizing: border-box;
     inline-size: 3rem;
     block-size: 3rem;
-    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--color-brand) 28%, var(--color-brand-soft));
+    border-radius: 16px;
     background: var(--color-brand-soft);
     color: var(--color-brand);
 }
@@ -75,20 +77,22 @@
 }
 
 @media (width < 48rem) {
+    .actions {
+        row-gap: max(0.75rem, calc(var(--touch-target-min) - var(--size-control-sm) + 0.125rem));
+    }
+
     .actions > :is(button, a) {
-        min-block-size: var(--touch-target-min, 2.75rem);
-    }
-
-    .card .actions > :is(button, a):only-child {
         position: relative;
-        min-block-size: var(--size-control-sm);
     }
 
-    /* The empty card has room around its single action for a taller tap area. */
-    .card .actions > :is(button, a):only-child::after {
+    /* Extend the tap area without increasing the visible button height. */
+    .actions > :is(button, a)::after {
         position: absolute;
-        inset-block: calc((var(--size-control-sm) - var(--touch-target-min)) / 2 - 1px);
-        inset-inline: 0;
+        inset: 50% auto auto 50%;
+        block-size: var(--touch-target-min);
+        inline-size: 100%;
+        min-inline-size: var(--touch-target-min);
+        translate: -50% -50%;
         content: "";
     }
 }
@@ -114,7 +118,7 @@
     color: var(--color-brand-soft);
 }
 .inverse .visual {
-    border-color: transparent;
+    border-color: color-mix(in srgb, var(--color-brand-soft) 32%, transparent);
     background: color-mix(in srgb, var(--color-brand-soft) 14%, transparent);
     color: var(--color-surface);
 }

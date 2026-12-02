@@ -46,6 +46,7 @@ export function PipelineOutcomeTabs({
         <ResponsiveListStatus
             label="Status"
             mobileDrawer
+            reserveCountSpace
             value={view}
             onChange={onChange}
             isLoading={isLoading}

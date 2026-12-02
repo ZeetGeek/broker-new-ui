@@ -147,3 +147,23 @@
         --dialog-pad: 1.25rem !important;
     }
 }
+
+.results {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .results {
+        animation: reveal-results 160ms ease-out;
+    }
+}
+
+@keyframes reveal-results {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}

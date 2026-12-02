@@ -55,6 +55,7 @@ import {
 } from "@/config/index";
 import { NotificationPreferences } from "@/features/profile/notification-preferences";
 import { ProfilePhotoField } from "@/features/profile/profile-photo-field";
+import { ProfileSkeleton } from "@/features/profile/profile-skeleton";
 import { ProfileStats } from "@/features/profile/profile-stats";
 import {
     FORM_GRID_CLASS,
@@ -65,6 +66,8 @@ import {
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { refreshProfile } from "@/store/slices/auth-slice";
 import { setProfile } from "@/store/slices/dashboard-slice";
+
+import skeletonStyles from "@/features/profile/profile-skeleton.module.css";
 
 const COUNTRY_LOCKED_HELPER = "Chosen when you registered. Contact support to change this.";
 
@@ -97,7 +100,7 @@ function BioField({
     errorMessage?: string;
 }) {
     return (
-        <div className="flex flex-col gap-2 min-inline-0 inline-full">
+        <div className="flex flex-col gap-2 inline-full min-inline-0">
             <FieldLabel htmlFor="profile-bio">About you</FieldLabel>
             <Textarea
                 id="profile-bio"
@@ -381,7 +384,7 @@ export function ProfilePage() {
     );
 
     if (isLoading && !profile) {
-        return <PageHeader title="My profile" summaryLines={[]} summaryLoading />;
+        return <ProfileSkeleton />;
     }
 
     if (loadError && !profile) {
@@ -412,7 +415,7 @@ export function ProfilePage() {
     return (
         <form
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-3 min-inline-0 overflow-x-clip sm:gap-4 lg:gap-5"
+            className={`flex flex-col gap-3 overflow-x-clip min-inline-0 sm:gap-4 lg:gap-5 ${skeletonStyles.contentReveal}`}
         >
             <PageHeader
                 title="My profile"
@@ -436,7 +439,7 @@ export function ProfilePage() {
             {/* Same shell as listing form: elevated panel + sticky summary rail. */}
             <div
                 className="
-                  grid grid-cols-1 items-start gap-4 min-inline-0 px-0.5
+                  grid grid-cols-1 items-start gap-4 px-0.5 min-inline-0
                   sm:px-0
                   xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-4
                 "
@@ -1104,9 +1107,9 @@ export function ProfilePage() {
             {isDirty ? (
                 <div
                     className="
-                      fixed inset-x-0 z-30 border-bs border-border-warm bg-surface/95 px-3
-                      py-3 shadow-md backdrop-blur-sm
-                      inset-be-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))]
+                      fixed inset-x-0 inset-be-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] z-30 border-bs border-border-warm bg-surface/95
+                      p-3 shadow-md
+                      backdrop-blur-sm
                       md:hidden
                     "
                 >

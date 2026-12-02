@@ -431,28 +431,6 @@ export function DealDetailModal({
                         </AppModalFooter>
                     ) : deal ? (
                         <AppModalFooter className={styles.footer}>
-                            <Button
-                                variant="link"
-                                size="sm"
-                                className={cn(styles.propertyLink, "font-medium")}
-                                nativeButton={false}
-                                render={
-                                    <Link
-                                        href={brokerPropertyDetailHref(deal.property.id)}
-                                        onNavigate={(event) => {
-                                            if (!dirtyNotes) return;
-                                            event.preventDefault();
-                                            leaveNotes(() =>
-                                                router.push(
-                                                    brokerPropertyDetailHref(deal.property.id),
-                                                ),
-                                            );
-                                        }}
-                                    />
-                                }
-                            >
-                                View full property <ExternalLink size={16} aria-hidden />
-                            </Button>
                             {onMakeOffer && isLiveStage(deal.status) && !deal.property.isSold ? (
                                 <Button
                                     size="default"
@@ -577,6 +555,20 @@ export function DealDetailModal({
                                     {deal.property.isRent ? "Monthly rent" : "Asking price"}
                                 </span>
                             </div>
+                            <Link
+                                href={brokerPropertyDetailHref(deal.property.id)}
+                                className={styles.propertyLink}
+                                onNavigate={(event) => {
+                                    if (!dirtyNotes) return;
+                                    event.preventDefault();
+                                    leaveNotes(() =>
+                                        router.push(brokerPropertyDetailHref(deal.property.id)),
+                                    );
+                                }}
+                            >
+                                View full property
+                                <ExternalLink size={14} aria-hidden />
+                            </Link>
                         </section>
                         <Separator />
                         <section

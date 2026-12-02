@@ -80,6 +80,14 @@ export function PortalProfileMenuGroup({ children }: { children: ReactNode }) {
     );
 }
 
+/** Same-tab href from a composed Link/anchor — skip new-tab/external targets. */
+function getSameTabHref(element: ReactElement): string | undefined {
+    const props = element.props as { href?: unknown; target?: unknown };
+    if (typeof props.href !== "string" || !props.href) return undefined;
+    if (props.target === "_blank") return undefined;
+    return props.href;
+}
+
 export function PortalProfileMenuItem({
     children,
     render,
@@ -94,6 +102,7 @@ export function PortalProfileMenuItem({
     active?: boolean;
 }) {
     const mobile = useContext(MobileProfileContext);
+    const router = useRouter();
     const activeClass = active && "bg-surface-muted! font-semibold! text-ink! [&_svg]:text-ink!";
     if (!mobile)
         return (
@@ -121,11 +130,31 @@ export function PortalProfileMenuItem({
                 !active && "hover:bg-surface-muted/50! focus-visible:bg-surface-muted/50!",
                 activeClass,
             )}
-            onClick={() => {
+            onClick={(event) => {
                 if (render) {
+                    const href = getSameTabHref(render);
+                    // Closing the drawer unmounts the Link before Next's own
+                    // navigation runs; navigate explicitly, then close.
+                    if (href) {
+                        if (
+                            event.metaKey ||
+                            event.ctrlKey ||
+                            event.shiftKey ||
+                            event.button !== 0
+                        ) {
+                            return;
+                        }
+                        event.preventDefault();
+                        router.push(href);
+                        onClick?.();
+                        mobile.close();
+                        return;
+                    }
                     mobile.close();
                     onClick?.();
-                } else mobile.act(() => onClick?.());
+                    return;
+                }
+                mobile.act(() => onClick?.());
             }}
         >
             {children}

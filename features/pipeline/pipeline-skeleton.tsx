@@ -1,19 +1,28 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 
 import { PortalSectionNav } from "@/components/layout/portal-section-nav";
 import { PageHeader } from "@/components/shared/page-header";
 import { PropertyCoverImage } from "@/components/shared/property-cover-image";
-import { ResponsiveListToolbar } from "@/components/shared/responsive-list-toolbar";
 import { Skeleton } from "@/components/shared/skeleton";
 import { Separator } from "@/components/ui/separator";
 
+import { PipelineOutcomeTabs } from "@/features/pipeline/pipeline-outcome-tabs";
+import { PipelineToolbar } from "@/features/pipeline/pipeline-toolbar";
 import { DEAL_STAGE_META } from "@/features/pipeline/stage-meta";
-import { DEAL_STAGE_ORDER, type DealStage, type DealsView } from "@/features/pipeline/types";
+import {
+    DEAL_STAGE_ORDER,
+    type DealStage,
+    type DealsView,
+    DEFAULT_DEALS_FILTERS,
+} from "@/features/pipeline/types";
 
 import cardStyles from "./deal-card.module.css";
 import detailStyles from "./deal-detail-modal.module.css";
 import desktopBoardStyles from "./pipeline-board.module.css";
 import boardStyles from "./pipeline-mobile-board.module.css";
+import styles from "./pipeline-skeleton.module.css";
 
 function Bone({ className }: { className?: string }) {
     return <Skeleton className={cn("animate-none", className)} />;
@@ -25,6 +34,7 @@ function DealCardSkeleton({ stage, outcome = false }: { stage?: DealStage; outco
             className={cn(
                 "flex flex-col overflow-hidden rounded-card border border-border-warm bg-surface shadow-md",
                 cardStyles.card,
+                styles.card,
             )}
             aria-hidden
         >
@@ -111,7 +121,7 @@ export function PipelineBoardSkeleton({
     mobileStage?: DealStage;
 }) {
     return (
-        <div role="status" aria-busy="true" className="motion-safe:animate-pulse">
+        <div role="status" aria-busy="true">
             <span className="sr-only">Loading your deals</span>
             <div aria-hidden>
                 {view !== "board" ? (
@@ -139,7 +149,7 @@ export function PipelineBoardSkeleton({
                                                 <Bone className="rounded-sm bg-border-warm block-3 inline-12" />
                                             </div>
                                         </div>
-                                        {Array.from({ length: 6 }, (_, index) => (
+                                        {Array.from({ length: 3 }, (_, index) => (
                                             <DealCardSkeleton key={index} stage={stage} />
                                         ))}
                                     </div>
@@ -193,17 +203,17 @@ export function PipelineHeaderSkeleton() {
             </PortalSectionNav>
             <div role="status" aria-busy="true">
                 <span className="sr-only">Loading deal controls</span>
-                <div aria-hidden>
-                    <ResponsiveListToolbar
-                        selection={
-                            <>
-                                <Bone className="list-control inline-20" />
-                                <Bone className="flex-1 list-control min-inline-0 sm:flex-none sm:inline-40" />
-                            </>
-                        }
-                        search={<Bone className="list-control inline-full" />}
-                        actions={
-                            <Bone className="list-control inline-(--list-control-height) sm:inline-36" />
+                <div inert aria-hidden className={styles.loadingControls}>
+                    <PipelineToolbar
+                        filters={DEFAULT_DEALS_FILTERS}
+                        onPatch={ignorePatch}
+                        leading={
+                            <PipelineOutcomeTabs
+                                view="board"
+                                counts={{ board: null, sold: null, lost: null }}
+                                isLoading
+                                onChange={ignoreChange}
+                            />
                         }
                     />
                 </div>
@@ -211,6 +221,9 @@ export function PipelineHeaderSkeleton() {
         </>
     );
 }
+
+const ignorePatch = () => {};
+const ignoreChange = () => {};
 
 /** App Router/Suspense fallback reserves the same header slots as the page. */
 export function PipelinePageSkeleton() {

@@ -16,6 +16,20 @@
     pointer-events: none;
 }
 
+/*
+  Keep the title row and dismiss control above the rim overlay. The rim uses
+  pointer-events: none, but stacking the chrome above it avoids flaky hit
+  testing on mobile (Chrome device mode / some Android WebViews).
+  Do not force position here — DialogPopup's built-in close is absolute.
+*/
+.popup > [data-slot="app-modal-header"] {
+    position: relative;
+    z-index: 3;
+}
+.popup [data-slot="dialog-close"] {
+    z-index: 3;
+}
+
 /* Reserve the rim plus its inner line before measuring header padding.
    This keeps the visible top gap equal to the gap above the divider. */
 .popup > [data-slot="app-modal-header"] {

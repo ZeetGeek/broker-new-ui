@@ -253,7 +253,7 @@ export function ListToolbarSelect<T extends string>({
                         {mobileLabel ? <span className="sm:hidden">{mobileLabel}</span> : null}
                         <ChevronDown
                             aria-hidden
-                            className="opacity-60 block-3.5 inline-3.5"
+                            className="ms-auto shrink-0 opacity-60 block-3.5 inline-3.5"
                             strokeWidth={1.75}
                         />
                     </button>
@@ -302,7 +302,7 @@ export function ListToolbarSelect<T extends string>({
             {mobileLabel ? <span className="sm:hidden">{mobileLabel}</span> : null}
             <ChevronDown
                 aria-hidden
-                className="opacity-60 block-3.5 inline-3.5"
+                className="ms-auto shrink-0 opacity-60 block-3.5 inline-3.5"
                 strokeWidth={1.75}
             />
         </DropdownMenuTrigger>
