@@ -18,7 +18,7 @@ import toast from "@/components/shared/app-toast";
 import { Check, ChevronDown, UserRound, Users, X } from "@/components/shared/icons";
 import {
     mapClientItemToPicker,
-    mapNamedPersonToPicker,
+    mapFilterPersonToPicker,
 } from "@/components/shared/map-to-people-picker-person";
 import type { PeoplePickerPerson } from "@/components/shared/people-picker";
 import { PeoplePicker } from "@/components/shared/people-picker";
@@ -399,12 +399,13 @@ function ContactSearchPanel({
     const people = useMemo<PeoplePickerPerson[]>(() => {
         if (mode === "owner") {
             return (ownersQuery.items as OwnerRow[]).map((owner) =>
-                mapNamedPersonToPicker(
+                mapFilterPersonToPicker(
                     {
                         id: owner.id,
                         name: owner.name,
                         phoneDigits: owner.phoneDigits,
                         imageUrl: owner.avatarUrl,
+                        ownerType: owner.details?.ownerType,
                     },
                     "owner",
                 ),
