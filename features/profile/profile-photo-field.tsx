@@ -24,9 +24,10 @@ type ProfilePhotoFieldProps = {
 };
 
 /**
- * Profile photo — pick a new image or re-crop the one already saved.
+ * Profile photo picker — same chrome as contact photo fields.
  *
- * Both paths open `PhotoCropModal`, then upload the square PNG.
+ * Both pick and re-crop open `PhotoCropModal`, then upload the square PNG.
+ * Section title/description live on the parent `WizardSection`.
  */
 export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhotoFieldProps) {
     const inputRef = useRef<HTMLInputElement>(null);
@@ -138,102 +139,92 @@ export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhoto
     );
 
     return (
-        <section
-            className="border-be border-border-warm/80 pbe-6 min-inline-0 last:border-be-0 sm:pbe-8"
-            aria-labelledby="profile-photo-heading"
-        >
+        <>
             <div
                 className={cn(
-                    `
-                      flex flex-col gap-3 rounded-card border-2 border-dashed border-brand/35
-                      bg-brand-soft/40 p-3 min-inline-0
-                      sm:flex-row sm:items-center sm:gap-4 sm:p-4
-                    `,
+                    "rounded-inner border border-border-warm bg-surface-muted/40 p-4 min-inline-0",
                     busy && "opacity-80",
                 )}
             >
-                <UserAvatar
-                    name={name}
-                    imageUrl={savedUrl}
-                    size="lg"
-                    className="
-                      shrink-0 shadow-xs ring-2 ring-brand/25 ring-offset-2
-                      ring-offset-brand-soft/40 block-20 inline-20
-                    "
-                />
-
-                <div className="flex flex-1 flex-col gap-2 min-inline-0">
-                    <div>
-                        <h2
-                            id="profile-photo-heading"
-                            className="
-                              flex items-center gap-2.5 font-display text-xl font-semibold
-                              tracking-[-0.02em] text-ink
-                            "
-                        >
-                            <Camera
-                                className="shrink-0 text-brand block-5 inline-5"
-                                strokeWidth={1.75}
-                                aria-hidden
-                            />
-                            Profile photo
-                        </h2>
-                        <p className="mbs-1.5 text-sm/6 text-ink-muted max-inline-2xl">
-                            {isOwner
-                                ? "Brokers see this on your listings. A clear photo of you builds trust faster than any field below."
-                                : "Owners decide whether to trust you with their property. A clear photo of your face helps more than anything else here."}
-                        </p>
-                    </div>
-
-                    <input
-                        ref={inputRef}
-                        type="file"
-                        accept={ACCEPTED_TYPES.join(",")}
-                        className="sr-only"
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                    <button
+                        type="button"
                         disabled={busy}
-                        onChange={(event) => {
-                            const file = event.target.files?.[0];
-                            event.target.value = "";
-                            if (file) handlePick(file);
-                        }}
-                    />
+                        onClick={() => inputRef.current?.click()}
+                        aria-label={hasPhoto ? "Change profile photo" : "Add a profile photo"}
+                        className="
+                          group relative shrink-0 rounded-full outline-none
+                          focus-visible:ring-3 focus-visible:ring-ring/30
+                          disabled:opacity-60
+                        "
+                    >
+                        <UserAvatar name={name} imageUrl={savedUrl} size="lg" />
+                    </button>
 
-                    <div className="flex flex-col items-stretch gap-3 min-inline-0 sm:flex-row sm:flex-wrap sm:items-center">
-                        <Button
-                            variant="surface"
-                            size="sm"
-                            loading={isUploading}
-                            disabled={busy}
-                            onClick={() => inputRef.current?.click()}
-                        >
-                            <Camera aria-hidden />
-                            {isUploading ? "Uploading…" : hasPhoto ? "Change photo" : "Add a photo"}
-                        </Button>
+                    <div className="flex flex-1 flex-col gap-2 min-inline-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                        <div className="flex flex-col gap-1 min-inline-0">
+                            <p className="body-sm font-semibold text-ink">
+                                {hasPhoto ? "Your photo" : "Add a photo"}
+                            </p>
+                            <p className="body-xs text-ink-muted max-inline-2xl">
+                                {isOwner
+                                    ? "Brokers see this on your listings. JPG, PNG or WEBP · up to 5 MB."
+                                    : "Owners see this on your requests. JPG, PNG or WEBP · up to 5 MB."}
+                            </p>
+                        </div>
 
-                        {hasPhoto ? (
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
                             <Button
+                                type="button"
                                 variant="outline"
                                 size="sm"
-                                loading={isPreparingEdit}
+                                loading={isUploading}
                                 disabled={busy}
-                                onClick={() => void handleEditExisting()}
+                                onClick={() => inputRef.current?.click()}
                             >
-                                <CropIcon aria-hidden />
-                                {isPreparingEdit ? "Opening…" : "Edit photo"}
+                                <Camera aria-hidden />
+                                {isUploading
+                                    ? "Uploading…"
+                                    : hasPhoto
+                                      ? "Change photo"
+                                      : "Add photo"}
                             </Button>
-                        ) : null}
 
-                        <span className="body-xs text-ink-subtle">
-                            PNG, JPG or WEBP · up to {MAX_SIZE_MB}MB
-                        </span>
+                            {hasPhoto ? (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    loading={isPreparingEdit}
+                                    disabled={busy}
+                                    onClick={() => void handleEditExisting()}
+                                >
+                                    <CropIcon aria-hidden />
+                                    {isPreparingEdit ? "Opening…" : "Edit photo"}
+                                </Button>
+                            ) : null}
+                        </div>
                     </div>
-
-                    {error ? (
-                        <p role="alert" className="body-sm text-danger">
-                            {error}
-                        </p>
-                    ) : null}
                 </div>
+
+                <input
+                    ref={inputRef}
+                    type="file"
+                    accept={ACCEPTED_TYPES.join(",")}
+                    className="sr-only"
+                    disabled={busy}
+                    onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = "";
+                        if (file) handlePick(file);
+                    }}
+                />
+
+                {error ? (
+                    <p role="alert" className="body-sm mbs-3 text-danger">
+                        {error}
+                    </p>
+                ) : null}
             </div>
 
             <PhotoCropModal
@@ -243,6 +234,6 @@ export function ProfilePhotoField({ profile, isOwner, onUploaded }: ProfilePhoto
                 onOpenChange={handleCropOpenChange}
                 onCropped={(file) => void handleCropped(file)}
             />
-        </section>
+        </>
     );
 }

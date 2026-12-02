@@ -250,7 +250,7 @@ export function DashboardHeader({
                     </ShortcutTooltip>
                     <Button
                         variant="accent"
-                        size="md"
+                        size="default"
                         nativeButton={false}
                         render={<Link href="/broker/contacts" />}
                     >

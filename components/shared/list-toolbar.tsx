@@ -369,8 +369,8 @@ export function ListAddButton({
             type="button"
             {...props}
             variant={variant}
-            size="sm"
-            className={cn("gap-2 px-3.5 list-control", className)}
+            size="default"
+            className={cn("gap-2 px-3.5", className)}
         >
             <Icon aria-hidden strokeWidth={1.75} />
             {label}
