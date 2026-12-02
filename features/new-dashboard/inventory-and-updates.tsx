@@ -9,6 +9,7 @@ import { myListingsApi } from "@/lib/api/my-listings";
 import { formatRelativePast } from "@/lib/format/date";
 import { brokerPropertyDetailHref, brokerPropertyEditHref } from "@/lib/routes/broker";
 import { isTestSampleMode } from "@/lib/testing/test-lab";
+import { cn } from "@/lib/utils";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
 import { EmptyState, LoadingState } from "@/components/empty-state";
@@ -54,7 +55,7 @@ import { showPropertyRemovedToast } from "@/features/properties/property-toast";
 import { MOCK_MY_LISTINGS_SEED } from "@/features/properties/your-listings/mock-my-listings";
 import type { MyListingItem } from "@/features/properties/your-listings/types";
 
-import { activityIcon } from "./activity-icon";
+import { activityCategoryStyle, activityIcon } from "./activity-icon";
 import { DashboardListingRowsSkeleton } from "./dashboard-skeleton";
 
 import styles from "./inventory-and-updates.module.css";
@@ -332,6 +333,7 @@ function previewUpdates(now: Date) {
     return [
         {
             id: "preview-visit",
+            category: "calendar",
             title: "Visit scheduled",
             subtitle: "Priya Desai · Orchid Homes",
             href: "/broker/visits",
@@ -340,6 +342,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-task",
+            category: "tasks",
             title: "Task created",
             subtitle: "Confirm visit with Priya Desai",
             href: "#preview-tasks-title",
@@ -348,6 +351,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-client",
+            category: "clients",
             title: "Client added",
             subtitle: "Nisha Patel · Tenant",
             href: "/broker/contacts",
@@ -356,6 +360,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-listing",
+            category: "properties",
             title: "Listing updated",
             subtitle: "Your latest property details were saved",
             href: "/broker/my-listings",
@@ -364,6 +369,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-visit-completed",
+            category: "calendar",
             title: "Visit marked as attended",
             subtitle: "Aarav Shah · Happy Elegance",
             href: "/broker/visits",
@@ -372,6 +378,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-client-preferences",
+            category: "clients",
             title: "Client preferences updated",
             subtitle: "Rahul Mehta · Looking for a 3 BHK in Vesu",
             href: "/broker/contacts",
@@ -380,6 +387,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-task-completed",
+            category: "tasks",
             title: "Task completed",
             subtitle: "Share Orchid Homes documents with Priya",
             href: "#preview-tasks-title",
@@ -388,6 +396,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-listing-published",
+            category: "properties",
             title: "Listing published",
             subtitle: "4 BHK · Palm Residency · Pal, Surat",
             href: "/broker/my-listings",
@@ -396,6 +405,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-visit-rescheduled",
+            category: "calendar",
             title: "Visit rescheduled",
             subtitle: "Mehul Patel · Business Centre · New time saved",
             href: "/broker/visits",
@@ -404,6 +414,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-client-buyer",
+            category: "clients",
             title: "Client added",
             subtitle: "Ananya Shah · Buyer",
             href: "/broker/contacts",
@@ -412,6 +423,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-listing-photos",
+            category: "properties",
             title: "Listing photos updated",
             subtitle: "2 BHK · River View Apartments · Jahangirpura",
             href: "/broker/my-listings",
@@ -420,6 +432,7 @@ function previewUpdates(now: Date) {
         },
         {
             id: "preview-follow-up-task",
+            category: "tasks",
             title: "Follow-up task created",
             subtitle: "Call Rahul about the Vesu shortlist",
             href: "#preview-tasks-title",
@@ -866,7 +879,13 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                                         href={item.href || "/broker/recent-updates"}
                                                         className={styles.updateLink}
                                                     >
-                                                        <span className={styles.eventIcon}>
+                                                        <span
+                                                            className={cn(
+                                                                styles.eventIcon,
+                                                                activityCategoryStyle(item.category)
+                                                                    .iconClassName,
+                                                            )}
+                                                        >
                                                             <item.icon
                                                                 aria-hidden
                                                                 strokeWidth={1.75}

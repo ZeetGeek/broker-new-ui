@@ -8,6 +8,16 @@ import { useInfiniteScrollTrigger } from "@/hooks/use-infinite-scroll-trigger";
 import { LoadingSpinner } from "@/components/shared/loading-spinner";
 import { Button } from "@/components/ui/button";
 
+export function EndOfListMessage() {
+    return (
+        <p className="flex items-center justify-center gap-3 text-sm font-semibold text-ink-muted">
+            <span aria-hidden className="shrink-0 bg-ink-subtle/70 block-px inline-8" />
+            You’ve reached the end
+            <span aria-hidden className="shrink-0 bg-ink-subtle/70 block-px inline-8" />
+        </p>
+    );
+}
+
 export function InfiniteListStatus({
     hasNextPage,
     isFetchingNextPage,
@@ -62,11 +72,7 @@ export function InfiniteListStatus({
             ) : hasNextPage ? (
                 <span className="sr-only">More results load as you scroll.</span>
             ) : (
-                <p className="flex items-center justify-center gap-3 text-sm font-semibold text-ink-muted">
-                    <span aria-hidden className="shrink-0 bg-ink-subtle/70 block-px inline-8" />
-                    You’ve reached the end
-                    <span aria-hidden className="shrink-0 bg-ink-subtle/70 block-px inline-8" />
-                </p>
+                <EndOfListMessage />
             )}
         </div>
     );

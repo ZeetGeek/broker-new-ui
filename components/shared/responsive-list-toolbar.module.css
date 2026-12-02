@@ -103,6 +103,7 @@
     .primaryAction {
         grid-column: 2;
         grid-row: 1;
+        justify-self: end;
     }
     .actions {
         grid-column: 2;
@@ -115,10 +116,10 @@
         margin-inline-start: auto;
     }
     .toolbar {
-        grid-template-columns: max-content minmax(12rem, 1fr) auto;
+        grid-template-columns: max-content minmax(0, 1fr) auto;
     }
     .hasPrimaryAction {
-        grid-template-columns: max-content minmax(12rem, 1fr) auto auto;
+        grid-template-columns: max-content minmax(0, 1fr) auto auto;
     }
     .selection,
     .hasPrimaryAction .selection,

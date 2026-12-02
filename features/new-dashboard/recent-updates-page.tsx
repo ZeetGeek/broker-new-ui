@@ -7,17 +7,11 @@ import { useQuery } from "@tanstack/react-query";
 import { dashboardApi, type DashboardResponse } from "@/lib/api/dashboard";
 import { isLaunchEventVisible } from "@/lib/notifications/launch-policy";
 
+import { EndOfListMessage } from "@/components/shared/infinite-list-status";
+
 import { HistoryPage } from "@/features/history/history-page";
 
-import { activityIcon } from "./activity-icon";
-
-const CATEGORY_LABELS: Record<string, string> = {
-    calendar: "Visits",
-    clients: "Clients",
-    properties: "Listings",
-    representation: "Requests",
-    profile: "Profile",
-};
+import { activityCategoryStyle, activityIcon } from "./activity-icon";
 
 export function RecentUpdatesPage() {
     const query = useQuery<DashboardResponse>({
@@ -35,15 +29,20 @@ export function RecentUpdatesPage() {
                         href: item.href,
                     }),
                 )
-                .map((item) => ({
-                    id: item.id,
-                    title: item.title,
-                    body: item.detail,
-                    createdAt: item.createdAt,
-                    href: item.href,
-                    category: CATEGORY_LABELS[item.category] ?? "Other updates",
-                    Icon: activityIcon(item.category),
-                })),
+                .map((item) => {
+                    const category = activityCategoryStyle(item.category);
+                    return {
+                        id: item.id,
+                        title: item.title,
+                        body: item.detail,
+                        createdAt: item.createdAt,
+                        href: item.href,
+                        category: category.label,
+                        categoryDotClassName: category.dotClassName,
+                        iconClassName: category.iconClassName,
+                        Icon: activityIcon(item.category),
+                    };
+                }),
         [query.data],
     );
     return (
@@ -56,10 +55,10 @@ export function RecentUpdatesPage() {
             onRefresh={() => void query.refetch()}
             emptyDescription="Changes to your listings, clients, and visits show here."
             footer={
-                (query.data?.activity?.remainingCount ?? 0) > 0 ? (
-                    <p className="body-sm text-ink-muted">
-                        Showing your latest updates. Older updates aren’t available yet.
-                    </p>
+                entries.length > 0 && !query.isError ? (
+                    <div className="py-2">
+                        <EndOfListMessage />
+                    </div>
                 ) : null
             }
         />

@@ -612,12 +612,14 @@
     place-items: center;
     flex-shrink: 0;
     inline-size: 2rem;
-    block-size: 2.5rem;
-    color: var(--color-brand-text);
+    block-size: 2rem;
+    align-self: center;
+    border: 1px solid color-mix(in oklab, currentColor 28%, transparent);
+    border-radius: 0.5rem;
 }
 .eventIcon svg {
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
 }
 .updateText {
     display: grid;
