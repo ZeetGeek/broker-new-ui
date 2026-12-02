@@ -25,6 +25,18 @@ function stageChipClass(stage?: string | null) {
         : undefined;
 }
 
+/** A client's pipeline stage, coloured like the Pipeline board. */
+export function PipelineStageBadge({ stage }: { stage?: string | null }) {
+    return (
+        <Badge
+            color="stone"
+            className={cn("px-2 py-0.5 [--badge-dot:currentColor]", stageChipClass(stage))}
+        >
+            {stage ? stageTitle(stage) : "Stage unavailable"}
+        </Badge>
+    );
+}
+
 type PipelineClient = {
     id: string;
     contactId?: string | null;
@@ -67,15 +79,7 @@ function PipelineClientList({
                         contactType="buyer"
                         className="body-sm flex-1 wrap-anywhere min-inline-0"
                     />
-                    <Badge
-                        color="stone"
-                        className={cn(
-                            "px-2 py-0.5 [--badge-dot:currentColor]",
-                            stageChipClass(client.stage),
-                        )}
-                    >
-                        {client.stage ? stageTitle(client.stage) : "Stage unavailable"}
-                    </Badge>
+                    <PipelineStageBadge stage={client.stage} />
                 </li>
             ))}
         </ul>

@@ -436,7 +436,9 @@ export function PeoplePicker(props: PeoplePickerProps) {
         hasError ||
         confirmDisabled ||
         (multiple ? false : !allowClear && !draftSingle) ||
-        (multiple && draftMulti.length === 0 && !allowClear);
+        // An empty pick is only a no-op when nothing was picked to begin with;
+        // unticking everyone that was already picked is a real change to save.
+        (props.multiple && draftMulti.length === 0 && props.value.length === 0 && !allowClear);
 
     return (
         <AppModal

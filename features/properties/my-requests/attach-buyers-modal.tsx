@@ -7,9 +7,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { clientsApi } from "@/lib/api/clients";
 import { notifyWorkflowSaved } from "@/lib/workflows/refresh";
 
+import { AppModal } from "@/components/shared/app-modal";
+import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import toast from "@/components/shared/app-toast";
+import { PipelineStageBadge } from "@/components/shared/client-pipeline-info";
 import type { PeoplePickerPerson } from "@/components/shared/people-picker";
 import { PeoplePicker } from "@/components/shared/people-picker";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 import type { ClientItem } from "@/features/clients/types";
 import { AddBuyerModal } from "@/features/contacts/add-buyer-modal";
@@ -37,6 +41,19 @@ function mismatchReason(client: ClientItem, request: BuyerProperty): string | nu
     return null;
 }
 
+/** A closed deal is on record — the API refuses to unlink it, so it stays ticked. */
+function isClosedStage(stage: string | null | undefined): boolean {
+    return stage === "closed_won" || stage === "closed";
+}
+
+function savedTitle(added: number, removed: number): string {
+    const part = (count: number, verb: string) =>
+        `${count} ${count === 1 ? "client" : "clients"} ${verb}`;
+    if (added && removed) return `${part(added, "added")}, ${part(removed, "removed")}`;
+    if (removed) return removed === 1 ? "Client removed from property" : part(removed, "removed");
+    return added === 1 ? "Client added to property" : part(added, "added to property");
+}
+
 export function AttachBuyersModal({
     open,
     onOpenChange,
@@ -51,6 +68,9 @@ export function AttachBuyersModal({
     const queryClient = useQueryClient();
     const [clients, setClients] = useState<ClientItem[]>([]);
     const [attachedIds, setAttachedIds] = useState<string[]>([]);
+    const [attachedStages, setAttachedStages] = useState<Record<string, string | null>>({});
+    /** Picker result waiting on the "remove clients?" confirmation. */
+    const [pendingIds, setPendingIds] = useState<string[] | null>(null);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
@@ -76,6 +96,7 @@ export function AttachBuyersModal({
                     if (cancelled) return;
                     setClients(result.clients);
                     setAttachedIds(result.attachedIds);
+                    setAttachedStages(result.attachedStages);
                     setSelectedIds(result.attachedIds);
                     setPickerKey((key) => key + 1);
                 })
@@ -85,6 +106,7 @@ export function AttachBuyersModal({
                     setLoadError(true);
                     setClients([]);
                     setAttachedIds([]);
+                    setAttachedStages({});
                     setSelectedIds([]);
                 })
                 .finally(() => {
@@ -107,44 +129,91 @@ export function AttachBuyersModal({
                 phoneDigits: client.phoneDigits,
                 lookingFor: client.lookingFor,
                 warning: mismatchReason(client, request),
-                selectionLocked: attachedIds.includes(client.id),
-                statusChips: attachedIds.includes(client.id)
-                    ? [{ label: "Already added", color: "stone" as const }]
-                    : [],
+                selectionLocked: isClosedStage(attachedStages[client.id]),
+                statusChips: !attachedIds.includes(client.id)
+                    ? []
+                    : isClosedStage(attachedStages[client.id])
+                      ? [{ label: "Deal closed", color: "stone" as const }]
+                      : [{ label: "Already added", color: "stone" as const }],
             })),
-        [clients, request, attachedIds],
+        [clients, request, attachedIds, attachedStages],
+    );
+
+    const diff = useCallback(
+        (ids: string[]) => ({
+            toAttach: ids.filter((id) => !attachedIds.includes(id)),
+            toDetach: attachedIds.filter(
+                (id) => !ids.includes(id) && !isClosedStage(attachedStages[id]),
+            ),
+        }),
+        [attachedIds, attachedStages],
+    );
+
+    const commit = useCallback(
+        async (ids: string[]) => {
+            const { toAttach, toDetach } = diff(ids);
+            setIsSaving(true);
+            try {
+                if (toAttach.length) {
+                    await clientsApi.setPropertyClients(request.propertyId, toAttach);
+                }
+                const failed: string[] = [];
+                for (const id of toDetach) {
+                    try {
+                        await clientsApi.detachClientFromProperty(request.propertyId, id);
+                    } catch {
+                        failed.push(clients.find((client) => client.id === id)?.name ?? "A client");
+                    }
+                }
+                const removed = toDetach.length - failed.length;
+                if (toAttach.length || removed) {
+                    toast.message("client-attached", {
+                        title: savedTitle(toAttach.length, removed),
+                    });
+                }
+                onSaved();
+                setPendingIds(null);
+                if (failed.length) {
+                    toast.error(
+                        `Couldn't remove ${failed.join(", ")}. Close this window and try again.`,
+                    );
+                    return;
+                }
+                onOpenChange(false);
+            } catch (error) {
+                toast.error(
+                    error instanceof Error ? error.message : "Couldn't save clients. Try again.",
+                );
+            } finally {
+                setIsSaving(false);
+            }
+        },
+        [clients, diff, onOpenChange, onSaved, request.propertyId],
     );
 
     const handleSave = useCallback(
         (ids: string[]) => {
-            const toAttach = ids.filter((id) => !attachedIds.includes(id));
-            if (toAttach.length === 0) {
+            const { toAttach, toDetach } = diff(ids);
+            if (toAttach.length === 0 && toDetach.length === 0) {
                 onOpenChange(false);
                 return;
             }
-
-            setIsSaving(true);
-            void clientsApi
-                .setPropertyClients(request.propertyId, toAttach)
-                .then(() => {
-                    toast.message("client-attached", {
-                        title:
-                            toAttach.length === 1
-                                ? "Client added to property"
-                                : `${toAttach.length} clients added to property`,
-                    });
-                    onSaved();
-                    onOpenChange(false);
-                })
-                .catch((error) => {
-                    toast.error(
-                        error instanceof Error ? error.message : "Couldn't add clients. Try again.",
-                    );
-                })
-                .finally(() => setIsSaving(false));
+            // Removing deletes the client's deal on this property — confirm first.
+            if (toDetach.length) {
+                setPendingIds(ids);
+                return;
+            }
+            void commit(ids);
         },
-        [attachedIds, onOpenChange, onSaved, request.propertyId],
+        [commit, diff, onOpenChange],
     );
+
+    const pending = pendingIds ? diff(pendingIds) : null;
+    const removing = (pending?.toDetach ?? []).map((id) => ({
+        id,
+        name: clients.find((client) => client.id === id)?.name ?? "Client",
+        stage: attachedStages[id] ?? null,
+    }));
 
     return (
         <>
@@ -158,7 +227,7 @@ export function AttachBuyersModal({
                 value={selectedIds}
                 onConfirm={handleSave}
                 title="Add clients"
-                description={`Pick clients to add to ${request.title}. Clients already added stay selected.`}
+                description={`Tick clients to add them to ${request.title}. Untick an added client to remove them.`}
                 confirmLabel={isSaving ? "Saving…" : "Save clients"}
                 confirmDisabled={isLoading || isSaving || loadError}
                 closeOnConfirm={false}
@@ -189,6 +258,7 @@ export function AttachBuyersModal({
                         .then((result) => {
                             setClients(result.clients);
                             setAttachedIds(result.attachedIds);
+                            setAttachedStages(result.attachedStages);
                             if (id) {
                                 setSelectedIds((current) => [
                                     ...new Set([...result.attachedIds, ...current, id]),
@@ -206,6 +276,67 @@ export function AttachBuyersModal({
                     setCreateOpen(false);
                 }}
             />
+            <AppModal
+                open={pendingIds != null}
+                onOpenChange={(next) => {
+                    if (!next && !isSaving) setPendingIds(null);
+                }}
+                title={
+                    removing.length === 1
+                        ? `Remove ${removing[0]!.name} from this property?`
+                        : `Remove ${removing.length} clients from this property?`
+                }
+                size="sm"
+                footer={
+                    <AppModalFooter
+                        className="flex justify-end gap-2"
+                        secondaryLabel="Keep clients"
+                        secondaryVariant="ghost"
+                        secondaryDisabled={isSaving}
+                        onSecondary={() => setPendingIds(null)}
+                        primaryLabel={
+                            isSaving
+                                ? "Removing…"
+                                : removing.length === 1
+                                  ? "Remove client"
+                                  : `Remove ${removing.length} clients`
+                        }
+                        primaryType="button"
+                        primaryVariant="destructive"
+                        primaryLoading={isSaving}
+                        onPrimary={() => {
+                            if (pendingIds) void commit(pendingIds);
+                        }}
+                    />
+                }
+            >
+                <div className="flex flex-col gap-4">
+                    <p className="text-sm/6 text-ink-muted">
+                        {removing.length === 1 ? "Their deal" : "Their deals"} for {request.title}{" "}
+                        will be deleted, with the pipeline stage and any site visits. This
+                        can&apos;t be undone. Their client record and other properties stay in your
+                        CRM.
+                    </p>
+                    <ul className="flex flex-col gap-3" aria-label="Clients to remove">
+                        {removing.map((client) => (
+                            <li key={client.id} className="flex items-center gap-2 min-inline-0">
+                                <UserAvatar name={client.name} size="2xs" />
+                                <span className="body-sm flex-1 truncate font-semibold text-ink">
+                                    {client.name}
+                                </span>
+                                <PipelineStageBadge stage={client.stage} />
+                            </li>
+                        ))}
+                    </ul>
+                    {pending?.toAttach.length ? (
+                        <p className="body-sm text-ink-muted">
+                            {pending.toAttach.length === 1
+                                ? "The new client you ticked will still be added."
+                                : `The ${pending.toAttach.length} new clients you ticked will still be added.`}
+                        </p>
+                    ) : null}
+                </div>
+            </AppModal>
         </>
     );
 }

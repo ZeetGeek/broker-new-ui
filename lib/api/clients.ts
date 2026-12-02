@@ -14,6 +14,8 @@ export type PropertyClientsResult = {
     clients: ClientItem[];
     /** Ids already attached to this property. */
     attachedIds: string[];
+    /** API pipeline stage (`new`, `site_visit`, `closed_won`, …) per attached client id. */
+    attachedStages: Record<string, string | null>;
 };
 
 export type AttachedClientRef = {
@@ -877,7 +879,15 @@ export const clientsApi = withTestNetwork({
     async listForProperty(propertyId: string): Promise<PropertyClientsResult> {
         if (isMockMode()) {
             const attachedIds = MOCK_PROPERTY_CLIENTS[propertyId] ?? [];
-            return { clients: MOCK_CLIENTS, attachedIds };
+            const attachedStages = Object.fromEntries(
+                attachedIds.map((id) => [
+                    id,
+                    MOCK_DEALS.find(
+                        (deal) => deal.property.id === propertyId && deal.buyer.id === id,
+                    )?.status ?? null,
+                ]),
+            );
+            return { clients: MOCK_CLIENTS, attachedIds, attachedStages };
         }
         const [contacts, leads] = await Promise.all([
             fetchAllContacts(),
@@ -892,9 +902,16 @@ export const clientsApi = withTestNetwork({
             ),
         ];
 
+        const attachedStages: Record<string, string | null> = {};
+        for (const lead of leads) {
+            const id = lead.client?.id ?? lead.clientId;
+            if (id && !(id in attachedStages)) attachedStages[id] = lead.stage ?? null;
+        }
+
         return {
             clients: contacts.map(mapContact),
             attachedIds,
+            attachedStages,
         };
     },
 
