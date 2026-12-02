@@ -105,6 +105,7 @@ type ApiLead = {
         name: string;
         phone?: string;
         email?: string | null;
+        clientType?: string | null;
         budgetMax?: string | null;
         rentBudgetMax?: string | null;
     } | null;
@@ -321,6 +322,7 @@ function mapLeadToDeal(lead: ApiLead): DealItem | null {
             id: client.id,
             name: client.name,
             phoneDigits: normalizedPhone,
+            clientType: client.clientType ?? null,
             budgetMaxInr: (() => {
                 const cap = isRent ? client.rentBudgetMax : client.budgetMax;
                 return cap != null ? toNumber(cap) : null;
@@ -686,8 +688,23 @@ export const pipelineApi = withTestNetwork({
                   .filter((deal): deal is DealItem => deal != null);
         return collectPeopleFilterOptions(
             deals.map((deal) => ({
-                owner: deal.owner.id ? { id: deal.owner.id, name: deal.owner.name } : null,
-                clients: [deal.buyer],
+                owner: deal.owner.id
+                    ? {
+                          id: deal.owner.id,
+                          name: deal.owner.name,
+                          phoneDigits: deal.owner.phoneDigits,
+                          imageUrl: deal.owner.avatarUrl,
+                      }
+                    : null,
+                clients: [
+                    {
+                        id: deal.buyer.id,
+                        name: deal.buyer.name,
+                        phoneDigits: deal.buyer.phoneDigits,
+                        imageUrl: deal.buyer.avatarUrl,
+                        clientType: deal.buyer.clientType,
+                    },
+                ],
             })),
         );
     },

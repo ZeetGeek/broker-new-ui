@@ -20,6 +20,10 @@ export type AttachedClientRef = {
     id: string;
     name: string;
     stage?: string | null;
+    /** Last 10 mobile digits, when the API sends the phone. */
+    phoneDigits?: string | null;
+    /** Raw API client type (`buyer` / `renter` / `both`). */
+    clientType?: string | null;
 };
 
 /** Fields the broker types when adding a buyer. */
@@ -263,7 +267,12 @@ type ApiPropertyLead = {
     id: string;
     propertyId: string;
     clientId?: string | null;
-    client?: { id: string; name: string; phone?: string } | null;
+    client?: {
+        id: string;
+        name: string;
+        phone?: string;
+        clientType?: string | null;
+    } | null;
     stage?: string | null;
 };
 
@@ -665,10 +674,13 @@ async function fetchAllLeads(signal?: AbortSignal): Promise<ApiPropertyLead[]> {
 function leadClientRef(lead: ApiPropertyLead): AttachedClientRef | null {
     const id = lead.client?.id ?? lead.clientId;
     if (!id) return null;
+    const phoneDigits = digitsOnly(lead.client?.phone ?? "").slice(-10);
     return {
         id,
         name: lead.client?.name?.trim() || "Client",
         stage: lead.stage ?? null,
+        phoneDigits: phoneDigits.length === 10 ? phoneDigits : null,
+        clientType: lead.client?.clientType ?? null,
     };
 }
 
@@ -711,6 +723,8 @@ export async function attachedClientsByProperty(
                 MOCK_CLIENTS.filter((client) => ids.includes(client.id)).map((client) => ({
                     id: client.id,
                     name: client.name,
+                    phoneDigits: client.phoneDigits,
+                    clientType: client.lookingFor,
                     stage:
                         MOCK_DEALS.find(
                             (deal) =>

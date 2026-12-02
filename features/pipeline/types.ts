@@ -97,6 +97,8 @@ export type DealBuyer = {
     name: string;
     avatarUrl?: string;
     phoneDigits: string;
+    /** Raw API client type (`buyer` / `renter` / `both`), when sent. */
+    clientType?: string | null;
     /** Upper bound of what they will pay, in INR. Null when not stated. */
     budgetMaxInr: number | null;
 };

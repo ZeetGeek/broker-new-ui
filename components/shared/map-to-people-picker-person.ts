@@ -43,10 +43,25 @@ function ownerTypeFromApi(type: string | null | undefined): OwnerType | null {
 
 /** Minimal filter-sheet person → picker row. */
 export function mapFilterPersonToPicker(
-    person: { id: string; name: string },
+    person: {
+        id: string;
+        name: string;
+        phoneDigits?: string | null;
+        imageUrl?: string | null;
+        ownerType?: string | null;
+        clientType?: string | null;
+    },
     role: "client" | "owner",
 ): PeoplePickerPerson {
-    return { id: person.id, name: person.name, role };
+    return {
+        id: person.id,
+        name: person.name,
+        role,
+        phoneDigits: person.phoneDigits || undefined,
+        imageUrl: person.imageUrl || undefined,
+        ownerType: role === "owner" ? ownerTypeFromApi(person.ownerType) : undefined,
+        lookingFor: role === "client" ? lookingForFromClientType(person.clientType) : undefined,
+    };
 }
 
 export function mapNamedPersonToPicker(

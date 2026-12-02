@@ -366,6 +366,7 @@ export function mapPropertyListingToMyItem(listing: PropertyListing): MyListingI
             const digits = exclusiveOwnerPhoneDigits(phone);
             return digits.length === 10 ? digits : null;
         })(),
+        ownerType: listing.exclusiveOwner?.ownerType ?? null,
         ownerOrigin: listing.exclusiveOwnerId || listing.exclusiveOwner?.id ? "custom" : null,
         ownerId: listing.exclusiveOwnerId ?? listing.exclusiveOwner?.id ?? null,
         // Left undefined when the API omits it (the caller's own listing); only

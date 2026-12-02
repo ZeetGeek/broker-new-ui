@@ -368,7 +368,15 @@ export const myListingsApi = withTestNetwork({
             listings.map((item) => {
                 const id = item.exclusiveOwnerId ?? item.ownerId;
                 return {
-                    owner: id && item.ownerName ? { id, name: item.ownerName } : null,
+                    owner:
+                        id && item.ownerName
+                            ? {
+                                  id,
+                                  name: item.ownerName,
+                                  phoneDigits: item.ownerPhoneDigits,
+                                  ownerType: item.ownerType,
+                              }
+                            : null,
                     clients: attached.get(item.id) ?? [],
                 };
             }),

@@ -119,6 +119,8 @@ export type MyListingItem = {
     ownerName?: string | null;
     /** Exclusive owner mobile digits for Call / WhatsApp on inventory cards. */
     ownerPhoneDigits?: string | null;
+    /** Exclusive owner kind from the API (`individual` / `builder` / `company`). */
+    ownerType?: string | null;
     exclusiveOwnerId?: string | null;
     visibility?: "private" | "marketplace";
     interestedBuyerIds?: string[];

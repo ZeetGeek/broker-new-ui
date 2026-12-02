@@ -237,5 +237,7 @@ test("listing people choices include later pages and deleted properties", async 
         "owner-1",
         "owner-2",
     ]);
-    assert.deepEqual(choices.clients, [{ id: "client-1", name: "Client one", stage: null }]);
+    assert.deepEqual(choices.clients, [
+        { id: "client-1", name: "Client one", stage: null, phoneDigits: null, clientType: null },
+    ]);
 });

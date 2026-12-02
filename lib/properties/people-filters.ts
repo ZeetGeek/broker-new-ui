@@ -1,6 +1,16 @@
 export type PeopleFilters = { ownerId?: string; clientId?: string };
 export type PeopleFilterScope = "my-listings" | "pipeline";
-export type FilterPerson = { id: string; name: string };
+export type FilterPerson = {
+    id: string;
+    name: string;
+    /** 10-digit mobile, when the broker may see it. */
+    phoneDigits?: string | null;
+    imageUrl?: string | null;
+    /** Raw API owner type (`individual` / `builder` / `company`). Owners only. */
+    ownerType?: string | null;
+    /** Raw API client type (`buyer` / `renter` / `both`). Clients only. */
+    clientType?: string | null;
+};
 export type PeopleFilterOptions = { owners: FilterPerson[]; clients: FilterPerson[] };
 
 /** Match stable identities; owner and client selections are combined with AND. */
