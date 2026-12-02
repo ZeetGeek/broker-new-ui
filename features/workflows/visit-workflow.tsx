@@ -27,6 +27,7 @@ import {
     VisitDetail,
     type VisitIntent,
 } from "@/features/new-site-visits/visit-detail";
+import { VisitDrawerSkeleton } from "@/features/new-site-visits/visit-drawer-skeleton";
 import { VisitOverlay } from "@/features/new-site-visits/visit-overlay";
 import { useAppSelector } from "@/store/hooks";
 
@@ -295,10 +296,20 @@ export function VisitWorkflow({
         );
     const query = target.mode === "schedule" ? intent : detail;
     const missing = (query.isSuccess && !query.data) || (target.mode !== "schedule" && !target.id);
+    const loadingMode =
+        target.mode === "schedule" || target.mode === "reschedule" ? target.mode : "detail";
     return (
         <VisitOverlay
             title={
-                missing ? "Visit not found" : query.isError ? "Visit unavailable" : "Loading visit…"
+                missing
+                    ? "Visit not found"
+                    : query.isError
+                      ? "Visit unavailable"
+                      : loadingMode === "schedule"
+                        ? "Schedule a visit"
+                        : loadingMode === "reschedule"
+                          ? "Reschedule visit"
+                          : "Visit details"
             }
             onClose={onClose}
             footer={(close) => (
@@ -334,9 +345,7 @@ export function VisitWorkflow({
                     }
                 />
             ) : (
-                <p className="body text-ink-muted" role="status">
-                    Loading visit details…
-                </p>
+                <VisitDrawerSkeleton mode={loadingMode} />
             )}
         </VisitOverlay>
     );

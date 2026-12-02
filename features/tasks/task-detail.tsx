@@ -7,6 +7,7 @@ import { AppModal } from "@/components/shared/app-modal";
 import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import { ContactName } from "@/components/shared/contact-name";
 import { DrawerSection } from "@/components/shared/drawer-section";
+import { DrawerLoading, DrawerSkeletonSummary } from "@/components/shared/drawer-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
     Bell,
@@ -75,6 +76,14 @@ export function TaskDetail({
     const owner =
         catalogs.owners.find((o) => o.id === task.ownerId) ??
         (task.ownerId && task.owner ? task.owner : undefined);
+    const loadingLinks =
+        !catalogs.ready &&
+        !catalogs.loadError &&
+        Boolean(
+            (task.clientId && !client) ||
+            (task.ownerId && !owner) ||
+            (task.propertyId && !property),
+        );
     const propertyPlace = property
         ? [property.locality, property.city].filter(Boolean).join(", ")
         : "";
@@ -260,7 +269,7 @@ export function TaskDetail({
                     </div>
                 </dl>
             </DrawerSection>
-            {(client || owner || property) && (
+            {(client || owner || property || loadingLinks) && (
                 <DrawerSection
                     title="Linked records"
                     description="Clients, owners and property linked to this task."
@@ -316,6 +325,11 @@ export function TaskDetail({
                             </summary>
                             {propertyFacts && <p>{propertyFacts}</p>}
                         </details>
+                    )}
+                    {loadingLinks && (
+                        <DrawerLoading label="Loading linked records">
+                            <DrawerSkeletonSummary avatar />
+                        </DrawerLoading>
                     )}
                     <p className="body-xs mbs-3 text-ink-subtle">
                         {isMockMode() ? "Linked records are sample data. " : ""}Changes to this task

@@ -3,6 +3,7 @@
 import { formatVisitTime } from "@/lib/visits/time";
 
 import { EmptyState } from "@/components/empty-state";
+import { DrawerLoading, DrawerSkeletonChips } from "@/components/shared/drawer-skeleton";
 import { CalendarCheck, Clock, RefreshCw } from "@/components/shared/icons";
 import { Button } from "@/components/ui/button";
 
@@ -38,9 +39,9 @@ export function TimeChips({
     }
     if (loading && starts.length === 0) {
         return (
-            <p role="status" className="body-sm text-ink-muted">
-                Finding times…
-            </p>
+            <DrawerLoading label="Finding available times">
+                <DrawerSkeletonChips />
+            </DrawerLoading>
         );
     }
     if (failed) {

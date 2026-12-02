@@ -14,6 +14,7 @@ import { getDealWithVisit } from "@/lib/workflows/visit-deal-sync";
 import { EmptyState, EmptyStateAction } from "@/components/empty-state";
 import { AppModal } from "@/components/shared/app-modal";
 import toast from "@/components/shared/app-toast";
+import { DrawerRecordSkeleton } from "@/components/shared/drawer-skeleton";
 import { AlertCircle, RefreshCw } from "@/components/shared/icons";
 import { useWorkflowWorking } from "@/components/shared/workflow-context";
 import { Button } from "@/components/ui/button";
@@ -215,7 +216,7 @@ export function DealWorkflow({ target, onClose }: { target: DealTarget; onClose:
                         />
                     </EmptyState>
                 ) : (
-                    <p role="status">Loading deal…</p>
+                    <DrawerRecordSkeleton label="Loading deal details" />
                 )}
             </AppModal>
         );

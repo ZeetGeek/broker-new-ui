@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { DrawerLoading, DrawerSkeletonField } from "@/components/shared/drawer-skeleton";
 import { Plus } from "@/components/shared/icons";
 import { mapNamedPersonToPicker } from "@/components/shared/map-to-people-picker-person";
 import { PeopleInlineSelect } from "@/components/shared/people-inline-select";
@@ -16,6 +17,7 @@ export function BuyerPicker({
     onChange,
     onBuyerCreated,
     emptyMessage,
+    loading = false,
 }: {
     buyers: PersonSummary[];
     selected: string[];
@@ -23,6 +25,7 @@ export function BuyerPicker({
     onBuyerCreated?: (buyer: PersonSummary) => void;
     /** Shown in place of the list when there are no buyers to pick. */
     emptyMessage?: string;
+    loading?: boolean;
 }) {
     const [addOpen, setAddOpen] = useState(false);
     const [created, setCreated] = useState<PersonSummary[]>([]);
@@ -47,18 +50,24 @@ export function BuyerPicker({
         <div className="space-y-3">
             <div className="flex items-end justify-between gap-3">
                 <div className="flex-1 min-inline-0">
-                    <PeopleInlineSelect
-                        label="Client · one per visit"
-                        lockedScope="client"
-                        people={people}
-                        value={selected[0] ?? null}
-                        onValueChange={(id) => onChange(id ? [id] : [])}
-                        placeholder="Select a client"
-                        onCreate={() => setAddOpen(true)}
-                        createLabel="Add new client"
-                        helperText={allBuyers.length === 0 ? emptyMessage : undefined}
-                        size="md"
-                    />
+                    {loading ? (
+                        <DrawerLoading label="Loading clients for this property">
+                            <DrawerSkeletonField />
+                        </DrawerLoading>
+                    ) : (
+                        <PeopleInlineSelect
+                            label="Client · one per visit"
+                            lockedScope="client"
+                            people={people}
+                            value={selected[0] ?? null}
+                            onValueChange={(id) => onChange(id ? [id] : [])}
+                            placeholder="Select a client"
+                            onCreate={() => setAddOpen(true)}
+                            createLabel="Add new client"
+                            helperText={allBuyers.length === 0 ? emptyMessage : undefined}
+                            size="md"
+                        />
+                    )}
                 </div>
                 <Button
                     type="button"

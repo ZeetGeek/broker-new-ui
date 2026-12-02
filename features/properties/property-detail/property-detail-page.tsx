@@ -32,6 +32,8 @@ import { showPropertyRemovedToast } from "@/features/properties/property-toast";
 import type { MyListingItem, MyListingStatus } from "@/features/properties/your-listings/types";
 import { useAppSelector } from "@/store/hooks";
 
+import styles from "./property-detail.module.css";
+
 const STATUS_LABEL: Record<MyListingStatus, string> = {
     draft: "Draft",
     published: "Published",
@@ -67,8 +69,9 @@ function OwnedPropertyDetail({
     const router = useRouter();
     const queryClient = useQueryClient();
     const searchParams = useSearchParams();
+    const isBrokerListing = portal === "broker";
     const activeTab =
-        portal === "broker" && searchParams.get("tab") === "analytics" ? "analytics" : "info";
+        isBrokerListing && searchParams.get("tab") === "analytics" ? "analytics" : "info";
     const [item, setItem] = useState(listing);
     const [busy, setBusy] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -151,6 +154,7 @@ function OwnedPropertyDetail({
             <PropertyDetailLayout
                 item={item}
                 audience={portal}
+                isBrokerListing={isBrokerListing}
                 statusColor={
                     item.isSold ? "stone" : item.status === "published" ? "emerald" : "amber"
                 }
@@ -163,20 +167,20 @@ function OwnedPropertyDetail({
                           ? "Your custom property"
                           : STATUS_LABEL[item.status]
                 }
-                editHref={editHref}
+                editHref={isBrokerListing ? undefined : editHref}
                 navigation={
-                    portal === "broker" ? (
+                    isBrokerListing ? (
                         <SlidingTabs
                             value={activeTab}
                             options={PROPERTY_TABS}
                             onValueChange={changeTab}
                             label="Property sections"
                             panelId="property-detail-panel"
-                            height="var(--gallery-control-height, var(--size-control-md))"
+                            className={styles.propertyTabs}
                         />
                     ) : undefined
                 }
-                panelLabelId={portal === "broker" ? `property-${activeTab}-tab` : undefined}
+                panelLabelId={isBrokerListing ? `property-${activeTab}-tab` : undefined}
                 headerMetadata={
                     activeTab === "analytics" ? (
                         <PropertyAnalyticsMetadata propertyId={item.id} listing={item} />
@@ -221,7 +225,12 @@ function OwnedPropertyDetail({
                 }
                 mobileAction={
                     portal === "broker" ? (
-                        <Button variant="accent" size="lg" render={<Link href={editHref} />}>
+                        <Button
+                            variant="accent"
+                            size="lg"
+                            nativeButton={false}
+                            render={<Link href={editHref} />}
+                        >
                             Edit property
                         </Button>
                     ) : (
@@ -293,7 +302,7 @@ export function PropertyDetailPage({ portal = "broker" }: { portal?: "broker" | 
         staleTime: 0,
     });
 
-    if (query.isPending) return <PropertyDetailSkeleton />;
+    if (query.isPending) return <PropertyDetailSkeleton isBrokerListing={portal === "broker"} />;
     if (query.isError) {
         if (portal === "broker")
             return (

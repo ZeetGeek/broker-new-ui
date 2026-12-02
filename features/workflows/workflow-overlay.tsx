@@ -5,27 +5,75 @@ import dynamic from "next/dynamic";
 import type { WorkflowTarget } from "@/lib/workflows/target";
 
 import { AppModal } from "@/components/shared/app-modal";
+import { DrawerRecordSkeleton } from "@/components/shared/drawer-skeleton";
 import { useWorkflowState } from "@/components/shared/workflow-context";
 
+import {
+    CONTACT_FORM_DRAWER_CLASS,
+    ContactFormSkeleton,
+} from "@/features/contacts/contact-form-skeleton";
+import { VisitDrawerSkeleton } from "@/features/new-site-visits/visit-drawer-skeleton";
+import { VisitOverlay } from "@/features/new-site-visits/visit-overlay";
 import { propertyFormModalLayout } from "@/features/properties/property-form/property-form-modal-layout";
+import { TaskDrawerSkeleton } from "@/features/tasks/task-drawer-skeleton";
 
 import { PropertyEditStatus } from "./property-edit-status";
 
 function LoadingWorkflow() {
     const state = useWorkflowState();
+    const target = state?.selection?.target;
+    const close = () => state?.close();
+    if (target?.kind === "task") {
+        return (
+            <TaskDrawerSkeleton
+                mode={target.mode === "delete" ? "detail" : target.mode}
+                onClose={close}
+            />
+        );
+    }
+    if (target?.kind === "visit") {
+        const mode =
+            target.mode === "schedule" || target.mode === "reschedule" ? target.mode : "detail";
+        return (
+            <VisitOverlay
+                title={
+                    mode === "schedule"
+                        ? "Schedule a visit"
+                        : mode === "reschedule"
+                          ? "Reschedule visit"
+                          : "Visit details"
+                }
+                onClose={close}
+            >
+                <VisitDrawerSkeleton mode={mode} />
+            </VisitOverlay>
+        );
+    }
+    if (target?.kind === "contact") {
+        const owner = target.mode === "create-owner";
+        return (
+            <AppModal
+                open
+                title={owner ? "Add owner" : "Add client"}
+                size="lg"
+                padding="md"
+                className={CONTACT_FORM_DRAWER_CLASS}
+                onOpenChange={(open) => !open && close()}
+            >
+                <ContactFormSkeleton variant={owner ? "owner" : "buyer"} />
+            </AppModal>
+        );
+    }
+    const title = target?.kind === "deal" ? "Deal details" : "Property details";
     return (
         <AppModal
             open
-            title="Loading…"
+            title={title}
             size="md"
             className="contacts-detail-drawer"
-            onOpenChange={(open) => {
-                if (!open) state?.close();
-            }}
+            onOpenChange={(open) => !open && close()}
         >
-            <p role="status" className="body-sm text-ink-muted">
-                Opening this panel…
-            </p>
+            <DrawerRecordSkeleton label={`Loading ${title.toLowerCase()}`} />
         </AppModal>
     );
 }

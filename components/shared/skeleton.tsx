@@ -5,6 +5,7 @@ export function Skeleton({ className }: { className?: string }) {
     return (
         <span
             aria-hidden
+            data-slot="skeleton"
             className={cn(
                 "block animate-pulse rounded-control bg-surface-muted motion-reduce:animate-none",
                 className,

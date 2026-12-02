@@ -59,6 +59,7 @@ import { createPlannerTask, movePlannerTask, setTaskDeleted } from "./planner-mo
 import { changeTaskQuickly, type TaskQuickChange } from "./quick-actions";
 import { useTaskCatalogs } from "./task-catalogs";
 import { TaskDeleteDialog, TaskDetail, TaskReminders } from "./task-detail";
+import { TaskDrawerSkeleton } from "./task-drawer-skeleton";
 import { TaskForm } from "./task-form";
 import { type TaskDraftMode, taskFromDraft } from "./task-from-draft";
 import { TaskArchive } from "./task-list";
@@ -389,6 +390,15 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
         );
     };
     const filtered = !!(due || linked || search.trim());
+    const loadingCreate = view === "create" && !catalogs.ready && !catalogs.loadError;
+    const loadingRecord =
+        isLoading &&
+        !selected &&
+        (view === "detail" ||
+            view === "edit" ||
+            view === "reschedule" ||
+            view === "reminder" ||
+            view === "delete");
     const panelMissing =
         !isLoading &&
         !loadError &&
@@ -674,7 +684,10 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                     onApply={(values) => updateWorkspace({ ...values, view: undefined })}
                 />
             )}
-            {view === "reminders" && (
+            {view === "reminders" && isLoading && (
+                <TaskDrawerSkeleton mode="reminders" onClose={close} />
+            )}
+            {view === "reminders" && !isLoading && (
                 <TaskReminders
                     tasks={tasks}
                     now={now}
@@ -683,7 +696,11 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                     onEdit={(task) => intent(task, "reminder")}
                 />
             )}
-            {view === "create" && (
+            {loadingCreate && <TaskDrawerSkeleton mode="create" onClose={close} />}
+            {loadingRecord && (
+                <TaskDrawerSkeleton mode={view === "delete" ? "detail" : view} onClose={close} />
+            )}
+            {view === "create" && !loadingCreate && (
                 <TaskForm
                     key={`create-${params.get("visitClient") ?? ""}-${params.get("visitProperty") ?? ""}-${params.get("visitTitle") ?? ""}`}
                     mode="create"

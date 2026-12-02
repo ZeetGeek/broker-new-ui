@@ -18,6 +18,11 @@ import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import { AttachedClientsSummary } from "@/components/shared/attached-clients-summary";
 import { ContactName } from "@/components/shared/contact-name";
 import { DrawerSection } from "@/components/shared/drawer-section";
+import {
+    DrawerLoading,
+    DrawerRecordSkeleton,
+    DrawerSkeletonSummary,
+} from "@/components/shared/drawer-skeleton";
 import { Building2, RefreshCw, UserPlus, Users } from "@/components/shared/icons";
 import { PriceWithCommission } from "@/components/shared/price-with-commission";
 import { PropertyCoverImage } from "@/components/shared/property-cover-image";
@@ -103,9 +108,9 @@ export function PropertyWorkflow({
             />
         );
     const status = query.isPending ? (
-        <p role="status" className="body-sm text-ink-muted">
-            Loading property…
-        </p>
+        modalCloseRequest ? undefined : (
+            <DrawerRecordSkeleton label="Loading property details" />
+        )
     ) : query.isError ? (
         <EmptyState
             size="card"
@@ -256,9 +261,12 @@ export function PropertyWorkflow({
                         >
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 {clients.isPending ? (
-                                    <p role="status" className="body-sm text-ink-muted">
-                                        Loading clients…
-                                    </p>
+                                    <DrawerLoading
+                                        label="Loading linked clients"
+                                        className="inline-full"
+                                    >
+                                        <DrawerSkeletonSummary avatar />
+                                    </DrawerLoading>
                                 ) : clients.isError ? (
                                     <EmptyState
                                         size="card"

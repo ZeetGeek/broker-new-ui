@@ -14,6 +14,7 @@ import { EmptyState } from "@/components/empty-state";
 import { AppModal } from "@/components/shared/app-modal";
 import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import { DrawerSection, revealDrawerSections } from "@/components/shared/drawer-section";
+import { DrawerRecordSkeleton } from "@/components/shared/drawer-skeleton";
 import { IconButton } from "@/components/shared/icon-button";
 import {
     type AppIcon,
@@ -832,33 +833,6 @@ export type ContactDetailPanelProps = {
     onQuickUpdateOwner: (owner: OwnerRow, patch: Partial<OwnerContactForm>) => Promise<void>;
 };
 
-function ContactPanelSkeleton() {
-    return (
-        <div className="flex animate-pulse flex-col gap-6" aria-label="Loading contact details">
-            <div className="flex items-center gap-3">
-                <div className="rounded-full bg-surface-muted block-14 inline-14" />
-                <div className="flex flex-col gap-2">
-                    <div className="rounded-sm bg-surface-muted block-4 inline-36" />
-                    <div className="rounded-sm bg-surface-muted block-3 inline-24" />
-                </div>
-            </div>
-            {[0, 1, 2, 3].map((section) => (
-                <div key={section} className="border-be border-border-warm pbe-6">
-                    <div className="mbe-4 rounded-sm bg-surface-muted block-4 inline-28" />
-                    <div className="grid grid-cols-2 gap-4">
-                        {[0, 1, 2, 3].map((row) => (
-                            <div key={row} className="flex flex-col gap-2">
-                                <div className="rounded-sm bg-surface-muted block-2 inline-16" />
-                                <div className="rounded-sm bg-surface-muted block-3 inline-24" />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
-}
-
 export function ContactDetailPanel({
     manageBrowserHistory = true,
     contactType = "buyer",
@@ -901,7 +875,7 @@ export function ContactDetailPanel({
                 title={
                     loadError
                         ? `${contactType === "owner" ? "Owner" : "Client"} unavailable`
-                        : `Loading ${contactType === "owner" ? "owner" : "client"}…`
+                        : `${contactType === "owner" ? "Owner" : "Client"} details`
                 }
                 size="md"
                 padding="md"
@@ -924,7 +898,14 @@ export function ContactDetailPanel({
                         }
                     />
                 ) : (
-                    <ContactPanelSkeleton />
+                    <DrawerRecordSkeleton
+                        avatar
+                        label={
+                            contactType === "owner"
+                                ? "Loading owner details"
+                                : "Loading client details"
+                        }
+                    />
                 )}
             </AppModal>
         );

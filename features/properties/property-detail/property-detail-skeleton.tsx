@@ -1,12 +1,26 @@
+import { cn } from "@/lib/utils";
+
 import { Skeleton } from "@/components/shared/skeleton";
 
 import styles from "./property-detail.module.css";
 
-export function PropertyDetailSkeleton({ isPublic = false }: { isPublic?: boolean }) {
+export function PropertyDetailSkeleton({
+    isPublic = false,
+    isBrokerListing = false,
+}: {
+    isPublic?: boolean;
+    isBrokerListing?: boolean;
+}) {
     return (
         <div
-            className={`${styles.page} ${styles.loadingPage} ${isPublic ? styles.publicPage : ""}`}
+            className={cn(
+                styles.page,
+                styles.loadingPage,
+                isPublic && styles.publicPage,
+                isBrokerListing && styles.brokerListing,
+            )}
             data-property-detail
+            data-broker-property-detail={isBrokerListing ? "" : undefined}
             role="status"
             aria-busy="true"
         >
@@ -15,7 +29,7 @@ export function PropertyDetailSkeleton({ isPublic = false }: { isPublic?: boolea
                 <header className={styles.header}>
                     <div className={styles.headerContent}>
                         {!isPublic ? (
-                            <div className="flex items-center block-11">
+                            <div className={`${styles.back} flex items-center block-11`}>
                                 <Skeleton className="block-4 inline-40" />
                             </div>
                         ) : null}
@@ -30,7 +44,9 @@ export function PropertyDetailSkeleton({ isPublic = false }: { isPublic?: boolea
                     </div>
                     <div className={styles.headerActions}>
                         <Skeleton className={styles.iconSkeleton} />
-                        {!isPublic ? <Skeleton className={styles.iconSkeleton} /> : null}
+                        {!isPublic && !isBrokerListing ? (
+                            <Skeleton className={styles.iconSkeleton} />
+                        ) : null}
                     </div>
                 </header>
                 <div className={styles.fullWidthGallery}>
@@ -124,7 +140,7 @@ export function PropertyDetailSkeleton({ isPublic = false }: { isPublic?: boolea
                 </div>
             </div>
             {!isPublic ? (
-                <div className={styles.mobileBar} aria-hidden>
+                <div className={styles.mobileBar} data-property-action-bar aria-hidden>
                     <Skeleton className="block-8 inline-28" />
                     <Skeleton className="block-11 inline-40" />
                 </div>
