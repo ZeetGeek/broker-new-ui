@@ -117,6 +117,8 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
     const query = useInfiniteItems({
         queryKey: ["my-listings", portal, userId, infiniteFilters, pinnedIds],
         enabled: scopeReady,
+        // Search / filter / sort changes dim the current list instead of wiping it.
+        keepPrevious: true,
         queryFn: async ({ cursor, signal }) => {
             const result = await myListingsApi.list(
                 { ...infiniteFilters, page: cursor ? Number(cursor) : 1 },
@@ -270,7 +272,11 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                 onAddProperty={isFirstRunEmpty ? undefined : () => setAddOpen(true)}
             />
 
-            <section aria-label="My listings results" aria-busy={loading || query.isFetching}>
+            <section
+                aria-label="My listings results"
+                aria-busy={loading || query.isFetching}
+                className={query.isPlaceholderData ? "pointer-events-none opacity-60" : undefined}
+            >
                 {!loading && (clientsUnavailable || pinsUnavailable) ? (
                     <div
                         role="status"

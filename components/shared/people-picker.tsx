@@ -369,6 +369,8 @@ export function PeoplePicker(props: PeoplePickerProps) {
         clearLabel ?? (kinds === "both" ? "Clear selection" : `Any ${nounSingular}`);
 
     const countLabel = (() => {
+        // Never a count of 0 before the list has arrived — it reads as "no one".
+        if (loading) return `Loading ${nounPlural}…`;
         if (kinds === "both" && roleFilter === "all") {
             return `People · ${scopedPeople.length}`;
         }

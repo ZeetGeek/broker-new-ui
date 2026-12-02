@@ -37,7 +37,7 @@ export function AttachedClientsSummary({
         <span className={cn("body-sm inline-flex items-center gap-1.5 min-inline-0", className)}>
             {single ? (
                 <UserAvatar name={single.name} imageUrl={single.avatarUrl} size={size} />
-            ) : mobile ? (
+            ) : mobile && interactive ? (
                 <MobileActionDrawer
                     open={drawerOpen}
                     onOpenChange={setDrawerOpen}
@@ -82,6 +82,8 @@ export function AttachedClientsSummary({
                     size={size}
                     max={maxAvatars}
                     className="shrink-0"
+                    // Inside a row button: a tap must run the row's action.
+                    hoverOnly={!interactive}
                 />
             )}
             {!interactive ? (

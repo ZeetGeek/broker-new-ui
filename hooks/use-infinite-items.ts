@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 
-import { type QueryKey, useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, type QueryKey, useInfiniteQuery } from "@tanstack/react-query";
 
 import { type InfinitePage, uniqueInfiniteItems } from "@/lib/pagination/infinite-page";
 
@@ -14,6 +14,11 @@ type InfiniteItemsOptions<TPage extends InfinitePage<Identifiable>> = {
     queryFn: (input: { cursor: string | null; signal: AbortSignal }) => Promise<TPage>;
     enabled?: boolean;
     staleTime?: number;
+    /**
+     * Keep the last results on screen while a new key loads (search, filter,
+     * sort). Read `isPlaceholderData` to dim them instead of showing a skeleton.
+     */
+    keepPrevious?: boolean;
 };
 
 export function useInfiniteItems<TPage extends InfinitePage<Identifiable>>({
@@ -21,6 +26,7 @@ export function useInfiniteItems<TPage extends InfinitePage<Identifiable>>({
     queryFn,
     enabled = true,
     staleTime,
+    keepPrevious = false,
 }: InfiniteItemsOptions<TPage>) {
     const query = useInfiniteQuery({
         queryKey,
@@ -29,6 +35,7 @@ export function useInfiniteItems<TPage extends InfinitePage<Identifiable>>({
         getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
         enabled,
         ...(staleTime !== undefined ? { staleTime } : {}),
+        ...(keepPrevious ? { placeholderData: keepPreviousData } : {}),
     });
 
     const items = useMemo(

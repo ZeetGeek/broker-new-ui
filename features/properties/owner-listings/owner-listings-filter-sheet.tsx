@@ -670,6 +670,24 @@ export function OwnerListingsFilterSheet({
         "deal",
     ];
 
+    // Same rule as the Add Property form: when Looking for / category / type
+    // hides a control, clear it now — switching back must not resurrect a stale
+    // BHK, furnishing or commission range.
+    const changeDiscovery = (next: PropertyListCriteria) => {
+        setDraftDiscovery(next);
+        setDraft((prev) =>
+            extractSheetFilters(
+                stripHiddenOwnerListingsFilters({
+                    ...appliedFilters,
+                    ...prev,
+                    category: next.category,
+                    propertyType: next.propertyType,
+                    ...commissionRangeForType(next.type),
+                }),
+            ),
+        );
+    };
+
     const updateDraft = (patch: Partial<OwnerListingsSheetFilters>) => {
         setDraft((prev) => ({ ...prev, ...patch }));
     };
@@ -871,7 +889,7 @@ export function OwnerListingsFilterSheet({
                                     <div className="border-0 pbe-6">
                                         <PropertyFilterFields
                                             value={draftDiscovery}
-                                            onChange={setDraftDiscovery}
+                                            onChange={changeDiscovery}
                                             presentation="owner-listings"
                                             fields={["where", "type", "budget"]}
                                         />
@@ -896,7 +914,7 @@ export function OwnerListingsFilterSheet({
                                     <div className="border-0 pbe-6">
                                         <PropertyFilterFields
                                             value={draftDiscovery}
-                                            onChange={setDraftDiscovery}
+                                            onChange={changeDiscovery}
                                             presentation="owner-listings"
                                             fields={["area", "category", "propertyType"]}
                                         />
