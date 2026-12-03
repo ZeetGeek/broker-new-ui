@@ -127,11 +127,9 @@ export function BookingDrawer({
         [allBuyers, watchedBuyerIds],
     );
     const selectedBuyers = allBuyers.filter((buyer) => buyerIds.includes(buyer.id));
-    const buyerListMessage = bookableQuery.isPending
-        ? "Loading clients for this property…"
-        : bookableQuery.isError
-          ? "Couldn’t load clients for this property. Close and try again."
-          : "No clients have a lead on this property yet. Add a new client, or link one from Clients.";
+    const buyerListMessage = bookableQuery.isError
+        ? "Couldn’t load clients for this property. Close and try again."
+        : "No clients have a lead on this property yet. Add a new client, or link one from Clients.";
     const localConflict = useMemo<ConflictResult>(
         () =>
             slot && item
@@ -325,6 +323,7 @@ export function BookingDrawer({
                     <BuyerPicker
                         buyers={allBuyers}
                         selected={buyerIds}
+                        loading={bookableQuery.isPending && allBuyers.length === 0}
                         emptyMessage={buyerListMessage}
                         onChange={(ids) => form.setValue("buyerIds", ids, { shouldValidate: true })}
                         onBuyerCreated={(buyer) =>

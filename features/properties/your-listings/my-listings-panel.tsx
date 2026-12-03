@@ -43,6 +43,8 @@ import { useMyListingsFilters } from "@/features/properties/your-listings/use-my
 import { useShortcut } from "@/features/shortcuts/use-shortcut";
 import { useAppSelector } from "@/store/hooks";
 
+import skeletonStyles from "./my-listings-skeleton.module.css";
+
 const EMPTY_PINNED_IDS: string[] = [];
 
 export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "owner" }) {
@@ -328,7 +330,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                         onAddProperty={() => setAddOpen(true)}
                     />
                 ) : (
-                    <div>
+                    <div className={skeletonStyles.resultsReveal}>
                         {query.isRefetchError && !query.isFetchNextPageError ? (
                             <div
                                 role="alert"

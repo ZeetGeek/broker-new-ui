@@ -59,7 +59,7 @@ export function OwnerListingsBandSegment({
                         aria-hidden
                         className={cn(
                             `
-                              shrink-0 text-ink-subtle transition-transform duration-160 block-3.5
+                              ms-auto shrink-0 text-ink-subtle transition-transform duration-160 block-3.5
                               inline-3.5
                               group-aria-expanded:rotate-180
                             `,

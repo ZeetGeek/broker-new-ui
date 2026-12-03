@@ -39,10 +39,7 @@ import {
 import { PipelineIntro } from "@/features/pipeline/pipeline-intro";
 import { PipelineMobileBoard } from "@/features/pipeline/pipeline-mobile-board";
 import { PipelineOutcomeTabs } from "@/features/pipeline/pipeline-outcome-tabs";
-import {
-    PipelineBoardSkeleton,
-    PipelineHeaderSkeleton,
-} from "@/features/pipeline/pipeline-skeleton";
+import { PipelineBoardSkeleton } from "@/features/pipeline/pipeline-skeleton";
 import { PipelineToolbar } from "@/features/pipeline/pipeline-toolbar";
 import {
     findDealForMove,
@@ -70,6 +67,8 @@ import {
     isLiveStage,
 } from "@/features/pipeline/types";
 import { VisitWorkflow } from "@/features/workflows/visit-workflow";
+
+import skeletonStyles from "./pipeline-skeleton.module.css";
 
 const PIPELINE_BATCH_SIZE = 6;
 
@@ -899,52 +898,43 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
 
     return (
         <Tabs value={view} className="gap-4 min-inline-0 md:gap-5" onValueChange={selectView}>
-            {isFirstLoad && isFetching ? (
-                <PipelineHeaderSkeleton />
-            ) : (
-                <>
-                    <PortalSectionNav>
-                        <PipelineIntro
-                            deals={view === "board" ? liveDeals : outcomeDeals}
-                            view={view}
-                            hasActiveFilters={hasSearch}
-                            isLoading={isFirstLoad && isFetching}
-                            hasError={error != null}
-                        />
-                    </PortalSectionNav>
-                    {filters.stage ? (
-                        <div className="body-sm flex flex-wrap items-center gap-3 text-ink-muted">
-                            <span>Showing {DEAL_STAGE_META[filters.stage].label} deals</span>
-                            <button
-                                type="button"
-                                onClick={clearStage}
-                                className="font-medium text-brand underline"
-                            >
-                                Show all stages
-                            </button>
-                        </div>
-                    ) : null}
-                    <PipelineToolbar
-                        filters={filters}
-                        onPatch={handlePatch}
-                        leading={
-                            <>
-                                <PipelineOutcomeTabs
-                                    compact={!desktopBoard}
-                                    onChange={selectView}
-                                    view={view}
-                                    isLoading={isFirstLoad && isFetching}
-                                    counts={{
-                                        board: summary?.liveTotal ?? null,
-                                        sold: summary?.closedCount ?? null,
-                                        lost: summary?.lostCount ?? null,
-                                    }}
-                                />
-                            </>
-                        }
+            <PortalSectionNav>
+                <PipelineIntro
+                    deals={view === "board" ? liveDeals : outcomeDeals}
+                    view={view}
+                    hasActiveFilters={hasSearch}
+                    isLoading={isFirstLoad && isFetching}
+                    hasError={error != null}
+                />
+            </PortalSectionNav>
+            {filters.stage ? (
+                <div className="body-sm flex flex-wrap items-center gap-3 text-ink-muted">
+                    <span>Showing {DEAL_STAGE_META[filters.stage].label} deals</span>
+                    <button
+                        type="button"
+                        onClick={clearStage}
+                        className="font-medium text-brand underline"
+                    >
+                        Show all stages
+                    </button>
+                </div>
+            ) : null}
+            <PipelineToolbar
+                filters={filters}
+                onPatch={handlePatch}
+                leading={
+                    <PipelineOutcomeTabs
+                        onChange={selectView}
+                        view={view}
+                        isLoading={isFirstLoad && isFetching}
+                        counts={{
+                            board: summary?.liveTotal ?? null,
+                            sold: summary?.closedCount ?? null,
+                            lost: summary?.lostCount ?? null,
+                        }}
                     />
-                </>
-            )}
+                }
+            />
 
             {error && !isFirstLoad ? (
                 <div role="alert" className="body-sm flex flex-wrap items-center gap-3 text-danger">
@@ -1018,7 +1008,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                             <PipelineOutcomeEmpty outcome={view} />
                         )
                     ) : (
-                        <div>
+                        <div className={skeletonStyles.resultsReveal}>
                             <WindowVirtualGrid
                                 items={outcomeDeals}
                                 getKey={(deal) => deal.id}
@@ -1038,7 +1028,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                         <PipelineDoneEmpty />
                     )
                 ) : (
-                    <div>
+                    <div className={skeletonStyles.resultsReveal}>
                         {desktopBoard ? (
                             <PipelineBoard
                                 dealsByStage={dealsByStage}

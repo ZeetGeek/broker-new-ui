@@ -11,6 +11,7 @@ import {
 } from "@/lib/format/date";
 import { matchesCrmSearch } from "@/lib/search/crm-search";
 import { CRM_SEARCH_HELP } from "@/lib/search/search-help";
+import { cn } from "@/lib/utils";
 
 import { EmptyStateAction } from "@/components/empty-state";
 import { PortalSectionNav } from "@/components/layout/portal-section-nav";
@@ -27,7 +28,7 @@ import { WorkflowLink as Link } from "@/components/shared/workflow-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-import { HistoryResultsSkeleton } from "./history-skeleton";
+import { HistoryResultsSkeleton, HistoryToolbarSkeleton } from "./history-skeleton";
 
 import styles from "./history.module.css";
 
@@ -38,8 +39,9 @@ export type HistoryEntry = {
     createdAt: string | null;
     href?: string | null;
     category: string;
+    categoryDotClassName?: string;
     Icon: AppIcon;
-    iconTone?: "brand" | "urgent" | "danger" | "neutral";
+    iconClassName?: string;
     unread?: boolean;
     action?: ReactNode;
 };
@@ -79,8 +81,7 @@ export function HistoryPage({
         const timer = window.setTimeout(() => setSettledSearch(search), 300);
         return () => window.clearTimeout(timer);
     }, [search]);
-    const searching = search !== settledSearch;
-    const resultsLoading = loading || refreshing || searching;
+    const resultsLoading = loading || (refreshing && entries.length === 0);
     const [category, setCategory] = useState("all");
     const [sort, setSort] = useState("newest");
     const [status, setStatus] = useState("all");
@@ -143,83 +144,92 @@ export function HistoryPage({
                     summaryError={error ? "Couldn’t refresh your history. Try again." : undefined}
                 />
             </PortalSectionNav>
-            <ResponsiveListToolbar
-                selection={
-                    <div className={styles.filters}>
-                        <div className={styles.typeSelect}>
-                            <ListStatusSelect
-                                label="Type"
-                                isLoading={loading}
-                                value={category}
-                                onChange={setCategory}
-                                options={[
-                                    {
-                                        value: "all",
-                                        label: "All types",
-                                        dotClassName: "bg-brand",
-                                        count: entries.length,
-                                    },
-                                    ...categories.map((name) => ({
-                                        value: name,
-                                        label: name,
-                                        dotClassName: "bg-brand",
-                                        count: entries.filter((item) => item.category === name)
-                                            .length,
-                                    })),
-                                ]}
-                            />
+            {loading ? (
+                <HistoryToolbarSkeleton readStatus={supportsRead} />
+            ) : (
+                <ResponsiveListToolbar
+                    selection={
+                        <div className={styles.filters}>
+                            <div className={styles.typeSelect}>
+                                <ListStatusSelect
+                                    label="Type"
+                                    value={category}
+                                    onChange={setCategory}
+                                    options={[
+                                        {
+                                            value: "all",
+                                            label: "All types",
+                                            dotClassName: "bg-brand",
+                                            count: entries.length,
+                                        },
+                                        ...categories.map((name) => ({
+                                            value: name,
+                                            label: name,
+                                            dotClassName:
+                                                entries.find((item) => item.category === name)
+                                                    ?.categoryDotClassName ?? "bg-brand",
+                                            count: entries.filter((item) => item.category === name)
+                                                .length,
+                                        })),
+                                    ]}
+                                />
+                            </div>
+                            {supportsRead ? (
+                                <ListToolbarSelect
+                                    className={styles.readStatus}
+                                    label="Read status"
+                                    value={status}
+                                    onChange={setStatus}
+                                    defaultValue="all"
+                                    options={[
+                                        { value: "all", label: "All notifications" },
+                                        { value: "unread", label: "Unread only" },
+                                    ]}
+                                />
+                            ) : null}
                         </div>
-                        {supportsRead ? (
+                    }
+                    search={
+                        <ListSearchField
+                            fullWidth
+                            value={search}
+                            onChange={setSearch}
+                            debounceMs={0}
+                            aria-label={`Search ${title.toLowerCase()}`}
+                            placeholder="Search"
+                            searchHelp={CRM_SEARCH_HELP.history}
+                        />
+                    }
+                    actions={
+                        <>
                             <ListToolbarSelect
-                                label="Read status"
-                                value={status}
-                                onChange={setStatus}
-                                defaultValue="all"
+                                label="Sort"
+                                mobileLabel="Sort"
+                                className={styles.sort}
+                                value={sort}
+                                onChange={setSort}
                                 options={[
-                                    { value: "all", label: "All notifications" },
-                                    { value: "unread", label: "Unread only" },
+                                    { value: "newest", label: "Newest first" },
+                                    { value: "oldest", label: "Oldest first" },
                                 ]}
                             />
-                        ) : null}
-                    </div>
-                }
-                search={
-                    <ListSearchField
-                        fullWidth
-                        value={search}
-                        onChange={setSearch}
-                        debounceMs={0}
-                        aria-label={`Search ${title.toLowerCase()}`}
-                        placeholder="Search updates"
-                        searchHelp={CRM_SEARCH_HELP.history}
-                    />
-                }
-                actions={
-                    <div className={styles.toolbarActions}>
-                        <ListToolbarSelect
-                            label="Sort"
-                            value={sort}
-                            onChange={setSort}
-                            options={[
-                                { value: "newest", label: "Newest first" },
-                                { value: "oldest", label: "Oldest first" },
-                            ]}
-                        />
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="block-[38px]!"
-                            loading={refreshing}
-                            onClick={onRefresh}
-                        >
-                            <RefreshCw aria-hidden />
-                            Refresh
-                        </Button>
-                        {primaryAction}
-                    </div>
-                }
-            />
-            {error ? (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className={`list-control ${styles.refresh}`}
+                                aria-label="Refresh"
+                                loading={refreshing}
+                                onClick={onRefresh}
+                            >
+                                {!refreshing && <RefreshCw aria-hidden />}
+                                <span className="hidden sm:inline">Refresh</span>
+                            </Button>
+                        </>
+                    }
+                    primaryAction={primaryAction}
+                />
+            )}
+            {error && !resultsLoading ? (
                 <EmptyState
                     icon={Activity}
                     variant="error"
@@ -230,16 +240,7 @@ export function HistoryPage({
                 </EmptyState>
             ) : null}
             {resultsLoading ? (
-                <HistoryResultsSkeleton
-                    label={
-                        searching
-                            ? "Searching history"
-                            : refreshing
-                              ? "Refreshing history"
-                              : "Loading history"
-                    }
-                    readStatus={supportsRead}
-                />
+                <HistoryResultsSkeleton readStatus={supportsRead} />
             ) : groups.length ? (
                 <div className={styles.groups}>
                     {groups.map(([day, rows]) => (
@@ -270,6 +271,7 @@ export function HistoryPage({
                                     <li
                                         key={item.id}
                                         className={styles.row}
+                                        data-unread={item.unread || undefined}
                                         data-linked-card={item.href ? "" : undefined}
                                     >
                                         {item.href ? (
@@ -279,10 +281,7 @@ export function HistoryPage({
                                             />
                                         ) : null}
                                         <div className={styles.subject}>
-                                            <span
-                                                className={styles.icon}
-                                                data-tone={item.iconTone ?? "brand"}
-                                            >
+                                            <span className={cn(styles.icon, item.iconClassName)}>
                                                 <item.Icon
                                                     aria-hidden
                                                     size={20}
@@ -292,12 +291,20 @@ export function HistoryPage({
                                             <div className={styles.copy}>
                                                 <p
                                                     data-card-title
-                                                    className="body-sm font-semibold text-ink"
+                                                    className={cn(
+                                                        styles.title,
+                                                        !supportsRead && styles.updateTitle,
+                                                    )}
                                                 >
                                                     {item.title}
                                                 </p>
                                                 {item.body ? (
-                                                    <p className="body-sm text-ink-muted">
+                                                    <p
+                                                        className={cn(
+                                                            "body-sm text-ink-muted",
+                                                            supportsRead && "truncate",
+                                                        )}
+                                                    >
                                                         {item.body}
                                                     </p>
                                                 ) : null}
@@ -306,14 +313,14 @@ export function HistoryPage({
                                         <div className={styles.when}>
                                             {item.createdAt &&
                                             Number.isFinite(Date.parse(item.createdAt)) ? (
-                                                <>
+                                                <time dateTime={item.createdAt}>
                                                     <span>
                                                         {formatDateIn(new Date(item.createdAt))}
                                                     </span>
-                                                    <time dateTime={item.createdAt}>
+                                                    <span className={styles.time}>
                                                         {formatTimeIn(new Date(item.createdAt))}
-                                                    </time>
-                                                </>
+                                                    </span>
+                                                </time>
                                             ) : (
                                                 <span>Date unavailable</span>
                                             )}
@@ -331,7 +338,7 @@ export function HistoryPage({
                                             {item.action}
                                             {item.href ? (
                                                 <Button
-                                                    variant="outline"
+                                                    variant="surface"
                                                     size="sm"
                                                     nativeButton={false}
                                                     render={<Link href={item.href} />}
@@ -361,11 +368,7 @@ export function HistoryPage({
                 </EmptyState>
             ) : null}
             {!resultsLoading && loadingMore ? (
-                <HistoryResultsSkeleton
-                    label="Loading more history"
-                    rows={3}
-                    readStatus={supportsRead}
-                />
+                <HistoryResultsSkeleton readStatus={supportsRead} loadingMore />
             ) : null}
             {!resultsLoading && !loadingMore ? footer : null}
         </div>

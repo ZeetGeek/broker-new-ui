@@ -7,6 +7,7 @@ import { Label, PolarAngleAxis, PolarRadiusAxis, RadialBar, RadialBarChart } fro
 
 import type { BrokerVisit } from "@/lib/api/site-visits";
 import { formatBudgetAmount } from "@/lib/format/price";
+import { plural } from "@/lib/format/plural";
 import { cn } from "@/lib/utils";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
@@ -45,7 +46,7 @@ import { PropertyCoverImage } from "@/components/shared/property-cover-image";
 import { SlidingTabs } from "@/components/shared/sliding-tabs";
 import { WorkflowLink as Link } from "@/components/shared/workflow-link";
 import { Button } from "@/components/ui/button";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { ChartContainer } from "@/components/ui/chart";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -94,8 +95,8 @@ const VISIT_FILTER_TABS: { value: DashboardVisitPhase; label: string }[] = [
 
 const CARD =
     "flex min-inline-0 flex-col rounded-card bg-surface p-4 shadow-sm ring-1 ring-border-warm/50 sm:p-5";
-const LINK =
-    "body-sm inline-flex min-block-11 items-center gap-2 rounded-control font-semibold text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
+const FOOTER_LINK =
+    "body-sm inline-flex items-center gap-2 rounded-control font-semibold text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
 /** Track remaining content so fixed footers only cast a shadow over a scrollable list. */
 function useScrollFooter(contentKey: string) {
     const viewportRef = useRef<HTMLDivElement>(null);
@@ -197,14 +198,13 @@ function PipelineOverview({ now, onAddClient }: { now: Date; onAddClient?: () =>
               ]
             : []),
     ];
-    const dealWord = (count: number) => (count === 1 ? "deal" : "deals");
     return (
         <section className={cn(CARD, "block-full")} aria-labelledby="dashboard-pipeline-title">
             <PipelineHeader />
             <ChartContainer
                 config={chartConfig}
                 className="mx-auto mbs-2 aspect-auto block-44 inline-full max-inline-72"
-                aria-label={`Pipeline: ${view.total} active ${dealWord(view.total)}. ${view.stages.map((stage) => `${stage.label}: ${stage.count}`).join(", ")}`}
+                aria-label={`Pipeline: ${plural(view.total, "active deal")}. ${view.stages.map((stage) => `${stage.label}: ${plural(stage.count, "deal")}`).join(", ")}`}
             >
                 <RadialBarChart
                     data={chartData}
@@ -232,7 +232,6 @@ function PipelineOverview({ now, onAddClient }: { now: Date; onAddClient?: () =>
                             isAnimationActive={false}
                         />
                     ))}
-                    <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
                     <PolarRadiusAxis tick={false} tickLine={false} axisLine={false}>
                         <Label
                             content={({ viewBox }) => {
@@ -280,32 +279,38 @@ function PipelineOverview({ now, onAddClient }: { now: Date; onAddClient?: () =>
                 </dl>
             ) : null}
             <dl className="mbs-auto grid grid-cols-2 gap-x-3 gap-y-4 pbs-5 sm:grid-cols-4">
-                {view.stages.map((stage) => (
-                    <div key={stage.id} className="text-center">
-                        <dt className="flex items-center justify-center gap-1.5 text-xs font-semibold text-ink-muted">
-                            <span
-                                aria-hidden
-                                className={cn("shrink-0 rounded-xs block-2 inline-2", stage.color)}
-                            />
-                            {stage.label}
-                        </dt>
-                        <dd className="mbs-1 flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 text-sm font-semibold text-ink tabular-nums">
-                            {stage.saleValueInr > 0 && (
-                                <span>{formatBudgetAmount(stage.saleValueInr)}</span>
-                            )}
-                            {stage.rentValueInr > 0 && (
-                                <span className="text-xs text-ink-muted">
-                                    {formatBudgetAmount(stage.rentValueInr)}/mo
+                {view.stages.map((stage) => {
+                    const hasMoney = stage.saleValueInr > 0 || stage.rentValueInr > 0;
+                    return (
+                        <div key={stage.id} className="text-center">
+                            <dt className="flex items-center justify-center gap-1.5 text-xs font-semibold text-ink-muted">
+                                <span
+                                    aria-hidden
+                                    className={cn(
+                                        "shrink-0 rounded-xs block-2 inline-2",
+                                        stage.color,
+                                    )}
+                                />
+                                {stage.label}
+                            </dt>
+                            <dd className="mbs-1 flex flex-col items-center gap-0.5">
+                                <span className="text-sm font-semibold text-ink tabular-nums">
+                                    {stage.count > 0 ? plural(stage.count, "deal") : "No deals"}
                                 </span>
-                            )}
-                            {stage.saleValueInr === 0 && stage.rentValueInr === 0 && (
-                                <span className="text-ink-muted">
-                                    {stage.count ? `${stage.count} ${dealWord(stage.count)}` : "—"}
-                                </span>
-                            )}
-                        </dd>
-                    </div>
-                ))}
+                                {hasMoney ? (
+                                    <span className="flex flex-wrap items-baseline justify-center gap-x-1.5 text-xs text-ink-muted tabular-nums">
+                                        {stage.saleValueInr > 0 ? (
+                                            <span>{formatBudgetAmount(stage.saleValueInr)}</span>
+                                        ) : null}
+                                        {stage.rentValueInr > 0 ? (
+                                            <span>{formatBudgetAmount(stage.rentValueInr)}/mo</span>
+                                        ) : null}
+                                    </span>
+                                ) : null}
+                            </dd>
+                        </div>
+                    );
+                })}
             </dl>
         </section>
     );
@@ -363,7 +368,6 @@ function VisitCard({
                     }}
                     title="Visit actions"
                     headerClassName="pbs-1"
-                    bodyClassName="pbe-2"
                     description={`${visit.propertyTitle} · ${visit.clientName}`}
                     trigger={
                         <IconButton
@@ -887,10 +891,6 @@ function TodayVisits({
                     "flex items-center justify-between gap-2 border-bs border-border-warm",
                 )}
             >
-                <Link href="/broker/visits" className={LINK}>
-                    View all visits
-                    <ArrowRight aria-hidden className="block-4 inline-4" />
-                </Link>
                 {needsUpdate > 0 ? (
                     <p className={visitStyles.footerNote}>
                         <Clock aria-hidden />
@@ -903,6 +903,10 @@ function TodayVisits({
                 ) : query.isPending ? null : (
                     <p className="caption whitespace-nowrap text-ink-muted">All up to date</p>
                 )}
+                <Link href="/broker/visits" className={FOOTER_LINK}>
+                    View all visits
+                    <ArrowRight aria-hidden className="block-4 inline-4" />
+                </Link>
             </footer>
         </section>
     );

@@ -220,7 +220,7 @@ export function OwnerDashboardHeader({
                     <ShortcutTooltip shortcutId="add_property" portal="owner">
                         <Button
                             variant="accent"
-                            size="md"
+                            size="default"
                             nativeButton={false}
                             render={<Link href={OWNER_PROPERTIES_NEW_HREF} />}
                             aria-label="Add property"

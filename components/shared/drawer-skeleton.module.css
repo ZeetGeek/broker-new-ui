@@ -1,0 +1,17 @@
+.loading [data-slot="skeleton"] {
+    animation: none;
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-surface));
+}
+
+/* Animate the group as one layer so a tall drawer does not animate every field. */
+@media (prefers-reduced-motion: no-preference) {
+    .loading > [aria-hidden="true"] {
+        animation: drawer-skeleton-pulse 1.6s ease-in-out infinite;
+    }
+}
+
+@keyframes drawer-skeleton-pulse {
+    50% {
+        opacity: 0.62;
+    }
+}

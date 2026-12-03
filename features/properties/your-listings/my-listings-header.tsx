@@ -309,6 +309,7 @@ export function MyListingsHeader({
                                 <ResponsiveListStatus
                                     label="Status"
                                     mobileDrawer
+                                    reserveCountSpace
                                     value={filters.status}
                                     options={STATUS_TABS.map((tab) => ({
                                         value: tab.key,

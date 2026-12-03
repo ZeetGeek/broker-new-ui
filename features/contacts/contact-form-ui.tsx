@@ -34,7 +34,10 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 
-import { ContactFormSkeleton } from "@/features/contacts/contacts-skeleton";
+import {
+    CONTACT_FORM_DRAWER_CLASS,
+    ContactFormSkeleton,
+} from "@/features/contacts/contact-form-skeleton";
 import { useShortcut } from "@/features/shortcuts/use-shortcut";
 
 import styles from "./contacts-responsive.module.css";
@@ -902,13 +905,6 @@ export type EmbeddedContactForm = {
     active: boolean;
     onStateChange: (state: { isDirty: boolean; busy: boolean }) => void;
 };
-
-export const CONTACT_FORM_DRAWER_CLASS = `${styles.drawer}
-    contacts-form-drawer inset-s-auto! inset-e-0! inset-bs-0! translate-0!
-    rounded-none! block-dvh! inline-dvw! max-block-dvh! max-inline-dvw!
-    sm:inline-[min(var(--drawer-width),100vw)]!
-    sm:max-inline-[var(--drawer-width)]!
-`;
 
 export function ContactFormDrawer({
     open,

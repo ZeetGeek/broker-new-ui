@@ -110,6 +110,7 @@ export function PropertyActionRail({
                                 <Button
                                     size="lg"
                                     variant="outline"
+                                    nativeButton={false}
                                     render={<Link href={requestsHref} />}
                                 >
                                     <Inbox size={18} aria-hidden />
@@ -142,6 +143,7 @@ export function PropertyActionRail({
                                 <Button
                                     variant="accent"
                                     size="lg"
+                                    nativeButton={false}
                                     render={<Link href={editHref} />}
                                 >
                                     <Pencil size={18} aria-hidden />
@@ -209,6 +211,7 @@ export function PropertyActionRail({
                             <Button
                                 variant="outline"
                                 size="md"
+                                nativeButton={false}
                                 render={<a href={`tel:+91${phone}`} />}
                             >
                                 <CallIcon size={17} aria-hidden />
@@ -217,6 +220,7 @@ export function PropertyActionRail({
                             <Button
                                 variant="outline"
                                 size="md"
+                                nativeButton={false}
                                 render={
                                     <a
                                         href={formatWhatsAppUrl(phone)}
@@ -256,7 +260,11 @@ export function PropertyActionRail({
                 </div>
                 {isOwner && !item.isSold ? (
                     <div className={styles.secondaryActions}>
-                        <Button variant="outline" render={<Link href={editHref} />}>
+                        <Button
+                            variant="outline"
+                            nativeButton={false}
+                            render={<Link href={editHref} />}
+                        >
                             <Pencil size={17} aria-hidden />
                             Edit property
                         </Button>

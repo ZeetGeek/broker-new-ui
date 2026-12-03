@@ -1,0 +1,82 @@
+.card {
+    position: relative;
+    isolation: isolate;
+}
+
+.card::after {
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-start: -45%;
+    inline-size: 45%;
+    content: "";
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in oklab, var(--color-surface) 68%, transparent),
+        transparent
+    );
+    transform: translateX(0);
+    animation: listing-skeleton-sweep 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+
+.item {
+    display: flex;
+    min-inline-size: 0;
+}
+
+.item:nth-child(2) .card::after {
+    animation-delay: 70ms;
+}
+
+.item:nth-child(3) .card::after {
+    animation-delay: 140ms;
+}
+
+.item:nth-child(4) .card::after {
+    animation-delay: 210ms;
+}
+
+.item:nth-child(n + 5) .card::after {
+    animation-delay: 280ms;
+}
+
+.resultsReveal {
+    animation: listings-reveal 240ms ease-out;
+}
+
+@keyframes listing-skeleton-sweep {
+    55%,
+    100% {
+        transform: translateX(325%);
+    }
+}
+
+@keyframes listings-reveal {
+    from {
+        opacity: 0;
+        filter: blur(2px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .item:nth-child(n + 5) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card::after {
+        display: none;
+        animation: none;
+    }
+
+    .resultsReveal {
+        animation: none;
+    }
+}

@@ -16,9 +16,13 @@
     --modal-scale-close: 1;
 }
 
+.drawer :global([data-slot="app-modal-header"]) {
+    padding-inline: 1.5rem;
+}
+
 .body {
     min-block-size: 0;
-    padding: 0.375rem var(--dialog-pad) env(safe-area-inset-bottom, 0px);
+    padding: 0.375rem var(--dialog-pad) calc(0.375rem + env(safe-area-inset-bottom, 0px));
 }
 
 .edgeToEdge {

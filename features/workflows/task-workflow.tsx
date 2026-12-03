@@ -11,13 +11,13 @@ import { EmptyState } from "@/components/empty-state";
 import toast from "@/components/shared/app-toast";
 import { List, RefreshCw } from "@/components/shared/icons";
 import { useWorkflowWorking } from "@/components/shared/workflow-context";
-import { Button } from "@/components/ui/button";
 
 import { setTaskCompleted } from "@/features/tasks/lifecycle";
 import type { TaskDraft } from "@/features/tasks/model";
 import { setTaskDeleted } from "@/features/tasks/planner-model";
 import { TASK_CATALOGS_QUERY_KEY, useTaskCatalogs } from "@/features/tasks/task-catalogs";
 import { TaskDeleteDialog, TaskDetail } from "@/features/tasks/task-detail";
+import { TaskDrawerSkeleton } from "@/features/tasks/task-drawer-skeleton";
 import { TaskForm } from "@/features/tasks/task-form";
 import { type TaskDraftMode, taskFromDraft } from "@/features/tasks/task-from-draft";
 import { TaskPanel } from "@/features/tasks/task-panel";
@@ -121,14 +121,10 @@ export function TaskWorkflow({ target, onClose }: { target: Target; onClose: () 
         );
     if (isLoading || (view.mode === "create" && !catalogs.ready))
         return (
-            <TaskPanel title="Loading task…" onClose={onClose}>
-                <p role="status" className="body-sm text-ink-muted">
-                    Loading task and linked records…
-                </p>
-                <Button variant="outline" onClick={retry}>
-                    Try again
-                </Button>
-            </TaskPanel>
+            <TaskDrawerSkeleton
+                mode={view.mode === "delete" ? "detail" : view.mode}
+                onClose={onClose}
+            />
         );
     if (view.mode === "create")
         return (

@@ -14,7 +14,6 @@ import { useInfiniteItems } from "@/hooks/use-infinite-items";
 import { usePersistedJson } from "@/hooks/use-persisted-json";
 
 import { EmptyStateAction } from "@/components/empty-state";
-import { PortalSectionNav } from "@/components/layout/portal-section-nav";
 import toast from "@/components/shared/app-toast";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
@@ -49,11 +48,7 @@ import {
 } from "@/features/contacts/contact-form-model";
 import { ContactsHeader } from "@/features/contacts/contacts-header";
 import { ContactsIntro } from "@/features/contacts/contacts-intro";
-import {
-    ContactsHeaderSkeleton,
-    ContactsIntroSkeleton,
-    ContactsSkeleton,
-} from "@/features/contacts/contacts-skeleton";
+import { ContactsSkeleton } from "@/features/contacts/contacts-skeleton";
 import { DeleteBuyerDialog } from "@/features/contacts/delete-buyer-dialog";
 import { DeleteOwnerDialog } from "@/features/contacts/delete-owner-dialog";
 import { OwnerCard } from "@/features/contacts/owner-card";
@@ -64,6 +59,8 @@ import {
     type OwnerRow,
 } from "@/features/contacts/types";
 import { useAppSelector } from "@/store/hooks";
+
+import styles from "./contacts-responsive.module.css";
 
 /** Keep phone cards full-width; tablets and desktops get 2 → 3 → 4 columns. */
 const CONTACT_GRID_BREAKPOINTS = [
@@ -319,15 +316,15 @@ export function ContactsPage({
     const hasSearch = filters.q.trim().length > 0;
     const summary = summaryQuery.data ?? null;
     const isBuyers = filters.tab === "buyers";
-    const hasActiveFilters = hasSearch || (!isBuyers && filters.ownerOrigin !== "all");
+    const hasOwnerFilter = !isBuyers && filters.ownerOrigin !== "all";
+    const hasActiveFilters = hasSearch || hasOwnerFilter;
     const buyers = useMemo(
         () => sortBuyerRows(buyersQuery.items, filters.sort),
         [buyersQuery.items, filters.sort],
     );
     const rows = isBuyers ? buyers : ownersQuery.items;
     const activeQuery = isBuyers ? buyersQuery : ownersQuery;
-    const resultsLoading =
-        activeQuery.isPending || (activeQuery.isFetching && !activeQuery.isFetchingNextPage);
+    const resultsLoading = activeQuery.isPending;
     const isFirstRunEmpty =
         !activeQuery.isPending && !activeQuery.isError && rows.length === 0 && !hasActiveFilters;
     const openAdd = useCallback(() => {
@@ -466,18 +463,12 @@ export function ContactsPage({
     return (
         <TooltipProvider>
             <div className="flex flex-col gap-4 min-inline-0 sm:gap-6">
-                <PortalSectionNav>
-                    {summaryQuery.isPending ? (
-                        <ContactsIntroSkeleton tab={filters.tab} />
-                    ) : (
-                        <ContactsIntro
-                            summary={summary}
-                            tab={filters.tab}
-                            isLoading={summaryQuery.isPending}
-                            hasError={summaryQuery.isError}
-                        />
-                    )}
-                </PortalSectionNav>
+                <ContactsIntro
+                    summary={summary}
+                    tab={filters.tab}
+                    isLoading={summaryQuery.isPending}
+                    hasError={summaryQuery.isError}
+                />
                 {addDealFlow ? (
                     <div
                         className="
@@ -497,17 +488,14 @@ export function ContactsPage({
                     </div>
                 ) : null}
 
-                {summaryQuery.isPending ? (
-                    <ContactsHeaderSkeleton />
-                ) : (
-                    <ContactsHeader
-                        filters={filters}
-                        onFiltersChange={setFilters}
-                        summary={summary}
-                        isLoading={summaryQuery.isPending}
-                        onAdd={isFirstRunEmpty ? undefined : openAdd}
-                    />
-                )}
+                <ContactsHeader
+                    filters={filters}
+                    onFiltersChange={setFilters}
+                    summary={summary}
+                    isLoading={summaryQuery.isPending}
+                    onAdd={openAdd}
+                    hideAdd={isFirstRunEmpty}
+                />
 
                 {activeQuery.isError && rows.length === 0 ? (
                     <EmptyState
@@ -535,15 +523,13 @@ export function ContactsPage({
                             size="page"
                             variant="filtered"
                             icon={Search}
-                            heading={
-                                isBuyers
-                                    ? "No clients match these filters"
-                                    : "No owners match these filters"
+                            heading={isBuyers ? "No matching clients" : "No matching owners"}
+                            description={
+                                hasSearch ? "Try another name, phone number or area." : undefined
                             }
-                            description="Try a different name, number or area."
                         >
                             <EmptyStateAction
-                                label="Clear filters"
+                                label={hasOwnerFilter ? "Clear filters" : "Clear search"}
                                 icon={Search}
                                 onClick={() =>
                                     setFilters((prev) => ({ ...prev, q: "", ownerOrigin: "all" }))
@@ -572,7 +558,7 @@ export function ContactsPage({
                         </div>
                     )
                 ) : (
-                    <div className="flex flex-col">
+                    <div className={styles.results}>
                         {isBuyers ? (
                             <WindowVirtualGrid
                                 items={buyers}

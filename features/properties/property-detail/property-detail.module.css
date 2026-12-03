@@ -5,6 +5,11 @@
     padding-block: 4px 0;
     color: var(--color-ink);
 }
+.brokerListing {
+    --property-control-size: var(--size-control-xl);
+    --property-compact-control-size: calc(var(--size-control-md) / var(--layout-font-scale));
+    --property-section-gap: 20px;
+}
 .skeletonHeading {
     block-size: 1.2em;
     inline-size: min(75%, 560px);
@@ -218,6 +223,54 @@
 .headerActions {
     flex-shrink: 0;
 }
+.brokerListing .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding-block-end: var(--property-section-gap);
+}
+.brokerListing .headerContent {
+    display: contents;
+}
+.brokerListing .back {
+    grid-area: 1 / 1;
+    justify-self: start;
+    min-block-size: var(--property-control-size);
+}
+.brokerListing .header > .headerActions {
+    grid-area: 1 / 2;
+    margin-inline-start: 0;
+}
+.brokerListing .header h1,
+.brokerListing .header .propertyMeta {
+    grid-column: 1 / -1;
+}
+.brokerListing .header h1 {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.brokerListing .header > .headerActions :global([data-icon-button]) {
+    --icon-button-size: var(--property-compact-control-size);
+    position: relative;
+}
+/* Keep the 44px touch target around the compact control face. */
+.brokerListing .header > .headerActions :global([data-icon-button])::after {
+    position: absolute;
+    inset: calc((var(--property-compact-control-size) - var(--property-control-size)) / 2 - 1px);
+    content: "";
+}
+.brokerListing .iconSkeleton {
+    inline-size: var(--property-control-size);
+    block-size: var(--property-control-size);
+}
+.brokerListing .header > .headerActions .iconSkeleton {
+    inline-size: var(--property-compact-control-size);
+    block-size: var(--property-compact-control-size);
+    min-inline-size: 0;
+    min-block-size: 0;
+}
 .header .propertyMeta {
     gap: 8px 16px;
 }
@@ -395,12 +448,42 @@
 .emptyGalleryNavigation {
     padding-block-start: 20px;
 }
+.brokerListing :is(.emptyGalleryNavigation, .carouselFooter) {
+    --gallery-control-height: var(--property-control-size);
+    padding-block-start: var(--property-section-gap);
+}
+.brokerListing .propertyTabs {
+    --property-tab-inset: calc(0.1875rem / var(--layout-font-scale));
+    --tabs-control-height: calc(
+        var(--property-compact-control-size) - 2 * var(--property-tab-inset)
+    );
+    gap: var(--property-tab-inset);
+    padding: var(--property-tab-inset);
+    overflow: visible;
+}
+.brokerListing .propertyTabs :global([role="tab"]) {
+    padding-inline: calc(0.75rem / var(--layout-font-scale));
+    font-size: calc(0.75rem / var(--layout-font-scale));
+}
+.brokerListing .propertyTabs :global([role="tab"])::after {
+    position: absolute;
+    inset-block: calc((var(--tabs-control-height) - var(--property-control-size)) / 2);
+    inset-inline: 0;
+    content: "";
+}
+.brokerListing .propertyTabs :global(.t-tabs-pill) {
+    inset-block-start: var(--property-tab-inset);
+}
 .tabPanel:focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 4px;
 }
 .page[data-view="analytics"] .tabPanel {
     margin-block-start: 20px;
+}
+.brokerListing[data-view="analytics"] .tabPanel,
+.brokerListing .bodyGrid {
+    margin-block-start: var(--property-section-gap);
 }
 .galleryProgress [data-slot="slider-thumb"] {
     opacity: 0;
@@ -563,6 +646,9 @@
     margin-block-start: 6px;
     font-size: 14px;
     color: var(--color-ink-muted);
+}
+.overview > p:first-child {
+    margin-block-start: 0;
 }
 .highlights {
     display: grid;
@@ -911,6 +997,9 @@
     block-size: auto;
     white-space: normal;
 }
+.brokerListing .actionButtons > * {
+    min-block-size: var(--property-control-size);
+}
 .railNote {
     display: flex;
     align-items: flex-start;
@@ -1080,6 +1169,9 @@
     background: var(--color-surface-muted);
 }
 @media (min-width: 768px) {
+    .brokerListing .headerContent {
+        display: flex;
+    }
     .photoGrid[data-count="1"] {
         grid-template-columns: 1fr;
     }
@@ -1128,6 +1220,31 @@
 }
 
 @media (max-width: 767px) {
+    .brokerListing {
+        --property-section-gap: 12px;
+    }
+    :global(body):has(.brokerListing .mobileBar) {
+        --property-action-clearance: calc(136px + env(safe-area-inset-bottom));
+    }
+    :global([data-portal-content]):has(.brokerListing) > main {
+        padding-block-start: 4px;
+    }
+    :global(body):has(.brokerListing)
+        :global([data-test-lab]:has([aria-controls="test-lab-panel"])) {
+        position: static;
+        display: flex;
+        justify-content: flex-end;
+        padding: 0 16px 16px;
+        background: var(--color-surface-muted);
+    }
+    :global(body):has(.brokerListing .mobileBar)
+        :global([data-test-lab]:has([aria-controls="test-lab-panel"])) {
+        padding-block-end: var(--property-action-clearance);
+    }
+    :global(body:has([data-test-lab] [aria-controls="test-lab-panel"]))
+        .brokerListing:has(.mobileBar) {
+        padding-block-end: 16px;
+    }
     .publicMain {
         padding: 24px 16px;
     }
@@ -1180,6 +1297,15 @@
         gap: 12px;
         flex-wrap: wrap;
         padding-block: 6px 24px;
+    }
+    .brokerListing .header {
+        padding-block-start: 0;
+    }
+    .brokerListing .header .propertyMeta {
+        gap: 6px 12px;
+    }
+    .brokerListing .propertyMeta > .location {
+        flex-basis: 100%;
     }
     .headerContent {
         flex-basis: 100%;
@@ -1277,6 +1403,20 @@
     .facts {
         column-gap: 20px;
     }
+    .brokerListing .content {
+        --detail-icon-size: 18px;
+        --detail-icon-gap: 10px;
+    }
+    .brokerListing .content :is(.fact dt, .addressLabel, .locationFact dt) {
+        gap: var(--detail-icon-gap);
+    }
+    .brokerListing .content :is(.fact dt, .addressLabel, .locationFact dt) svg {
+        inline-size: var(--detail-icon-size);
+        block-size: var(--detail-icon-size);
+    }
+    .brokerListing .content :is(.fact dd, .address p, .locationFact dd) {
+        padding-inline-start: calc(var(--detail-icon-size) + var(--detail-icon-gap));
+    }
     .locationFacts {
         grid-template-columns: 1fr;
         gap: 16px;
@@ -1312,6 +1452,9 @@
         block-size: auto;
         padding-inline: 12px;
         white-space: normal;
+    }
+    .brokerListing .mobileBar > :last-child {
+        min-block-size: var(--property-control-size);
     }
     .mobilePrice {
         display: flex;

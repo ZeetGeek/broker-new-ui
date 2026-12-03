@@ -32,6 +32,7 @@ export function ListStatusSelect({
     onChange,
     label = "Status",
     isLoading = false,
+    reserveCountSpace = false,
     hideLabel = false,
     mobileDrawer = true,
 }: {
@@ -40,6 +41,7 @@ export function ListStatusSelect({
     onChange: (value: string) => void;
     label?: string;
     isLoading?: boolean;
+    reserveCountSpace?: boolean;
     hideLabel?: boolean;
     mobileDrawer?: boolean;
 }) {
@@ -73,12 +75,13 @@ export function ListStatusSelect({
                         <span className="truncate">{selected?.label ?? value}</span>
                         <FilterChipCount
                             count={selected?.count ?? undefined}
+                            reserveSpace={reserveCountSpace}
                             isActive
                             isLoading={isLoading && selected?.count == null}
                         />
                         <ChevronDown
                             aria-hidden
-                            className="shrink-0 opacity-60 block-3.5 inline-3.5"
+                            className="ms-auto shrink-0 opacity-60 block-3.5 inline-3.5"
                         />
                     </button>
                 }
@@ -144,6 +147,7 @@ export function ListStatusSelect({
                 <SelectValue className="truncate">{selected?.label}</SelectValue>
                 <FilterChipCount
                     count={selected?.count ?? undefined}
+                    reserveSpace={reserveCountSpace}
                     isActive
                     isLoading={isLoading && selected?.count == null}
                 />

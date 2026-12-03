@@ -17,11 +17,12 @@ import {
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { FEATURE_PLATFORM_OWNER } from "@/config/index";
-import type {
-    ContactsFilters,
-    ContactsSort,
-    ContactsSummary,
-    ContactsTab,
+import {
+    type ContactsFilters,
+    type ContactsSort,
+    type ContactsSummary,
+    type ContactsTab,
+    DEFAULT_CONTACTS_FILTERS,
 } from "@/features/contacts/types";
 import {
     OwnerListingsChipsCarousel,
@@ -40,12 +41,14 @@ export function ContactsHeader({
     summary,
     isLoading = false,
     onAdd,
+    hideAdd = false,
 }: {
     filters: ContactsFilters;
     onFiltersChange: (next: ContactsFilters) => void;
     summary: ContactsSummary | null;
     isLoading?: boolean;
     onAdd?: () => void;
+    hideAdd?: boolean;
 }) {
     const isBuyers = filters.tab === "buyers";
     const supportsActivitySort =
@@ -73,6 +76,7 @@ export function ContactsHeader({
                         <ResponsiveListStatus
                             label="Show"
                             mobileDrawer
+                            reserveCountSpace
                             value={filters.tab}
                             options={[
                                 {
@@ -156,7 +160,11 @@ export function ContactsHeader({
                                     label={addLabel}
                                     shortcutId={isBuyers ? "add_contact" : "add_owner"}
                                     onClick={onAdd}
-                                    className="hidden md:inline-flex"
+                                    className={
+                                        hideAdd
+                                            ? "invisible hidden md:inline-flex"
+                                            : "hidden md:inline-flex"
+                                    }
                                 />
                             ) : null}
                         </>
@@ -221,6 +229,22 @@ export function ContactsHeader({
                     ) : null}
                 </ResponsiveListToolbar>
             </TooltipProvider>
+        </div>
+    );
+}
+
+const ignoreAction = () => {};
+
+export function ContactsHeaderSkeleton() {
+    return (
+        <div inert aria-hidden className="opacity-60">
+            <ContactsHeader
+                filters={DEFAULT_CONTACTS_FILTERS}
+                onFiltersChange={ignoreAction}
+                summary={null}
+                isLoading
+                onAdd={ignoreAction}
+            />
         </div>
     );
 }

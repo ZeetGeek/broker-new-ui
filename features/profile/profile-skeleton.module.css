@@ -1,0 +1,57 @@
+.surface {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.surface::after {
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-start: -42%;
+    inline-size: 42%;
+    content: "";
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in oklab, var(--color-surface) 70%, transparent),
+        transparent
+    );
+    transform: translateX(0);
+    animation: profile-skeleton-sweep 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+
+.contentReveal {
+    animation: profile-content-reveal 220ms ease-out both;
+}
+
+@keyframes profile-skeleton-sweep {
+    55%,
+    100% {
+        transform: translateX(340%);
+    }
+}
+
+@keyframes profile-content-reveal {
+    from {
+        opacity: 0;
+        filter: blur(2px);
+    }
+
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .surface::after {
+        display: none;
+        animation: none;
+    }
+
+    .contentReveal {
+        animation: none;
+    }
+}

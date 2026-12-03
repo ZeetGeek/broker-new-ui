@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { notificationsApi } from "@/lib/api/notifications";
+import { NOTIFICATION_CATEGORY_STYLE } from "@/lib/notifications/category-style";
 import { getNotificationTab, getNotificationVisual } from "@/lib/notifications/classify";
 import { getNotificationDisplayContent } from "@/lib/notifications/display-content";
 import { useInfiniteItems } from "@/hooks/use-infinite-items";
@@ -87,12 +88,6 @@ export function NotificationsPage() {
         }
     };
 
-    const categoryLabels: Record<string, string> = {
-        requests: "Requests",
-        visits: "Visits",
-        tasks: "Tasks",
-        updates: "Other updates",
-    };
     return (
         <HistoryPage
             title="Notifications"
@@ -101,20 +96,23 @@ export function NotificationsPage() {
             entries={items.map((item) => {
                 const content = getNotificationDisplayContent(item);
                 const visual = getNotificationVisual(item);
+                const category = NOTIFICATION_CATEGORY_STYLE[getNotificationTab(item)];
                 return {
                     id: item.id,
                     title: content.title,
                     body: content.body,
                     createdAt: item.createdAt,
                     href: item.href,
-                    category: categoryLabels[getNotificationTab(item)],
+                    category: category.label,
+                    categoryDotClassName: category.dotClassName,
                     Icon: visual.Icon,
-                    iconTone: visual.tone,
+                    iconClassName: category.iconClassName,
                     unread: !item.isRead,
                     action: !item.isRead ? (
                         <Button
                             size="sm"
-                            variant="outline"
+                            variant="ghost"
+                            className="text-ink-muted"
                             onClick={() => void handleMarkRead(item.id)}
                         >
                             <CheckCheck aria-hidden />
@@ -133,7 +131,7 @@ export function NotificationsPage() {
                 <Button
                     size="sm"
                     variant="accent"
-                    className="block-[38px]!"
+                    className="list-control"
                     disabled={!unreadCount || markingAllRead}
                     loading={markingAllRead}
                     onClick={() => void handleMarkAllRead()}
@@ -146,6 +144,7 @@ export function NotificationsPage() {
             footer={
                 !query.isPending && (!query.isError || items.length > 0) ? (
                     <InfiniteListStatus
+                        placement="embedded"
                         hasNextPage={Boolean(query.hasNextPage)}
                         isFetchingNextPage={query.isFetchingNextPage}
                         error={query.isFetchNextPageError ? query.error : null}

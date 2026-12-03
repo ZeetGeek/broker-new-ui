@@ -47,6 +47,10 @@
     inline-size: 100%;
     min-inline-size: 0;
 }
+.trigger > [data-slot="select-value"] {
+    display: block;
+    flex: 0 1 auto;
+}
 .trigger > span:last-child svg {
     inline-size: 0.875rem;
     block-size: 0.875rem;
@@ -99,6 +103,7 @@
     .primaryAction {
         grid-column: 2;
         grid-row: 1;
+        justify-self: end;
     }
     .actions {
         grid-column: 2;
@@ -111,10 +116,10 @@
         margin-inline-start: auto;
     }
     .toolbar {
-        grid-template-columns: max-content minmax(12rem, 1fr) auto;
+        grid-template-columns: max-content minmax(0, 1fr) auto;
     }
     .hasPrimaryAction {
-        grid-template-columns: max-content minmax(12rem, 1fr) auto auto;
+        grid-template-columns: max-content minmax(0, 1fr) auto auto;
     }
     .selection,
     .hasPrimaryAction .selection,

@@ -2,7 +2,15 @@ import type { UserProfile } from "@/lib/api/profile";
 import { formatDateShort } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 
-import { BadgeCheck, Eye, ShieldCheck, ShieldQuestion } from "@/components/shared/icons";
+import {
+    type AppIcon,
+    BadgeCheck,
+    Calendar,
+    Clock,
+    ShieldCheck,
+    ShieldQuestion,
+    Users,
+} from "@/components/shared/icons";
 import { Badge } from "@/components/ui/badge";
 
 import { FEATURE_RERA_VERIFICATION } from "@/config/index";
@@ -13,6 +21,7 @@ type Metric = {
     value: string;
     hint: string;
     emphasize: boolean;
+    Icon?: AppIcon;
 };
 
 type VerificationState = {
@@ -116,12 +125,14 @@ function buildMetrics(
                     value: brokers.display,
                     hint: brokers.hasValue ? "Accepted representation" : "Invite from a listing",
                     emphasize: brokers.hasValue,
+                    Icon: Users,
                 },
                 {
                     label: "Site visits",
                     value: visits.display,
                     hint: visits.hasValue ? "Across your properties" : "Once visits are booked",
                     emphasize: visits.hasValue,
+                    Icon: Calendar,
                 },
             ],
         };
@@ -144,12 +155,14 @@ function buildMetrics(
                 value: clientsServed > 0 ? String(clientsServed) : "None yet",
                 hint: clientsServed > 0 ? "Buyers, tenants and investors" : "Add one from Clients",
                 emphasize: clientsServed > 0,
+                Icon: Users,
             },
             {
                 label: "Avg. close",
                 value: avgDays === null ? "—" : `${avgDays}d`,
                 hint: avgDays === null ? "Needs a closed deal" : "Across closed deals",
                 emphasize: avgDays !== null,
+                Icon: Clock,
             },
         ],
     };
@@ -168,16 +181,15 @@ function StatsSkeleton() {
             <div
                 className="
                   animate-pulse overflow-hidden rounded-card border border-border-warm bg-surface
-                  block-56
+                  shadow-md block-72
                 "
             />
-            {/* Verification placeholder temporarily hidden with its content. */}
             {FEATURE_RERA_VERIFICATION && (
                 <div
                     className="
-                  animate-pulse rounded-card border border-dashed border-brand/20 bg-brand-soft/20
-                  block-24
-                "
+                      animate-pulse rounded-card border border-dashed border-brand/20 bg-brand-soft/20
+                      block-24
+                    "
                 />
             )}
         </div>
@@ -187,8 +199,8 @@ function StatsSkeleton() {
 /**
  * Account at a glance — listing-form preview rail language.
  *
- * One preview card (primary metric + muted strip) and a dashed verification
- * note underneath. Same padding and borders as LiveSummaryPanel.
+ * Primary metric leads; secondary pair sits in a muted strip. Verification
+ * note stays behind FEATURE_RERA_VERIFICATION.
  */
 export function ProfileStats({
     profile,
@@ -206,57 +218,75 @@ export function ProfileStats({
     const VerificationIcon = verification.Icon;
 
     return (
-        <aside className="flex flex-col gap-3" aria-label="Account at a glance">
-            <article className="overflow-hidden rounded-card border border-border-warm bg-surface">
-                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
-                    <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                        <Eye className="text-brand block-4 inline-4" aria-hidden />
-                        At a glance
-                    </p>
-                    {joined ? <Badge color="sky">{joined}</Badge> : null}
+        <aside className="flex flex-col gap-3 min-inline-0" aria-label="Account at a glance">
+            <article className="overflow-hidden rounded-card border border-border-warm bg-surface shadow-md min-inline-0">
+                <div
+                    className="
+                      flex flex-wrap items-center justify-between gap-2 border-be border-border-warm/80
+                      bg-surface-muted/70 px-4 py-3
+                    "
+                >
+                    <p className="text-sm font-semibold text-ink min-inline-0">At a glance</p>
+                    {joined ? <Badge color="emerald">{joined}</Badge> : null}
                 </div>
 
-                <div className="flex flex-col gap-2 p-3.5">
-                    <p
-                        className={cn(
-                            "tabular text-xl font-bold tracking-[-0.02em]",
-                            primary.emphasize ? "text-brand" : "text-ink-muted",
-                        )}
-                    >
-                        {primary.value}
-                    </p>
-                    <p className="text-sm/5 font-semibold text-ink">{primary.label}</p>
-                    <p className="text-xs text-ink-muted">{primary.hint}</p>
+                <div className="flex flex-col gap-4 p-4">
+                    <div className="min-inline-0">
+                        <p
+                            className={cn(
+                                `
+                                  font-display tabular text-2xl font-semibold tracking-[-0.03em]
+                                  sm:text-3xl
+                                `,
+                                primary.emphasize ? "text-brand" : "text-ink-muted",
+                            )}
+                        >
+                            {primary.value}
+                        </p>
+                        <p className="mts-0.5 text-sm/5 font-semibold text-ink">{primary.label}</p>
+                        <p className="mts-0.5 text-xs/4 text-ink-muted break-words">
+                            {primary.hint}
+                        </p>
+                    </div>
 
-                    <div
-                        className="
-                          mts-1 grid grid-cols-2 gap-2 rounded-control bg-surface-muted p-2.5
-                        "
-                    >
-                        {secondary.map((metric) => (
-                            <div key={metric.label} className="text-center min-inline-0">
-                                <p
+                    <div className="grid grid-cols-2 overflow-hidden rounded-control border border-border-warm bg-surface-muted/60">
+                        {secondary.map((metric, index) => {
+                            const Icon = metric.Icon;
+                            return (
+                                <div
+                                    key={metric.label}
                                     className={cn(
-                                        "tabular truncate text-sm font-semibold",
-                                        metric.emphasize ? "text-ink" : "text-ink-muted",
+                                        "flex flex-col gap-2 p-3 min-inline-0",
+                                        index === 0 && "border-e border-border-warm",
                                     )}
                                 >
-                                    {metric.value}
-                                </p>
-                                <p
-                                    className="
-                                      mts-0.5 text-xs font-medium text-ink-muted
-                                    "
-                                >
-                                    {metric.label}
-                                </p>
-                            </div>
-                        ))}
+                                    {Icon ? (
+                                        <Icon
+                                            aria-hidden
+                                            className="text-brand block-5 inline-5"
+                                            strokeWidth={1.75}
+                                        />
+                                    ) : null}
+                                    <div className="min-inline-0">
+                                        <p
+                                            className={cn(
+                                                "tabular truncate text-sm font-semibold tracking-[-0.02em] sm:text-base",
+                                                metric.emphasize ? "text-ink" : "text-ink-muted",
+                                            )}
+                                        >
+                                            {metric.value}
+                                        </p>
+                                        <p className="mts-0.5 truncate text-xs font-medium text-ink-muted">
+                                            {metric.label}
+                                        </p>
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </article>
 
-            {/* Same dashed note pattern as Live deal summary on the listing form. */}
             {/* RERA verification temporarily hidden; retain UI for later. */}
             {FEATURE_RERA_VERIFICATION && (
                 <div

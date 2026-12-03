@@ -39,3 +39,6 @@ export const FEATURE_PUBLIC_PROFILE_URL = false;
 
 /** Saved-property UI and actions are temporarily hidden throughout the broker portal. */
 export const FEATURE_SAVED_PROPERTIES = false;
+
+/** Notification channel toggles on My profile are temporarily hidden; keep the component for later. */
+export const FEATURE_NOTIFICATION_PREFERENCES = false;

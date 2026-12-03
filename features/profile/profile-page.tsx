@@ -14,7 +14,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { profileApi, type UpdateProfileInput, type UserProfile } from "@/lib/api/profile";
 import { profileSummary } from "@/lib/format/broker-page-summary";
-import { cn } from "@/lib/utils";
 import {
     BIO_MAX,
     MAX_SERVICE_AREAS,
@@ -28,15 +27,11 @@ import { useLocationOptions } from "@/hooks/use-locations";
 import toast from "@/components/shared/app-toast";
 import { CharacterCount } from "@/components/shared/character-count";
 import {
-    type AppIcon,
     Award,
     BadgeCheck,
-    Briefcase,
     Building2,
     EmailFieldIcon,
-    FileText,
     Globe2,
-    Home,
     Landmark,
     Link2,
     Map,
@@ -53,58 +48,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-import { FEATURE_PUBLIC_PROFILE_URL } from "@/config/index";
-import { FEATURE_RERA_VERIFICATION } from "@/config/index";
+import {
+    FEATURE_NOTIFICATION_PREFERENCES,
+    FEATURE_PUBLIC_PROFILE_URL,
+    FEATURE_RERA_VERIFICATION,
+} from "@/config/index";
 import { NotificationPreferences } from "@/features/profile/notification-preferences";
 import { ProfilePhotoField } from "@/features/profile/profile-photo-field";
+import { ProfileSkeleton } from "@/features/profile/profile-skeleton";
 import { ProfileStats } from "@/features/profile/profile-stats";
+import {
+    FORM_GRID_CLASS,
+    FORM_SECTIONS_CLASS,
+    FORM_STACK_CLASS,
+    WizardSection,
+} from "@/features/properties/property-form/form-fields";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { refreshProfile } from "@/store/slices/auth-slice";
 import { setProfile } from "@/store/slices/dashboard-slice";
 
-/**
- * Same section chrome as property-form `WizardSection`: brand icon + title,
- * hairline bottom separator, no coloured panel behind the block.
- */
-function Section({
-    title,
-    description,
-    icon: Icon,
-    children,
-}: {
-    title: string;
-    description?: string;
-    icon: AppIcon;
-    children: ReactNode;
-}) {
-    return (
-        <section className="border-be border-border-warm/80 pbe-6 min-inline-0 last:border-be-0 last:pbe-0 sm:pbe-8">
-            <div className="mbe-4 flex items-start justify-between gap-4">
-                <div className="min-inline-0">
-                    <h2
-                        className="
-                          flex items-center gap-2.5 font-display text-xl font-semibold
-                          tracking-[-0.02em] text-ink
-                        "
-                    >
-                        <Icon
-                            className="shrink-0 text-brand block-5 inline-5"
-                            strokeWidth={1.75}
-                            aria-hidden
-                        />
-                        {title}
-                    </h2>
-                    {description ? (
-                        <p className="mbs-1 text-sm/6 text-ink-muted max-inline-2xl">
-                            {description}
-                        </p>
-                    ) : null}
-                </div>
-            </div>
-            <div className="flex flex-col gap-4">{children}</div>
-        </section>
-    );
-}
+import skeletonStyles from "@/features/profile/profile-skeleton.module.css";
 
 const COUNTRY_LOCKED_HELPER = "Chosen when you registered. Contact support to change this.";
 
@@ -113,8 +76,8 @@ const CITY_SEARCH_DEBOUNCE_MS = 300;
 
 /** Matches property-form TextAreaField — same height language as Input size="lg". */
 const PROFILE_TEXTAREA_CLASS = `
-  field-sizing-fixed resize-y rounded-control border-2 border-border-warm bg-surface
-  px-4 py-3 text-[15px]/6 text-ink shadow-xs outline-none min-block-28
+  !block field-sizing-fixed resize-y rounded-control border-2 border-border-warm bg-surface
+  px-4 py-3 text-[15px]/6 text-ink shadow-xs outline-none !inline-full min-block-28
   placeholder:text-ink-subtle
   hover:border-ink-subtle
   focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30
@@ -137,37 +100,32 @@ function BioField({
     errorMessage?: string;
 }) {
     return (
-        <div className="flex flex-col gap-2 min-inline-0">
+        <div className="flex flex-col gap-2 inline-full min-inline-0">
             <FieldLabel htmlFor="profile-bio">About you</FieldLabel>
-            <div className="relative">
-                <FileText
-                    aria-hidden
-                    strokeWidth={1.75}
-                    className="
-                      pointer-events-none absolute inset-s-3.5 inset-bs-3.5 z-10 text-ink-muted
-                      block-4 inline-4
-                    "
-                />
-                <Textarea
-                    id="profile-bio"
-                    name={name}
-                    value={value}
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    rows={4}
-                    maxLength={BIO_MAX}
-                    placeholder={placeholder}
-                    aria-invalid={Boolean(errorMessage) || undefined}
-                    aria-describedby="profile-bio-help"
-                    className={cn(PROFILE_TEXTAREA_CLASS, "ps-11")}
-                />
-            </div>
+            <Textarea
+                id="profile-bio"
+                name={name}
+                value={value}
+                onChange={onChange}
+                onBlur={onBlur}
+                rows={4}
+                maxLength={BIO_MAX}
+                placeholder={placeholder}
+                aria-invalid={Boolean(errorMessage) || undefined}
+                aria-describedby="profile-bio-help"
+                className={PROFILE_TEXTAREA_CLASS}
+            />
             {errorMessage ? (
                 <p id="profile-bio-help" className="body-xs text-danger">
                     {errorMessage}
                 </p>
             ) : (
-                <CharacterCount id="profile-bio-help" value={value} maxChars={BIO_MAX} />
+                <CharacterCount
+                    id="profile-bio-help"
+                    value={value}
+                    maxChars={BIO_MAX}
+                    className="inline-full"
+                />
             )}
         </div>
     );
@@ -426,7 +384,7 @@ export function ProfilePage() {
     );
 
     if (isLoading && !profile) {
-        return <PageHeader title="My profile" summaryLines={[]} summaryLoading />;
+        return <ProfileSkeleton />;
     }
 
     if (loadError && !profile) {
@@ -457,7 +415,7 @@ export function ProfilePage() {
     return (
         <form
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-4 min-inline-0 lg:gap-5"
+            className={`flex flex-col gap-3 overflow-x-clip min-inline-0 sm:gap-4 lg:gap-5 ${skeletonStyles.contentReveal}`}
         >
             <PageHeader
                 title="My profile"
@@ -469,7 +427,7 @@ export function ProfilePage() {
                     <Button
                         type="submit"
                         variant="accent"
-                        size="md"
+                        size="default"
                         loading={isSubmitting}
                         disabled={!isDirty}
                     >
@@ -478,19 +436,19 @@ export function ProfilePage() {
                 }
             />
 
-            {/* Property-form layout: elevated form panel + sticky glance rail. */}
+            {/* Same shell as listing form: elevated panel + sticky summary rail. */}
             <div
                 className="
-                  grid grid-cols-1 items-start gap-5 min-inline-0
-                  lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-6
-                  xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8
+                  grid grid-cols-1 items-start gap-4 px-0.5 min-inline-0
+                  sm:px-0
+                  xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-4
                 "
             >
                 <div
                     className="
-                      flex flex-col gap-6 rounded-card border border-border-warm bg-surface
-                      p-3 shadow-sm min-inline-0
-                      sm:gap-8 sm:p-6
+                      flex flex-col rounded-card border border-border-warm bg-surface p-4
+                      shadow-md min-inline-0
+                      sm:p-6
                       xl:p-7
                     "
                 >
@@ -498,595 +456,649 @@ export function ProfilePage() {
                         <p
                             role="alert"
                             className="
-                              body-sm rounded-inner border border-danger/25 bg-danger-soft px-3
-                              py-2.5 text-danger
+                              body-sm mbe-5 rounded-control border border-danger/30 bg-danger-soft
+                              px-4 py-3 font-medium text-danger
                             "
                         >
                             {submitError}
                         </p>
                     ) : null}
 
-                    <ProfilePhotoField
-                        profile={profile}
-                        isOwner={ownerAccount}
-                        onUploaded={handleProfileReplaced}
-                    />
-
-                    <Section
-                        title="Your details"
-                        icon={UserRound}
-                        description={
-                            ownerAccount
-                                ? "How brokers reach you about your properties."
-                                : "How owners and clients reach you."
-                        }
-                    >
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <Controller
-                                name="fullName"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <div className="flex flex-col gap-2 min-inline-0">
-                                        <FieldLabel htmlFor="profile-name">Full name</FieldLabel>
-                                        <Input
-                                            {...field}
-                                            id="profile-name"
-                                            size="lg"
-                                            autoComplete="name"
-                                            startIcon={UserRound}
-                                            errorText={fieldState.error?.message}
-                                        />
-                                    </div>
-                                )}
-                            />
-
-                            <div className="flex flex-col gap-2 min-inline-0">
-                                <FieldLabel htmlFor="profile-email">Email</FieldLabel>
-                                <Input
-                                    id="profile-email"
-                                    size="lg"
-                                    value={profile?.email ?? ""}
-                                    readOnly
-                                    disabled
-                                    startIcon={EmailFieldIcon}
-                                    helperText="Contact support to change this."
-                                />
-                            </div>
-
-                            <Controller
-                                name="phone"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <div className="flex flex-col gap-2 min-inline-0">
-                                        <FieldLabel htmlFor="profile-phone">
-                                            Mobile number
-                                        </FieldLabel>
-                                        <Input
-                                            {...field}
-                                            id="profile-phone"
-                                            size="lg"
-                                            type="tel"
-                                            inputMode="numeric"
-                                            autoComplete="tel"
-                                            placeholder="98200 22001"
-                                            startIcon={Phone}
-                                            errorText={fieldState.error?.message}
-                                        />
-                                    </div>
-                                )}
-                            />
-
-                            {ownerAccount ? (
-                                <>
-                                    <Controller
-                                        name="city"
-                                        control={control}
-                                        render={({ field, fieldState }) => (
-                                            <div className="flex flex-col gap-2 min-inline-0">
-                                                <FieldLabel htmlFor="profile-city">City</FieldLabel>
-                                                <Input
-                                                    {...field}
-                                                    id="profile-city"
-                                                    size="lg"
-                                                    autoComplete="address-level2"
-                                                    startIcon={MapPin}
-                                                    errorText={fieldState.error?.message}
-                                                />
-                                            </div>
-                                        )}
-                                    />
-
-                                    <Controller
-                                        name="country"
-                                        control={control}
-                                        render={({ field, fieldState }) => (
-                                            <div className="flex flex-col gap-2 min-inline-0">
-                                                <FieldLabel htmlFor="profile-country">
-                                                    Country
-                                                </FieldLabel>
-                                                <Input
-                                                    {...field}
-                                                    id="profile-country"
-                                                    size="lg"
-                                                    autoComplete="country-name"
-                                                    startIcon={Globe2}
-                                                    readOnly
-                                                    disabled
-                                                    helperText={COUNTRY_LOCKED_HELPER}
-                                                    errorText={fieldState.error?.message}
-                                                />
-                                            </div>
-                                        )}
-                                    />
-                                </>
-                            ) : (
-                                <>
-                                    <Controller
-                                        name="country"
-                                        control={control}
-                                        render={({ field, fieldState }) => (
-                                            <div className="flex flex-col gap-2 min-inline-0">
-                                                <FieldLabel htmlFor="profile-country">
-                                                    Country
-                                                </FieldLabel>
-                                                <OptionCombobox
-                                                    id="profile-country"
-                                                    size="lg"
-                                                    value={field.value}
-                                                    options={countryOptions}
-                                                    placeholder="Choose a country"
-                                                    startIcon={Globe2}
-                                                    loading={countriesLoading}
-                                                    emptyText="No countries match"
-                                                    disabled
-                                                    helperText={COUNTRY_LOCKED_HELPER}
-                                                    errorText={fieldState.error?.message}
-                                                    onBlur={field.onBlur}
-                                                    onValueChange={(next) => {
-                                                        field.onChange(next);
-                                                        if (!isDifferentPlace(next, field.value))
-                                                            return;
-                                                        setValue("state", "", {
-                                                            shouldDirty: true,
-                                                        });
-                                                        setValue("city", "", {
-                                                            shouldDirty: true,
-                                                        });
-                                                        setValue("serviceAreas", [], {
-                                                            shouldDirty: true,
-                                                        });
-                                                    }}
-                                                />
-                                            </div>
-                                        )}
-                                    />
-
-                                    <Controller
-                                        name="state"
-                                        control={control}
-                                        render={({ field, fieldState }) => (
-                                            <div className="flex flex-col gap-2 min-inline-0">
-                                                <FieldLabel htmlFor="profile-state">
-                                                    State
-                                                </FieldLabel>
-                                                <OptionCombobox
-                                                    id="profile-state"
-                                                    size="lg"
-                                                    mobileDrawer
-                                                    mobileLabel="State"
-                                                    value={field.value}
-                                                    options={stateOptions}
-                                                    placeholder={
-                                                        selectedCountry
-                                                            ? "Choose a state"
-                                                            : "Choose a country first"
-                                                    }
-                                                    startIcon={Map}
-                                                    loading={statesLoading}
-                                                    disabled={!selectedCountry}
-                                                    emptyText={
-                                                        statesLoading
-                                                            ? "Loading states…"
-                                                            : "No states match"
-                                                    }
-                                                    errorText={fieldState.error?.message}
-                                                    onBlur={field.onBlur}
-                                                    onValueChange={(next) => {
-                                                        field.onChange(next);
-                                                        if (!isDifferentPlace(next, field.value))
-                                                            return;
-                                                        setValue("city", "", {
-                                                            shouldDirty: true,
-                                                        });
-                                                        setValue("serviceAreas", [], {
-                                                            shouldDirty: true,
-                                                        });
-                                                    }}
-                                                />
-                                            </div>
-                                        )}
-                                    />
-
-                                    <Controller
-                                        name="city"
-                                        control={control}
-                                        render={({ field, fieldState }) => (
-                                            <div className="flex flex-col gap-2 min-inline-0">
-                                                <FieldLabel htmlFor="profile-city">City</FieldLabel>
-                                                <OptionCombobox
-                                                    id="profile-city"
-                                                    size="lg"
-                                                    mobileDrawer
-                                                    mobileLabel="City"
-                                                    value={field.value}
-                                                    options={cityOptions}
-                                                    searchDebounceMs={CITY_SEARCH_DEBOUNCE_MS}
-                                                    placeholder={
-                                                        selectedState
-                                                            ? "Choose a city"
-                                                            : "Choose a state first"
-                                                    }
-                                                    startIcon={Building2}
-                                                    loading={citiesLoading}
-                                                    disabled={!selectedState}
-                                                    emptyText={
-                                                        citiesLoading
-                                                            ? "Loading cities…"
-                                                            : "No cities match"
-                                                    }
-                                                    errorText={fieldState.error?.message}
-                                                    onBlur={field.onBlur}
-                                                    onValueChange={(next) => {
-                                                        field.onChange(next);
-                                                        if (!isDifferentPlace(next, field.value))
-                                                            return;
-                                                        setValue("serviceAreas", [], {
-                                                            shouldDirty: true,
-                                                        });
-                                                    }}
-                                                />
-                                            </div>
-                                        )}
-                                    />
-                                </>
-                            )}
-
-                            {ownerAccount ? null : (
-                                <Controller
-                                    name="serviceAreas"
-                                    control={control}
-                                    render={({ field, fieldState }) => (
-                                        <div className="flex flex-col gap-2 min-inline-0">
-                                            <FieldLabel htmlFor="profile-areas">
-                                                Areas you work
-                                            </FieldLabel>
-                                            <LocalityCombobox
-                                                id="profile-areas"
-                                                inputRef={field.ref}
-                                                mobileTriggerRef={field.ref}
-                                                multiple
-                                                mobileDrawer
-                                                mobileLabel="Areas you work"
-                                                size="lg"
-                                                cityId={selectedCity?.id}
-                                                value={field.value}
-                                                onValueChange={field.onChange}
-                                                onBlur={field.onBlur}
-                                                placeholder="Search a locality, e.g. Green Park"
-                                                errorText={fieldState.error?.message}
-                                                helperText={`Pick up to ${MAX_SERVICE_AREAS} localities in this city.`}
-                                            />
-                                        </div>
-                                    )}
-                                />
-                            )}
-
-                            {ownerAccount ? (
-                                <Controller
-                                    name="orgName"
-                                    control={control}
-                                    render={({ field, fieldState }) => (
-                                        <div className="flex flex-col gap-2 min-inline-0">
-                                            <FieldLabel htmlFor="profile-org">
-                                                Organization
-                                            </FieldLabel>
-                                            <Input
-                                                {...field}
-                                                id="profile-org"
-                                                size="lg"
-                                                startIcon={Building2}
-                                                placeholder="Leave blank if you list as an individual"
-                                                errorText={fieldState.error?.message}
-                                            />
-                                        </div>
-                                    )}
-                                />
-                            ) : null}
-                        </div>
-                    </Section>
-
-                    {ownerAccount ? (
-                        <Section
-                            title="Your property preferences"
-                            icon={Home}
-                            description="Brokers use this to decide which listings to bring you."
+                    <div className={FORM_SECTIONS_CLASS}>
+                        <WizardSection
+                            title={<>Profile photo</>}
+                            description={
+                                ownerAccount
+                                    ? "Brokers see this on your listings."
+                                    : "Owners see this on your requests."
+                            }
                         >
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <Controller
-                                    name="companyName"
-                                    control={control}
-                                    render={({ field, fieldState }) => (
-                                        <div className="flex flex-col gap-2 min-inline-0">
-                                            <FieldLabel htmlFor="profile-company">
-                                                Company name
-                                            </FieldLabel>
-                                            <Input
-                                                {...field}
-                                                id="profile-company"
-                                                size="lg"
-                                                startIcon={Building2}
-                                                placeholder="e.g. Desai Estates"
-                                                errorText={fieldState.error?.message}
-                                            />
-                                        </div>
-                                    )}
-                                />
+                            <ProfilePhotoField
+                                profile={profile}
+                                isOwner={ownerAccount}
+                                onUploaded={handleProfileReplaced}
+                            />
+                        </WizardSection>
 
-                                <Controller
-                                    name="gstin"
-                                    control={control}
-                                    render={({ field, fieldState }) => (
-                                        <div className="flex flex-col gap-2 min-inline-0">
-                                            <FieldLabel htmlFor="profile-gstin">GSTIN</FieldLabel>
-                                            <Input
-                                                {...field}
-                                                id="profile-gstin"
-                                                size="lg"
-                                                startIcon={Receipt}
-                                                placeholder="22AAAAA0000A1Z5"
-                                                errorText={fieldState.error?.message}
-                                            />
-                                        </div>
-                                    )}
-                                />
-                            </div>
+                        <WizardSection
+                            title={<>Your details</>}
+                            description={
+                                ownerAccount
+                                    ? "How brokers reach you about your properties."
+                                    : "How owners and clients reach you."
+                            }
+                        >
+                            <div className={FORM_STACK_CLASS}>
+                                <div className={FORM_GRID_CLASS}>
+                                    <Controller
+                                        name="fullName"
+                                        control={control}
+                                        render={({ field, fieldState }) => (
+                                            <div className="flex flex-col gap-2 min-inline-0">
+                                                <FieldLabel htmlFor="profile-name">
+                                                    Full name
+                                                </FieldLabel>
+                                                <Input
+                                                    {...field}
+                                                    id="profile-name"
+                                                    size="lg"
+                                                    autoComplete="name"
+                                                    startIcon={UserRound}
+                                                    errorText={fieldState.error?.message}
+                                                />
+                                            </div>
+                                        )}
+                                    />
 
-                            {/* Public profile URL temporarily hidden; retain this field for later. */}
-                            {FEATURE_PUBLIC_PROFILE_URL && (
-                                <Controller
-                                    name="publicSlug"
-                                    control={control}
-                                    render={({ field, fieldState }) => (
-                                        <div className="flex flex-col gap-2 min-inline-0">
-                                            <FieldLabel htmlFor="profile-slug">
-                                                Your public page
-                                            </FieldLabel>
-                                            <Input
-                                                {...field}
-                                                id="profile-slug"
-                                                size="lg"
-                                                startIcon={Link2}
-                                                placeholder="desai-estates"
-                                                errorText={fieldState.error?.message}
-                                                helperText={publicSlugHelper(
-                                                    field.value,
-                                                    profile?.owner?.publicSlug,
-                                                    profile?.qr?.publicProfileUrl,
+                                    <div className="flex flex-col gap-2 min-inline-0">
+                                        <FieldLabel htmlFor="profile-email">Email</FieldLabel>
+                                        <Input
+                                            id="profile-email"
+                                            size="lg"
+                                            value={profile?.email ?? ""}
+                                            readOnly
+                                            disabled
+                                            startIcon={EmailFieldIcon}
+                                            helperText="Contact support to change this."
+                                        />
+                                    </div>
+
+                                    <Controller
+                                        name="phone"
+                                        control={control}
+                                        render={({ field, fieldState }) => (
+                                            <div className="flex flex-col gap-2 min-inline-0">
+                                                <FieldLabel htmlFor="profile-phone">
+                                                    Mobile number
+                                                </FieldLabel>
+                                                <Input
+                                                    {...field}
+                                                    id="profile-phone"
+                                                    size="lg"
+                                                    type="tel"
+                                                    inputMode="numeric"
+                                                    autoComplete="tel"
+                                                    placeholder="98200 22001"
+                                                    startIcon={Phone}
+                                                    errorText={fieldState.error?.message}
+                                                />
+                                            </div>
+                                        )}
+                                    />
+
+                                    {ownerAccount ? (
+                                        <>
+                                            <Controller
+                                                name="city"
+                                                control={control}
+                                                render={({ field, fieldState }) => (
+                                                    <div className="flex flex-col gap-2 min-inline-0">
+                                                        <FieldLabel htmlFor="profile-city">
+                                                            City
+                                                        </FieldLabel>
+                                                        <Input
+                                                            {...field}
+                                                            id="profile-city"
+                                                            size="lg"
+                                                            autoComplete="address-level2"
+                                                            startIcon={MapPin}
+                                                            errorText={fieldState.error?.message}
+                                                        />
+                                                    </div>
                                                 )}
                                             />
-                                        </div>
-                                    )}
-                                />
-                            )}
 
-                            <Controller
-                                name="preferredCities"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <div className="flex flex-col gap-2 min-inline-0">
-                                        <FieldLabel htmlFor="profile-preferred-cities">
-                                            Preferred cities
-                                        </FieldLabel>
-                                        <Input
-                                            {...field}
-                                            id="profile-preferred-cities"
-                                            size="lg"
-                                            startIcon={MapPin}
-                                            placeholder="e.g. Mumbai, Ahmedabad"
-                                            errorText={fieldState.error?.message}
-                                            helperText="Separate them with commas."
-                                        />
-                                    </div>
-                                )}
-                            />
-
-                            <Controller
-                                name="preferredLocalities"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <div className="flex flex-col gap-2 min-inline-0">
-                                        <FieldLabel htmlFor="profile-preferred-localities">
-                                            Preferred localities
-                                        </FieldLabel>
-                                        <LocalityCombobox
-                                            id="profile-preferred-localities"
-                                            multiple
-                                            mobileDrawer
-                                            mobileLabel="Preferred localities"
-                                            size="lg"
-                                            inputRef={field.ref}
-                                            mobileTriggerRef={field.ref}
-                                            value={parseCommaList(field.value)}
-                                            options={(
-                                                profile?.owner?.preferredLocalities ?? []
-                                            ).map((value) => ({ value }))}
-                                            onValueChange={(next: string[]) =>
-                                                field.onChange(next.join(", "))
-                                            }
-                                            onBlur={field.onBlur}
-                                            placeholder="Add a preferred area"
-                                            errorText={fieldState.error?.message}
-                                            helperText="Add areas from any of your preferred cities."
-                                        />
-                                    </div>
-                                )}
-                            />
-
-                            <Controller
-                                name="bio"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <BioField
-                                        name={field.name}
-                                        value={field.value}
-                                        onChange={field.onChange}
-                                        onBlur={field.onBlur}
-                                        placeholder="What kind of properties you look for, and why."
-                                        errorMessage={fieldState.error?.message}
-                                    />
-                                )}
-                            />
-                        </Section>
-                    ) : (
-                        <Section
-                            title="Your work"
-                            icon={Briefcase}
-                            description="Owners read this before they accept a request. It's the most important part of your profile."
-                        >
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <Controller
-                                    name="experienceYears"
-                                    control={control}
-                                    render={({ field, fieldState }) => (
-                                        <div className="flex flex-col gap-2 min-inline-0">
-                                            <FieldLabel htmlFor="profile-experience">
-                                                Years of experience
-                                            </FieldLabel>
-                                            <Input
-                                                {...field}
-                                                id="profile-experience"
-                                                size="lg"
-                                                startIcon={Award}
-                                                inputMode="numeric"
-                                                placeholder="8"
-                                                errorText={fieldState.error?.message}
+                                            <Controller
+                                                name="country"
+                                                control={control}
+                                                render={({ field, fieldState }) => (
+                                                    <div className="flex flex-col gap-2 min-inline-0">
+                                                        <FieldLabel htmlFor="profile-country">
+                                                            Country
+                                                        </FieldLabel>
+                                                        <Input
+                                                            {...field}
+                                                            id="profile-country"
+                                                            size="lg"
+                                                            autoComplete="country-name"
+                                                            startIcon={Globe2}
+                                                            readOnly
+                                                            disabled
+                                                            helperText={COUNTRY_LOCKED_HELPER}
+                                                            errorText={fieldState.error?.message}
+                                                        />
+                                                    </div>
+                                                )}
                                             />
-                                        </div>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Controller
+                                                name="country"
+                                                control={control}
+                                                render={({ field, fieldState }) => (
+                                                    <div className="flex flex-col gap-2 min-inline-0">
+                                                        <FieldLabel htmlFor="profile-country">
+                                                            Country
+                                                        </FieldLabel>
+                                                        <OptionCombobox
+                                                            id="profile-country"
+                                                            size="lg"
+                                                            value={field.value}
+                                                            options={countryOptions}
+                                                            placeholder="Choose a country"
+                                                            startIcon={Globe2}
+                                                            loading={countriesLoading}
+                                                            emptyText="No countries match"
+                                                            disabled
+                                                            helperText={COUNTRY_LOCKED_HELPER}
+                                                            errorText={fieldState.error?.message}
+                                                            onBlur={field.onBlur}
+                                                            onValueChange={(next) => {
+                                                                field.onChange(next);
+                                                                if (
+                                                                    !isDifferentPlace(
+                                                                        next,
+                                                                        field.value,
+                                                                    )
+                                                                )
+                                                                    return;
+                                                                setValue("state", "", {
+                                                                    shouldDirty: true,
+                                                                });
+                                                                setValue("city", "", {
+                                                                    shouldDirty: true,
+                                                                });
+                                                                setValue("serviceAreas", [], {
+                                                                    shouldDirty: true,
+                                                                });
+                                                            }}
+                                                        />
+                                                    </div>
+                                                )}
+                                            />
+
+                                            <Controller
+                                                name="state"
+                                                control={control}
+                                                render={({ field, fieldState }) => (
+                                                    <div className="flex flex-col gap-2 min-inline-0">
+                                                        <FieldLabel htmlFor="profile-state">
+                                                            State
+                                                        </FieldLabel>
+                                                        <OptionCombobox
+                                                            id="profile-state"
+                                                            size="lg"
+                                                            mobileDrawer
+                                                            mobileLabel="State"
+                                                            value={field.value}
+                                                            options={stateOptions}
+                                                            placeholder={
+                                                                selectedCountry
+                                                                    ? "Choose a state"
+                                                                    : "Choose a country first"
+                                                            }
+                                                            startIcon={Map}
+                                                            loading={statesLoading}
+                                                            disabled={!selectedCountry}
+                                                            emptyText={
+                                                                statesLoading
+                                                                    ? "Loading states…"
+                                                                    : "No states match"
+                                                            }
+                                                            errorText={fieldState.error?.message}
+                                                            onBlur={field.onBlur}
+                                                            onValueChange={(next) => {
+                                                                field.onChange(next);
+                                                                if (
+                                                                    !isDifferentPlace(
+                                                                        next,
+                                                                        field.value,
+                                                                    )
+                                                                )
+                                                                    return;
+                                                                setValue("city", "", {
+                                                                    shouldDirty: true,
+                                                                });
+                                                                setValue("serviceAreas", [], {
+                                                                    shouldDirty: true,
+                                                                });
+                                                            }}
+                                                        />
+                                                    </div>
+                                                )}
+                                            />
+
+                                            <Controller
+                                                name="city"
+                                                control={control}
+                                                render={({ field, fieldState }) => (
+                                                    <div className="flex flex-col gap-2 min-inline-0">
+                                                        <FieldLabel htmlFor="profile-city">
+                                                            City
+                                                        </FieldLabel>
+                                                        <OptionCombobox
+                                                            id="profile-city"
+                                                            size="lg"
+                                                            mobileDrawer
+                                                            mobileLabel="City"
+                                                            value={field.value}
+                                                            options={cityOptions}
+                                                            searchDebounceMs={
+                                                                CITY_SEARCH_DEBOUNCE_MS
+                                                            }
+                                                            placeholder={
+                                                                selectedState
+                                                                    ? "Choose a city"
+                                                                    : "Choose a state first"
+                                                            }
+                                                            startIcon={Building2}
+                                                            loading={citiesLoading}
+                                                            disabled={!selectedState}
+                                                            emptyText={
+                                                                citiesLoading
+                                                                    ? "Loading cities…"
+                                                                    : "No cities match"
+                                                            }
+                                                            errorText={fieldState.error?.message}
+                                                            onBlur={field.onBlur}
+                                                            onValueChange={(next) => {
+                                                                field.onChange(next);
+                                                                if (
+                                                                    !isDifferentPlace(
+                                                                        next,
+                                                                        field.value,
+                                                                    )
+                                                                )
+                                                                    return;
+                                                                setValue("serviceAreas", [], {
+                                                                    shouldDirty: true,
+                                                                });
+                                                            }}
+                                                        />
+                                                    </div>
+                                                )}
+                                            />
+                                        </>
                                     )}
-                                />
 
-                                {/* RERA verification temporarily hidden; retain UI for later. */}
-                                {FEATURE_RERA_VERIFICATION && (
-                                    <>
+                                    {ownerAccount ? null : (
                                         <Controller
-                                            name="licenseNumber"
+                                            name="serviceAreas"
                                             control={control}
                                             render={({ field, fieldState }) => (
                                                 <div className="flex flex-col gap-2 min-inline-0">
-                                                    <FieldLabel htmlFor="profile-rera">
-                                                        RERA number
+                                                    <FieldLabel htmlFor="profile-areas">
+                                                        Areas you work
+                                                    </FieldLabel>
+                                                    <LocalityCombobox
+                                                        id="profile-areas"
+                                                        inputRef={field.ref}
+                                                        mobileTriggerRef={field.ref}
+                                                        multiple
+                                                        mobileDrawer
+                                                        mobileLabel="Areas you work"
+                                                        size="lg"
+                                                        cityId={selectedCity?.id}
+                                                        value={field.value}
+                                                        onValueChange={field.onChange}
+                                                        onBlur={field.onBlur}
+                                                        placeholder="Search a locality, e.g. Green Park"
+                                                        errorText={fieldState.error?.message}
+                                                        helperText={`Pick up to ${MAX_SERVICE_AREAS} localities in this city.`}
+                                                    />
+                                                </div>
+                                            )}
+                                        />
+                                    )}
+
+                                    {ownerAccount ? (
+                                        <Controller
+                                            name="orgName"
+                                            control={control}
+                                            render={({ field, fieldState }) => (
+                                                <div className="flex flex-col gap-2 min-inline-0">
+                                                    <FieldLabel htmlFor="profile-org">
+                                                        Organization
                                                     </FieldLabel>
                                                     <Input
                                                         {...field}
-                                                        id="profile-rera"
+                                                        id="profile-org"
                                                         size="lg"
-                                                        startIcon={BadgeCheck}
-                                                        placeholder="A52100012345"
+                                                        startIcon={Building2}
+                                                        placeholder="Leave blank if you list as an individual"
                                                         errorText={fieldState.error?.message}
-                                                        helperText="Verified brokers get a badge owners can see."
+                                                    />
+                                                </div>
+                                            )}
+                                        />
+                                    ) : null}
+                                </div>
+                            </div>
+                        </WizardSection>
+
+                        {ownerAccount ? (
+                            <WizardSection
+                                title={<>Your property preferences</>}
+                                description="Brokers use this to decide which listings to bring you."
+                            >
+                                <div className={FORM_STACK_CLASS}>
+                                    <div className={FORM_GRID_CLASS}>
+                                        <Controller
+                                            name="companyName"
+                                            control={control}
+                                            render={({ field, fieldState }) => (
+                                                <div className="flex flex-col gap-2 min-inline-0">
+                                                    <FieldLabel htmlFor="profile-company">
+                                                        Company name
+                                                    </FieldLabel>
+                                                    <Input
+                                                        {...field}
+                                                        id="profile-company"
+                                                        size="lg"
+                                                        startIcon={Building2}
+                                                        placeholder="e.g. Desai Estates"
+                                                        errorText={fieldState.error?.message}
                                                     />
                                                 </div>
                                             )}
                                         />
 
                                         <Controller
-                                            name="reraState"
+                                            name="gstin"
                                             control={control}
                                             render={({ field, fieldState }) => (
                                                 <div className="flex flex-col gap-2 min-inline-0">
-                                                    <FieldLabel htmlFor="profile-rera-state">
-                                                        RERA state
+                                                    <FieldLabel htmlFor="profile-gstin">
+                                                        GSTIN
                                                     </FieldLabel>
                                                     <Input
                                                         {...field}
-                                                        id="profile-rera-state"
+                                                        id="profile-gstin"
                                                         size="lg"
-                                                        startIcon={Landmark}
-                                                        placeholder="e.g. Gujarat"
+                                                        startIcon={Receipt}
+                                                        placeholder="22AAAAA0000A1Z5"
                                                         errorText={fieldState.error?.message}
                                                     />
                                                 </div>
                                             )}
                                         />
-                                    </>
-                                )}
-                                {/* Public profile URL temporarily hidden; retain this field for later. */}
-                                {FEATURE_PUBLIC_PROFILE_URL && (
+                                    </div>
+
+                                    {/* Public profile URL temporarily hidden; retain this field for later. */}
+                                    {FEATURE_PUBLIC_PROFILE_URL ? (
+                                        <Controller
+                                            name="publicSlug"
+                                            control={control}
+                                            render={({ field, fieldState }) => (
+                                                <div className="flex flex-col gap-2 min-inline-0">
+                                                    <FieldLabel htmlFor="profile-slug">
+                                                        Your public page
+                                                    </FieldLabel>
+                                                    <Input
+                                                        {...field}
+                                                        id="profile-slug"
+                                                        size="lg"
+                                                        startIcon={Link2}
+                                                        placeholder="desai-estates"
+                                                        errorText={fieldState.error?.message}
+                                                        helperText={publicSlugHelper(
+                                                            field.value,
+                                                            profile?.owner?.publicSlug,
+                                                            profile?.qr?.publicProfileUrl,
+                                                        )}
+                                                    />
+                                                </div>
+                                            )}
+                                        />
+                                    ) : null}
+
                                     <Controller
-                                        name="publicSlug"
+                                        name="preferredCities"
                                         control={control}
                                         render={({ field, fieldState }) => (
                                             <div className="flex flex-col gap-2 min-inline-0">
-                                                <FieldLabel htmlFor="profile-slug">
-                                                    Your public page
+                                                <FieldLabel htmlFor="profile-preferred-cities">
+                                                    Preferred cities
                                                 </FieldLabel>
                                                 <Input
                                                     {...field}
-                                                    id="profile-slug"
+                                                    id="profile-preferred-cities"
                                                     size="lg"
-                                                    startIcon={Link2}
-                                                    placeholder="rajesh-patel"
+                                                    startIcon={MapPin}
+                                                    placeholder="e.g. Mumbai, Ahmedabad"
                                                     errorText={fieldState.error?.message}
-                                                    helperText="Public profile links aren't available yet."
+                                                    helperText="Separate them with commas."
                                                 />
                                             </div>
                                         )}
                                     />
-                                )}
-                            </div>
 
-                            <Controller
-                                name="specializations"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <div className="flex flex-col gap-2 min-inline-0">
-                                        <FieldLabel htmlFor="profile-specializations">
-                                            What you deal in
-                                        </FieldLabel>
-                                        <Input
-                                            {...field}
-                                            id="profile-specializations"
-                                            size="lg"
-                                            startIcon={Tags}
-                                            placeholder="e.g. Residential, commercial"
-                                            errorText={fieldState.error?.message}
-                                            helperText="Separate them with commas."
-                                        />
-                                    </div>
-                                )}
-                            />
-
-                            <Controller
-                                name="bio"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <BioField
-                                        name={field.name}
-                                        value={field.value}
-                                        onChange={field.onChange}
-                                        onBlur={field.onBlur}
-                                        placeholder="Two lines on what you know that other brokers don't."
-                                        errorMessage={fieldState.error?.message}
+                                    <Controller
+                                        name="preferredLocalities"
+                                        control={control}
+                                        render={({ field, fieldState }) => (
+                                            <div className="flex flex-col gap-2 min-inline-0">
+                                                <FieldLabel htmlFor="profile-preferred-localities">
+                                                    Preferred localities
+                                                </FieldLabel>
+                                                <LocalityCombobox
+                                                    id="profile-preferred-localities"
+                                                    multiple
+                                                    mobileDrawer
+                                                    mobileLabel="Preferred localities"
+                                                    size="lg"
+                                                    inputRef={field.ref}
+                                                    mobileTriggerRef={field.ref}
+                                                    value={parseCommaList(field.value)}
+                                                    options={(
+                                                        profile?.owner?.preferredLocalities ?? []
+                                                    ).map((value) => ({ value }))}
+                                                    onValueChange={(next: string[]) =>
+                                                        field.onChange(next.join(", "))
+                                                    }
+                                                    onBlur={field.onBlur}
+                                                    placeholder="Add a preferred area"
+                                                    errorText={fieldState.error?.message}
+                                                    helperText="Add areas from any of your preferred cities."
+                                                />
+                                            </div>
+                                        )}
                                     />
-                                )}
-                            />
-                        </Section>
-                    )}
 
-                    <NotificationPreferences profile={profile} onSaved={handleProfileReplaced} />
+                                    <Controller
+                                        name="bio"
+                                        control={control}
+                                        render={({ field, fieldState }) => (
+                                            <BioField
+                                                name={field.name}
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                onBlur={field.onBlur}
+                                                placeholder="What kind of properties you look for, and why."
+                                                errorMessage={fieldState.error?.message}
+                                            />
+                                        )}
+                                    />
+                                </div>
+                            </WizardSection>
+                        ) : (
+                            <WizardSection
+                                title={<>Your work</>}
+                                description="Owners read this before they accept a request. It's the most important part of your profile."
+                            >
+                                <div className={FORM_STACK_CLASS}>
+                                    <div className={FORM_GRID_CLASS}>
+                                        <Controller
+                                            name="experienceYears"
+                                            control={control}
+                                            render={({ field, fieldState }) => (
+                                                <div className="flex flex-col gap-2 min-inline-0">
+                                                    <FieldLabel htmlFor="profile-experience">
+                                                        Years of experience
+                                                    </FieldLabel>
+                                                    <Input
+                                                        {...field}
+                                                        id="profile-experience"
+                                                        size="lg"
+                                                        startIcon={Award}
+                                                        inputMode="numeric"
+                                                        placeholder="8"
+                                                        errorText={fieldState.error?.message}
+                                                    />
+                                                </div>
+                                            )}
+                                        />
+
+                                        <Controller
+                                            name="specializations"
+                                            control={control}
+                                            render={({ field, fieldState }) => (
+                                                <div className="flex flex-col gap-2 min-inline-0">
+                                                    <FieldLabel htmlFor="profile-specializations">
+                                                        What you deal in
+                                                    </FieldLabel>
+                                                    <Input
+                                                        {...field}
+                                                        id="profile-specializations"
+                                                        size="lg"
+                                                        startIcon={Tags}
+                                                        placeholder="e.g. Residential, commercial"
+                                                        errorText={fieldState.error?.message}
+                                                        helperText="Separate them with commas."
+                                                    />
+                                                </div>
+                                            )}
+                                        />
+
+                                        {/* RERA verification temporarily hidden; retain UI for later. */}
+                                        {FEATURE_RERA_VERIFICATION && (
+                                            <>
+                                                <Controller
+                                                    name="licenseNumber"
+                                                    control={control}
+                                                    render={({ field, fieldState }) => (
+                                                        <div className="flex flex-col gap-2 min-inline-0">
+                                                            <FieldLabel htmlFor="profile-rera">
+                                                                RERA number
+                                                            </FieldLabel>
+                                                            <Input
+                                                                {...field}
+                                                                id="profile-rera"
+                                                                size="lg"
+                                                                startIcon={BadgeCheck}
+                                                                placeholder="A52100012345"
+                                                                errorText={
+                                                                    fieldState.error?.message
+                                                                }
+                                                                helperText="Verified brokers get a badge owners can see."
+                                                            />
+                                                        </div>
+                                                    )}
+                                                />
+
+                                                <Controller
+                                                    name="reraState"
+                                                    control={control}
+                                                    render={({ field, fieldState }) => (
+                                                        <div className="flex flex-col gap-2 min-inline-0">
+                                                            <FieldLabel htmlFor="profile-rera-state">
+                                                                RERA state
+                                                            </FieldLabel>
+                                                            <Input
+                                                                {...field}
+                                                                id="profile-rera-state"
+                                                                size="lg"
+                                                                startIcon={Landmark}
+                                                                placeholder="e.g. Gujarat"
+                                                                errorText={
+                                                                    fieldState.error?.message
+                                                                }
+                                                            />
+                                                        </div>
+                                                    )}
+                                                />
+                                            </>
+                                        )}
+                                        {/* Public profile URL temporarily hidden; retain this field for later. */}
+                                        {FEATURE_PUBLIC_PROFILE_URL ? (
+                                            <Controller
+                                                name="publicSlug"
+                                                control={control}
+                                                render={({ field, fieldState }) => (
+                                                    <div className="flex flex-col gap-2 min-inline-0">
+                                                        <FieldLabel htmlFor="profile-slug">
+                                                            Your public page
+                                                        </FieldLabel>
+                                                        <Input
+                                                            {...field}
+                                                            id="profile-slug"
+                                                            size="lg"
+                                                            startIcon={Link2}
+                                                            placeholder="rajesh-patel"
+                                                            errorText={fieldState.error?.message}
+                                                            helperText="Public profile links aren't available yet."
+                                                        />
+                                                    </div>
+                                                )}
+                                            />
+                                        ) : null}
+                                    </div>
+
+                                    <Controller
+                                        name="bio"
+                                        control={control}
+                                        render={({ field, fieldState }) => (
+                                            <BioField
+                                                name={field.name}
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                onBlur={field.onBlur}
+                                                placeholder="Two lines on what you know that other brokers don't."
+                                                errorMessage={fieldState.error?.message}
+                                            />
+                                        )}
+                                    />
+                                </div>
+                            </WizardSection>
+                        )}
+
+                        {/* Notification channel toggles temporarily hidden; retain for later. */}
+                        {FEATURE_NOTIFICATION_PREFERENCES ? (
+                            <NotificationPreferences
+                                profile={profile}
+                                onSaved={handleProfileReplaced}
+                            />
+                        ) : null}
+                    </div>
                 </div>
 
-                <aside className="min-inline-0 lg:sticky lg:inset-bs-24">
+                <aside
+                    className="
+                      min-inline-0 xl:sticky
+                      xl:inset-bs-[calc(var(--portal-sticky-offset)+0.25rem)]
+                    "
+                >
                     <ProfileStats profile={profile} layout="stack" />
                 </aside>
             </div>
@@ -1095,8 +1107,9 @@ export function ProfilePage() {
             {isDirty ? (
                 <div
                     className="
-                      fixed inset-x-0 inset-be-[calc(4.75rem+env(safe-area-inset-bottom))] z-30
-                      border-bs border-border-warm bg-surface/95 p-3 shadow-md backdrop-blur-sm
+                      fixed inset-x-0 inset-be-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] z-30 border-bs border-border-warm bg-surface/95
+                      p-3 shadow-md
+                      backdrop-blur-sm
                       md:hidden
                     "
                 >

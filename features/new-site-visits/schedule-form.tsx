@@ -12,6 +12,7 @@ import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import toast from "@/components/shared/app-toast";
 import { CharacterCount } from "@/components/shared/character-count";
 import { revealDrawerSections } from "@/components/shared/drawer-section";
+import { DrawerLoading, DrawerSkeletonField } from "@/components/shared/drawer-skeleton";
 import {
     Bell,
     Briefcase,
@@ -273,6 +274,7 @@ export function ScheduleForm({
 
     const show = (key: keyof VisitDraft) => (submitted ? errors[key] : undefined);
     const noLeads = !visit && leadsQuery.isSuccess && leads.length === 0;
+    const loadingLeads = !visit && leadsQuery.isPending;
 
     if (noLeads || (!visit && leadsQuery.isError && leads.length === 0)) {
         return (
@@ -327,7 +329,7 @@ export function ScheduleForm({
                     primaryVariant="accent"
                     primaryType="submit"
                     primaryFormId={formId}
-                    primaryDisabled={busy || noLeads}
+                    primaryDisabled={busy || loadingLeads}
                     primaryLoading={busy}
                 />
             )}
@@ -349,6 +351,13 @@ export function ScheduleForm({
                         >
                             {visit ? (
                                 <RescheduleVisitSummary visit={visit} />
+                            ) : loadingLeads ? (
+                                <DrawerLoading label="Loading clients and properties">
+                                    <div className="grid gap-4">
+                                        <DrawerSkeletonField />
+                                        <DrawerSkeletonField />
+                                    </div>
+                                </DrawerLoading>
                             ) : (
                                 <div className="flex flex-col gap-4">
                                     <div className={styles.field}>
@@ -370,11 +379,7 @@ export function ScheduleForm({
                                             people={clientPeople}
                                             value={draft.clientId || null}
                                             onValueChange={(id) => chooseClient(id ?? "")}
-                                            disabled={
-                                                Boolean(lockedLeadId) ||
-                                                busy ||
-                                                leadsQuery.isPending
-                                            }
+                                            disabled={Boolean(lockedLeadId) || busy}
                                             errorText={show("clientId")}
                                             placeholder="Choose a client"
                                             size="md"
@@ -516,7 +521,7 @@ export function ScheduleForm({
                                             ready={Boolean(
                                                 draft.leadId && draft.durationMinutes && draft.date,
                                             )}
-                                            loading={free.isFetching}
+                                            loading={free.isPending}
                                             failed={free.isError}
                                             onRetry={() => void free.refetch()}
                                             starts={free.data ?? []}

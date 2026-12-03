@@ -48,7 +48,8 @@ export function BrokerProfileDialog({
     const [full, setFull] = useState<BrokerProfile | null>(null);
 
     useEffect(() => {
-        if (!open || !broker?.id) return;
+        // The sidebar receives a full profile from PersonDetailsOverlay.
+        if (sidebar || !open || !broker?.id) return;
         let cancelled = false;
         void representativeApi
             .ownerBrokerProfile(broker.id)
@@ -61,7 +62,7 @@ export function BrokerProfileDialog({
         return () => {
             cancelled = true;
         };
-    }, [open, broker?.id]);
+    }, [sidebar, open, broker?.id]);
 
     if (!broker) return null;
 

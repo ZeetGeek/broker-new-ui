@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import type { NotificationItem } from "@/lib/api/notifications";
 import { formatCompactRelative, formatNotificationDayTime } from "@/lib/format/date";
+import { NOTIFICATION_CATEGORY_STYLE } from "@/lib/notifications/category-style";
 import {
     countByTab,
     filterNotificationsByTab,
+    getNotificationTab,
     getNotificationVisual,
     getPropertyLabel,
     getRepresentationDecisionLabel,
@@ -17,7 +19,6 @@ import {
     NOTIFICATION_TABS,
     type NotificationDaySection,
     type NotificationTab,
-    type NotificationTone,
 } from "@/lib/notifications/classify";
 import {
     getNotificationDisplayContent,
@@ -96,13 +97,6 @@ const acceptActionClass = `
   hover:bg-primary/85!
 `;
 
-const TONE_TILE_CLASS: Record<NotificationTone, string> = {
-    brand: "bg-brand-soft text-brand-text!",
-    urgent: "bg-urgent-soft text-urgent!",
-    danger: "bg-danger-soft text-danger!",
-    neutral: "bg-canvas text-ink-muted!",
-};
-
 function UnreadBadge({ count }: { count: number }) {
     return (
         <span
@@ -118,13 +112,14 @@ function UnreadBadge({ count }: { count: number }) {
 }
 
 function NotificationTile({ item }: { item: NotificationItem }) {
-    const { iconName, tone } = getNotificationVisual(item);
+    const { iconName } = getNotificationVisual(item);
+    const { iconClassName } = NOTIFICATION_CATEGORY_STYLE[getNotificationTab(item)];
     return (
         <span
             aria-hidden
             className={cn(
-                "flex shrink-0 items-center justify-center rounded-inner block-8 inline-8",
-                TONE_TILE_CLASS[tone],
+                "flex shrink-0 items-center justify-center rounded-inner border border-current/25 block-8 inline-8",
+                iconClassName,
             )}
         >
             <NotificationIcon name={iconName} className="block-4! inline-4!" />

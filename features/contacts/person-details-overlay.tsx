@@ -11,6 +11,7 @@ import { formatPersonName } from "@/lib/format/person-name";
 
 import { EmptyState, EmptyStateAction } from "@/components/empty-state";
 import { AppModal } from "@/components/shared/app-modal";
+import { DrawerRecordSkeleton } from "@/components/shared/drawer-skeleton";
 import { AlertCircle, RefreshCw, UserRound } from "@/components/shared/icons";
 
 import { ContactDetailsOverlay } from "@/features/contacts/contact-details-overlay";
@@ -114,9 +115,14 @@ function ProfileOverlay({
             ) : owner.data && target.kind === "owner-profile" ? (
                 <OwnerProfileView profile={owner.data} embedded />
             ) : (
-                <p role="status" className="body-sm text-ink-muted">
-                    Loading details…
-                </p>
+                <DrawerRecordSkeleton
+                    avatar
+                    label={
+                        target.kind === "owner-profile"
+                            ? "Loading owner profile"
+                            : "Loading broker profile"
+                    }
+                />
             )}
         </AppModal>
     );

@@ -62,13 +62,15 @@ export function AppModalHeader({
                     <div className={cn("flex shrink-0 items-center gap-2", actionsClassName)}>
                         {actions}
                         {showCloseButton ? (
-                            <DialogClose
-                                render={<IconButton size="md" />}
-                                disabled={closeDisabled}
+                            /* IconButton owns the face; DialogClose owns dismiss — Base UI render composition. */
+                            <IconButton
+                                size="md"
                                 aria-label="Close"
+                                disabled={closeDisabled}
+                                render={<DialogClose disabled={closeDisabled} />}
                             >
                                 <XIcon className="block-4 inline-4" strokeWidth={2} aria-hidden />
-                            </DialogClose>
+                            </IconButton>
                         ) : null}
                     </div>
                 ) : null}

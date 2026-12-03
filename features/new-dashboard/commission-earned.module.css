@@ -176,6 +176,8 @@
 }
 
 .range[data-slot="select-trigger"] {
+    justify-content: space-between;
+    inline-size: 100%;
     min-block-size: 2rem;
     border-width: 1px;
     background: var(--color-surface);

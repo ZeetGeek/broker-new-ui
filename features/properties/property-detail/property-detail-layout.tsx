@@ -102,6 +102,7 @@ export function PropertyDetailLayout({
     analytics,
     headerMetadata,
     panelLabelId,
+    isBrokerListing = false,
 }: {
     item: MyListingItem;
     backHref: string;
@@ -118,6 +119,7 @@ export function PropertyDetailLayout({
     analytics?: ReactNode;
     headerMetadata?: ReactNode;
     panelLabelId?: string;
+    isBrokerListing?: boolean;
 }) {
     const { amountInr, isRent } = toLegacyAmountFields(item);
     const hasPrice = (isRent ? item.rentAmountInr : item.saleAmountInr) != null;
@@ -166,8 +168,9 @@ export function PropertyDetailLayout({
     }
     return (
         <div
-            className={styles.page}
+            className={cn(styles.page, isBrokerListing && styles.brokerListing)}
             data-property-detail
+            data-broker-property-detail={isBrokerListing ? "" : undefined}
             data-view={analytics ? "analytics" : "info"}
         >
             <header className={styles.header}>
@@ -175,20 +178,25 @@ export function PropertyDetailLayout({
                     <Button
                         variant="link"
                         size="md"
+                        nativeButton={false}
                         className={styles.back}
                         render={<Link href={backHref} />}
                     >
                         <ArrowLeft aria-hidden />
                         Back to {backLabel.toLowerCase()}
                     </Button>
-                    <h1 className="h3">
-                        <span>Property details.</span>{" "}
-                        <RotatingHeaderSummary
-                            key={item.id}
-                            lines={[...new Set(summaryLines)]}
-                            loadingPlaceholder={item.title}
-                        />
-                    </h1>
+                    {isBrokerListing ? (
+                        <h1 className="h3">{item.title.trim() || summaryLines[0]}</h1>
+                    ) : (
+                        <h1 className="h3">
+                            <span>Property details.</span>{" "}
+                            <RotatingHeaderSummary
+                                key={item.id}
+                                lines={[...new Set(summaryLines)]}
+                                loadingPlaceholder={item.title}
+                            />
+                        </h1>
+                    )}
                     <div className={styles.propertyMeta}>
                         <span className={styles.location}>
                             <span className={styles.locationIcon}>
@@ -282,7 +290,11 @@ export function PropertyDetailLayout({
             >
                 {analytics ?? (
                     <div className={styles.bodyGrid}>
-                        <PropertyDetailContent item={item} revealAddress={revealAddress} />
+                        <PropertyDetailContent
+                            item={item}
+                            revealAddress={revealAddress}
+                            showTitle={!isBrokerListing}
+                        />
                         <aside className={styles.rail} aria-label="Property actions">
                             {rail}
                         </aside>
@@ -290,7 +302,7 @@ export function PropertyDetailLayout({
                 )}
             </div>
             {!analytics ? (
-                <div className={styles.mobileBar}>
+                <div className={styles.mobileBar} data-property-action-bar>
                     <div className={styles.mobilePrice}>
                         {hasPrice ? (
                             <PriceWithCommission
@@ -317,10 +329,12 @@ export function PropertyDetailContent({
     item,
     revealAddress,
     locationHint = "The exact address is shared once the owner approves you.",
+    showTitle = true,
 }: {
     item: MyListingItem;
     revealAddress: boolean;
     locationHint?: string;
+    showTitle?: boolean;
 }) {
     const [expanded, setExpanded] = useState(false);
     const facts = buildPropertyFacts(item);
@@ -395,10 +409,12 @@ export function PropertyDetailContent({
     return (
         <div className={styles.content}>
             <section className={styles.overview}>
-                <h2>
-                    {item.propertyTypeLabel}
-                    {item.locality ? ` in ${item.locality}` : ""}
-                </h2>
+                {showTitle ? (
+                    <h2>
+                        {item.propertyTypeLabel}
+                        {item.locality ? ` in ${item.locality}` : ""}
+                    </h2>
+                ) : null}
                 <p>
                     {item.transactionType === "both"
                         ? "Available for sale and rent"

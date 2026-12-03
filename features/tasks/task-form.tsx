@@ -11,6 +11,7 @@ import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import { AppTimePicker } from "@/components/shared/app-time-picker";
 import { CharacterCount } from "@/components/shared/character-count";
 import { revealDrawerSections } from "@/components/shared/drawer-section";
+import { DrawerLoading, DrawerSkeletonField } from "@/components/shared/drawer-skeleton";
 import { Bell, LockKeyhole, Pencil } from "@/components/shared/icons";
 import { ListToolbarSelect } from "@/components/shared/list-toolbar";
 import {
@@ -611,30 +612,39 @@ export function TaskForm({
                                 title="Links"
                                 description="Link this task to a client, owner or property if needed."
                             >
-                                <div className={FORM_STACK_CLASS}>
-                                    <TaskContactsField
-                                        clientId={draft.clientId}
-                                        ownerId={draft.ownerId}
-                                        disabled={busy}
-                                        onChange={(next) => patch(next)}
-                                    />
-                                    <PropertyPickerField
-                                        label="Property"
-                                        manageBrowserHistory={false}
-                                        properties={catalogs.properties.map(
-                                            mapTaskPropertyToPicker,
-                                        )}
-                                        value={draft.propertyId || null}
-                                        onConfirm={(propertyId) =>
-                                            patch({ propertyId: propertyId ?? "" })
-                                        }
-                                        disabled={busy}
-                                        placeholder="No linked property"
-                                        allowClear
-                                        clearLabel="No linked property"
-                                        triggerSize="default"
-                                    />
-                                </div>
+                                {!catalogs.ready && !catalogs.loadError ? (
+                                    <DrawerLoading label="Loading people and properties to link">
+                                        <div className={FORM_STACK_CLASS}>
+                                            <DrawerSkeletonField />
+                                            <DrawerSkeletonField />
+                                        </div>
+                                    </DrawerLoading>
+                                ) : (
+                                    <div className={FORM_STACK_CLASS}>
+                                        <TaskContactsField
+                                            clientId={draft.clientId}
+                                            ownerId={draft.ownerId}
+                                            disabled={busy}
+                                            onChange={(next) => patch(next)}
+                                        />
+                                        <PropertyPickerField
+                                            label="Property"
+                                            manageBrowserHistory={false}
+                                            properties={catalogs.properties.map(
+                                                mapTaskPropertyToPicker,
+                                            )}
+                                            value={draft.propertyId || null}
+                                            onConfirm={(propertyId) =>
+                                                patch({ propertyId: propertyId ?? "" })
+                                            }
+                                            disabled={busy}
+                                            placeholder="No linked property"
+                                            allowClear
+                                            clearLabel="No linked property"
+                                            triggerSize="default"
+                                        />
+                                    </div>
+                                )}
                             </WizardSection>
 
                             <WizardSection

@@ -1,0 +1,59 @@
+.loadingControls {
+    opacity: 0.72;
+}
+
+.card {
+    position: relative;
+    isolation: isolate;
+}
+
+.card::after {
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-start: -45%;
+    inline-size: 45%;
+    content: "";
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in oklab, var(--color-surface) 68%, transparent),
+        transparent
+    );
+    transform: translateX(0);
+    animation: pipeline-skeleton-sweep 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+
+.resultsReveal {
+    animation: pipeline-results-reveal 240ms ease-out;
+}
+
+@keyframes pipeline-skeleton-sweep {
+    55%,
+    100% {
+        transform: translateX(325%);
+    }
+}
+
+@keyframes pipeline-results-reveal {
+    from {
+        opacity: 0;
+        filter: blur(2px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card::after {
+        display: none;
+        animation: none;
+    }
+
+    .resultsReveal {
+        animation: none;
+    }
+}

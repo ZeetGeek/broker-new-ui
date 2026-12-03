@@ -9,7 +9,7 @@ import { SlidingTabs } from "@/components/shared/sliding-tabs";
 
 import { AddBuyerModal } from "@/features/contacts/add-buyer-modal";
 import { AddOwnerModal } from "@/features/contacts/add-owner-modal";
-import { CONTACT_FORM_DRAWER_CLASS } from "@/features/contacts/contact-form-ui";
+import { CONTACT_FORM_DRAWER_CLASS } from "@/features/contacts/contact-form-skeleton";
 
 type ContactType = "client" | "owner";
 type FormState = { isDirty: boolean; busy: boolean };
