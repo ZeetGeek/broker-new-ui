@@ -139,36 +139,35 @@ test("listing search is sent to the API and pages normally instead of collecting
     assert.deepEqual(result.items[0].attachedClients, [{ id: "c1", name: "Ravi Patel" }]);
 });
 
-test("listing search still applies with local-only filters", async (t) => {
+test("listing search and the client filter go to the server together in one request", async (t) => {
     const previous = propertiesApi.list;
     t.after(() => {
         propertiesApi.list = previous;
     });
-    const searches: (string | undefined)[] = [];
+    const queries: { search?: string; clientId?: string; page?: number }[] = [];
     propertiesApi.list = async (query) => {
-        searches.push(query?.search);
-        const page = query?.page ?? 1;
+        queries.push({ search: query?.search, clientId: query?.clientId, page: query?.page });
         const listing: PropertyListing = {
-            id: `p${page}`,
+            id: "p2",
             title: "Orchid Heights",
             subtype: "apartment",
             city: "Mumbai",
             publishStatus: "published",
             status: "available",
         };
-        return { items: [listing], page, total: 2, totalPages: 2, limit: 20 };
+        return { items: [listing], page: 1, total: 1, totalPages: 1, limit: 20 };
     };
     const result = await myListingsApi.list(
         { q: "Orchid", status: "published", clientId: "c1" },
         undefined,
         { attachedClients: async () => new Map([["p2", [{ id: "c1", name: "Ravi Patel" }]]]) },
     );
-    // The client filter is still local, so every page is checked — each one searched.
-    assert.deepEqual(searches, ["Orchid", "Orchid"]);
+    assert.deepEqual(queries, [{ search: "Orchid", clientId: "c1", page: 1 }]);
     assert.deepEqual(
         result.items.map((item) => item.id),
         ["p2"],
     );
+    assert.equal(result.items[0].attachedClients?.[0].name, "Ravi Patel");
 });
 
 test("visit search retains status/date/person filters, searches later pages and paginates matches", async (t) => {

@@ -1,20 +1,24 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { type AttachedClientRef, attachedClientsByProperty } from "@/lib/api/clients";
+import { exclusiveOwnerPhoneDigits } from "@/lib/api/exclusive-owners";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
-import type { PropertyListing } from "@/lib/api/properties";
 import {
     type CreatePropertyInput,
+    isMockPinned,
     propertiesApi,
+    type PropertyListing,
     type PropertyListQuery,
+    type PropertyPeopleOption,
     type UpdatePropertyInput,
 } from "@/lib/api/properties";
+import { dealListingApiQuery } from "@/lib/properties/deal-listing-query";
+import { matchesPropertyCriteria, normalizePropertyCriteria } from "@/lib/properties/list-criteria";
 import {
-    collectPropertyPages,
-    matchesPropertyCriteria,
-    propertyCriteriaCount,
-} from "@/lib/properties/list-criteria";
-import { collectPeopleFilterOptions, matchesPeopleFilters } from "@/lib/properties/people-filters";
-import { pinnedPropertiesFirst } from "@/lib/properties/pinned-properties";
+    collectPeopleFilterOptions,
+    type FilterPerson,
+    matchesPeopleFilters,
+    type PeopleFilterOptions,
+} from "@/lib/properties/people-filters";
 import { matchesListingSearch } from "@/lib/search/crm-search";
 import { withTestNetwork } from "@/lib/testing/test-network";
 
@@ -147,30 +151,19 @@ export type MyListingsSummary = {
     rent: number;
 };
 
-/** Fetch only pins, with bounded concurrency; ignore ones that no longer exist. */
-export async function loadPinnedProperties(ids: readonly string[], signal?: AbortSignal) {
-    const items: PropertyListing[] = [];
-    const uniqueIds = [...new Set(ids)];
-    for (let offset = 0; offset < uniqueIds.length; offset += 4) {
-        signal?.throwIfAborted();
-        const batch = await Promise.all(
-            uniqueIds.slice(offset, offset + 4).map(async (id) => {
-                try {
-                    return await propertiesApi.get(id, signal);
-                } catch (error) {
-                    if (error instanceof ApiError && error.status === 404) return null;
-                    throw error;
-                }
-            }),
-        );
-        items.push(...batch.filter((item): item is PropertyListing => item !== null));
-    }
-    return items;
-}
-
-function filtersToQuery(filters: MyListingsFilters): PropertyListQuery | null {
+function filtersToQuery(filters: MyListingsFilters, pinnedFirst = false): PropertyListQuery {
     const typeFilters = propertyTypeToApiFilters(filters.propertyType);
+    // Every filter runs on the server, so the list pages normally and never
+    // downloads the whole inventory to filter it here.
+    const criteria = normalizePropertyCriteria({
+        ...filters.propertyFilters,
+        type: filters.type || filters.propertyFilters?.type || "",
+    });
     return {
+        listing: dealListingApiQuery({ type: criteria.type, propertyFilters: criteria }),
+        where: criteria.where || undefined,
+        exclusiveOwnerId: filters.ownerId || undefined,
+        clientId: filters.clientId || undefined,
         // Searched on the server: title, address, owner, attached clients, PIN, phone.
         search: filters.q.trim() || undefined,
         transactionType: filters.type || undefined,
@@ -184,6 +177,8 @@ function filtersToQuery(filters: MyListingsFilters): PropertyListQuery | null {
         excludeSold:
             filters.status === "published" || filters.status === "draft" ? true : undefined,
         deleted: filters.status === "deleted" ? "only" : undefined,
+        // Pins lead the list on the server, inside the same filters and sort.
+        pinnedFirst: pinnedFirst && filters.status !== "deleted" ? true : undefined,
         sort: filters.sort,
         page: filters.page,
         limit: PAGE_SIZE,
@@ -222,10 +217,8 @@ export const myListingsApi = withTestNetwork({
         options: {
             withAttachedClients?: boolean;
             attachedClients?: () => Promise<Map<string, AttachedClientRef[]>>;
-            propertyCollection?: (query: PropertyListQuery) => Promise<PropertyListing[]>;
-            pinnedProperties?: () => Promise<PropertyListing[]>;
-            /** Browser-local inventory pins, applied before pagination. */
-            pinnedIds?: readonly string[];
+            /** Broker My listings: the caller's pins first (server-side). */
+            pinnedFirst?: boolean;
         } = {},
     ): Promise<MyListingsResult> {
         const { withAttachedClients = true } = options;
@@ -252,10 +245,19 @@ export const myListingsApi = withTestNetwork({
             const attached = await attachedPromise;
             const matched = filterMyListings(
                 merged,
-                mockMyListings.map((item) => attach(item, attached.clients)),
+                mockMyListings.map((item) => ({
+                    ...attach(item, attached.clients),
+                    isPinned: isMockPinned(item.id),
+                })),
             );
+            const pinFirst = options.pinnedFirst && merged.status !== "deleted";
             const paged = paginateItems(
-                pinnedPropertiesFirst(matched, options.pinnedIds ?? []),
+                pinFirst
+                    ? [
+                          ...matched.filter((item) => item.isPinned),
+                          ...matched.filter((item) => !item.isPinned),
+                      ]
+                    : matched,
                 merged.page,
                 PAGE_SIZE,
             );
@@ -267,120 +269,68 @@ export const myListingsApi = withTestNetwork({
                 clientsUnavailable: attached.unavailable,
             };
         }
-        const query = filtersToQuery(merged)!;
-        // Search runs on the server; only filters the API cannot apply yet
-        // still need every page collected and filtered here.
-        const filterLocally =
-            propertyCriteriaCount(merged.propertyFilters) > 0 ||
-            Boolean(merged.ownerId || merged.clientId);
-        const pinnedIds = merged.status === "deleted" ? [] : (options.pinnedIds ?? []);
-        const pinsPromise =
-            !filterLocally && pinnedIds.length
-                ? (
-                      options.pinnedProperties ?? (() => loadPinnedProperties(pinnedIds, signal))
-                  )().then(
-                      (items) => ({ items, unavailable: false }),
-                      (error: unknown) => {
-                          if (signal?.aborted) throw error;
-                          return { items: [] as PropertyListing[], unavailable: true };
-                      },
-                  )
-                : Promise.resolve({ items: [] as PropertyListing[], unavailable: false });
-        const [source, attached, pins] = await Promise.all([
-            filterLocally
-                ? (options.propertyCollection
-                      ? options.propertyCollection({ ...query, page: 1 })
-                      : collectPropertyPages((page) =>
-                            propertiesApi.list({ ...query, page }, signal),
-                        )
-                  ).then((items) => ({
-                      items,
-                      total: items.length,
-                      page: merged.page,
-                      totalPages: 1,
-                  }))
-                : propertiesApi.list(query, signal),
+        // Search, every filter and pinned-first ordering run on the server,
+        // one page at a time.
+        const query = filtersToQuery(merged, options.pinnedFirst);
+        const [source, attached] = await Promise.all([
+            propertiesApi.list(query, signal),
             attachedPromise,
-            pinsPromise,
         ]);
-        const items = source.items
-            .map(mapPropertyListingToMyItem)
-            .map((item) => attach(item, attached.clients));
-        if (filterLocally) {
-            // Join people before filtering and paginate only after every API page has been checked.
-            const matched = items.filter(
-                (item) =>
-                    matchesListingCriteria(item, merged) &&
-                    matchesPeopleFilters(
-                        item.exclusiveOwnerId ?? item.ownerId,
-                        item.attachedClients ?? [],
-                        merged,
-                    ),
-            );
-            return {
-                ...paginateItems(
-                    pinnedPropertiesFirst(matched, options.pinnedIds ?? []),
-                    merged.page,
-                    PAGE_SIZE,
-                ),
-                clientsUnavailable: attached.unavailable,
-            };
-        }
-        const pinned = filterMyListings(
-            merged,
-            pins.items
+        return {
+            items: source.items
                 .map(mapPropertyListingToMyItem)
                 .map((item) => attach(item, attached.clients)),
-        );
-        const pinnedSet = new Set(pinned.map((item) => item.id));
-        return {
-            // Pins are prepended once. Later server pages omit them; normal pagination
-            // and totals stay unchanged, without downloading intervening pages.
-            items: [
-                ...(merged.page === 1 ? pinned : []),
-                ...items.filter((item) => !pinnedSet.has(item.id)),
-            ],
             total: source.total,
             page: source.page,
             totalPages: Math.max(1, source.totalPages),
             clientsUnavailable: attached.unavailable,
-            pinsUnavailable: pins.unavailable,
         };
     },
 
-    async peopleOptions(signal?: AbortSignal) {
-        const attached = await attachedClientsByProperty(signal);
-        const listings = isMockMode()
-            ? mockMyListings
-            : (
-                  await Promise.all([
-                      collectPropertyPages((page) =>
-                          propertiesApi.list({ page, limit: 100 }, signal),
-                      ),
-                      collectPropertyPages((page) =>
-                          propertiesApi.list({ deleted: "only", page, limit: 100 }, signal),
-                      ),
-                  ])
-              )
-                  .flat()
-                  .map(mapPropertyListingToMyItem);
-        return collectPeopleFilterOptions(
-            listings.map((item) => {
-                const id = item.exclusiveOwnerId ?? item.ownerId;
-                return {
-                    owner:
-                        id && item.ownerName
-                            ? {
-                                  id,
-                                  name: item.ownerName,
-                                  phoneDigits: item.ownerPhoneDigits,
-                                  ownerType: item.ownerType,
-                              }
-                            : null,
-                    clients: attached.get(item.id) ?? [],
-                };
-            }),
-        );
+    /** Pin or unpin a listing on the caller's My listings (kept on the server). */
+    async setPinned(propertyId: string, pinned: boolean): Promise<void> {
+        if (pinned) await propertiesApi.pin(propertyId);
+        else await propertiesApi.unpin(propertyId);
+    },
+
+    /** Owner and Client choices for the filter sheet, built by the API. */
+    async peopleOptions(signal?: AbortSignal): Promise<PeopleFilterOptions> {
+        if (isMockMode()) {
+            const attached = await attachedClientsByProperty(signal);
+            return collectPeopleFilterOptions(
+                mockMyListings.map((item) => {
+                    const id = item.exclusiveOwnerId ?? item.ownerId;
+                    return {
+                        owner:
+                            id && item.ownerName
+                                ? {
+                                      id,
+                                      name: item.ownerName,
+                                      phoneDigits: item.ownerPhoneDigits,
+                                      ownerType: item.ownerType,
+                                  }
+                                : null,
+                        clients: attached.get(item.id) ?? [],
+                    };
+                }),
+            );
+        }
+        const options = await propertiesApi.peopleOptions(signal);
+        const person = (row: PropertyPeopleOption, fallbackName: string): FilterPerson => {
+            const digits = row.phone ? exclusiveOwnerPhoneDigits(row.phone) : "";
+            return {
+                id: row.id,
+                name: row.name?.trim() || fallbackName,
+                phoneDigits: digits.length === 10 ? digits : null,
+                imageUrl: row.imageUrl ?? null,
+                ownerType: row.ownerType ?? null,
+                clientType: row.clientType ?? null,
+            };
+        };
+        return {
+            owners: options.owners.map((row) => person(row, "Owner")),
+            clients: options.clients.map((row) => person(row, "Client")),
+        };
     },
 
     async get(propertyId: string): Promise<MyListingItem | null> {

@@ -5,15 +5,10 @@ import { useCallback, useMemo, useState } from "react";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { attachedClientsByProperty } from "@/lib/api/clients";
-import { loadPinnedProperties, myListingsApi, type MyListingsSummary } from "@/lib/api/my-listings";
-import { propertiesApi } from "@/lib/api/properties";
+import { myListingsApi, type MyListingsSummary } from "@/lib/api/my-listings";
 import { representativeApi } from "@/lib/api/representative";
 import { summarizePropertyBrokers } from "@/lib/format/property-brokers";
-import { PREF_KEYS } from "@/lib/prefs/keys";
-import { collectPropertyPages } from "@/lib/properties/list-criteria";
-import { isPinnedPropertyIds, togglePinnedProperty } from "@/lib/properties/pinned-properties";
 import { useInfiniteItems } from "@/hooks/use-infinite-items";
-import { usePersistedJson } from "@/hooks/use-persisted-json";
 
 import { EmptyStateAction } from "@/components/empty-state";
 import { PortalSectionNav } from "@/components/layout/portal-section-nav";
@@ -39,36 +34,47 @@ import {
 } from "@/features/properties/your-listings/my-listings-intro";
 import { MyListingsResultsSkeleton } from "@/features/properties/your-listings/my-listings-skeleton";
 import type { MyListingItem } from "@/features/properties/your-listings/types";
+import { useMoveDevicePinsToServer } from "@/features/properties/your-listings/use-move-device-pins-to-server";
 import { useMyListingsFilters } from "@/features/properties/your-listings/use-my-listings-filters";
 import { useShortcut } from "@/features/shortcuts/use-shortcut";
 import { useAppSelector } from "@/store/hooks";
 
 import skeletonStyles from "./my-listings-skeleton.module.css";
 
-const EMPTY_PINNED_IDS: string[] = [];
-
 export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "owner" }) {
     const queryClient = useQueryClient();
     const userId = useAppSelector((state) => state.auth.user?.id);
-    const [storedPinnedIds, setPinnedIds] = usePersistedJson<string[]>(
-        `${PREF_KEYS.broker.myListings.pinnedProperties}:${userId ?? "signed-out"}`,
-        EMPTY_PINNED_IDS,
-        { isValid: isPinnedPropertyIds },
-    );
-    const pinnedIds = portal === "broker" && userId ? storedPinnedIds : EMPTY_PINNED_IDS;
+    const pinsEnabled = portal === "broker" && Boolean(userId);
+    useMoveDevicePinsToServer(pinsEnabled ? userId : undefined);
+    /**
+     * Pins live on the server and order the list there. While a pin request is
+     * in flight the icon flips at once; the refetch then moves the card.
+     */
+    const [pinOverrides, setPinOverrides] = useState<Record<string, boolean>>({});
     const togglePin = useCallback(
-        (listing: MyListingItem) => {
-            if (!userId) return;
+        async (listing: MyListingItem) => {
+            if (!pinsEnabled || listing.id in pinOverrides) return;
+            const next = !listing.isPinned;
+            setPinOverrides((current) => ({ ...current, [listing.id]: next }));
             try {
-                setPinnedIds((ids) => togglePinnedProperty(ids, listing.id));
-                toast.message(
-                    pinnedIds.includes(listing.id) ? "property-unpinned" : "property-pinned",
-                );
+                await myListingsApi.setPinned(listing.id, next);
+                toast.message(next ? "property-pinned" : "property-unpinned");
+                await queryClient.invalidateQueries({ queryKey: ["my-listings", portal] });
             } catch {
-                toast.error("Couldn't pin this property. Try again.");
+                toast.error(
+                    next
+                        ? "Couldn't pin this property. Try again."
+                        : "Couldn't unpin this property. Try again.",
+                );
+            } finally {
+                setPinOverrides((current) => {
+                    const rest = { ...current };
+                    delete rest[listing.id];
+                    return rest;
+                });
             }
         },
-        [userId, pinnedIds, setPinnedIds],
+        [pinsEnabled, pinOverrides, queryClient, portal],
     );
     const { filters, setFilters, clearFilters, scopeReady } = useMyListingsFilters(
         portal === "broker",
@@ -117,7 +123,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
     });
     const infiniteFilters = useMemo(() => ({ ...filters, page: 1 }), [filters]);
     const query = useInfiniteItems({
-        queryKey: ["my-listings", portal, userId, infiniteFilters, pinnedIds],
+        queryKey: ["my-listings", portal, userId, infiniteFilters],
         enabled: scopeReady,
         // Search / filter / sort changes dim the current list instead of wiping it.
         keepPrevious: true,
@@ -126,31 +132,11 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                 { ...infiniteFilters, page: cursor ? Number(cursor) : 1 },
                 signal,
                 {
-                    // Client details load independently. A client filter still waits
-                    // for the shared summary so matching and pagination stay correct.
+                    // Client details load independently. The API filters by client; the
+                    // summary still fills in each card's attached clients.
                     withAttachedClients: false,
-                    pinnedIds,
-                    pinnedProperties: () =>
-                        queryClient.fetchQuery({
-                            queryKey: ["inventory-pinned-properties", userId, pinnedIds],
-                            queryFn: ({ signal }) => loadPinnedProperties(pinnedIds, signal),
-                            staleTime: 30_000,
-                        }),
+                    pinnedFirst: pinsEnabled,
                     attachedClients: () => queryClient.fetchQuery(clientSummaryOptions),
-                    propertyCollection: (propertyQuery) =>
-                        queryClient.fetchQuery({
-                            queryKey: [
-                                "inventory-filter-collection",
-                                userId,
-                                portal,
-                                propertyQuery,
-                            ],
-                            queryFn: ({ signal }) =>
-                                collectPropertyPages((page) =>
-                                    propertiesApi.list({ ...propertyQuery, page }, signal),
-                                ),
-                            staleTime: 30_000,
-                        }),
                 },
             );
             return {
@@ -162,13 +148,14 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
 
     const items = useMemo(
         () =>
-            !isOwnerPortal && clientSummary.data
-                ? query.items.map((item) => ({
-                      ...item,
-                      attachedClients: clientSummary.data.get(item.id) ?? [],
-                  }))
-                : query.items,
-        [isOwnerPortal, clientSummary.data, query.items],
+            query.items.map((item) => ({
+                ...item,
+                ...(!isOwnerPortal && clientSummary.data
+                    ? { attachedClients: clientSummary.data.get(item.id) ?? [] }
+                    : null),
+                ...(item.id in pinOverrides ? { isPinned: pinOverrides[item.id] } : null),
+            })),
+        [isOwnerPortal, clientSummary.data, query.items, pinOverrides],
     );
     const summaryQuery = useQuery<MyListingsSummary>({
         queryKey: ["my-listings-summary", portal],
@@ -178,8 +165,6 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
     const refreshListings = useCallback(() => {
         void queryClient.invalidateQueries({ queryKey: ["people-filter-options", "my-listings"] });
         void queryClient.invalidateQueries({ queryKey: ["inventory-lead-summary"] });
-        void queryClient.invalidateQueries({ queryKey: ["inventory-filter-collection"] });
-        void queryClient.invalidateQueries({ queryKey: ["inventory-pinned-properties"] });
         void queryClient.invalidateQueries({ queryKey: ["my-listings"] });
         void queryClient.invalidateQueries({ queryKey: ["my-listings-summary"] });
     }, [queryClient]);
@@ -226,9 +211,12 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
     );
 
     const loading = !scopeReady || query.isPending;
+    // After a filter / search / status change the previous results stay on
+    // screen (dimmed) until the new page arrives. Their count and their "no
+    // listings" message belong to the old filters, so neither is shown then.
+    const showingPreviousResults = query.isPlaceholderData;
     const clientsUnavailable = !isOwnerPortal && !isDeletedView && clientSummary.isError;
     const clientsLoading = !isOwnerPortal && clientSummary.isPending;
-    const pinsUnavailable = query.data?.pages.some((page) => page.pinsUnavailable) ?? false;
     // Sorting changes order, not whether properties match this view.
     const hasActiveFilters = hasActiveMyListingsFilters({ ...filters, sort: "newest" });
     const inventoryTotal = summary?.total ?? 0;
@@ -259,7 +247,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                     resultTotal={query.total}
                     status={filters.status}
                     hasActiveFilters={hasActiveFilters}
-                    isLoading={summaryQuery.isPending}
+                    isLoading={summaryQuery.isPending || showingPreviousResults}
                     hasError={query.isError}
                 />
             </PortalSectionNav>
@@ -279,33 +267,23 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                 aria-busy={loading || query.isFetching}
                 className={query.isPlaceholderData ? "pointer-events-none opacity-60" : undefined}
             >
-                {!loading && (clientsUnavailable || pinsUnavailable) ? (
+                {!loading && clientsUnavailable ? (
                     <div
                         role="status"
                         className="body-sm flex flex-wrap items-center gap-3 py-3 text-ink-muted"
                     >
-                        <p>
-                            {clientsUnavailable
-                                ? "Couldn't load client details."
-                                : "Couldn't load some pinned properties."}
-                        </p>
+                        <p>Couldn&apos;t load client details.</p>
                         <Button
                             variant="outline"
                             size="sm"
-                            disabled={
-                                (pinsUnavailable && query.isFetching) ||
-                                (clientsUnavailable && clientSummary.isFetching)
-                            }
-                            onClick={() => {
-                                if (clientsUnavailable) void clientSummary.refetch();
-                                if (pinsUnavailable) void query.refetch();
-                            }}
+                            disabled={clientSummary.isFetching}
+                            onClick={() => void clientSummary.refetch()}
                         >
                             Try again
                         </Button>
                     </div>
                 ) : null}
-                {loading ? (
+                {loading || (showingPreviousResults && query.items.length === 0) ? (
                     <MyListingsResultsSkeleton portal={portal} />
                 ) : query.isError && query.items.length === 0 ? (
                     <EmptyState
@@ -371,10 +349,9 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                                 items={items}
                                 portal={portal}
                                 leadPrice={filters.type === "rent" ? "rent" : undefined}
-                                pinnedIds={pinnedIds}
                                 clientsUnavailable={clientsUnavailable}
                                 clientsLoading={clientsLoading}
-                                onTogglePin={!isOwnerPortal && userId ? togglePin : undefined}
+                                onTogglePin={pinsEnabled ? togglePin : undefined}
                                 brokersByProperty={isOwnerPortal ? brokersByProperty : undefined}
                                 brokerSummaryState={isOwnerPortal ? brokerSummaryState : undefined}
                                 onInviteBroker={

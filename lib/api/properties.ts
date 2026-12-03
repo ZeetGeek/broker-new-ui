@@ -1,6 +1,10 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
 import type { Currency } from "@/lib/format/currency";
+import {
+    appendDealListingQuery,
+    type DealListingApiQuery,
+} from "@/lib/properties/deal-listing-query";
 import { testStorageKey } from "@/lib/testing/test-lab";
 import { withTestNetwork } from "@/lib/testing/test-network";
 
@@ -91,6 +95,8 @@ export type PropertyBrowseListing = {
     ownerPhone?: string | null;
     /** Present on browse payloads when the caller is authenticated. */
     isBookmarked?: boolean | null;
+    /** Listings screen: the caller pinned this listing to the top of My listings. */
+    pinned?: boolean;
 };
 
 /** Inventory listing returned by `GET /properties` (and get/create/update). */
@@ -119,6 +125,10 @@ export type PropertyListing = PropertyBrowseListing & {
     /** Compatibility alias used by some property imports. */
     flatNumber?: string | null;
     streetOrRoad?: string | null;
+    /** Private to the holder: the API strips it from other accounts' views. */
+    street?: string | null;
+    /** Private to the holder: the API strips it from other accounts' views. */
+    fullAddress?: string | null;
     landmark?: string | null;
     balconyCount?: number | null;
     floorNumber?: number | null;
@@ -297,6 +307,26 @@ export type PropertyListQuery = {
     sort?: PropertyBrowseSort | "title";
     page?: number;
     limit?: number;
+    /** Filter sheet: price, area, type, BHK, extras. Applied by the API. */
+    listing?: DealListingApiQuery;
+    /** Filter sheet "Where": a typed place. */
+    where?: string;
+    /** Listings screen: one exclusive owner's listings. */
+    exclusiveOwnerId?: string;
+    /** Listings screen: listings this client is attached to (active deals). */
+    clientId?: string;
+    /** Listings screen: the caller's pinned listings first, on every page. */
+    pinnedFirst?: boolean;
+};
+
+/** One person in the My listings Owner / Client filters (`GET /properties/people-options`). */
+export type PropertyPeopleOption = {
+    id: string;
+    name: string;
+    phone?: string | null;
+    imageUrl?: string | null;
+    ownerType?: string | null;
+    clientType?: string | null;
 };
 
 export type CreatePropertyInput = {
@@ -318,6 +348,10 @@ export type CreatePropertyInput = {
     postalCode?: string;
     society?: string;
     flatNo?: string;
+    /** Private street / road. Never shown to other brokers. */
+    street?: string;
+    /** Private full address. Never shown to other brokers. */
+    fullAddress?: string;
     landmark?: string;
     country?: string;
     status?: string;
@@ -439,6 +473,12 @@ function buildListQuery(params?: PropertyListQuery) {
     if (params.sort) q.set("sort", params.sort);
     if (params.page != null && params.page > 1) q.set("page", String(params.page));
     if (params.limit != null) q.set("limit", String(params.limit));
+    // After the basics, so the sheet's own type and category win.
+    appendDealListingQuery(q, params.listing);
+    if (params.where?.trim()) q.set("where", params.where.trim());
+    if (params.exclusiveOwnerId) q.set("exclusiveOwnerId", params.exclusiveOwnerId);
+    if (params.clientId) q.set("clientId", params.clientId);
+    if (params.pinnedFirst) q.set("pinnedFirst", "true");
 
     const qs = q.toString();
     return qs ? `?${qs}` : "";
@@ -556,6 +596,13 @@ function mockInventoryListing(mine: MyListingItem): PropertyListing {
 }
 
 const MOCK_BOOKMARKS_KEY = testStorageKey("broker_mock_bookmarks");
+
+/** Mock mode only: My listings pins, kept for the session like the API keeps them. */
+const mockPinnedIds = new Set<string>();
+
+export function isMockPinned(id: string): boolean {
+    return mockPinnedIds.has(id);
+}
 
 function seedMockBookmarkIds(): string[] {
     return MOCK_OWNER_LISTINGS.filter((item) => item.isBookmarked).map((item) => item.id);
@@ -798,6 +845,35 @@ export const propertiesApi = withTestNetwork({
         return apiFetch<{ propertyId: string; isBookmarked: false }>(`/properties/${id}/bookmark`, {
             method: "DELETE",
         });
+    },
+
+    /** Pin a listing to the top of the caller's My listings (per user, on the server). */
+    pin(id: string) {
+        if (isMockMode()) {
+            mockPinnedIds.add(id);
+            return Promise.resolve({ propertyId: id, pinned: true as const });
+        }
+        return apiFetch<{ propertyId: string; pinned: true }>(`/properties/${id}/pin`, {
+            method: "PUT",
+        });
+    },
+
+    unpin(id: string) {
+        if (isMockMode()) {
+            mockPinnedIds.delete(id);
+            return Promise.resolve({ propertyId: id, pinned: false as const });
+        }
+        return apiFetch<{ propertyId: string; pinned: false }>(`/properties/${id}/pin`, {
+            method: "DELETE",
+        });
+    },
+
+    /** Owner and Client choices for the My listings filters. */
+    peopleOptions(signal?: AbortSignal) {
+        return apiFetch<{ owners: PropertyPeopleOption[]; clients: PropertyPeopleOption[] }>(
+            "/properties/people-options",
+            { signal },
+        );
     },
 
     /** Caller’s saved listings, newest first. */

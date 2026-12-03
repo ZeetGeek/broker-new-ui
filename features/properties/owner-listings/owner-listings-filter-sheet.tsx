@@ -486,6 +486,14 @@ export type OwnerListingsFilterSheetProps = {
     discoveryDescription?: string;
 };
 
+/**
+ * Every section starts open. Listed once and never recomputed: sections come
+ * and go with the selection (a plot has no Rooms & layout), and changing an
+ * uncontrolled Accordion's default after mount is not allowed. A listed
+ * section that isn't rendered is simply ignored.
+ */
+const DEFAULT_OPEN_SECTIONS = ["discovery", "discovery-type", "layout", "more", "deal"];
+
 export function OwnerListingsFilterSheet({
     title = "Filters",
     additionalFields,
@@ -662,13 +670,6 @@ export function OwnerListingsFilterSheet({
         showRentCommission,
         showSaleCommission,
     ]);
-
-    const defaultOpenSections = [
-        ...(showDiscoveryFilters ? ["discovery", "discovery-type"] : []),
-        ...(showLayoutSection ? ["layout"] : []),
-        ...(showMoreSection ? ["more"] : []),
-        "deal",
-    ];
 
     // Same rule as the Add Property form: when Looking for / category / type
     // hides a control, clear it now — switching back must not resurrect a stale
@@ -863,7 +864,7 @@ export function OwnerListingsFilterSheet({
                     <Accordion
                         key={open ? "open" : "closed"}
                         multiple
-                        defaultValue={defaultOpenSections}
+                        defaultValue={DEFAULT_OPEN_SECTIONS}
                         className="
                               overflow-visible rounded-none border-0
                               **:data-[slot=accordion-content]:-mx-1

@@ -38,7 +38,6 @@ export type MyListingsGridProps = {
     /** Broker portal only. Save / remove save on the card menu. */
     onToggleSave?: (listing: MyListingItem) => void;
     isSaved?: (listing: MyListingItem) => boolean;
-    pinnedIds?: readonly string[];
     clientsUnavailable?: boolean;
     clientsLoading?: boolean;
     onTogglePin?: (listing: MyListingItem) => void;
@@ -82,7 +81,6 @@ export function MyListingsGrid({
     brokerSummaryState,
     onToggleSave,
     isSaved,
-    pinnedIds,
     clientsUnavailable,
     clientsLoading,
     onTogglePin,
@@ -132,7 +130,7 @@ export function MyListingsGrid({
                 return (
                     <PropertyCard
                         variant="owned"
-                        isPinned={pinnedIds?.includes(item.id)}
+                        isPinned={item.isPinned}
                         clientsUnavailable={clientsUnavailable}
                         clientsLoading={clientsLoading}
                         onTogglePin={onTogglePin ? () => onTogglePin(item) : undefined}

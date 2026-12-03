@@ -290,7 +290,8 @@ export function mapPropertyListingToMyItem(listing: PropertyListing): MyListingI
         state: listing.state?.trim() || null,
         address: listing.address?.trim() || locality,
         unitNumber: (listing.flatNo ?? listing.unitNumber ?? listing.flatNumber)?.trim() || null,
-        streetOrRoad: listing.streetOrRoad?.trim() || null,
+        streetOrRoad: (listing.street ?? listing.streetOrRoad)?.trim() || null,
+        fullAddress: listing.fullAddress?.trim() || null,
         pinCode: listing.postalCode?.trim() || "",
         landmark: listing.landmark?.trim() || "",
         society: (listing.projectOrSociety ?? listing.society)?.trim() || "",
@@ -372,6 +373,7 @@ export function mapPropertyListingToMyItem(listing: PropertyListing): MyListingI
         // Left undefined when the API omits it (the caller's own listing); only
         // browse responses carry bookmark state, and that gates the Save button.
         isBookmarked: listing.isBookmarked == null ? undefined : listing.isBookmarked,
+        isPinned: listing.pinned ?? undefined,
         visibility:
             listing.visibility === "private"
                 ? "private"
@@ -418,6 +420,9 @@ export function myListingInputToCreatePayload(input: CreateMyListingInput) {
         postalCode: input.pinCode.trim() || undefined,
         society: input.society?.trim() || undefined,
         flatNo: input.unitNumber?.trim() || undefined,
+        // Private fields: stored for the holder, stripped from other accounts.
+        street: input.streetOrRoad?.trim() || undefined,
+        fullAddress: input.fullAddress?.trim() || undefined,
         landmark: input.landmark?.trim() || undefined,
         propertyAge: input.propertyAge == null ? undefined : String(input.propertyAge),
         propertyCondition: input.propertyCondition?.trim() || undefined,
@@ -481,6 +486,9 @@ export function myListingInputToUpdatePayload(input: UpdateMyListingInput) {
     if (input.society != null) payload.society = input.society.trim() || undefined;
     if (input.landmark != null) payload.landmark = input.landmark.trim() || undefined;
     if (input.unitNumber !== undefined) payload.flatNo = input.unitNumber?.trim() || undefined;
+    if (input.streetOrRoad !== undefined) payload.street = input.streetOrRoad?.trim() || undefined;
+    if (input.fullAddress !== undefined)
+        payload.fullAddress = input.fullAddress?.trim() || undefined;
     if (input.areaSqft != null) payload.areaSqft = input.areaSqft;
     if (input.carpetAreaSqft !== undefined) {
         payload.carpetAreaSqft = input.carpetAreaSqft ?? undefined;

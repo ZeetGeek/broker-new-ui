@@ -2004,10 +2004,11 @@ function mergeLocalExtras(
     saved: Partial<PropertyDraftValues>,
 ): PropertyDraftValues {
     const next = structuredClone(base);
-    next.location.fullAddress = saved.location?.fullAddress ?? next.location.fullAddress;
     // These are saved on the server now. A value kept only on this device by an
     // older version fills a blank server value, and goes up on the next save.
     next.location.unitNumber = next.location.unitNumber || saved.location?.unitNumber || "";
+    next.location.streetOrRoad = next.location.streetOrRoad || saved.location?.streetOrRoad || "";
+    next.location.fullAddress = next.location.fullAddress || saved.location?.fullAddress || "";
     next.area.carpetArea = next.area.carpetArea ?? saved.area?.carpetArea ?? null;
     next.details.propertyAge = next.details.propertyAge ?? saved.details?.propertyAge ?? null;
     next.details.propertyCondition =
@@ -2054,6 +2055,7 @@ function listingToDraft(
     draft.location.locality = listing.locality;
     draft.location.unitNumber = listing.unitNumber || "";
     draft.location.streetOrRoad = listing.streetOrRoad || "";
+    draft.location.fullAddress = listing.fullAddress || "";
     draft.location.landmark = listing.landmark || listing.address || listing.locality;
     draft.location.pincode = listing.pinCode;
     draft.location.projectOrSociety = listing.society || "";
@@ -2223,6 +2225,8 @@ function draftToLegacyInput(
         // stripHidden drops projectOrSociety for non-gated plots.
         society: values.location.projectOrSociety ?? "",
         unitNumber: values.location.unitNumber ?? "",
+        streetOrRoad: values.location.streetOrRoad ?? "",
+        fullAddress: values.location.fullAddress ?? "",
         carpetAreaSqft: values.area.carpetArea ?? null,
         propertyAge: values.details.propertyAge ?? null,
         propertyCondition: values.details.propertyCondition ?? "",

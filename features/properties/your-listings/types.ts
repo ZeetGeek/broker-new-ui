@@ -61,6 +61,7 @@ export type MyListingItem = {
     address: string;
     unitNumber?: string | null;
     streetOrRoad?: string | null;
+    fullAddress?: string | null;
     pinCode: string;
     landmark: string;
     society: string;
@@ -136,6 +137,8 @@ export type MyListingItem = {
      * own listing, which cannot be bookmarked — the detail page hides Save then.
      */
     isBookmarked?: boolean;
+    /** The caller pinned this listing to the top of My listings (stored on the server). */
+    isPinned?: boolean;
 };
 
 export type MyListingsFilters = {
@@ -154,7 +157,6 @@ export type MyListingsFilters = {
 
 export type MyListingsResult = {
     clientsUnavailable?: boolean;
-    pinsUnavailable?: boolean;
     items: MyListingItem[];
     total: number;
     page: number;
@@ -223,6 +225,10 @@ export type CreateMyListingInput = {
     landmark: string;
     society: string;
     unitNumber?: string | null;
+    /** Private to the holder; never part of the public `address`. */
+    streetOrRoad?: string | null;
+    /** Private to the holder; never part of the public `address`. */
+    fullAddress?: string | null;
     saleAmountInr: number | null;
     rentAmountInr: number | null;
     areaSqft: number;

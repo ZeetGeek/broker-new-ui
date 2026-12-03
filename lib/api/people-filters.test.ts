@@ -10,9 +10,9 @@ import { DEFAULT_DEALS_FILTERS, hasActiveDealsFilters } from "@/features/pipelin
 import {
     hasActiveMyListingsFilters,
     normalizeMyListingsStoredFilters,
-    stripHiddenMyListingsFilters,
     parseMyListingsFilters,
     serializeMyListingsFilters,
+    stripHiddenMyListingsFilters,
 } from "@/features/properties/your-listings/filter-my-listings";
 
 const property = (id: string, ownerId: string) => ({
@@ -25,25 +25,17 @@ const property = (id: string, ownerId: string) => ({
     exclusiveOwner: { id: ownerId, fullName: "Same owner name" },
 });
 
-test("listing people filters search every API page and combine owner and client IDs", async (t) => {
+test("listing owner and client filters are sent to the server, one page at a time", async (t) => {
     const previous = api.defaults.adapter;
     t.after(() => {
         api.defaults.adapter = previous;
     });
-    const pages = [
-        [property("unrelated", "other-owner")],
-        [property("match", "owner-1"), property("owner-only", "owner-1")],
-        [property("same-name", "owner-2")],
-    ];
-    const requested: number[] = [];
+    const requests: URLSearchParams[] = [];
     api.defaults.adapter = async (config) => {
         const q = new URL(config.url!, "https://qa.local").searchParams;
-        assert.equal(q.has("ownerId"), false, "no unsupported backend filter is sent");
-        assert.equal(q.has("clientId"), false);
-        const page = Number(q.get("page") ?? 1);
-        requested.push(page);
+        requests.push(q);
         return {
-            data: { items: pages[page - 1], total: 4, page, totalPages: 3 },
+            data: { items: [property("match", "owner-1")], total: 1, page: 1, totalPages: 1 },
             status: 200,
             statusText: "OK",
             headers: {},
@@ -51,36 +43,20 @@ test("listing people filters search every API page and combine owner and client 
         };
     };
     const attachedClients = async () =>
-        new Map([
-            ["match", [{ id: "client-1", name: "Client one", stage: "new" }]],
-            ["owner-only", [{ id: "client-2", name: "Client two", stage: "contacted" }]],
-            ["same-name", [{ id: "client-1", name: "Client one", stage: "negotiation" }]],
-        ]);
+        new Map([["match", [{ id: "client-1", name: "Client one", stage: "new" }]]]);
     const both = await myListingsApi.list({ ownerId: "owner-1", clientId: "client-1" }, undefined, {
         attachedClients,
     });
-    assert.deepEqual(requested, [1, 2, 3]);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].get("exclusiveOwnerId"), "owner-1");
+    assert.equal(requests[0].get("clientId"), "client-1");
+    assert.equal(requests[0].has("ownerId"), false);
     assert.deepEqual(
         both.items.map((item) => item.id),
         ["match"],
     );
     assert.equal(both.total, 1);
-    assert.equal(both.totalPages, 1);
     assert.equal(both.items[0].attachedClients?.[0].stage, "new");
-    const owner = await myListingsApi.list({ ownerId: "owner-1" }, undefined, { attachedClients });
-    assert.deepEqual(
-        owner.items.map((item) => item.id),
-        ["match", "owner-only"],
-    );
-    const client = await myListingsApi.list({ clientId: "client-1" }, undefined, {
-        attachedClients,
-    });
-    assert.deepEqual(
-        client.items.map((item) => item.id),
-        ["match", "same-name"],
-    );
-    const empty = await myListingsApi.list({ ownerId: "missing" }, undefined, { attachedClients });
-    assert.equal(empty.total, 0);
 });
 
 test("listing pagination and totals are computed after people filtering", async (t) => {
@@ -204,42 +180,52 @@ test("people options deduplicate by ID without merging people who share names", 
     assert.equal(options.clients.length, 1);
 });
 
-test("listing people choices include later pages and deleted properties", async (t) => {
+test("listing people choices come from one server call, not the whole inventory", async (t) => {
     const previous = api.defaults.adapter;
     t.after(() => {
         api.defaults.adapter = previous;
     });
+    const paths: string[] = [];
     api.defaults.adapter = async (config) => {
         const url = new URL(config.url!, "https://qa.local");
-        const page = Number(url.searchParams.get("page") ?? 1);
-        const data =
-            url.pathname === "/clients/leads"
-                ? {
-                      items: [
-                          {
-                              id: "lead",
-                              propertyId: "late",
-                              client: { id: "client-1", name: "Client one" },
-                          },
-                      ],
-                      totalPages: 1,
-                  }
-                : url.pathname === "/properties/deleted"
-                  ? { items: [property("deleted", "deleted-owner")], totalPages: 1 }
-                  : {
-                        items: [property(page === 1 ? "early" : "late", `owner-${page}`)],
-                        totalPages: 2,
-                    };
+        paths.push(url.pathname);
+        const data = {
+            owners: [
+                {
+                    id: "owner-1",
+                    name: "Vecna",
+                    phone: "+91 98765 43210",
+                    ownerType: "individual",
+                    imageUrl: null,
+                },
+            ],
+            clients: [
+                { id: "client-1", name: " ", phone: null, clientType: "buyer", imageUrl: "a.jpg" },
+            ],
+        };
         return { data, status: 200, statusText: "OK", headers: {}, config };
     };
     const choices = await myListingsApi.peopleOptions();
-    assert.deepEqual(choices.owners.map((owner) => owner.id).sort(), [
-        "deleted-owner",
-        "owner-1",
-        "owner-2",
+    assert.deepEqual(paths, ["/properties/people-options"]);
+    assert.deepEqual(choices.owners, [
+        {
+            id: "owner-1",
+            name: "Vecna",
+            phoneDigits: "9876543210",
+            imageUrl: null,
+            ownerType: "individual",
+            clientType: null,
+        },
     ]);
     assert.deepEqual(choices.clients, [
-        { id: "client-1", name: "Client one", stage: null, phoneDigits: null, clientType: null },
+        {
+            id: "client-1",
+            name: "Client",
+            phoneDigits: null,
+            imageUrl: "a.jpg",
+            ownerType: null,
+            clientType: "buyer",
+        },
     ]);
 });
 
