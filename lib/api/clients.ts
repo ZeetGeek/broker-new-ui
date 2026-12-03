@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/api/client";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
+import { isActiveLeadStage } from "@/lib/properties/lead-stage";
 import { withTestNetwork } from "@/lib/testing/test-network";
 import type { BuyerPropertyKind, BuyerSource } from "@/lib/validation/buyer";
 
@@ -689,10 +690,17 @@ function leadClientRef(lead: ApiPropertyLead): AttachedClientRef | null {
 /**
  * Buyers already linked to a property (from live leads). Used by request/invite cards.
  */
+/**
+ * A property's clients whose deal is still active. Won and lost deals are
+ * history: they stay in the Pipeline, but are not listed as the property's clients.
+ */
 export async function attachedClientsFor(propertyId: string): Promise<AttachedClientRef[]> {
     if (isMockMode()) {
         const ids = MOCK_PROPERTY_CLIENTS[propertyId] ?? [];
-        return MOCK_CLIENTS.filter((client) => ids.includes(client.id)).map((client) => ({
+        return MOCK_CLIENTS.filter(
+            (client) =>
+                ids.includes(client.id) && isActiveLeadStage(mockDealStage(propertyId, client.id)),
+        ).map((client) => ({
             id: client.id,
             name: client.name,
         }));
@@ -702,6 +710,7 @@ export async function attachedClientsFor(propertyId: string): Promise<AttachedCl
     const attached: AttachedClientRef[] = [];
 
     for (const lead of leads) {
+        if (!isActiveLeadStage(lead.stage)) continue;
         const ref = leadClientRef(lead);
         if (!ref || seen.has(ref.id)) continue;
         seen.add(ref.id);
@@ -711,8 +720,16 @@ export async function attachedClientsFor(propertyId: string): Promise<AttachedCl
     return attached;
 }
 
+function mockDealStage(propertyId: string, clientId: string): string | null {
+    return (
+        MOCK_DEALS.find((deal) => deal.property.id === propertyId && deal.buyer.id === clientId)
+            ?.status ?? null
+    );
+}
+
 /**
  * Group attached buyers by property in one leads scan — avoids N+1 on list pages.
+ * Only active deals count; won and lost ones stay in the Pipeline.
  */
 export async function attachedClientsByProperty(
     signal?: AbortSignal,
@@ -722,16 +739,16 @@ export async function attachedClientsByProperty(
         for (const [propertyId, ids] of Object.entries(MOCK_PROPERTY_CLIENTS)) {
             map.set(
                 propertyId,
-                MOCK_CLIENTS.filter((client) => ids.includes(client.id)).map((client) => ({
+                MOCK_CLIENTS.filter(
+                    (client) =>
+                        ids.includes(client.id) &&
+                        isActiveLeadStage(mockDealStage(propertyId, client.id)),
+                ).map((client) => ({
                     id: client.id,
                     name: client.name,
                     phoneDigits: client.phoneDigits,
                     clientType: client.lookingFor,
-                    stage:
-                        MOCK_DEALS.find(
-                            (deal) =>
-                                deal.property.id === propertyId && deal.buyer.id === client.id,
-                        )?.status ?? null,
+                    stage: mockDealStage(propertyId, client.id),
                 })),
             );
         }
@@ -741,6 +758,7 @@ export async function attachedClientsByProperty(
     const map = new Map<string, AttachedClientRef[]>();
 
     for (const lead of leads) {
+        if (!isActiveLeadStage(lead.stage)) continue;
         const ref = leadClientRef(lead);
         if (!ref) continue;
 

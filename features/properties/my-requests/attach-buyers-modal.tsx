@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { clientsApi } from "@/lib/api/clients";
+import { canUnlinkLeadStage, isLostLeadStage, isWonLeadStage } from "@/lib/properties/lead-stage";
 import { notifyWorkflowSaved } from "@/lib/workflows/refresh";
 
 import { AppModal } from "@/components/shared/app-modal";
@@ -17,6 +18,7 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 
 import type { ClientItem } from "@/features/clients/types";
 import { AddBuyerModal } from "@/features/contacts/add-buyer-modal";
+import { stageTitle } from "@/features/pipeline/stage-history";
 import type { RequestItem } from "@/features/properties/my-requests/types";
 
 type BuyerProperty = Pick<RequestItem, "propertyId" | "title" | "isRent" | "amountInr" | "bhk">;
@@ -41,9 +43,15 @@ function mismatchReason(client: ClientItem, request: BuyerProperty): string | nu
     return null;
 }
 
-/** A closed deal is on record — the API refuses to unlink it, so it stays ticked. */
-function isClosedStage(stage: string | null | undefined): boolean {
-    return stage === "closed_won" || stage === "closed";
+/**
+ * Chip for a client already on this property. Only a deal still at New can be
+ * unlinked; anything further along is history and stays ticked.
+ */
+function attachedChip(stage: string | null | undefined) {
+    if (canUnlinkLeadStage(stage)) return { label: "Already added", color: "stone" as const };
+    if (isWonLeadStage(stage)) return { label: "Deal closed", color: "stone" as const };
+    if (isLostLeadStage(stage)) return { label: "Deal lost", color: "stone" as const };
+    return { label: stageTitle(stage ?? ""), color: "stone" as const };
 }
 
 function savedTitle(added: number, removed: number): string {
@@ -129,12 +137,12 @@ export function AttachBuyersModal({
                 phoneDigits: client.phoneDigits,
                 lookingFor: client.lookingFor,
                 warning: mismatchReason(client, request),
-                selectionLocked: isClosedStage(attachedStages[client.id]),
-                statusChips: !attachedIds.includes(client.id)
-                    ? []
-                    : isClosedStage(attachedStages[client.id])
-                      ? [{ label: "Deal closed", color: "stone" as const }]
-                      : [{ label: "Already added", color: "stone" as const }],
+                selectionLocked:
+                    attachedIds.includes(client.id) &&
+                    !canUnlinkLeadStage(attachedStages[client.id]),
+                statusChips: attachedIds.includes(client.id)
+                    ? [attachedChip(attachedStages[client.id])]
+                    : [],
             })),
         [clients, request, attachedIds, attachedStages],
     );
@@ -143,7 +151,7 @@ export function AttachBuyersModal({
         (ids: string[]) => ({
             toAttach: ids.filter((id) => !attachedIds.includes(id)),
             toDetach: attachedIds.filter(
-                (id) => !ids.includes(id) && !isClosedStage(attachedStages[id]),
+                (id) => !ids.includes(id) && canUnlinkLeadStage(attachedStages[id]),
             ),
         }),
         [attachedIds, attachedStages],
@@ -227,7 +235,7 @@ export function AttachBuyersModal({
                 value={selectedIds}
                 onConfirm={handleSave}
                 title="Add clients"
-                description={`Tick clients to add them to ${request.title}. Untick an added client to remove them.`}
+                description={`Tick clients to add them to ${request.title}. You can remove a client only while their deal is still New. Later deals stay in your Pipeline.`}
                 confirmLabel={isSaving ? "Saving…" : "Save clients"}
                 confirmDisabled={isLoading || isSaving || loadError}
                 closeOnConfirm={false}
@@ -313,7 +321,8 @@ export function AttachBuyersModal({
                 <div className="flex flex-col gap-4">
                     <p className="text-sm/6 text-ink-muted">
                         {removing.length === 1 ? "Their deal" : "Their deals"} for {request.title}{" "}
-                        will be deleted, with the pipeline stage and any site visits. This
+                        {removing.length === 1 ? "is" : "are"} still New, so removing deletes{" "}
+                        {removing.length === 1 ? "it" : "them"}, with any site visits. This
                         can&apos;t be undone. Their client record and other properties stay in your
                         CRM.
                     </p>

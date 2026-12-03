@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { clientsApi } from "@/lib/api/clients";
 import { contactsApi } from "@/lib/api/contacts";
 import { formatPhoneIn } from "@/lib/format/phone";
+import { canUnlinkLeadStage, isActiveLeadStage } from "@/lib/properties/lead-stage";
 import type { PropertyDraftValues } from "@/lib/schemas/property";
 import { notifyWorkflowSaved } from "@/lib/workflows/refresh";
 import { useInfiniteItems } from "@/hooks/use-infinite-items";
@@ -29,6 +30,7 @@ import { AddBuyerModal } from "@/features/contacts/add-buyer-modal";
 import { AddOwnerModal } from "@/features/contacts/add-owner-modal";
 import type { BuyerRow, OwnerRow } from "@/features/contacts/types";
 import { DEFAULT_CONTACTS_FILTERS } from "@/features/contacts/types";
+import { stageTitle } from "@/features/pipeline/stage-history";
 import {
     FORM_SECTIONS_CLASS,
     WizardSection,
@@ -53,12 +55,16 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
     const values = watch();
     const attachedOwnerId = values.owner.contactId;
     const attachedBuyers = values.attachedBuyers ?? [];
-    const [existingBuyers, setExistingBuyers] = useState<{ id: string; name: string }[]>([]);
+    const [existingBuyers, setExistingBuyers] = useState<
+        { id: string; name: string; stage: string | null }[]
+    >([]);
+    /** Every client with a deal on this property, won and lost included — they can't be re-added. */
+    const [lockedBuyerIds, setLockedBuyerIds] = useState<string[]>([]);
     const [buyerLoadError, setBuyerLoadError] = useState(false);
     const [buyerToDetach, setBuyerToDetach] = useState<{ id: string; name: string } | null>(null);
     const [detaching, setDetaching] = useState(false);
     const hasAttachedContacts =
-        attachedBuyers.some((buyer) => buyer.id.trim()) || existingBuyers.length > 0;
+        attachedBuyers.some((buyer) => buyer.id.trim()) || lockedBuyerIds.length > 0;
     useEffect(() => {
         if (attachedOwnerId?.trim()) clearErrors("owner.contactId");
     }, [attachedOwnerId, clearErrors]);
@@ -70,14 +76,19 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
         let cancelled = false;
         void clientsApi
             .listForProperty(propertyId)
-            .then(({ clients, attachedIds }) => {
-                if (!cancelled)
-                    setExistingBuyers(
-                        attachedIds.map((id) => ({
+            .then(({ clients, attachedIds, attachedStages }) => {
+                if (cancelled) return;
+                setLockedBuyerIds(attachedIds);
+                // Won and lost deals are history: they stay in the Pipeline, not here.
+                setExistingBuyers(
+                    attachedIds
+                        .filter((id) => isActiveLeadStage(attachedStages[id]))
+                        .map((id) => ({
                             id,
                             name: clients.find((client) => client.id === id)?.name ?? "Client",
+                            stage: attachedStages[id] ?? null,
                         })),
-                    );
+                );
             })
             .catch(() => {
                 if (!cancelled) setBuyerLoadError(true);
@@ -179,35 +190,65 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                             role="group"
                             aria-label="Existing attached clients"
                         >
-                            {existingBuyers.map((buyer) => (
-                                <Button
-                                    key={buyer.id}
-                                    type="button"
-                                    variant="outline"
-                                    size="md"
-                                    disabled={detaching}
-                                    aria-label={`Detach ${buyer.name}`}
-                                    onClick={() => setBuyerToDetach(buyer)}
-                                    className="
+                            {existingBuyers.map((buyer) =>
+                                canUnlinkLeadStage(buyer.stage) ? (
+                                    <Button
+                                        key={buyer.id}
+                                        type="button"
+                                        variant="outline"
+                                        size="md"
+                                        disabled={detaching}
+                                        aria-label={`Detach ${buyer.name}`}
+                                        onClick={() => setBuyerToDetach(buyer)}
+                                        className="
                                       inline-flex items-center gap-2 rounded-full border border-border-warm bg-surface
                                       px-3 py-2 text-sm text-ink max-inline-full min-inline-0
                                     "
-                                >
-                                    <span aria-hidden>
-                                        <UserAvatar name={buyer.name} size="2xs" framed={false} />
+                                    >
+                                        <span aria-hidden>
+                                            <UserAvatar
+                                                name={buyer.name}
+                                                size="2xs"
+                                                framed={false}
+                                            />
+                                        </span>
+                                        <span className="truncate max-inline-48 min-inline-0">
+                                            {buyer.name}
+                                        </span>
+                                        <X
+                                            className="text-ink-muted block-3.5 inline-3.5"
+                                            aria-hidden
+                                        />
+                                    </Button>
+                                ) : (
+                                    <span
+                                        key={buyer.id}
+                                        className="
+                                      inline-flex items-center gap-2 rounded-full border border-border-warm bg-surface
+                                      px-3 py-2 text-sm text-ink max-inline-full min-inline-0
+                                    "
+                                    >
+                                        <span aria-hidden>
+                                            <UserAvatar
+                                                name={buyer.name}
+                                                size="2xs"
+                                                framed={false}
+                                            />
+                                        </span>
+                                        <span className="truncate max-inline-48 min-inline-0">
+                                            {buyer.name}
+                                        </span>
+                                        <span className="text-xs text-ink-muted">
+                                            {stageTitle(buyer.stage ?? "")}
+                                        </span>
                                     </span>
-                                    <span className="truncate max-inline-48 min-inline-0">
-                                        {buyer.name}
-                                    </span>
-                                    <X
-                                        className="text-ink-muted block-3.5 inline-3.5"
-                                        aria-hidden
-                                    />
-                                </Button>
-                            ))}
+                                ),
+                            )}
                         </div>
                         <p className="text-xs/5 text-ink-muted">
-                            Tap a client to detach them, or add more below.
+                            {existingBuyers.some((buyer) => canUnlinkLeadStage(buyer.stage))
+                                ? "Tap a New client to detach them, or add more below. Clients past New stay, with their deal in your Pipeline."
+                                : "Clients past New stay, with their deal in your Pipeline. Add more below."}
                         </p>
                     </div>
                 ) : null}
@@ -278,11 +319,8 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                     mode="buyer"
                     error={errors.attachedBuyers?.message}
                     selectedId={null}
-                    selectedIds={[
-                        ...existingBuyers.map((buyer) => buyer.id),
-                        ...attachedBuyers.map((buyer) => buyer.id),
-                    ]}
-                    lockedIds={existingBuyers.map((buyer) => buyer.id)}
+                    selectedIds={[...lockedBuyerIds, ...attachedBuyers.map((buyer) => buyer.id)]}
+                    lockedIds={lockedBuyerIds}
                     draftBuyers={attachedBuyers}
                     busy={detaching}
                     selectedLabel={null}
@@ -319,8 +357,8 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
             >
                 <p className="text-sm/6 text-ink-muted">
                     Detach <span className="font-semibold text-ink">{buyerToDetach?.name}</span>{" "}
-                    from this property? This removes their deal for this property immediately. Their
-                    client record and other property links stay in your CRM.
+                    from this property? Their deal is still New, so this deletes it immediately.
+                    Their client record and other property links stay in your CRM.
                 </p>
             </AppModal>
         </div>
