@@ -1,10 +1,15 @@
 import {
+    normalizePropertyCriteria,
     parsePropertyCriteria,
     propertyCriteriaCount,
+    type PropertyListCriteria,
     serializePropertyCriteria,
 } from "@/lib/properties/list-criteria";
 import { PROPERTY_TYPE_OPTIONS, type PropertyType } from "@/lib/validation/property";
 
+import { commissionRangeForType } from "@/features/properties/owner-listings/filter-owner-listings";
+import { stripHiddenOwnerListingsFilters } from "@/features/properties/owner-listings/filter-visibility";
+import { DEFAULT_OWNER_LISTINGS_FILTERS } from "@/features/properties/owner-listings/types";
 import type {
     MyListingsFilters,
     MyListingSort,
@@ -99,10 +104,61 @@ export function clearMyListingsFilters(filters: MyListingsFilters): MyListingsFi
     return { ...DEFAULT_MY_LISTINGS_FILTERS, status: filters.status, sort: filters.sort };
 }
 
+/** Criteria the visibility rules can hide, plus the commission range per Looking for. */
+const HIDEABLE_CRITERIA = [
+    "propertyType",
+    "bhk",
+    "bathrooms",
+    "balconies",
+    "parking",
+    "floors",
+    "furnishing",
+    "propertyConditions",
+    "propertyAges",
+    "suitableFor",
+    "minCommissionPercent",
+    "maxCommissionPercent",
+    "minCommissionAmount",
+    "maxCommissionAmount",
+] as const satisfies readonly (keyof PropertyListCriteria)[];
+
+/**
+ * Drops filters the sheet hides for the current selection (BHK on land, sale
+ * commission when looking for rent, …). The sheet already does this on apply;
+ * this covers shared links and older saved sessions, where a hidden filter
+ * would otherwise keep narrowing the list with no way to see or remove it.
+ */
+export function stripHiddenMyListingsFilters(filters: MyListingsFilters): MyListingsFilters {
+    const criteria = normalizePropertyCriteria(filters.propertyFilters);
+    const stripped = {
+        ...stripHiddenOwnerListingsFilters({
+            ...DEFAULT_OWNER_LISTINGS_FILTERS,
+            ...Object.fromEntries(HIDEABLE_CRITERIA.map((key) => [key, criteria[key]])),
+            category: criteria.category,
+            // Legacy top-level BHK (`?bhk=2`) obeys the same rule.
+            bhk: criteria.bhk.length ? criteria.bhk : filters.bhk,
+        } as typeof DEFAULT_OWNER_LISTINGS_FILTERS),
+        ...commissionRangeForType(filters.type),
+    };
+    const propertyFilters = { ...criteria };
+    let changed = false;
+    for (const key of HIDEABLE_CRITERIA) {
+        const before = criteria[key];
+        const after = key === "bhk" && !criteria.bhk.length ? [] : stripped[key];
+        if (JSON.stringify(before) !== JSON.stringify(after)) {
+            (propertyFilters as Record<string, unknown>)[key] = after;
+            changed = true;
+        }
+    }
+    const bhk = filters.bhk.length && !stripped.bhk.length ? [] : filters.bhk;
+    if (!changed && bhk === filters.bhk) return filters;
+    return { ...filters, propertyFilters, bhk };
+}
+
 /** Persist tab selection while resetting pagination for the next visit. */
 export function normalizeMyListingsStoredFilters(filters: MyListingsFilters): MyListingsFilters {
     return {
-        ...filters,
+        ...stripHiddenMyListingsFilters(filters),
         ownerId: typeof filters.ownerId === "string" ? filters.ownerId : "",
         clientId: typeof filters.clientId === "string" ? filters.clientId : "",
         status:

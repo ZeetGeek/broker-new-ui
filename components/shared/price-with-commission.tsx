@@ -296,14 +296,18 @@ export type ListingAskPricesListing = {
 /**
  * Card price line for a listing that may be for sale, rent, or both.
  * Both: sale ask first, then "/ Also ₹…/mo" — each with its own commission tip.
+ * `lead="rent"` puts the rent first, for lists filtered or sorted by rent.
  */
 export function ListingAskPrices({
     listing,
     audience = "broker",
     showEmptyTip = true,
     size = "lg",
+    lead = "sale",
 }: {
     listing: ListingAskPricesListing;
+    /** Which ask leads when the listing is for both sale and rent. */
+    lead?: "sale" | "rent";
     audience?: CommissionAudience;
     showEmptyTip?: boolean;
     /** Dense pickers use `xs` / `sm`; cards keep the default `lg`. */
@@ -327,19 +331,35 @@ export function ListingAskPrices({
     }
 
     if (offersBoth(listing)) {
+        const salePrice = (priceSize: PriceWithCommissionSize, className?: string) => (
+            <PriceWithCommission
+                amountInr={listing.saleAmountInr ?? 0}
+                commissionPercent={listing.commissionPercent}
+                audience={audience}
+                showEmptyTip={showEmptyTip}
+                size={priceSize}
+                className={className}
+            />
+        );
+        const rentPrice = (priceSize: PriceWithCommissionSize, className?: string) => (
+            <PriceWithCommission
+                amountInr={listing.rentAmountInr ?? 0}
+                isRent
+                commissionAmountInr={listing.commissionAmount}
+                audience={audience}
+                showEmptyTip={showEmptyTip}
+                size={priceSize}
+                className={className}
+            />
+        );
+        const rentLeads = lead === "rent";
         return (
             <p
                 className="
                   flex flex-wrap items-baseline gap-x-1.5 text-brand tabular-nums min-inline-0
                 "
             >
-                <PriceWithCommission
-                    amountInr={listing.saleAmountInr ?? 0}
-                    commissionPercent={listing.commissionPercent}
-                    audience={audience}
-                    showEmptyTip={showEmptyTip}
-                    size={size}
-                />
+                {rentLeads ? rentPrice(size) : salePrice(size)}
                 <span className="font-medium text-ink-subtle" aria-hidden>
                     /
                 </span>
@@ -350,15 +370,7 @@ export function ListingAskPrices({
                     )}
                 >
                     Also{" "}
-                    <PriceWithCommission
-                        amountInr={listing.rentAmountInr ?? 0}
-                        isRent
-                        commissionAmountInr={listing.commissionAmount}
-                        audience={audience}
-                        showEmptyTip={showEmptyTip}
-                        size={alsoSize}
-                        className="text-ink"
-                    />
+                    {rentLeads ? salePrice(alsoSize, "text-ink") : rentPrice(alsoSize, "text-ink")}
                 </span>
             </p>
         );

@@ -426,10 +426,14 @@ export function matchesPropertyCriteria(
                             item.salePrice ??
                             (item.isRent === false ? item.amountInr : null),
                     ]
-                  : [
-                        item.saleAmountInr ?? item.salePrice,
-                        item.rentAmountInr ?? item.monthlyRent,
-                        item.amountInr,
+                  : // "Any" shows the sale presets (₹25 L, ₹1 Cr…), so the budget is a
+                    // sale budget. Comparing it to a monthly rent let every rental in.
+                    [
+                        item.saleAmountInr ??
+                            item.salePrice ??
+                            (item.isRent || item.transactionType === "rent"
+                                ? null
+                                : item.amountInr),
                     ];
         if (
             !amounts.some(

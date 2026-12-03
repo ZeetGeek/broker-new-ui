@@ -355,6 +355,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                                 <MyListingsGrid
                                     items={items}
                                     portal={portal}
+                                    leadPrice={filters.type === "rent" ? "rent" : undefined}
                                     deletedActions={{
                                         onRestore: (listing) => void restoreListing(listing),
                                         onDeletePermanently: setDeletingListing,
@@ -367,6 +368,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                             <MyListingsGrid
                                 items={items}
                                 portal={portal}
+                                leadPrice={filters.type === "rent" ? "rent" : undefined}
                                 pinnedIds={pinnedIds}
                                 clientsUnavailable={clientsUnavailable}
                                 clientsLoading={clientsLoading}

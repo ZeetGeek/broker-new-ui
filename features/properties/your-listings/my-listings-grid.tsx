@@ -23,6 +23,8 @@ export type MyListingsGridProps = {
     items: MyListingItem[];
     /** Owner inventory uses `/owner/properties/*` instead of broker routes. */
     portal?: "broker" | "owner";
+    /** Lead with the rent on sale + rent listings (Looking for = Rent). */
+    leadPrice?: "sale" | "rent";
     /** When set, "Edit property" opens a modal instead of the edit route. */
     onEditListing?: (listing: MyListingItem) => void;
     /** When set, each card offers "Attach owner" for that listing. */
@@ -85,6 +87,7 @@ export function MyListingsGrid({
     clientsLoading,
     onTogglePin,
     deletedActions,
+    leadPrice,
 }: MyListingsGridProps) {
     const router = useRouter();
     const detailHref = portal === "owner" ? ownerPropertyDetailHref : brokerPropertyDetailHref;
@@ -102,7 +105,7 @@ export function MyListingsGrid({
                 portal === "broker" ? BROKER_MY_LISTINGS_GRID_CLASS : MY_LISTINGS_GRID_CLASS
             }
             renderItem={(item, index) => {
-                const listing = toOwnedPropertyCardListing(item);
+                const listing = toOwnedPropertyCardListing(item, { leadPrice });
 
                 if (deletedActions) {
                     return (

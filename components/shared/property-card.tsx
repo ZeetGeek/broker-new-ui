@@ -416,6 +416,8 @@ export type OwnedPropertyCardListing = Omit<PropertyCardBase, "owner"> & {
     listedDaysAgo: number;
     saleAmountInr: number | null;
     rentAmountInr: number | null;
+    /** For a sale + rent listing, which ask leads the card. Defaults to sale. */
+    leadPrice?: "sale" | "rent";
     /** Sale commission percent. Null or 0 when the owner left it blank. */
     commissionPercent?: number | null;
     /** Fixed rent brokerage in INR. Null or 0 when unset. */
@@ -1014,9 +1016,10 @@ function OwnedOverlayPropertyCard({
     const isSold = Boolean(listing.isSold);
     const browse = ownedToBrowseListing(listing);
     const isRentOnly = offersRent(browse) && !offersSale(browse);
-    const sharePriceLabel = isRentOnly
-        ? formatRent(listing.rentAmountInr ?? 0)
-        : formatPrice(listing.saleAmountInr ?? listing.rentAmountInr ?? 0);
+    const sharePriceLabel =
+        isRentOnly || (listing.leadPrice === "rent" && listing.rentAmountInr != null)
+            ? formatRent(listing.rentAmountInr ?? 0)
+            : formatPrice(listing.saleAmountInr ?? listing.rentAmountInr ?? 0);
     const headline =
         formatPropertyCardName(listing.propertyTypeLabel, listing.areaSqft, {
             bhk: listing.bhk,
@@ -1180,7 +1183,11 @@ function OwnedOverlayPropertyCard({
                         href={detailsHref}
                         price={
                             <div className={styles.prices}>
-                                <ListingAskPrices listing={browse} audience={audience} />
+                                <ListingAskPrices
+                                    listing={browse}
+                                    audience={audience}
+                                    lead={listing.leadPrice}
+                                />
                             </div>
                         }
                         headline={headline}

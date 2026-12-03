@@ -160,3 +160,19 @@ test("collection filtering sees later pages rather than filtering a partial firs
     assert.deepEqual(calls, [1, 2, 3]);
     assert.equal(rows.filter((row) => matchesPropertyCriteria(row, { where: "Pune" })).length, 1);
 });
+
+test("a budget with Looking for = Any is a sale budget, so rentals do not slip under it", () => {
+    const rental = { transactionType: "rent", rentAmountInr: 8_000, saleAmountInr: null };
+    const sale = { transactionType: "sale", saleAmountInr: 400_000, rentAmountInr: null };
+    const both = { transactionType: "both", saleAmountInr: 4_500_000, rentAmountInr: 12_000 };
+    const under25L = { max: "2500000" };
+    assert.equal(matchesPropertyCriteria(rental, under25L), false);
+    assert.equal(matchesPropertyCriteria(sale, under25L), true);
+    assert.equal(matchesPropertyCriteria(both, under25L), false);
+    // Looking for Rent still compares the monthly rent.
+    assert.equal(matchesPropertyCriteria(rental, { type: "rent", max: "10000" }), true);
+    assert.equal(matchesPropertyCriteria(both, { type: "rent", max: "15000" }), true);
+    // Records that only carry one amount keep working.
+    assert.equal(matchesPropertyCriteria({ amountInr: 300_000 }, under25L), true);
+    assert.equal(matchesPropertyCriteria({ amountInr: 8_000, isRent: true }, under25L), false);
+});

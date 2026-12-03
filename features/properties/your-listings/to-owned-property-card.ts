@@ -5,7 +5,11 @@ import type { OwnedPropertyCardListing } from "@/components/shared/property-card
 
 import type { MyListingItem } from "@/features/properties/your-listings/types";
 
-export function toOwnedPropertyCardListing(item: MyListingItem): OwnedPropertyCardListing {
+export function toOwnedPropertyCardListing(
+    item: MyListingItem,
+    /** Lead with the rent on sale + rent listings when the list is about rent. */
+    options: { leadPrice?: "sale" | "rent" } = {},
+): OwnedPropertyCardListing {
     const isRent =
         item.transactionType === "rent" ||
         (item.transactionType === "both" && item.saleAmountInr == null);
@@ -43,6 +47,7 @@ export function toOwnedPropertyCardListing(item: MyListingItem): OwnedPropertyCa
         listedDaysAgo: item.listedDaysAgo,
         saleAmountInr: item.saleAmountInr,
         rentAmountInr: item.rentAmountInr,
+        leadPrice: options.leadPrice,
         commissionPercent: item.commissionPercent,
         commissionAmount: item.commissionAmount,
         ownerId: item.ownerId,

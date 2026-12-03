@@ -10,6 +10,7 @@ import { DEFAULT_DEALS_FILTERS, hasActiveDealsFilters } from "@/features/pipelin
 import {
     hasActiveMyListingsFilters,
     normalizeMyListingsStoredFilters,
+    stripHiddenMyListingsFilters,
     parseMyListingsFilters,
     serializeMyListingsFilters,
 } from "@/features/properties/your-listings/filter-my-listings";
@@ -240,4 +241,37 @@ test("listing people choices include later pages and deleted properties", async 
     assert.deepEqual(choices.clients, [
         { id: "client-1", name: "Client one", stage: null, phoneDigits: null, clientType: null },
     ]);
+});
+
+test("My listings drops filters the sheet would hide, from links and saved sessions", () => {
+    const land = parseMyListingsFilters({
+        status: "published",
+        propertyFilters: JSON.stringify({ category: "land", bhk: ["2"], furnishing: "furnished" }),
+    });
+    const cleaned = normalizeMyListingsStoredFilters(land);
+    assert.equal(cleaned.propertyFilters.category, "land");
+    assert.deepEqual(cleaned.propertyFilters.bhk, []);
+    assert.equal(cleaned.propertyFilters.furnishing, "");
+
+    // Old top-level ?bhk= obeys the same rule.
+    const legacy = parseMyListingsFilters({
+        bhk: "2",
+        propertyFilters: JSON.stringify({ category: "commercial" }),
+    });
+    assert.deepEqual(stripHiddenMyListingsFilters(legacy).bhk, []);
+
+    // Looking for Rent drops the sale commission range, and the reverse.
+    const rent = parseMyListingsFilters({
+        type: "rent",
+        propertyFilters: JSON.stringify({ minCommissionPercent: "2", minCommissionAmount: "5000" }),
+    });
+    const rentCleaned = stripHiddenMyListingsFilters(rent);
+    assert.equal(rentCleaned.propertyFilters.minCommissionPercent, "");
+    assert.equal(rentCleaned.propertyFilters.minCommissionAmount, "5000");
+
+    // A residential search keeps its BHK untouched.
+    const flat = parseMyListingsFilters({
+        propertyFilters: JSON.stringify({ category: "residential", bhk: ["2"] }),
+    });
+    assert.equal(stripHiddenMyListingsFilters(flat), flat);
 });
