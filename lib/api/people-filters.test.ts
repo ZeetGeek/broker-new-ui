@@ -249,9 +249,9 @@ test("My listings drops filters the sheet would hide, from links and saved sessi
         propertyFilters: JSON.stringify({ category: "land", bhk: ["2"], furnishing: "furnished" }),
     });
     const cleaned = normalizeMyListingsStoredFilters(land);
-    assert.equal(cleaned.propertyFilters.category, "land");
-    assert.deepEqual(cleaned.propertyFilters.bhk, []);
-    assert.equal(cleaned.propertyFilters.furnishing, "");
+    assert.equal(cleaned.propertyFilters?.category, "land");
+    assert.deepEqual(cleaned.propertyFilters?.bhk, []);
+    assert.equal(cleaned.propertyFilters?.furnishing, "");
 
     // Old top-level ?bhk= obeys the same rule.
     const legacy = parseMyListingsFilters({
@@ -266,8 +266,8 @@ test("My listings drops filters the sheet would hide, from links and saved sessi
         propertyFilters: JSON.stringify({ minCommissionPercent: "2", minCommissionAmount: "5000" }),
     });
     const rentCleaned = stripHiddenMyListingsFilters(rent);
-    assert.equal(rentCleaned.propertyFilters.minCommissionPercent, "");
-    assert.equal(rentCleaned.propertyFilters.minCommissionAmount, "5000");
+    assert.equal(rentCleaned.propertyFilters?.minCommissionPercent, "");
+    assert.equal(rentCleaned.propertyFilters?.minCommissionAmount, "5000");
 
     // A residential search keeps its BHK untouched.
     const flat = parseMyListingsFilters({

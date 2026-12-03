@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { PropertyCoverImage } from "@/components/shared/property-cover-image";
 import { Skeleton } from "@/components/shared/skeleton";
 import { Separator } from "@/components/ui/separator";
+import { Tabs } from "@/components/ui/tabs";
 
 import { PipelineOutcomeTabs } from "@/features/pipeline/pipeline-outcome-tabs";
 import { PipelineToolbar } from "@/features/pipeline/pipeline-toolbar";
@@ -203,19 +204,23 @@ export function PipelineHeaderSkeleton() {
             </PortalSectionNav>
             <div role="status" aria-busy="true">
                 <span className="sr-only">Loading deal controls</span>
+                {/* The outcome tabs are Base UI tab parts and need a Tabs root,
+                    as on the real page; without it the loading screen crashes. */}
                 <div inert aria-hidden className={styles.loadingControls}>
-                    <PipelineToolbar
-                        filters={DEFAULT_DEALS_FILTERS}
-                        onPatch={ignorePatch}
-                        leading={
-                            <PipelineOutcomeTabs
-                                view="board"
-                                counts={{ board: null, sold: null, lost: null }}
-                                isLoading
-                                onChange={ignoreChange}
-                            />
-                        }
-                    />
+                    <Tabs value="board" className="min-inline-0">
+                        <PipelineToolbar
+                            filters={DEFAULT_DEALS_FILTERS}
+                            onPatch={ignorePatch}
+                            leading={
+                                <PipelineOutcomeTabs
+                                    view="board"
+                                    counts={{ board: null, sold: null, lost: null }}
+                                    isLoading
+                                    onChange={ignoreChange}
+                                />
+                            }
+                        />
+                    </Tabs>
                 </div>
             </div>
         </>
