@@ -1,5 +1,6 @@
 import { fontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
+import type { Metadata } from "next";
 
 import { TestLab } from "@/components/dev-tools/test-lab";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -10,6 +11,18 @@ import { StoreProvider } from "@/providers/store-provider";
 
 import "./globals.css";
 import "./common.scss";
+
+export const metadata: Metadata = {
+    title: "My Website",
+    robots: {
+        index: false,
+        follow: false,
+        googleBot: {
+            index: false,
+            follow: false,
+        },
+    },
+};
 
 export default function RootLayout({
     children,
