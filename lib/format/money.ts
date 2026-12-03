@@ -1,6 +1,19 @@
-import { type Currency, getActiveCurrency, withCurrencySymbol } from "@/lib/format/currency";
+import {
+    type Currency,
+    getActiveCurrency,
+    usesIndianNumbering,
+    withCurrencySymbol,
+} from "@/lib/format/currency";
 
 const intlNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const intlIndianNumber = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+
+/** INR groups digits in lakh / crore (`75,00,000`); other currencies in thousands. */
+function groupDigits(value: number, currency: Currency): string {
+    return (usesIndianNumbering(currency) ? intlIndianNumber : intlNumber).format(
+        Math.round(value),
+    );
+}
 const intlCompact = new Intl.NumberFormat("en-US", {
     notation: "compact",
     maximumFractionDigits: 1,
@@ -46,19 +59,22 @@ export function parseMoney(value: string | number | null | undefined): number | 
     return Math.round(amount * multiplier);
 }
 
-/** Full digits with the currency symbol, e.g. `₹8,500,000` / `$850,000`. */
+/** Full digits with the currency symbol, e.g. `₹85,00,000` / `$850,000`. */
 export function formatMoney(
     value: number | null | undefined,
     currency: Currency = getActiveCurrency(),
 ): string {
     if (value == null || !Number.isFinite(value)) return "— — —";
-    return withCurrencySymbol(currency, intlNumber.format(Math.round(value)));
+    return withCurrencySymbol(currency, groupDigits(value, currency));
 }
 
 /** Digits only, for a money input the user is editing. */
-export function formatMoneyInput(value: number | null | undefined): string {
+export function formatMoneyInput(
+    value: number | null | undefined,
+    currency: Currency = getActiveCurrency(),
+): string {
     if (value == null || !Number.isFinite(value) || value === 0) return "";
-    return intlNumber.format(Math.round(value));
+    return groupDigits(value, currency);
 }
 
 /** International compact with the symbol, e.g. `₹1.2M` / `$850K`. */

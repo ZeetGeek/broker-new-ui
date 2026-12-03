@@ -103,7 +103,11 @@ export const FIELD_RULES = {
         level: required,
         isEmpty: (v) => v.details.propertyAge == null,
     },
-    "details.propertyCondition": { visible: (d) => !d.isPlot, level: required },
+    "details.propertyCondition": {
+        visible: (d) => !d.isPlot,
+        level: required,
+        missingMessage: () => "Choose the property condition",
+    },
     "details.coveredParking": {
         visible: (d) => !d.isPlot,
         label: () => "No. of parking",
@@ -254,7 +258,11 @@ export const FIELD_RULES = {
         keepWhenHidden: true,
         level: required,
     },
-    "furnishing.status": { visible: (d) => !d.isPlot, level: required },
+    "furnishing.status": {
+        visible: (d) => !d.isPlot,
+        level: required,
+        missingMessage: () => "Choose a furnishing status",
+    },
     "furnishing.items": { visible: () => false },
     "furnishing.negotiable": { visible: () => false },
     "furnishing.furnitureRentExtra": { visible: () => false },
@@ -474,7 +482,12 @@ export type MissingRequiredField = { path: string; label: string; step: Property
 export function requiredFieldMessage(path: string, values: PropertyDraftValues): string {
     const rule = ruleFor(path);
     if (rule?.missingMessage) return rule.missingMessage(values);
-    const label = labelOf(path, values).toLowerCase();
+    const fullLabel = labelOf(path, values);
+    // Lower-case the label for mid-sentence use, but keep acronyms like BHK and PIN.
+    const label = fullLabel
+        .split(" ")
+        .map((word) => (/^[A-Z]{2,}$/.test(word) ? word : word.toLowerCase()))
+        .join(" ");
     if (rule?.minItems && rule.minItems > 1) return `Add at least ${rule.minItems} ${label}`;
     return `Enter ${label}`;
 }

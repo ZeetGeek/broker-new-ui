@@ -20,10 +20,10 @@
     },
     "lint-staged": {
         "*.{js,jsx,ts,tsx}": [
-            "prettier --check --end-of-line auto"
+            "prettier --write --end-of-line auto"
         ],
         "*.{json,css,scss,md}": [
-            "prettier --check --end-of-line auto"
+            "prettier --write --end-of-line auto"
         ]
     },
     "dependencies": {

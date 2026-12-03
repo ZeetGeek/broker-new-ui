@@ -17,6 +17,13 @@ test("INR keeps lakh / crore", () => {
     assert.equal(formatRent(25_000, DEFAULT_CURRENCY), "₹25,000/mo");
 });
 
+test("full INR amounts group in lakh / crore, other currencies in thousands", () => {
+    assert.equal(formatMoney(7_500_000, DEFAULT_CURRENCY), "₹75,00,000");
+    assert.equal(formatMoney(150_000, DEFAULT_CURRENCY), "₹1,50,000");
+    assert.equal(formatMoney(6_000, DEFAULT_CURRENCY), "₹6,000");
+    assert.equal(formatMoney(7_500_000, USD), "$7,500,000");
+});
+
 test("other currencies read in K / M with their own symbol", () => {
     assert.equal(formatPrice(850_000, USD), "$850K");
     assert.equal(formatPrice(1_250_000, USD), "$1.25M");

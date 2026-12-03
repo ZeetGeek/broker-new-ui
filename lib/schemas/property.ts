@@ -6,6 +6,7 @@ import {
     MAX_DEPOSIT_MONTHS,
     MAX_PROPERTY_ADDRESS_LENGTH,
     MAX_PROPERTY_AGE_YEARS,
+    MAX_PROPERTY_AREA_SQFT,
     MAX_PROPERTY_DESCRIPTION_LENGTH,
     MAX_PROPERTY_FLOORS,
     MIN_PROPERTY_DESCRIPTION_LENGTH,
@@ -22,7 +23,12 @@ import {
 } from "@/constants/property";
 
 const optionalText = z.string().max(3000).optional().default("");
-const optionalNumber = z.number().finite().nonnegative().nullable();
+const optionalNumber = z.number().finite().nonnegative("Enter 0 or more").nullable();
+const areaNumber = z
+    .number()
+    .finite()
+    .nonnegative("Area can't be negative")
+    .max(MAX_PROPERTY_AREA_SQFT, "That area is too large. Check the number.");
 const optionalCount = z.number().finite().int("Enter a whole number").nonnegative().nullable();
 const floorCount = z
     .number()
@@ -243,11 +249,11 @@ const detailsSchema = z
 const areaSchema = z
     .object({
         unit: z.string().min(1),
-        carpetArea: optionalNumber,
-        builtUpArea: optionalNumber,
-        superBuiltUpArea: optionalNumber,
-        plotArea: optionalNumber,
-        areaSqft: z.number().finite().nonnegative(),
+        carpetArea: areaNumber.nullable(),
+        builtUpArea: areaNumber.nullable(),
+        superBuiltUpArea: areaNumber.nullable(),
+        plotArea: areaNumber.nullable(),
+        areaSqft: areaNumber,
         loadingPercent: optionalNumber,
     })
     .superRefine((value, context) => {

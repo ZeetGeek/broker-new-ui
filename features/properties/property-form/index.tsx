@@ -439,7 +439,7 @@ export function PropertyForm({
         setStep("basics");
         setHighestUnlocked(mode === "edit" ? FORM_STEPS.length - 1 : 0);
         setCompletedSteps(new Set());
-        setEntryMode("full");
+        // Stay in the mode the broker chose; Start fresh clears values, not the layout.
         setSavedAt(null);
         setFormBanner(null);
         setStorageError(null);
@@ -628,26 +628,14 @@ export function PropertyForm({
             persistInFlightRef.current = false;
             return;
         }
-        if (!forceDraft && portal === "broker") {
+        // Owner check runs after the field checks, so one Publish shows every problem
+        // instead of only "attach an owner" while required fields are still empty.
+        const attachmentIssues =
+            !forceDraft && portal === "broker"
+                ? propertyPublishAttachmentIssues(current, portal)
+                : [];
+        if (!forceDraft && portal === "broker")
             methods.clearErrors(["owner.contactId", "attachedBuyers"]);
-            const issues = propertyPublishAttachmentIssues(current, portal);
-            if (issues.length) {
-                if (entryMode === "full") {
-                    setStep("media");
-                    setHighestUnlocked(FORM_STEPS.length - 1);
-                }
-                for (const issue of issues)
-                    methods.setError(issue.path, { type: "publish", message: issue.message });
-                setFormBanner("Attach an owner to publish this listing.");
-                pendingFocusPathRef.current = issues[0]!.path;
-                requestAnimationFrame(() => {
-                    if (focusFieldByPath(issues[0]!.path)) pendingFocusPathRef.current = null;
-                });
-                showValidationToast();
-                persistInFlightRef.current = false;
-                return;
-            }
-        }
         if (forceDraft && entryMode === "full") {
             const issues = propertyDraftValidationIssues(current);
             const first = issues[0];
@@ -676,6 +664,8 @@ export function PropertyForm({
         // Report errors on Quick add controls first, including the publish photo minimum.
         if (entryMode === "quick") {
             if (!validateQuickAdd(methods, current, portal, intent)) {
+                for (const issue of attachmentIssues)
+                    methods.setError(issue.path, { type: "publish", message: issue.message });
                 showValidationToast();
                 persistInFlightRef.current = false;
                 return;
@@ -713,6 +703,24 @@ export function PropertyForm({
                     return;
                 }
             }
+        }
+
+        const ownerIssue = attachmentIssues[0];
+        if (ownerIssue) {
+            if (entryMode === "full") {
+                setStep("media");
+                setHighestUnlocked(FORM_STEPS.length - 1);
+            }
+            for (const issue of attachmentIssues)
+                methods.setError(issue.path, { type: "publish", message: issue.message });
+            setFormBanner("Attach an owner to publish this listing.");
+            pendingFocusPathRef.current = ownerIssue.path;
+            requestAnimationFrame(() => {
+                if (focusFieldByPath(ownerIssue.path)) pendingFocusPathRef.current = null;
+            });
+            showValidationToast();
+            persistInFlightRef.current = false;
+            return;
         }
 
         // Intent wins over draftToLegacyInput: stripHidden removes publish.status, which

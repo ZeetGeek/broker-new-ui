@@ -4,6 +4,7 @@ import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { Controller, type FieldPath, useFormContext } from "react-hook-form";
 
 import type { PropertyDraftValues } from "@/lib/schemas/property";
+import { rankOptionsByQuery } from "@/lib/search/rank-options";
 import { cn } from "@/lib/utils";
 import { type FieldVisibility, visibilityForField } from "@/lib/visibility/property";
 import { useFieldRules } from "@/lib/visibility/use-field-rules";
@@ -407,10 +408,16 @@ export function SelectField({
         formState: { errors },
     } = useFormContext<PropertyDraftValues>();
     const error = errorAt(errors, name);
-    const optionValues = options.map((option) => option.value);
+    const [query, setQuery] = useState("");
     const mobile = useMobileMenu();
     const labelFor = (value: string) =>
         options.find((option) => option.value === value)?.label ?? value;
+    // Typing "Surat" lists Surat before "Mahuva (Surat)".
+    const optionValues = rankOptionsByQuery(
+        options.map((option) => option.value),
+        labelFor,
+        query,
+    );
 
     return (
         <FieldShell
@@ -464,6 +471,7 @@ export function SelectField({
                             }}
                             items={optionValues}
                             itemToStringLabel={labelFor}
+                            onInputValueChange={setQuery}
                             {...(limit == null ? {} : { limit })}
                         >
                             <ComboboxInput

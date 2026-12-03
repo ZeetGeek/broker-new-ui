@@ -4,3 +4,5 @@ export const MAX_DEPOSIT_MONTHS = 12;
 export const MAX_PROPERTY_ADDRESS_LENGTH = 500;
 export const MIN_PROPERTY_DESCRIPTION_LENGTH = 50;
 export const MAX_PROPERTY_DESCRIPTION_LENGTH = 3000;
+/** Areas are stored as whole sq ft in a 32-bit column; keep well under its 2.1 billion limit. */
+export const MAX_PROPERTY_AREA_SQFT = 1_000_000_000;
