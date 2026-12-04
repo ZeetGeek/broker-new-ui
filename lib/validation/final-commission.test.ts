@@ -32,3 +32,14 @@ test("100 percent is allowed at the upper boundary", () => {
         error: null,
     });
 });
+
+test("a fixed commission cannot be more than the final price", () => {
+    // Rent ₹25,000 with a "1 Cr" commission is a typo, not a deal.
+    assert.ok(resolveFinalCommission("amount", "10000000", 25_000).error);
+    assert.deepEqual(resolveFinalCommission("amount", "25000", 25_000), {
+        amount: 25_000,
+        error: null,
+    });
+    // No final price yet (the field checks percent alone): nothing to compare against.
+    assert.equal(resolveFinalCommission("amount", "10000000", 0).error, null);
+});

@@ -420,11 +420,15 @@ function mapLeadToDeal(lead: ApiLead): DealItem | null {
         lostFromStage: status === "lost" ? lostFromStage(lead) : undefined,
         offerAmountInr: lead.offerAmount != null ? toNumber(lead.offerAmount) : null,
         offerStatus:
-            lead.offerStatus === "pending" ||
-            lead.offerStatus === "accepted" ||
-            lead.offerStatus === "rejected"
-                ? lead.offerStatus
-                : null,
+            // The owner can only answer at offer_made. A "pending" left on a lead
+            // that moved on (saved before the API withdrew it) is not waiting.
+            lead.offerStatus === "pending"
+                ? lead.stage === "offer_made"
+                    ? "pending"
+                    : null
+                : lead.offerStatus === "accepted" || lead.offerStatus === "rejected"
+                  ? lead.offerStatus
+                  : null,
         createdAt: lead.createdAt ?? null,
     };
 }
@@ -461,32 +465,57 @@ function matchesQuery(deal: DealItem, q: string): boolean {
     );
 }
 
+/**
+ * Epoch ms of an ISO date, or `fallback` when it is missing or unparseable.
+ * A NaN inside a comparator makes `Array.sort` order the whole list arbitrarily.
+ */
+function sortTime(iso: string | null | undefined, fallback: number): number {
+    const time = iso ? Date.parse(iso) : Number.NaN;
+    return Number.isFinite(time) ? time : fallback;
+}
+
+/** When the deal last changed: finished/lost date for outcomes, stage entry for live deals. */
+function movedAt(deal: DealItem): number {
+    return sortTime(deal.resolvedAt ?? deal.stageEnteredAt, Number.NEGATIVE_INFINITY);
+}
+
+/** A finished deal is worth what it closed at; anything else, its ask. */
+function dealValue(deal: DealItem): number {
+    return deal.status === "closed" && deal.closedAmountInr != null && deal.closedAmountInr > 0
+        ? deal.closedAmountInr
+        : deal.property.amountInr;
+}
+
+/** Newest first; ties (and bad dates) keep a stable order. */
+function byNewest(a: DealItem, b: DealItem): number {
+    const aAt = movedAt(a);
+    const bAt = movedAt(b);
+    return aAt === bAt ? 0 : bAt > aAt ? 1 : -1;
+}
+
 export function sortDeals(items: DealItem[], sort: DealsFilters["sort"]): DealItem[] {
     const sorted = [...items];
 
     switch (sort) {
         case "stalled":
-            return sorted.sort(
-                (a, b) =>
-                    new Date(a.lastContactedAt ?? a.stageEnteredAt).getTime() -
-                    new Date(b.lastContactedAt ?? b.stageEnteredAt).getTime(),
-            );
+            // Longest without contact first. An unknown date can't be called quiet.
+            return sorted.sort((a, b) => {
+                const aAt = sortTime(a.lastContactedAt ?? a.stageEnteredAt, Infinity);
+                const bAt = sortTime(b.lastContactedAt ?? b.stageEnteredAt, Infinity);
+                return aAt === bAt ? byNewest(a, b) : aAt < bAt ? -1 : 1;
+            });
         case "price_desc":
-            return sorted.sort((a, b) => b.property.amountInr - a.property.amountInr);
+            return sorted.sort((a, b) => dealValue(b) - dealValue(a) || byNewest(a, b));
         case "price_asc":
-            return sorted.sort((a, b) => a.property.amountInr - b.property.amountInr);
+            return sorted.sort((a, b) => dealValue(a) - dealValue(b) || byNewest(a, b));
         case "visit_soon":
             return sorted.sort((a, b) => {
-                const aAt = a.nextVisitAt ? new Date(a.nextVisitAt).getTime() : Infinity;
-                const bAt = b.nextVisitAt ? new Date(b.nextVisitAt).getTime() : Infinity;
-                if (aAt !== bAt) return aAt - bAt;
-                return new Date(b.stageEnteredAt).getTime() - new Date(a.stageEnteredAt).getTime();
+                const aAt = sortTime(a.nextVisitAt, Infinity);
+                const bAt = sortTime(b.nextVisitAt, Infinity);
+                return aAt === bAt ? byNewest(a, b) : aAt < bAt ? -1 : 1;
             });
         default:
-            return sorted.sort(
-                (a, b) =>
-                    new Date(b.stageEnteredAt).getTime() - new Date(a.stageEnteredAt).getTime(),
-            );
+            return sorted.sort(byNewest);
     }
 }
 
@@ -671,6 +700,8 @@ function mockSetStage(dealId: string, status: DealStatus, options: SetStageOptio
         }
     }
     if (status === "lost" && isLiveStage(deal.status)) deal.lostFromStage = deal.status;
+    // Same as the API: moving on from the offer withdraws one still pending.
+    if (status !== deal.status && deal.offerStatus === "pending") deal.offerStatus = null;
     deal.status = status;
     deal.stageEnteredAt = now;
     deal.lastContactedAt = null;
@@ -791,7 +822,8 @@ export const pipelineApi = withTestNetwork({
     async makeOffer(dealId: string, offerAmount: number, notes?: string): Promise<void> {
         if (isMockMode()) {
             const deal = mockFind(dealId);
-            if (deal.status !== "negotiation") mockSetStage(dealId, "negotiation", { note: notes });
+            // The offer note goes in the history only, as on the API.
+            if (deal.status !== "negotiation") mockSetStage(dealId, "negotiation");
             deal.offerAmountInr = offerAmount;
             deal.offerStatus = "pending";
             mockPushHistory(dealId, { status: "offer_made", note: notes?.trim() || null });

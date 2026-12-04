@@ -13,13 +13,21 @@
     display: flex;
     align-items: center;
 }
-.filters button,
+/*
+ * The chip itself (it carries aria-pressed). Not `.filters button`: the clear ✕
+ * beside an active chip is a button too. And this unlayered rule beats the
+ * chip's own Tailwind `pe-10`, so the room for that ✕ is reserved here.
+ */
+.filters button[aria-pressed],
 .sortButton {
     min-block-size: 2.75rem;
 }
-.filters button {
+.filters button[aria-pressed] {
     gap: 0.25rem;
     padding-inline: 0.75rem;
+}
+.filters button[aria-pressed]:has(+ button) {
+    padding-inline-end: 2.25rem;
 }
 .sortButton {
     min-inline-size: 2.75rem;

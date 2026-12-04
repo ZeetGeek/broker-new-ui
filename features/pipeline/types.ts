@@ -203,6 +203,35 @@ export type DealSort = "recent" | "stalled" | "price_desc" | "price_asc" | "visi
 
 export type DealsView = "board" | "sold" | "lost";
 
+/** Every sort applies to live deals. */
+const LIVE_DEAL_SORTS: readonly DealSort[] = [
+    "recent",
+    "stalled",
+    "visit_soon",
+    "price_desc",
+    "price_asc",
+];
+
+/**
+ * A finished or lost deal has no next visit and no stage clock running, so
+ * "Next visit first" and "Longest without contact" would order it by nothing.
+ */
+const OUTCOME_DEAL_SORTS: readonly DealSort[] = ["recent", "price_desc", "price_asc"];
+
+/** The sorts that mean something on this view. */
+export function dealSortsForView(view: DealsView): readonly DealSort[] {
+    return view === "board" ? LIVE_DEAL_SORTS : OUTCOME_DEAL_SORTS;
+}
+
+/**
+ * The sort a view actually uses. A saved sort that does not apply here (or an
+ * unknown value from old prefs) falls back to newest first, without
+ * overwriting the broker's choice for the other views.
+ */
+export function effectiveDealSort(sort: DealSort, view: DealsView): DealSort {
+    return dealSortsForView(view).includes(sort) ? sort : "recent";
+}
+
 export type DealTypeFilter = "" | "rent" | "sale";
 
 export type DealSource = "website" | "walk_in" | "reference";

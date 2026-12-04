@@ -11,10 +11,14 @@ import type { DealItem } from "@/features/pipeline/types";
 
 import styles from "../deal-card.module.css";
 
-function offerGap(askInr: number, offerInr: number): string {
+function offerGap(askInr: number, offerInr: number, isRent: boolean): string {
+    // No ask on the listing: comparing to ₹0 would call every offer "above asking".
+    if (!(askInr > 0)) return isRent ? "No asking rent to compare" : "No asking price to compare";
     const delta = offerInr - askInr;
-    if (delta === 0) return "Matches asking price";
-    return `${formatPrice(Math.abs(delta))} ${delta > 0 ? "above" : "below"} asking price`;
+    const asking = isRent ? "asking rent" : "asking price";
+    if (delta === 0) return `Matches ${asking}`;
+    const gap = isRent ? formatRent(Math.abs(delta)) : formatPrice(Math.abs(delta));
+    return `${gap} ${delta > 0 ? "above" : "below"} ${asking}`;
 }
 
 export function NegotiationStageBlock({
@@ -73,7 +77,9 @@ export function NegotiationStageBlock({
                             {deal.property.isRent ? formatRent(offer) : formatPrice(offer)}
                         </span>
                     </TooltipTrigger>
-                    <TooltipContent>{offerGap(deal.property.amountInr, offer)}</TooltipContent>
+                    <TooltipContent>
+                        {offerGap(deal.property.amountInr, offer, deal.property.isRent)}
+                    </TooltipContent>
                 </Tooltip>
             )}
             {onMakeOffer && (!FEATURE_PLATFORM_OWNER || offer == null) ? (

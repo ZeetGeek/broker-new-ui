@@ -49,6 +49,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { FEATURE_PLATFORM_OWNER } from "@/config";
 import { PipelineDetailSkeleton } from "@/features/pipeline/pipeline-skeleton";
+import { markSoldBlockedReason, saleConfirmMode } from "@/features/pipeline/sale-mode";
 import {
     describeStageHistory,
     type StageHistoryRow,
@@ -57,6 +58,7 @@ import {
 import {
     DEAL_OUTCOME_META,
     DEAL_STAGE_META,
+    isRevisingOffer,
     lostReasonLabel,
     OFFER_STATUS_LABEL,
 } from "@/features/pipeline/stage-meta";
@@ -177,6 +179,9 @@ function DealNotes({
         setSourceNote(note);
         if (!editing) setDraft(note);
     }
+    // Read-only (a finished or lost deal) with nothing written: no empty box
+    // inviting "Add notes" that can't be saved.
+    if (!onSave && !note.trim()) return null;
 
     async function save() {
         if (!onSave || saving) return;
@@ -398,6 +403,18 @@ export function DealDetailModal({
                     ? "Mark as rented"
                     : "Mark as sold";
     const ActionIcon = target && isLiveStage(target) ? DEAL_STAGE_META[target].icon : BadgeCheck;
+    // Known up front (draft listing, offer with the owner): say so instead of
+    // closing the modal into an error.
+    const closeBlocked =
+        deal && target === "closed"
+            ? markSoldBlockedReason(
+                  deal,
+                  saleConfirmMode({
+                      isBrokerListing: Boolean(deal.property.isBrokerListing),
+                      ownerPortalOn: FEATURE_PLATFORM_OWNER,
+                  }),
+              )
+            : null;
     const title = deal ? `Deal with ${deal.buyer.name}` : "Deal details";
     const location = deal
         ? [...new Set([deal.property.locality, deal.property.city].filter(Boolean))].join(", ")
@@ -440,15 +457,24 @@ export function DealDetailModal({
                                     onClick={() => leaveNotes(onMakeOffer)}
                                 >
                                     <HandCoins aria-hidden size={16} />
-                                    {deal.offerAmountInr != null ? "Update offer" : "Record offer"}
+                                    {FEATURE_PLATFORM_OWNER
+                                        ? isRevisingOffer(deal.offerStatus)
+                                            ? "Revise offer"
+                                            : "Make offer"
+                                        : deal.offerAmountInr != null
+                                          ? "Update offer"
+                                          : "Record offer"}
                                 </Button>
+                            ) : null}
+                            {closeBlocked ? (
+                                <p className="body-xs text-ink-muted">{closeBlocked}</p>
                             ) : null}
                             {target ? (
                                 <Button
                                     size="default"
                                     variant="accent"
                                     className="font-medium"
-                                    disabled={isBusy || isLoading}
+                                    disabled={isBusy || isLoading || closeBlocked != null}
                                     onClick={() => leaveNotes(() => onStageAction(target))}
                                 >
                                     <ActionIcon size={16} aria-hidden />

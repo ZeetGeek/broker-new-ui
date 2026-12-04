@@ -19,6 +19,12 @@ export function resolveFinalCommission(
     if (type === "amount" && (!Number.isSafeInteger(number) || number > 99_999_999_999)) {
         return { amount: null, error: "Enter the commission in whole rupees (up to 11 digits)." };
     }
+    if (type === "amount" && finalPrice > 0 && number > finalPrice) {
+        return {
+            amount: null,
+            error: "The commission can't be more than the final price. Check the number of zeros.",
+        };
+    }
     return {
         amount: type === "percent" ? Math.round((finalPrice * number) / 100) : number,
         error: null,

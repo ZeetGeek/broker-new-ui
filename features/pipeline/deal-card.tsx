@@ -44,10 +44,20 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 import { FEATURE_PLATFORM_OWNER } from "@/config/index";
 import { DealPartiesPanel } from "@/features/pipeline/deal-parties-panel";
-import { canPutBackOnBoard } from "@/features/pipeline/sale-mode";
+import {
+    canPutBackOnBoard,
+    markSoldBlockedReason,
+    reopenStage,
+    saleConfirmMode,
+} from "@/features/pipeline/sale-mode";
 import { NegotiationStageBlock } from "@/features/pipeline/stage-blocks/negotiation-stage-block";
 import { VisitStageBlock } from "@/features/pipeline/stage-blocks/visit-stage-block";
-import { DEAL_STAGE_META, isRevisingOffer, lostReasonLabel } from "@/features/pipeline/stage-meta";
+import {
+    DEAL_STAGE_META,
+    isRevisingOffer,
+    lostReasonLabel,
+    offerAwaitingOwner,
+} from "@/features/pipeline/stage-meta";
 import {
     DEAL_STAGE_ORDER,
     type DealItem,
@@ -152,6 +162,29 @@ function DealCardMenu({
     onMenuAction?: () => void;
 }) {
     const live = isLiveStage(deal.status);
+    // Same rule the page applies on tap; shown here so the action never just fails.
+    const soldBlocked = live
+        ? markSoldBlockedReason(
+              deal,
+              saleConfirmMode({
+                  isBrokerListing: Boolean(deal.property.isBrokerListing),
+                  ownerPortalOn: FEATURE_PLATFORM_OWNER,
+              }),
+          )
+        : null;
+    const closeLabel = deal.property.saleAndRent
+        ? "Close deal"
+        : deal.property.isRent
+          ? "Mark as rented"
+          : "Mark as sold";
+    const closeContent = soldBlocked ? (
+        <span className="flex flex-col items-start text-start">
+            <span>{closeLabel}</span>
+            <span className="body-xs font-normal text-ink-muted">{soldBlocked}</span>
+        </span>
+    ) : (
+        closeLabel
+    );
     const mobile = useMobileMenu();
     const [open, setOpen] = useState(false);
     const afterClose = useRef<(() => void) | null>(null);
@@ -219,14 +252,17 @@ function DealCardMenu({
                             Log a call
                         </button>
                     ) : null}
-                    <button
-                        type="button"
-                        className={mobileActionClass}
-                        onClick={() => selectMobileAction(() => handlers.onNote(deal.id))}
-                    >
-                        <PropertyMenuIcon name="note" aria-hidden />
-                        Add a note
-                    </button>
+                    {/* Finished and lost deals are locked; the API refuses edits. */}
+                    {live ? (
+                        <button
+                            type="button"
+                            className={mobileActionClass}
+                            onClick={() => selectMobileAction(() => handlers.onNote(deal.id))}
+                        >
+                            <PropertyMenuIcon name="note" aria-hidden />
+                            Add a note
+                        </button>
+                    ) : null}
                     <button
                         type="button"
                         className={mobileActionClass}
@@ -235,7 +271,7 @@ function DealCardMenu({
                         {isPinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
                         {isPinned ? "Unpin deal" : "Pin deal to top"}
                     </button>
-                    {live ? (
+                    {live && !offerAwaitingOwner(deal) ? (
                         <button
                             type="button"
                             className={mobileActionClass}
@@ -288,16 +324,13 @@ function DealCardMenu({
                                 <button
                                     type="button"
                                     className={mobileActionClass}
+                                    disabled={soldBlocked != null}
                                     onClick={() =>
                                         selectMobileAction(() => handlers.onClose(deal.id))
                                     }
                                 >
                                     <PropertyMenuIcon name="check" aria-hidden />
-                                    {deal.property.saleAndRent
-                                        ? "Close deal"
-                                        : deal.property.isRent
-                                          ? "Mark as rented"
-                                          : "Mark as sold"}
+                                    {closeContent}
                                 </button>
                             </>
                         ) : (
@@ -306,7 +339,7 @@ function DealCardMenu({
                                 className={mobileActionClass}
                                 onClick={() =>
                                     selectMobileAction(() =>
-                                        handlers.onReopen(deal.id, "contacted"),
+                                        handlers.onReopen(deal.id, reopenStage(deal)),
                                     )
                                 }
                             >
@@ -372,18 +405,20 @@ function DealCardMenu({
                             Log a call
                         </DropdownMenuItem>
                     ) : null}
-                    <DropdownMenuItem
-                        className={DEAL_MENU_ITEM_CLASS}
-                        onClick={(event) => act(event, () => handlers.onNote(deal.id))}
-                    >
-                        <PropertyMenuIcon
-                            name="note"
-                            aria-hidden
-                            className={DEAL_MENU_ICON_CLASS}
-                        />
-                        Add a note
-                    </DropdownMenuItem>
                     {live ? (
+                        <DropdownMenuItem
+                            className={DEAL_MENU_ITEM_CLASS}
+                            onClick={(event) => act(event, () => handlers.onNote(deal.id))}
+                        >
+                            <PropertyMenuIcon
+                                name="note"
+                                aria-hidden
+                                className={DEAL_MENU_ICON_CLASS}
+                            />
+                            Add a note
+                        </DropdownMenuItem>
+                    ) : null}
+                    {live && !offerAwaitingOwner(deal) ? (
                         <DropdownMenuItem
                             className={DEAL_MENU_ITEM_CLASS}
                             disabled={isBusy || deal.property.isSold}
@@ -434,6 +469,7 @@ function DealCardMenu({
                             )}
                             <DropdownMenuItem
                                 className={DEAL_MENU_ITEM_CLASS}
+                                disabled={soldBlocked != null}
                                 onClick={(event) => act(event, () => handlers.onClose(deal.id))}
                             >
                                 <PropertyMenuIcon
@@ -441,11 +477,7 @@ function DealCardMenu({
                                     aria-hidden
                                     className={DEAL_MENU_ICON_CLASS}
                                 />
-                                {deal.property.saleAndRent
-                                    ? "Close deal"
-                                    : deal.property.isRent
-                                      ? "Mark as rented"
-                                      : "Mark as sold"}
+                                {closeContent}
                             </DropdownMenuItem>
                         </>
                     ) : !canPutBackOnBoard(deal) ? null : (
@@ -454,7 +486,7 @@ function DealCardMenu({
                         <DropdownMenuItem
                             className={DEAL_MENU_ITEM_CLASS}
                             onClick={(event) =>
-                                act(event, () => handlers.onReopen(deal.id, "contacted"))
+                                act(event, () => handlers.onReopen(deal.id, reopenStage(deal)))
                             }
                         >
                             <PropertyMenuIcon
@@ -693,7 +725,7 @@ export function DealCard({
                 <StageMiddle
                     deal={deal}
                     onMakeOffer={
-                        live && !isBusy && !deal.property.isSold
+                        live && !isBusy && !deal.property.isSold && !offerAwaitingOwner(deal)
                             ? () => handlers.onMakeOffer(deal.id)
                             : undefined
                     }

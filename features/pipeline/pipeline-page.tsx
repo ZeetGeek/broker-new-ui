@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { pipelineApi } from "@/lib/api/pipeline";
+import { pipelineApi, sortDeals } from "@/lib/api/pipeline";
 import { usePathname, useRouter, useSearchParams } from "@/lib/navigation";
 import { PREF_KEYS } from "@/lib/prefs/keys";
 import { readPrefJson } from "@/lib/prefs/storage";
@@ -48,7 +48,7 @@ import {
     type SaleConfirmMode,
     saleConfirmMode,
 } from "@/features/pipeline/sale-mode";
-import { DEAL_STAGE_META } from "@/features/pipeline/stage-meta";
+import { DEAL_STAGE_META, offerAwaitingOwner } from "@/features/pipeline/stage-meta";
 import {
     type StageMoveDetails,
     type StageMoveRequest,
@@ -64,6 +64,7 @@ import {
     type DealStatus,
     type DealsView,
     DEFAULT_DEALS_FILTERS,
+    effectiveDealSort,
     hasActiveDealsFilters,
     isLiveStage,
 } from "@/features/pipeline/types";
@@ -414,6 +415,13 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
     );
 
     const openOfferRecord = useCallback((deal: DealItem) => {
+        // The API refuses a second offer while the owner hasn't answered the first.
+        if (offerAwaitingOwner(deal)) {
+            setActionError(
+                "This offer is waiting for the owner's answer. You can send a new one after they reply.",
+            );
+            return;
+        }
         setOfferError(null);
         setOfferFallback(deal);
         setOfferMoveId(deal.status !== "negotiation" ? deal.id : null);
@@ -424,11 +432,14 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
         (dealId: string, status: DealStatus, successMessage: string) => {
             // Snapshot the deal: the detail modal closes right after this call.
             const deal = findDealForMove(deals, viewDetail, dealId) ?? undefined;
-            if (status === "visit" && deal) {
+            // A live deal entering Site visit or Negotiation books a visit or an
+            // offer. Putting a finished deal back on the board is a plain move.
+            const fromBoard = deal != null && isLiveStage(deal.status);
+            if (status === "visit" && deal && fromBoard) {
                 openVisitSchedule(deal);
                 return;
             }
-            if (status === "negotiation" && deal) {
+            if (status === "negotiation" && deal && fromBoard) {
                 openOfferRecord(deal);
                 return;
             }
@@ -874,8 +885,13 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
     const outcomeDeals = useMemo(() => {
         if (view === "board") return [];
         const status = view === "sold" ? "closed" : "lost";
-        return filteredDeals.filter((deal) => deal.status === status).sort(pinSort(pinnedDealIds));
-    }, [filteredDeals, view, pinnedDealIds]);
+        // A board-only sort (next visit, longest without contact) means nothing
+        // here; re-sort locally rather than refetching on every tab switch.
+        return sortDeals(
+            filteredDeals.filter((deal) => deal.status === status),
+            effectiveDealSort(filters.sort, view),
+        ).sort(pinSort(pinnedDealIds));
+    }, [filteredDeals, view, pinnedDealIds, filters.sort]);
 
     const dealsByStage = useMemo(() => {
         const grouped = Object.fromEntries(
@@ -971,6 +987,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
             ) : null}
             <PipelineToolbar
                 filters={filters}
+                view={view}
                 onPatch={handlePatch}
                 leading={
                     <PipelineOutcomeTabs
@@ -1202,7 +1219,8 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 }}
                 isBusy={busyId != null || isSavingMove}
                 onSaveNote={
-                    viewDetail
+                    // Finished and lost deals are locked; put one back on the board to edit it.
+                    viewDetail && isLiveStage(viewDetail.status)
                         ? async (note) => {
                               const deal = viewDetail;
                               const version = stageGate.begin(deal.id);
@@ -1243,7 +1261,10 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                         : undefined
                 }
                 onMakeOffer={
-                    viewDetail && isLiveStage(viewDetail.status) && !viewDetail.property.isSold
+                    viewDetail &&
+                    isLiveStage(viewDetail.status) &&
+                    !viewDetail.property.isSold &&
+                    !offerAwaitingOwner(viewDetail)
                         ? () => {
                               openOfferRecord(viewDetail);
                               setViewDealId(null);

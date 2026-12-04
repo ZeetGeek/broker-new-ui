@@ -159,6 +159,14 @@ export function MakeOfferModal({
                     />
                 </p>
 
+                {/* Saving moves the deal to Negotiation, which cancels any booked visit. */}
+                {deal.status === "visit" ? (
+                    <p className="body-sm text-ink-muted">
+                        Saving this offer will cancel the deal’s active site visits. Completed
+                        visits stay in your history.
+                    </p>
+                ) : null}
+
                 <div className="flex flex-col gap-2">
                     <label htmlFor="offer-amount" className="body-sm font-medium text-ink">
                         {deal.property.isRent ? "Offered monthly rent" : "Offer amount"}

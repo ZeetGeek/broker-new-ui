@@ -210,6 +210,7 @@ export function PipelineHeaderSkeleton() {
                     <Tabs value="board" className="min-inline-0">
                         <PipelineToolbar
                             filters={DEFAULT_DEALS_FILTERS}
+                            view="board"
                             onPatch={ignorePatch}
                             leading={
                                 <PipelineOutcomeTabs

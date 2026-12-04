@@ -13,7 +13,13 @@ import { FilterChip } from "@/components/shared/filter-chip";
 import { SlidersHorizontal } from "@/components/shared/icons";
 import { ListSearchField, ListToolbarSelect } from "@/components/shared/list-toolbar";
 
-import type { DealsFilters, DealSort } from "@/features/pipeline/types";
+import {
+    type DealsFilters,
+    type DealSort,
+    dealSortsForView,
+    type DealsView,
+    effectiveDealSort,
+} from "@/features/pipeline/types";
 import { OwnerListingsFilterSheet } from "@/features/properties/owner-listings/owner-listings-filter-sheet";
 import { DEFAULT_OWNER_LISTINGS_FILTERS } from "@/features/properties/owner-listings/types";
 
@@ -21,7 +27,8 @@ import styles from "./pipeline-toolbar.module.css";
 
 const SORT_OPTIONS: { value: DealSort; label: string }[] = [
     { value: "recent", label: "Newest first" },
-    { value: "stalled", label: "Longest in stage" },
+    // Days since the last call, or since the stage move when there was none.
+    { value: "stalled", label: "Longest without contact" },
     { value: "visit_soon", label: "Next visit first" },
     { value: "price_desc", label: "Highest price" },
     { value: "price_asc", label: "Lowest price" },
@@ -31,15 +38,22 @@ const SORT_OPTIONS: { value: DealSort; label: string }[] = [
 
 export function PipelineToolbar({
     filters,
+    view,
     onPatch,
     leading,
 }: {
     filters: DealsFilters;
+    /** Finished and lost deals only offer the sorts that mean something for them. */
+    view: DealsView;
     onPatch: (patch: Partial<DealsFilters>) => void;
     /** Page-specific controls beside Filters on the left. */
     leading?: ReactNode;
 }) {
     const [sheetOpen, setSheetOpen] = useState(false);
+    const sortOptions = useMemo(() => {
+        const allowed = dealSortsForView(view);
+        return SORT_OPTIONS.filter((option) => allowed.includes(option.value));
+    }, [view]);
     const openFilters = () => {
         setSheetOpen(true);
     };
@@ -104,8 +118,8 @@ export function PipelineToolbar({
                     <ListToolbarSelect
                         mobileDrawer
                         label="Sort deals"
-                        value={filters.sort}
-                        options={SORT_OPTIONS}
+                        value={effectiveDealSort(filters.sort, view)}
+                        options={sortOptions}
                         defaultValue="recent"
                         mobileLabel="Sort"
                         className={styles.sortButton}

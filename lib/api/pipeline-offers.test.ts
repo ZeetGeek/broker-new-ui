@@ -100,3 +100,37 @@ test(
         );
     },
 );
+
+test(
+    "an offer is only waiting for the owner while the deal is at offer_made",
+    { skip: USE_MOCK_DATA },
+    async (t) => {
+        const previous = api.defaults.adapter;
+        t.after(() => {
+            api.defaults.adapter = previous;
+        });
+        const lead = (id: string, stage: string) => ({
+            id,
+            stage,
+            offerAmount: "4500000",
+            offerStatus: "pending",
+            property: { id: `p-${id}`, transactionType: "sale", salePrice: "5000000" },
+            client: { id: `c-${id}`, name: "Client" },
+        });
+        api.defaults.adapter = async (config) => ({
+            data: {
+                items: [lead("waiting", "offer_made"), lead("moved-on", "negotiation")],
+                totalPages: 1,
+            },
+            status: 200,
+            statusText: "OK",
+            headers: {},
+            config,
+        });
+        const { items } = await pipelineApi.list(DEFAULT_DEALS_FILTERS);
+        const byId = Object.fromEntries(items.map((item) => [item.id, item.offerStatus]));
+        assert.equal(byId.waiting, "pending");
+        // The owner can't answer it any more, so nothing should wait on it.
+        assert.equal(byId["moved-on"], null);
+    },
+);

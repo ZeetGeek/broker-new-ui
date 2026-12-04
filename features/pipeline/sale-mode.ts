@@ -1,4 +1,4 @@
-import type { DealItem } from "@/features/pipeline/types";
+import type { DealItem, DealStage } from "@/features/pipeline/types";
 import { isLiveStage } from "@/features/pipeline/types";
 
 /**
@@ -63,4 +63,16 @@ export function findDealForMove(
 export function canPutBackOnBoard(deal: Pick<DealItem, "status" | "property">): boolean {
     if (!deal.property.isSold) return true;
     return deal.status === "closed" && Boolean(deal.property.isBrokerListing);
+}
+
+/**
+ * Where a deal lands when it goes back on the board: the stage it was lost
+ * from, so a deal lost mid-negotiation doesn't restart at Contacted. A lost
+ * Site visit comes back as Contacted — its visits were cancelled when it was
+ * lost, and that stage needs a booked one. A sale that fell through also
+ * restarts at Contacted.
+ */
+export function reopenStage(deal: Pick<DealItem, "status" | "lostFromStage">): DealStage {
+    const from = deal.status === "lost" ? deal.lostFromStage : null;
+    return from && from !== "visit" ? from : "contacted";
 }

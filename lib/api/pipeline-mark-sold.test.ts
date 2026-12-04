@@ -11,6 +11,7 @@ import {
     findDealForMove,
     markSoldBlockedReason,
     otherLiveClientCount,
+    reopenStage,
     saleConfirmMode,
 } from "@/features/pipeline/sale-mode";
 import { type DealItem, type DealStatus, DEFAULT_DEALS_FILTERS } from "@/features/pipeline/types";
@@ -182,6 +183,21 @@ test("canPutBackOnBoard: on a sold property only the sold deal of a broker listi
     assert.equal(canPutBackOnBoard(soldOwner), false);
     assert.equal(canPutBackOnBoard(lostOnSold), false);
     assert.equal(canPutBackOnBoard(deal("d4", "lost", "p4")), true);
+});
+
+test("reopenStage: a lost deal goes back to the stage it was lost from", () => {
+    const lostFrom = (stage: DealItem["lostFromStage"]) => ({
+        ...deal("d1", "lost", "p1"),
+        lostFromStage: stage,
+    });
+    assert.equal(reopenStage(lostFrom("new")), "new");
+    assert.equal(reopenStage(lostFrom("contacted")), "contacted");
+    assert.equal(reopenStage(lostFrom("negotiation")), "negotiation");
+    // Its visits were cancelled when it was lost; there is nothing to visit.
+    assert.equal(reopenStage(lostFrom("visit")), "contacted");
+    assert.equal(reopenStage(lostFrom(null)), "contacted");
+    // A sale that fell through restarts from Contacted.
+    assert.equal(reopenStage(deal("d2", "closed", "p2")), "contacted");
 });
 
 test("markSoldBlockedReason: a draft property can't be sold", () => {

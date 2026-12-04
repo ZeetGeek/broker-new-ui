@@ -66,11 +66,24 @@ export function describeStageHistory(
         const isCall = isCallEntry(entry);
         const inPlace = isCall || entry.status === currentStage || entry.status === "note";
 
+        // Revising an offer writes another offer_made entry on the same stage.
+        if (!isCall && entry.status === "offer_made" && currentStage === "offer_made") {
+            return {
+                kind: "stage",
+                status: entry.status,
+                title: "Offer revised",
+                note,
+                actor,
+                at: entry.at,
+            };
+        }
+
         if (inPlace) {
             return {
                 kind: isCall ? "call" : "note",
                 status: entry.status,
-                title: isCall ? CALL_LOGGED_NOTE : "Note added",
+                // Saving an empty note clears it; the entry carries no text.
+                title: isCall ? CALL_LOGGED_NOTE : note ? "Note added" : "Note cleared",
                 note: isCall ? readableNote(callEntryNote(entry), isRent) : note,
                 actor,
                 at: entry.at,

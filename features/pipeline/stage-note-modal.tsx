@@ -400,7 +400,9 @@ export function StageNoteModal({
                         value={commissionValue}
                         amount={finalPrice?.amountInr != null ? commission.amount : null}
                         isRent={priceDeal.property.isRent}
-                        error={commissionError}
+                        // Live, like the percent check: Save is disabled while this is
+                        // invalid, so the reason must show without a click.
+                        error={commissionError ?? commission.error}
                         disabled={isSaving}
                         onTypeChange={(next) => {
                             setCommissionType(next);

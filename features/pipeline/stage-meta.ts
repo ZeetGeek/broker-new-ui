@@ -181,3 +181,12 @@ export const OFFER_STATUS_LABEL: Record<OfferStatus, string> = {
 export function isRevisingOffer(status: DealItem["offerStatus"]): boolean {
     return status === "pending" || status === "rejected";
 }
+
+/**
+ * The owner has an offer to answer. The API only stores "pending" when the
+ * owner must reply, and refuses a new offer until they do — so no offer
+ * action is offered meanwhile.
+ */
+export function offerAwaitingOwner(deal: Pick<DealItem, "offerStatus">): boolean {
+    return deal.offerStatus === "pending";
+}
