@@ -372,9 +372,12 @@ export function PropertyDetailContent({
               ),
           ].join(", ")
         : publicLocation;
+    // A project or society name pinpoints the building, so it is part of the
+    // exact address: hidden until the address itself may be revealed.
+    const society = revealAddress ? item.society : "";
     const locationFacts = [
-        item.society
-            ? { key: "society", label: "Project or society", value: item.society, icon: Building2 }
+        society
+            ? { key: "society", label: "Project or society", value: society, icon: Building2 }
             : null,
         revealAddress && item.unitNumber
             ? { key: "unit", label: "Flat or unit no.", value: item.unitNumber, icon: Home }
@@ -421,7 +424,7 @@ export function PropertyDetailContent({
                         : item.transactionType === "rent"
                           ? "Available for rent"
                           : "Available for sale"}
-                    {item.society ? ` · ${item.society}` : ""}
+                    {society ? ` · ${society}` : ""}
                 </p>
                 <div className={styles.highlights}>
                     {highlights.map(({ key, value, caption, icon: Icon }) => (
