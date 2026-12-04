@@ -1,15 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "@/lib/api/client";
 import { clientsApi } from "@/lib/api/clients";
-import { contactsApi, sortBuyerRows } from "@/lib/api/contacts";
+import { contactsApi } from "@/lib/api/contacts";
 import { updateBuyerContact, updateOwnerContact } from "@/lib/contacts/contact-actions";
 import { AmbiguousContactNameError, findContactByName } from "@/lib/contacts/find-contact-by-name";
 import { PREF_KEYS } from "@/lib/prefs/keys";
+import { cn } from "@/lib/utils";
 import { useInfiniteItems } from "@/hooks/use-infinite-items";
 import { usePersistedJson } from "@/hooks/use-persisted-json";
 
@@ -166,16 +167,26 @@ export function ContactsPage({
         return () => window.clearTimeout(timer);
     }, [contactLookup.data, requestedContact, setFilters]);
     const openerIdRef = useRef<string | null>(null);
-    /** Bumped after a create/update/attach so the list and counts both refetch. */
-    const [revision, setRevision] = useState(0);
+    /** Search text a `contactName` deep link put in the box, cleared on close. */
+    const urlSearchRef = useRef<string | null>(null);
+    const initialTabSyncedRef = useRef(false);
+    /**
+     * After a create/update/attach/delete, refetch the lists and counts in
+     * place. Changing the query key instead would blank the grid to a
+     * skeleton and drop the open client panel mid-save.
+     */
+    const refreshContacts = useCallback(() => {
+        void queryClient.invalidateQueries({ queryKey: ["contacts"] });
+    }, [queryClient]);
 
     const buyersQuery = useInfiniteItems({
-        queryKey: ["contacts", "buyers", filters.q, filters.sort, revision],
+        queryKey: ["contacts", "buyers", filters.q, filters.sort],
         queryFn: ({ cursor, signal }) => contactsApi.listBuyersPage(filters, cursor, signal),
         enabled: filters.tab === "buyers",
+        keepPrevious: true,
     });
     const ownersQuery = useInfiniteItems({
-        queryKey: ["contacts", "owners", filters.q, filters.sort, filters.ownerOrigin, revision],
+        queryKey: ["contacts", "owners", filters.q, filters.sort, filters.ownerOrigin],
         queryFn: ({ cursor, signal }) =>
             contactsApi.listOwnersPage(filters, cursor, signal, () =>
                 queryClient.fetchQuery({
@@ -186,33 +197,33 @@ export function ContactsPage({
                         userId,
                         filters.ownerOrigin,
                         filters.sort,
-                        revision,
                     ],
                     queryFn: ({ signal }) => contactsApi.ownerSearchSource(filters, signal),
                     staleTime: 30_000,
                 }),
             ),
         enabled: filters.tab === "owners",
+        keepPrevious: true,
     });
     const summaryQuery = useQuery({
-        queryKey: ["contacts", "summary", revision],
+        queryKey: ["contacts", "summary"],
         queryFn: ({ signal }) => contactsApi.summary(signal),
     });
 
     const handleCreated = useCallback(() => {
-        setRevision((prev) => prev + 1);
-    }, []);
+        refreshContacts();
+    }, [refreshContacts]);
 
     const handleUpdated = useCallback(() => {
-        setRevision((prev) => prev + 1);
+        refreshContacts();
         setEditingBuyer(null);
-    }, []);
+    }, [refreshContacts]);
 
     const handleAttached = useCallback(() => {
-        setRevision((prev) => prev + 1);
+        refreshContacts();
         setAttachingBuyer(null);
         setAttachingOwner(null);
-    }, []);
+    }, [refreshContacts]);
 
     const detachBuyerProperty = useCallback(
         async (buyer: BuyerRow, property: ContactPropertyCardItem) => {
@@ -239,7 +250,7 @@ export function ContactsPage({
                         },
                     };
                 });
-                setRevision((prev) => prev + 1);
+                refreshContacts();
                 toast.success("Property removed from this client");
             } catch (error) {
                 const message =
@@ -252,7 +263,7 @@ export function ContactsPage({
                 throw error;
             }
         },
-        [],
+        [refreshContacts],
     );
 
     const handleDeleteBuyer = useCallback(async () => {
@@ -265,7 +276,7 @@ export function ContactsPage({
             setSelectedContact((current) =>
                 current?.type === "buyer" && current.row.id === deletingBuyer.id ? null : current,
             );
-            setRevision((prev) => prev + 1);
+            refreshContacts();
         } catch (error) {
             toast.error(
                 error instanceof ApiError
@@ -277,7 +288,7 @@ export function ContactsPage({
         } finally {
             setDeleteBusy(false);
         }
-    }, [deletingBuyer]);
+    }, [deletingBuyer, refreshContacts]);
 
     const handleDeleteOwner = useCallback(async () => {
         if (!deletingOwner) return;
@@ -289,7 +300,7 @@ export function ContactsPage({
             setSelectedContact((current) =>
                 current?.type === "owner" && current.row.id === deletingOwner.id ? null : current,
             );
-            setRevision((prev) => prev + 1);
+            refreshContacts();
         } catch (error) {
             toast.error(
                 error instanceof ApiError
@@ -301,27 +312,29 @@ export function ContactsPage({
         } finally {
             setDeleteBusy(false);
         }
-    }, [deletingOwner]);
+    }, [deletingOwner, refreshContacts]);
 
-    const handleOwnerSaved = useCallback((name: string, mode: "created" | "updated") => {
-        setRevision((prev) => prev + 1);
-        setEditingOwner(null);
-        if (mode === "created") toast.message("owner-added", { detail: name });
-        else
-            toast.success("Owner updated", {
-                detail: name,
-            });
-    }, []);
+    const handleOwnerSaved = useCallback(
+        (name: string, mode: "created" | "updated") => {
+            refreshContacts();
+            setEditingOwner(null);
+            if (mode === "created") toast.message("owner-added", { detail: name });
+            else
+                toast.success("Owner updated", {
+                    detail: name,
+                });
+        },
+        [refreshContacts],
+    );
 
     const hasSearch = filters.q.trim().length > 0;
     const summary = summaryQuery.data ?? null;
     const isBuyers = filters.tab === "buyers";
     const hasOwnerFilter = !isBuyers && filters.ownerOrigin !== "all";
     const hasActiveFilters = hasSearch || hasOwnerFilter;
-    const buyers = useMemo(
-        () => sortBuyerRows(buyersQuery.items, filters.sort),
-        [buyersQuery.items, filters.sort],
-    );
+    // The API pages clients in the chosen sort order. Re-sorting here on a
+    // different key reshuffles cards each time another page loads.
+    const buyers = buyersQuery.items;
     const rows = isBuyers ? buyers : ownersQuery.items;
     const activeQuery = isBuyers ? buyersQuery : ownersQuery;
     const resultsLoading = activeQuery.isPending;
@@ -359,6 +372,14 @@ export function ContactsPage({
 
     const closeContact = useCallback(() => {
         const url = new URL(window.location.href);
+        // A `contactName` link fills the search box to find the person. Clear
+        // it on close so the saved list filter doesn't stay narrowed to them.
+        const injectedSearch = urlSearchRef.current;
+        urlSearchRef.current = null;
+        if (injectedSearch)
+            setFilters((previous) =>
+                previous.q === injectedSearch ? { ...previous, q: "" } : previous,
+            );
         setSelectedContact(null);
         setHasContactQuery(false);
         setRequestedContact(null);
@@ -372,15 +393,20 @@ export function ContactsPage({
             }
         }
         restoreCardFocus();
-    }, [restoreCardFocus]);
+    }, [restoreCardFocus, setFilters]);
 
     useEffect(() => {
-        const syncFromUrl = () => {
+        const syncFromUrl = (event?: PopStateEvent) => {
             const query = new URL(window.location.href).searchParams;
             const id = query.get("contact");
             const name = id ? null : query.get("contactName");
             const tab = query.get("tab");
-            if (tab === "buyers" || tab === "owners") {
+            // A bare `tab` is honoured once, on first load. Re-applying it on
+            // every list refetch snaps the Clients/Owners switch back.
+            const firstSync = !initialTabSyncedRef.current;
+            initialTabSyncedRef.current = true;
+            if ((id || name || firstSync) && (tab === "buyers" || tab === "owners")) {
+                if (name) urlSearchRef.current = name;
                 setFilters((previous) =>
                     previous.tab === tab && (!name || previous.q === name)
                         ? previous
@@ -391,7 +417,8 @@ export function ContactsPage({
             if (!id && !name) {
                 setRequestedContact(null);
                 setSelectedContact(null);
-                restoreCardFocus();
+                // Only on Back: list refetches must not pull focus out of search.
+                if (event) restoreCardFocus();
                 return;
             }
             const buyer = buyers.find((item) => item.id === id);
@@ -442,9 +469,9 @@ export function ContactsPage({
                     ? { type: "buyer", row }
                     : current,
             );
-            setRevision((value) => value + 1);
+            refreshContacts();
         },
-        [],
+        [refreshContacts],
     );
 
     const quickUpdateOwner = useCallback(
@@ -455,9 +482,9 @@ export function ContactsPage({
                     ? { type: "owner", row }
                     : current,
             );
-            setRevision((value) => value + 1);
+            refreshContacts();
         },
-        [],
+        [refreshContacts],
     );
 
     return (
@@ -558,7 +585,13 @@ export function ContactsPage({
                         </div>
                     )
                 ) : (
-                    <div className={styles.results}>
+                    <div
+                        className={cn(
+                            styles.results,
+                            activeQuery.isPlaceholderData && "opacity-60 transition-opacity",
+                        )}
+                        aria-busy={activeQuery.isPlaceholderData || undefined}
+                    >
                         {isBuyers ? (
                             <WindowVirtualGrid
                                 items={buyers}
@@ -665,7 +698,7 @@ export function ContactsPage({
                         }}
                         buyer={attachingBuyer}
                         onSaved={handleAttached}
-                        onChanged={() => setRevision((value) => value + 1)}
+                        onChanged={refreshContacts}
                     />
                 ) : null}
 

@@ -94,12 +94,31 @@ export function AttachBuyerPropertiesModal({
             setIsSaving(true);
             void clientsApi
                 .attachClientToProperties(buyer.id, toAttach)
-                .then(() => {
+                .then(({ linkedPropertyIds, skippedPropertyIds }) => {
+                    if (linkedPropertyIds.length === 0) {
+                        // Nothing new was linked: this client already has a
+                        // (possibly closed) deal on every property picked.
+                        setAttachedIds((current) => [
+                            ...new Set([...current, ...skippedPropertyIds]),
+                        ]);
+                        setPickerKey((value) => value + 1);
+                        toast.error(
+                            skippedPropertyIds.length === 1
+                                ? `${buyer.name} already has a deal on this property. Open it from Pipeline to reopen it.`
+                                : `${buyer.name} already has deals on these properties. Open them from Pipeline to reopen them.`,
+                        );
+                        return;
+                    }
                     toast.message("client-attached", {
                         title:
-                            toAttach.length === 1
+                            linkedPropertyIds.length === 1
                                 ? "Client attached to property"
-                                : `Client attached to ${toAttach.length} properties`,
+                                : `Client attached to ${linkedPropertyIds.length} properties`,
+                        ...(skippedPropertyIds.length > 0
+                            ? {
+                                  detail: `${skippedPropertyIds.length} already had a deal and ${skippedPropertyIds.length === 1 ? "was" : "were"} skipped.`,
+                              }
+                            : {}),
                     });
                     onSaved();
                     onOpenChange(false);
@@ -123,7 +142,17 @@ export function AttachBuyerPropertiesModal({
                 })
                 .finally(() => setIsSaving(false));
         },
-        [attachedIds, buyer.id, onOpenChange, onSaved, onChanged, isLoading, isSaving, loadError],
+        [
+            attachedIds,
+            buyer.id,
+            buyer.name,
+            onOpenChange,
+            onSaved,
+            onChanged,
+            isLoading,
+            isSaving,
+            loadError,
+        ],
     );
 
     const linkedCount = attachedIds.length;

@@ -1,7 +1,7 @@
 "use client";
 import { type SyntheticEvent, useRef, useState } from "react";
 
-import { formatWhatsAppUrl } from "@/lib/format/phone";
+import { formatTelUrl, formatWhatsAppUrl } from "@/lib/format/phone";
 import { cn } from "@/lib/utils";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
@@ -73,7 +73,7 @@ export function ContactCardActions({
         afterClose.current = action;
         setMenuOpen(false);
     };
-    const callHref = phoneDigits ? `tel:+91${phoneDigits}` : undefined;
+    const callHref = phoneDigits ? formatTelUrl(phoneDigits) : undefined;
     const showQuickActions = density === "default";
 
     return (

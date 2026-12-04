@@ -1,10 +1,12 @@
+import type { Metadata } from "next";
+
 import { fontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
-import type { Metadata } from "next";
 
 import { TestLab } from "@/components/dev-tools/test-lab";
 import { ThemeProvider } from "@/components/theme-provider";
 
+import { APP_NAME } from "@/config/index";
 import { ProgressProvider } from "@/providers/progress-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { StoreProvider } from "@/providers/store-provider";
@@ -13,7 +15,7 @@ import "./globals.css";
 import "./common.scss";
 
 export const metadata: Metadata = {
-    title: "My Website",
+    title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
     robots: {
         index: false,
         follow: false,

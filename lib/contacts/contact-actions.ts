@@ -1,5 +1,6 @@
-import type { NewBuyerInput } from "@/lib/api/clients";
+import { clientsApi } from "@/lib/api/clients";
 import { contactsApi } from "@/lib/api/contacts";
+import { exclusiveOwnersApi } from "@/lib/api/exclusive-owners";
 
 import {
     type BuyerContactForm,
@@ -14,25 +15,9 @@ export async function updateBuyerContact(
     patch: Partial<BuyerContactForm>,
 ): Promise<BuyerRow> {
     const notes = patch.notes ?? buyer.notes ?? null;
-    const input: NewBuyerInput = {
-        name: buyer.name,
-        phoneDigits: buyer.phoneDigits,
-        email: buyer.email,
-        lookingFor: buyer.lookingFor,
-        propertyKind: buyer.propertyKind,
-        preferredLocalities: buyer.preferredLocalities,
-        country: buyer.country,
-        state: buyer.state,
-        city: buyer.city,
-        budgetMinInr: buyer.budgetMinInr,
-        budgetMaxInr: buyer.budgetMaxInr,
-        rentBudgetMinInr: buyer.rentBudgetMinInr ?? null,
-        rentBudgetMaxInr: buyer.rentBudgetMaxInr ?? null,
-        bhk: buyer.bhk,
-        source: buyer.source ?? "walk_in",
-        notes,
-    };
-    await contactsApi.saveBuyer(input, buyer.id);
+    // Quick edits only change notes. Send just that field: re-sending the whole
+    // row would overwrite intent/source defaults and any newer edits.
+    await clientsApi.updateNotes(buyer.id, notes);
     return {
         ...buyer,
         notes,
@@ -41,10 +26,22 @@ export async function updateBuyerContact(
     };
 }
 
-export function updateOwnerContact(
+export async function updateOwnerContact(
     owner: OwnerRow,
     patch: Partial<OwnerContactForm>,
 ): Promise<OwnerRow> {
+    // A broker-added owner's quick edit is notes only. Send just that field:
+    // rebuilding the full form from a list row would blank fields it lacks.
+    const onlyNotes = Object.keys(patch).every((key) => key === "notes");
+    if (owner.origin === "custom" && onlyNotes && patch.notes !== undefined) {
+        const notes = patch.notes.trim() || null;
+        await exclusiveOwnersApi.updateNotes(owner.id, notes);
+        return {
+            ...owner,
+            notes: notes ?? undefined,
+            details: owner.details ? { ...owner.details, notes: notes ?? "" } : owner.details,
+        };
+    }
     return contactsApi.saveOwner(
         {
             ...emptyOwnerForm(),

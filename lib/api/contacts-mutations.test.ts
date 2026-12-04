@@ -144,8 +144,9 @@ test(
         const sortedClients=await contactsApi.listBuyersPage({...DEFAULT_CONTACTS_FILTERS,sort:'name'},null);
         assert.deepEqual(sortedClients.items.map(x=>x.id),expectedClients.slice(0,20).map(x=>x.id));
         values.set('crm.test-lab.v1',JSON.stringify({source:'live'}));
-        assert.equal(canEditExclusiveOwners(),false);
-        await assert.rejects(exclusiveOwnersApi.update(owner.id,{}),/not available/);
+        // Live accounts can edit broker-added owners (PATCH /exclusive-owners/:id).
+        assert.equal(canEditExclusiveOwners(),true);
+        assert.equal(typeof exclusiveOwnersApi.update,'function');
         console.log('Sample mutations passed');
     `;
         const output = execFileSync(

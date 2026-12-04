@@ -40,7 +40,7 @@ export function DeleteOwnerDialog({
             }
         >
             <p className="body text-ink-muted">
-                This can’t be undone. Linked listings stay in My listings.
+                This can’t be undone. Their listings stay in My listings without an owner attached.
             </p>
         </AppModal>
     );

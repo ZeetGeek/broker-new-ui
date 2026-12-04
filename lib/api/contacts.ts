@@ -1,6 +1,7 @@
 import { apiFetch } from "@/lib/api/client";
 import {
     clientsApi,
+    getClientWithLeadSummary,
     listClientsPageWithLeadSummary,
     listClientsWithLeadSummary,
     type NewBuyerInput,
@@ -589,6 +590,11 @@ export const contactsApi = {
         }
         return isMockMode() ? owners : attachExclusiveOwnerListings(owners, signal, Infinity);
     },
+    /** One client by id (`GET /clients/:id`); null when it isn't in scope. */
+    async getBuyer(id: string, signal?: AbortSignal): Promise<BuyerRow | null> {
+        const client = await getClientWithLeadSummary(id, signal);
+        return client ? toBuyerRow(client) : null;
+    },
     /** Resolve deep links independently of the list's filters and loaded pages. */
     async findContact(
         id: string,
@@ -597,13 +603,9 @@ export const contactsApi = {
     ): Promise<{ type: "buyer"; row: BuyerRow } | { type: "owner"; row: OwnerRow } | null> {
         const filters = { ...DEFAULT_CONTACTS_FILTERS, q: "" };
         if (type !== "owner") {
-            let cursor: string | null = null;
-            do {
-                const page = await contactsApi.listBuyersPage(filters, cursor, signal);
-                const row = page.items.find((item) => item.id === id);
-                if (row) return { type: "buyer", row };
-                cursor = page.nextCursor;
-            } while (cursor);
+            // One request by id instead of walking every client page.
+            const row = await contactsApi.getBuyer(id, signal);
+            if (row) return { type: "buyer", row };
         }
         if (type !== "buyer") {
             for (const ownerOrigin of FEATURE_PLATFORM_OWNER
@@ -686,7 +688,7 @@ export const contactsApi = {
         return {
             buyerCount: buyers.total,
             ownerCount: owners.summary.customOwnerCount,
-            unmatchedBuyerCount: 0,
+            unmatchedBuyerCount: buyers.unlinkedTotal,
             lapsedOwnerCount: platform.summary.lapsedOwnerCount,
             platformOwnerCount: platform.summary.platformOwnerCount,
             customOwnerCount: owners.summary.customOwnerCount,
@@ -818,11 +820,6 @@ export const contactsApi = {
             return toOwnerRow(item);
         }
 
-        // Create exclusive owner (broker CRM). Updates are not supported yet.
-        if (ownerId) {
-            throw new Error("Editing exclusive owners is not available yet.");
-        }
-
         const payload: ExclusiveOwnerFormValues = {
             fullName: values.name.trim(),
             phone: normalizeIndianPhone(values.phone),
@@ -842,6 +839,10 @@ export const contactsApi = {
             source: (values.source as ExclusiveOwnerFormValues["source"]) || "",
             notes: values.notes.trim(),
         };
+        if (ownerId) {
+            const saved = await exclusiveOwnersApi.update(ownerId, payload);
+            return exclusiveOwnerToRow(saved);
+        }
         const created = await exclusiveOwnersApi.create(payload);
         return exclusiveOwnerToRow(created);
     },

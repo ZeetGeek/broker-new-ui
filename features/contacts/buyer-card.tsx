@@ -43,7 +43,6 @@ export function BuyerCard({
     onEdit: (buyer: BuyerRow) => void;
     onAttachProperties: (buyer: BuyerRow) => void;
     onDelete?: (buyer: BuyerRow) => void;
-    onViewLeads?: (buyer: BuyerRow) => void;
 }) {
     const intent = buyer.hasRecordedIntent === false ? null : buyer.lookingFor;
     const kind =

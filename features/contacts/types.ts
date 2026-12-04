@@ -117,7 +117,8 @@ export type ContactsSummary = {
     buyerCount: number;
     ownerCount: number;
     /** Buyers on no property at all — the ones worth matching to something. */
-    unmatchedBuyerCount: number;
+    /** Clients with no live property; null when unknown (never guess “all linked”). */
+    unmatchedBuyerCount: number | null;
     /** Owners whose representation has lapsed everywhere. */
     lapsedOwnerCount: number;
     platformOwnerCount: number;

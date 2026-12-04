@@ -117,13 +117,16 @@ export function contactsSummary(
     }
     if (summary.buyerCount === 0)
         return [line("Add your first client and record what they need.", "Add your first client")];
+    const saved = line(
+        `${count(summary.buyerCount, "client")} in your CRM.`,
+        `${count(summary.buyerCount, "client")} saved`,
+    );
+    // Unknown link count: say only what we know rather than claim "all linked".
+    if (summary.unmatchedBuyerCount == null) return [saved];
     const unmatched = Math.min(summary.buyerCount, Math.max(0, summary.unmatchedBuyerCount));
     const linked = summary.buyerCount - unmatched;
     return [
-        line(
-            `${count(summary.buyerCount, "client")} in your CRM.`,
-            `${count(summary.buyerCount, "client")} saved`,
-        ),
+        saved,
         unmatched > 0
             ? line(
                   `${count(unmatched, "client")} still need${unmatched === 1 ? "s" : ""} a property match.`,

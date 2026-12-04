@@ -17,25 +17,26 @@ test("duplicate links preserve contact identity and select the correct tab", () 
     }
 });
 
-test("deep links find a buyer beyond the first page without inheriting list search", async (t) => {
-    const previous = contactsApi.listBuyersPage;
+test("deep links fetch a client by id instead of walking list pages", async (t) => {
+    const previousGet = contactsApi.getBuyer;
+    const previousList = contactsApi.listBuyersPage;
     t.after(() => {
-        contactsApi.listBuyersPage = previous;
+        contactsApi.getBuyer = previousGet;
+        contactsApi.listBuyersPage = previousList;
     });
-    const cursors: Array<string | null> = [];
-    contactsApi.listBuyersPage = async (filters, cursor) => {
-        assert.equal(filters.q, "");
-        cursors.push(cursor);
-        return {
-            items: [{ id: cursor ? "target" : "first" } as BuyerRow],
-            total: 2,
-            nextCursor: cursor ? null : "2",
-        };
+    const ids: string[] = [];
+    contactsApi.getBuyer = async (id) => {
+        ids.push(id);
+        return id === "target" ? ({ id } as BuyerRow) : null;
+    };
+    contactsApi.listBuyersPage = async () => {
+        throw new Error("List pages should not be walked");
     };
     const contact = await contactsApi.findContact("target", "buyer");
     assert.equal(contact?.type, "buyer");
     assert.equal(contact?.row.id, "target");
-    assert.deepEqual(cursors, [null, "2"]);
+    assert.deepEqual(ids, ["target"]);
+    assert.equal(await contactsApi.findContact("missing", "buyer"), null);
 });
 
 test("owner lookup skips buyers and reports missing and network failures distinctly", async (t) => {

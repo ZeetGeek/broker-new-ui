@@ -40,7 +40,8 @@ export function DeleteBuyerDialog({
             }
         >
             <p className="body text-ink-muted">
-                This can’t be undone. Matched properties stay in your listings.
+                This can’t be undone. Their deals in Pipeline, site visits and notes are deleted
+                too. The properties stay in your listings.
             </p>
         </AppModal>
     );

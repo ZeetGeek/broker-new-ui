@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api/client";
+import { ApiError, apiFetch } from "@/lib/api/client";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
 import { isActiveLeadStage } from "@/lib/properties/lead-stage";
 import { withTestNetwork } from "@/lib/testing/test-network";
@@ -257,6 +257,8 @@ export type ClientsListResponse = {
     page: number;
     limit: number;
     totalPages: number;
+    /** Clients in this result with no live property lead (older APIs omit it). */
+    unlinkedTotal?: number;
 };
 
 export type ClientListPageWithLeadSummary = {
@@ -264,6 +266,8 @@ export type ClientListPageWithLeadSummary = {
     total: number;
     page: number;
     totalPages: number;
+    /** Clients with no live property lead; null when the API didn't say. */
+    unlinkedTotal: number | null;
 };
 
 type ApiPropertyLead = {
@@ -579,6 +583,7 @@ export async function listClientsPageWithLeadSummary(options: {
             total: paged.total,
             page: paged.page,
             totalPages: paged.totalPages,
+            unlinkedTotal: all.filter((item) => item.liveDealCount === 0).length,
         };
     }
     const qs = new URLSearchParams({
@@ -605,7 +610,37 @@ export async function listClientsPageWithLeadSummary(options: {
         total: response.total ?? 0,
         page: response.page ?? options.page,
         totalPages: Math.max(1, response.totalPages ?? 1),
+        unlinkedTotal: typeof response.unlinkedTotal === "number" ? response.unlinkedTotal : null,
     };
+}
+
+/**
+ * One client plus its lead summary (`GET /clients/:id`). Null when the client
+ * is not in this broker's scope (deleted, or someone else's).
+ */
+export async function getClientWithLeadSummary(
+    clientId: string,
+    signal?: AbortSignal,
+): Promise<(ClientItem & ClientLeadSummary) | null> {
+    if (isMockMode()) {
+        return mockClientsWithLeads().find((item) => item.id === clientId) ?? null;
+    }
+    try {
+        const contact = await apiFetch<ApiClientContact>(
+            `/clients/${encodeURIComponent(clientId)}`,
+            { signal },
+        );
+        const [item] = await enrichAttachedPropertyCovers(
+            [{ ...mapContact(contact), ...summarizeClientLeads(contact.leads) }],
+            signal,
+        );
+        return item ?? null;
+    } catch (error) {
+        if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
+            return null;
+        }
+        throw error;
+    }
 }
 
 async function fetchAllContacts(options?: {
@@ -820,6 +855,23 @@ export const clientsApi = withTestNetwork({
         return mapContact(contact);
     },
 
+    /**
+     * Save only a client's notes. A partial PATCH, so it never rewrites intent,
+     * source, budget or anything else edited since the row loaded.
+     */
+    async updateNotes(clientId: string, notes: string | null): Promise<void> {
+        const value = notes?.trim() || null;
+        if (isMockMode()) {
+            const client = MOCK_CLIENTS.find((item) => item.id === clientId);
+            if (client) client.notes = value;
+            return;
+        }
+        await apiFetch<ApiClientContact>(`/clients/${encodeURIComponent(clientId)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ notes: value }),
+        });
+    },
+
     /** Update an existing buyer contact. */
     async update(clientId: string, input: NewBuyerInput): Promise<ClientItem> {
         if (isMockMode()) {
@@ -975,9 +1027,16 @@ export const clientsApi = withTestNetwork({
     },
 
     /** Attach one buyer to one or more properties (skips already-linked pairs). */
-    async attachClientToProperties(clientId: string, propertyIds: string[]): Promise<void> {
+    /**
+     * Returns the properties actually linked, plus the ones the API skipped
+     * because this client already has a deal there (including a closed one).
+     */
+    async attachClientToProperties(
+        clientId: string,
+        propertyIds: string[],
+    ): Promise<{ linkedPropertyIds: string[]; skippedPropertyIds: string[] }> {
         const unique = [...new Set(propertyIds.filter(Boolean))];
-        if (unique.length === 0) return;
+        if (unique.length === 0) return { linkedPropertyIds: [], skippedPropertyIds: [] };
         const results = await Promise.allSettled(
             unique.map((propertyId) =>
                 isMockMode()
@@ -996,6 +1055,16 @@ export const clientsApi = withTestNetwork({
             const firstFailure = results.find((result) => result.status === "rejected");
             throw new PartialClientAttachError(attached, failed, firstFailure?.reason);
         }
+        const skippedPropertyIds = unique.filter((_, index) => {
+            const result = results[index];
+            if (result.status !== "fulfilled") return false;
+            const value = result.value as Partial<AttachClientsResponse> | undefined;
+            return typeof value?.attached === "number" && value.attached === 0;
+        });
+        return {
+            linkedPropertyIds: attached.filter((id) => !skippedPropertyIds.includes(id)),
+            skippedPropertyIds,
+        };
     },
 
     /** Unlink only this buyer/property pair, leaving the contact and other properties intact. */
@@ -1044,6 +1113,11 @@ export const clientsApi = withTestNetwork({
     },
 });
 
+function clearable(value: string | null | undefined, updating: boolean) {
+    if (value === undefined) return undefined;
+    return value?.trim() || (updating ? null : undefined);
+}
+
 function toClientPayload(input: NewBuyerInput, updating = false) {
     return {
         name: input.name,
@@ -1055,14 +1129,16 @@ function toClientPayload(input: NewBuyerInput, updating = false) {
         clientType: clientTypeFromLookingFor(input.lookingFor),
         propertyKind: input.propertyKind,
         preferredLocalities: input.preferredLocalities,
-        country: input.country?.trim() || undefined,
-        state: input.state?.trim() || undefined,
-        city: input.city?.trim() || undefined,
+        // On edit, a cleared field must be sent as null — the API keeps the old
+        // value when a field is left out.
+        country: clearable(input.country, updating),
+        state: clearable(input.state, updating),
+        city: clearable(input.city, updating),
         budgetMin: input.lookingFor === "rent" ? null : input.budgetMinInr,
         budgetMax: input.lookingFor === "rent" ? null : input.budgetMaxInr,
         rentBudgetMin: input.lookingFor === "buy" ? null : input.rentBudgetMinInr,
         rentBudgetMax: input.lookingFor === "buy" ? null : input.rentBudgetMaxInr,
-        bhk: input.bhk ?? undefined,
+        bhk: input.bhk === undefined ? undefined : (input.bhk ?? (updating ? null : undefined)),
         source: input.source,
         notes:
             input.notes === undefined

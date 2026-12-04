@@ -69,9 +69,12 @@ export type NewExclusiveOwnerInput = ExclusiveOwnerFormValues & {
     avatarKey?: string | null;
 };
 
-/** Live owner updates have no documented API contract in this frontend yet. */
+/**
+ * Broker-added owners can be edited (`PATCH /exclusive-owners/:id`). Platform
+ * owners manage their own details; callers gate those separately.
+ */
 export function canEditExclusiveOwners(): boolean {
-    return isMockMode();
+    return true;
 }
 
 const mockExclusiveOwners: ExclusiveOwnerItem[] = isTestSampleMode()
@@ -121,23 +124,28 @@ function digitsOnly(value: string): string {
     return value.replace(/\D/g, "");
 }
 
-function toPayload(input: NewExclusiveOwnerInput) {
+/**
+ * On create an empty field is left out. On update it is sent as null — the API
+ * keeps a field's old value when it is left out, so clearing needs null.
+ */
+function toPayload(input: NewExclusiveOwnerInput, updating = false) {
     const phoneDigits = normalizeExclusiveOwnerPhone(input.phone);
+    const empty = updating ? null : undefined;
     return {
         fullName: input.fullName.trim(),
         phone: `+91${phoneDigits}`,
-        email: input.email.trim() || undefined,
+        email: input.email.trim() || empty,
         ownerType: input.ownerType,
-        society: input.society?.trim() || undefined,
-        area: input.area?.trim() || undefined,
-        country: input.country?.trim() || undefined,
-        state: input.state?.trim() || undefined,
-        city: input.city?.trim() || undefined,
-        pincode: input.pincode?.trim() || undefined,
-        fullAddress: input.fullAddress?.trim() || undefined,
-        reraNumber: input.reraNumber?.trim() || undefined,
-        source: input.source || undefined,
-        notes: input.notes?.trim() || undefined,
+        society: input.society?.trim() || empty,
+        area: input.area?.trim() || empty,
+        country: input.country?.trim() || empty,
+        state: input.state?.trim() || empty,
+        city: input.city?.trim() || empty,
+        pincode: input.pincode?.trim() || empty,
+        fullAddress: input.fullAddress?.trim() || empty,
+        reraNumber: input.reraNumber?.trim() || empty,
+        source: input.source || empty,
+        notes: input.notes?.trim() || empty,
         avatarKey: input.avatarKey,
     };
 }
@@ -254,10 +262,12 @@ export const exclusiveOwnersApi = withTestNetwork({
     },
 
     async update(ownerId: string, input: NewExclusiveOwnerInput): Promise<ExclusiveOwnerItem> {
-        if (!isMockMode())
-            throw new Error(
-                "Owner editing is not available yet. Your existing details have not changed.",
+        if (!isMockMode()) {
+            return apiFetch<ExclusiveOwnerItem>(
+                `/exclusive-owners/${encodeURIComponent(ownerId)}`,
+                { method: "PATCH", body: JSON.stringify(toPayload(input, true)) },
             );
+        }
         const index = mockExclusiveOwners.findIndex((owner) => owner.id === ownerId);
         if (index < 0) throw new ApiError("Owner not found", 404);
         const payload = toPayload(input);
@@ -290,6 +300,20 @@ export const exclusiveOwnersApi = withTestNetwork({
             }
         }
         return updated;
+    },
+
+    /** Save only an owner's notes (partial PATCH); other details stay as they are. */
+    async updateNotes(ownerId: string, notes: string | null): Promise<void> {
+        const value = notes?.trim() || null;
+        if (isMockMode()) {
+            const owner = mockExclusiveOwners.find((item) => item.id === ownerId);
+            if (owner) owner.notes = value;
+            return;
+        }
+        await apiFetch<ExclusiveOwnerItem>(`/exclusive-owners/${encodeURIComponent(ownerId)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ notes: value }),
+        });
     },
 
     async remove(ownerId: string): Promise<void> {

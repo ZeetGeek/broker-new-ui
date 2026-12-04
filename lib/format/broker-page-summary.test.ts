@@ -47,6 +47,13 @@ test("unavailable dashboard queries do not become zero counts or an all-caught-u
     assert.doesNotMatch(rows[0].text, /\b0\b|up to date|No overdue/);
 });
 
+test("an unknown unlinked count never claims every client is linked", () => {
+    const rows = contactsSummary({ ...people, unmatchedBuyerCount: null }, "buyers", false);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].mobile, "8 clients saved");
+    assert.ok(rows.every((row) => !/Every client|linked/.test(row.text)));
+});
+
 test("client matches come from the summary, and owner-only facts stay in the owners view", () => {
     const rows = contactsSummary(people, "buyers", false);
     assert.equal(rows[0].mobile, "8 clients saved");

@@ -1,7 +1,7 @@
 "use client";
 
 import { canEditExclusiveOwners } from "@/lib/api/exclusive-owners";
-import { formatWhatsAppUrl } from "@/lib/format/phone";
+import { formatTelUrl, formatWhatsAppUrl } from "@/lib/format/phone";
 
 import { CardLink } from "@/components/shared/card-link";
 import { ContactName } from "@/components/shared/contact-name";
@@ -148,14 +148,16 @@ export function OwnerCard({
                                 variant="outline"
                                 type="button"
                                 aria-label={
-                                    attach
-                                        ? `Attach a property to ${owner.name}`
-                                        : `View ${propertyCount} linked ${propertyCount === 1 ? "property" : "properties"} for ${owner.name}`
+                                    propertyCount > 0
+                                        ? `View ${propertyCount} linked ${propertyCount === 1 ? "property" : "properties"} for ${owner.name}`
+                                        : `Attach a property to ${owner.name}`
                                 }
                                 onClick={(event) => {
                                     event.stopPropagation();
-                                    if (attach) attach();
-                                    else (onOpenProperties ?? onOpen)(owner);
+                                    // "3 linked" shows those properties; only an
+                                    // owner with none goes straight to attach.
+                                    if (propertyCount > 0) (onOpenProperties ?? onOpen)(owner);
+                                    else attach?.();
                                 }}
                                 className="flex-wrap gap-2 border-dashed border-brand/40 p-2 font-semibold whitespace-normal text-brand-text shadow-none block-auto inline-full min-block-11 min-inline-0 hover:border-brand hover:bg-brand-soft/30 hover:text-brand-text @[20rem]/contact-card:px-4"
                             >
@@ -197,7 +199,7 @@ export function OwnerCard({
                                 nativeButton={false}
                                 render={
                                     <a
-                                        href={`tel:+91${owner.phoneDigits}`}
+                                        href={formatTelUrl(owner.phoneDigits)}
                                         aria-label={`Call ${owner.name}`}
                                     />
                                 }
