@@ -1,6 +1,7 @@
 import type { PropertyListing } from "@/lib/api/properties";
 import type { RepresentationItem } from "@/lib/api/representative";
 import { formatPrice } from "@/lib/format/price";
+import { bhkFromConfigLabel } from "@/lib/format/property-card-name";
 import type { PropertyFilterRecord } from "@/lib/properties/list-criteria";
 
 import type { MyListingItem } from "@/features/properties/your-listings/types";
@@ -154,6 +155,68 @@ function commissionFromSource(source: {
     return {
         ...(percent > 0 ? { commissionPercent: percent } : {}),
         ...(amount > 0 ? { commissionAmountInr: amount } : {}),
+    };
+}
+
+/** A visit list Property filter option as the API sends it. */
+export type ApiVisitPropertyOption = {
+    id: string;
+    title: string;
+    /** Clients with visits at this property. */
+    clientIds?: string[];
+    city?: string | null;
+    address?: string | null;
+    salePrice?: string | null;
+    monthlyRent?: string | null;
+    transactionType?: string | null;
+    propertyType?: string | null;
+    subtype?: string | null;
+    bhkConfig?: string | null;
+    bedrooms?: number | null;
+    areaSqft?: number | null;
+    coverImage?: string | null;
+    commissionPercent?: string | number | null;
+    commissionAmount?: string | number | null;
+};
+
+/** A Property filter option: the listing details the property picker shows. */
+export type VisitPropertyOption = {
+    id: string;
+    title: string;
+    /** Clients with visits at this property; unset when an older API omits it. */
+    clientIds?: string[];
+    locality?: string;
+    city?: string;
+    imageUrl?: string;
+    propertyTypeLabel?: string;
+    areaSqft: number | null;
+    bhk: number | null;
+    saleAmountInr: number | null;
+    rentAmountInr: number | null;
+    commissionPercent: number | null;
+    commissionAmountInr: number | null;
+};
+
+export function mapVisitPropertyOption(api: ApiVisitPropertyOption): VisitPropertyOption {
+    const sale = api.transactionType === "rent" ? 0 : moneyNumber(api.salePrice);
+    const rent = api.transactionType === "sale" ? 0 : moneyNumber(api.monthlyRent);
+    const commission = commissionFromSource(api);
+    const city = api.city?.trim() || undefined;
+    const area = api.address?.split(",")[0]?.trim() || undefined;
+    return {
+        id: api.id,
+        title: api.title,
+        clientIds: api.clientIds,
+        locality: area && area !== city ? area : undefined,
+        city,
+        imageUrl: api.coverImage || undefined,
+        propertyTypeLabel: api.subtype?.trim() || api.propertyType?.trim() || undefined,
+        areaSqft: api.areaSqft && api.areaSqft > 0 ? api.areaSqft : null,
+        bhk: api.bedrooms || bhkFromConfigLabel(api.bhkConfig) || null,
+        saleAmountInr: sale > 0 ? sale : null,
+        rentAmountInr: rent > 0 ? rent : null,
+        commissionPercent: commission.commissionPercent ?? null,
+        commissionAmountInr: commission.commissionAmountInr ?? null,
     };
 }
 

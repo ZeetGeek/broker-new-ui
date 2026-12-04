@@ -1,8 +1,11 @@
 import {
     type ApiLeadOption,
     type ApiShowing,
+    type ApiVisitPropertyOption,
+    mapVisitPropertyOption,
     type Paged,
     showingListingFacts,
+    type VisitPropertyOption,
 } from "@/lib/api/broker-visits-map";
 import { apiFetch } from "@/lib/api/client";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
@@ -69,6 +72,8 @@ export type VisitListQuery = {
     limit?: number;
 };
 
+export type { VisitPropertyOption };
+
 export type VisitListPage = {
     items: BrokerVisit[];
     total: number;
@@ -76,7 +81,7 @@ export type VisitListPage = {
     totalPages: number;
     counts: Record<VisitTab, number>;
     clientOptions: { id: string; name: string }[];
-    propertyOptions: { id: string; title: string }[];
+    propertyOptions: VisitPropertyOption[];
     /** When a visit next starts or ends; refetch then so tabs stay right. */
     nextChangeAt: string | null;
 };
@@ -94,7 +99,7 @@ export type BookableLead = {
 type ApiVisitListPage = Paged<ApiShowing> & {
     counts?: Partial<Record<VisitTab, number>> | null;
     clientOptions?: { id: string; name: string }[] | null;
-    propertyOptions?: { id: string; title: string }[] | null;
+    propertyOptions?: ApiVisitPropertyOption[] | null;
     nextChangeAt?: string | null;
 };
 
@@ -228,7 +233,7 @@ export const siteVisitsApi = withTestNetwork({
             totalPages: Math.max(1, response.totalPages ?? 1),
             counts: { ...EMPTY_COUNTS, ...response.counts },
             clientOptions: response.clientOptions ?? [],
-            propertyOptions: response.propertyOptions ?? [],
+            propertyOptions: (response.propertyOptions ?? []).map(mapVisitPropertyOption),
             nextChangeAt: response.nextChangeAt ?? null,
         };
     },

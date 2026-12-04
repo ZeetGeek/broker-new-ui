@@ -118,9 +118,12 @@ export function useVisitsLive(nextChangeAt: string | null, dataUpdatedAt: number
 
 export function useVisitMutations() {
     const queryClient = useQueryClient();
+    // Refresh in the background. Returning this promise would make every save
+    // wait for all lists to refetch, keeping "Saving…" up long after the server
+    // has answered (seconds on a slow phone connection).
     const settle = () => {
         notifyWorkflowSaved("visit");
-        return queryClient.invalidateQueries({
+        void queryClient.invalidateQueries({
             predicate: (query) =>
                 query.queryKey[1] !== "schedule-intent" &&
                 /^(broker-visits|workflow-deal|pipeline|property-analytics|broker|dashboard)/.test(

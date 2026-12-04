@@ -313,7 +313,14 @@ export function visitsSummary(
     counts: Record<VisitTab, number>,
     tab: VisitTab,
     filtered: boolean,
+    /** A date range narrows the list (anything but "All dates"). */
+    dated = true,
 ): PageSummaryLine[] {
+    const scope = dated
+        ? ` within the selected dates${filtered ? " and filters" : ""}`
+        : filtered
+          ? " that match your filters"
+          : "";
     const labels: Record<VisitTab, string> = {
         upcoming: "upcoming",
         running: "happening now",
@@ -327,7 +334,7 @@ export function visitsSummary(
         .filter((key) => counts[key] > 0)
         .map((key) =>
             line(
-                `${count(counts[key], "visit")} ${labels[key]} within the selected dates${filtered ? " and filters" : ""}.`,
+                `${count(counts[key], "visit")} ${labels[key]}${scope}.`,
                 `${count(counts[key], "visit")} ${labels[key]}`,
             ),
         );

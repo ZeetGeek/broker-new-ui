@@ -13,6 +13,13 @@ import { inputValueToUtc, istDateKey } from "@/lib/visits/time";
 import { MOCK_DEALS } from "@/features/pipeline/mock-deals";
 
 const now = Date.now();
+/** Listing details the sample visits don't carry. */
+const EMPTY_PROPERTY_FACTS = {
+    areaSqft: null,
+    bhk: null,
+    commissionPercent: null,
+    commissionAmountInr: null,
+};
 const statuses: BrokerVisit["status"][] = [
     "confirmed",
     "confirmed",
@@ -133,7 +140,23 @@ export const sampleVisits = {
                 ...new Map(
                     scope.map((visit) => [
                         visit.propertyId,
-                        { id: visit.propertyId, title: visit.propertyTitle },
+                        {
+                            ...EMPTY_PROPERTY_FACTS,
+                            id: visit.propertyId,
+                            title: visit.propertyTitle,
+                            locality: visit.locality,
+                            city: visit.city,
+                            imageUrl: visit.coverImage,
+                            saleAmountInr: visit.isRent ? null : (visit.amountInr ?? null),
+                            rentAmountInr: visit.isRent ? (visit.amountInr ?? null) : null,
+                            clientIds: [
+                                ...new Set(
+                                    scope
+                                        .filter((other) => other.propertyId === visit.propertyId)
+                                        .map((other) => other.clientId),
+                                ),
+                            ].sort(),
+                        },
                     ]),
                 ).values(),
             ],

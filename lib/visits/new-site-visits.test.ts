@@ -1,19 +1,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { mapVisitPropertyOption } from "@/lib/api/broker-visits-map";
 import { ApiError } from "@/lib/api/client";
 import { type BookableLead, type BrokerVisit, mapShowing } from "@/lib/api/site-visits";
 
 import {
     bookableDates,
+    clientsForProperty,
     DURATION_CHIPS,
     EMPTY_DRAFT,
     getVisitActions,
     isTimeTaken,
     matchIntent,
     parseScheduleIntent,
+    propertiesForClient,
+    remindersForStart,
     rescheduleDraft,
     resolveScheduleIntent,
+    upcomingStarts,
     validateVisitDraft,
     visitErrorMessage,
     visitReminderAt,
@@ -128,7 +133,7 @@ test("a start time that has passed is rejected", () => {
 });
 
 test("a complete draft is valid", () => {
-    assert.deepEqual(validateVisitDraft({ ...rescheduleDraft(visit, before) }, before), {});
+    assert.deepEqual(validateVisitDraft({ ...rescheduleDraft(visit, before) }, before, START), {});
 });
 
 test("reschedule starts from the visit's own length and time", () => {
@@ -286,4 +291,137 @@ test("a visit from the API without reminders shows the 30-minute default", () =>
 test("a visit needs at least one reminder", () => {
     const errors = validateVisitDraft({ ...rescheduleDraft(visit, before), reminders: [] }, before);
     assert.equal(errors.reminders, "Keep at least one reminder for this visit.");
+});
+
+test("picking a near start time drops reminders that have already passed", () => {
+    // 10:00 IST visit, now 09:50 IST: the 30- and 15-minute reminders are gone.
+    const now = Date.parse(START) - 10 * 60_000;
+    assert.deepEqual(remindersForStart([30, 15, 5], START, now), [5]);
+    assert.deepEqual(remindersForStart([30], START, now), [0]);
+    assert.deepEqual(
+        remindersForStart([60, 30], START, Date.parse(START) - 2 * 3_600_000),
+        [60, 30],
+    );
+});
+
+test("free start times that have passed while the form is open are hidden", () => {
+    const later = "2030-01-02T05:00:00.000Z";
+    assert.deepEqual(upcomingStarts([START, later], Date.parse(START)), [later]);
+});
+
+test("a new time cannot keep a reminder that has already passed", () => {
+    const now = Date.parse(START) - 10 * 60_000;
+    const draft = {
+        ...EMPTY_DRAFT,
+        leadId: "lead-1",
+        clientId: "client-1",
+        propertyId: "prop-1",
+        durationMinutes: 30 as const,
+        date: "2030-01-02",
+        startAt: START,
+        reminders: [30],
+    };
+    assert.match(validateVisitDraft(draft, now).reminders ?? "", /already passed/);
+    // Rescheduling only notes or reminders keeps reminders that were already sent.
+    assert.equal(validateVisitDraft(draft, now, START).reminders, undefined);
+});
+
+test("the property filter lists only the chosen client's properties", () => {
+    const options = [
+        { id: "p1", title: "Shanti Flat", clientIds: ["c1"] },
+        { id: "p2", title: "Green Villa", clientIds: ["c1", "c2"] },
+        { id: "p3", title: "Old Office" },
+    ];
+    assert.deepEqual(
+        propertiesForClient(options, "c2").map((option) => option.id),
+        ["p2"],
+    );
+    // No client chosen, or links not sent by an older API: every property.
+    assert.deepEqual(
+        propertiesForClient(options, "").map((option) => option.id),
+        ["p1", "p2", "p3"],
+    );
+    assert.deepEqual(
+        propertiesForClient([{ id: "p3", title: "Old Office" }], "c1").map((o) => o.id),
+        ["p3"],
+    );
+});
+
+test("the client filter lists only clients with visits at the chosen property", () => {
+    const clients = [
+        { id: "c1", name: "Asha" },
+        { id: "c2", name: "Zara" },
+        { id: "c3", name: "Ravi" },
+    ];
+    const properties = [
+        { id: "p1", title: "Shanti Flat", clientIds: ["c1"] },
+        { id: "p2", title: "Green Villa", clientIds: ["c1", "c2"] },
+    ];
+    assert.deepEqual(
+        clientsForProperty(clients, properties, "p2").map((client) => client.id),
+        ["c1", "c2"],
+    );
+    assert.deepEqual(
+        clientsForProperty(clients, properties, "").map((client) => client.id),
+        ["c1", "c2", "c3"],
+    );
+    // Links not sent by an older API: every client stays available.
+    assert.deepEqual(
+        clientsForProperty(clients, [{ id: "p2", title: "Green Villa" }], "p2").map(
+            (client) => client.id,
+        ),
+        ["c1", "c2", "c3"],
+    );
+});
+
+test("a property filter option carries the listing details the picker shows", () => {
+    const option = mapVisitPropertyOption({
+        id: "p1",
+        title: "Shanti Flat",
+        clientIds: ["c1"],
+        city: "Jaipur",
+        address: "Sindhi Camp, Jaipur",
+        salePrice: "8500000",
+        monthlyRent: "25000",
+        transactionType: "both",
+        propertyType: "residential",
+        subtype: "apartment",
+        bhkConfig: "two_bhk",
+        bedrooms: null,
+        areaSqft: 950,
+        coverImage: "front.jpg",
+        commissionPercent: 2,
+        commissionAmount: null,
+    });
+    assert.deepEqual(option, {
+        id: "p1",
+        title: "Shanti Flat",
+        clientIds: ["c1"],
+        locality: "Sindhi Camp",
+        city: "Jaipur",
+        imageUrl: "front.jpg",
+        propertyTypeLabel: "apartment",
+        areaSqft: 950,
+        bhk: 2,
+        saleAmountInr: 8500000,
+        rentAmountInr: 25000,
+        commissionPercent: 2,
+        commissionAmountInr: null,
+    });
+    // A title-only option from an older API still maps cleanly.
+    assert.deepEqual(mapVisitPropertyOption({ id: "p2", title: "Green Villa" }), {
+        id: "p2",
+        title: "Green Villa",
+        clientIds: undefined,
+        locality: undefined,
+        city: undefined,
+        imageUrl: undefined,
+        propertyTypeLabel: undefined,
+        areaSqft: null,
+        bhk: null,
+        saleAmountInr: null,
+        rentAmountInr: null,
+        commissionPercent: null,
+        commissionAmountInr: null,
+    });
 });

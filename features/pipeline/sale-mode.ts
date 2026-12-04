@@ -61,8 +61,17 @@ export function findDealForMove(
  * the API then makes the property available again.
  */
 export function canPutBackOnBoard(deal: Pick<DealItem, "status" | "property">): boolean {
-    if (!deal.property.isSold) return true;
-    return deal.status === "closed" && Boolean(deal.property.isBrokerListing);
+    return putBackBlockedReason(deal) == null;
+}
+
+/**
+ * Why a finished deal can't go back on the board, or null when it can. Shown
+ * under the disabled action so a broker isn't left looking for a missing one.
+ */
+export function putBackBlockedReason(deal: Pick<DealItem, "status" | "property">): string | null {
+    if (!deal.property.isSold) return null;
+    if (deal.status !== "closed") return "This property is sold.";
+    return deal.property.isBrokerListing ? null : "A sale on an owner's listing can't be reopened.";
 }
 
 /**

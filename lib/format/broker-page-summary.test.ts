@@ -119,6 +119,26 @@ test("visit summaries distinguish the selected view from other statuses", () => 
     assert.ok(rows.every((row) => !/today|all time/i.test(row.text)));
 });
 
+test("visit summaries mention dates only when a date range narrows the list", () => {
+    const counts = {
+        upcoming: 2,
+        running: 0,
+        needs_update: 0,
+        completed: 0,
+        not_attended: 0,
+        cancelled: 0,
+    };
+    assert.equal(visitsSummary(counts, "upcoming", false, false)[0].text, "2 visits upcoming.");
+    assert.equal(
+        visitsSummary(counts, "upcoming", false, true)[0].text,
+        "2 visits upcoming within the selected dates.",
+    );
+    assert.equal(
+        visitsSummary(counts, "upcoming", true, false)[0].text,
+        "2 visits upcoming that match your filters.",
+    );
+});
+
 test("completed and deleted task tabs do not announce unrelated overdue work", () => {
     const task = taskSchema.parse({
         id: "t1",

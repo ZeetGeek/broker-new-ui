@@ -40,7 +40,9 @@ import {
     draftForLead,
     DURATION_CHIPS,
     isTimeTaken,
+    remindersForStart,
     rescheduleDraft,
+    upcomingStarts,
     validateVisitDraft,
     type VisitDraft,
     visitErrorMessage,
@@ -208,7 +210,19 @@ export function ScheduleForm({
         patch({ propertyId, leadId: lead?.leadId ?? "", startAt: "" });
     };
 
-    const errors = validateVisitDraft(draft, now);
+    const chooseStart = (startAt: string) => {
+        const current = Date.now();
+        // Keep the visit's own reminders while its time is unchanged; for a new
+        // time, drop any that have already passed so none fires straight away.
+        patch({
+            startAt,
+            ...(startAt === visit?.startsAt
+                ? {}
+                : { reminders: remindersForStart(draft.reminders, startAt, current) }),
+        });
+    };
+
+    const errors = validateVisitDraft(draft, now, visit?.startsAt);
     const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
 
     const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -222,7 +236,8 @@ export function ScheduleForm({
         }
         setSubmitted(true);
         // Check against the clock at submit, not the last tick.
-        const valid = Object.keys(validateVisitDraft(draft, Date.now())).length === 0;
+        const valid =
+            Object.keys(validateVisitDraft(draft, Date.now(), visit?.startsAt)).length === 0;
         if (!valid || !draft.durationMinutes) {
             revealDrawerSections(event.currentTarget);
             const form = event.currentTarget;
@@ -524,9 +539,9 @@ export function ScheduleForm({
                                             loading={free.isPending}
                                             failed={free.isError}
                                             onRetry={() => void free.refetch()}
-                                            starts={free.data ?? []}
+                                            starts={upcomingStarts(free.data ?? [], now)}
                                             value={draft.startAt}
-                                            onChange={(startAt) => patch({ startAt })}
+                                            onChange={chooseStart}
                                             invalid={Boolean(show("startAt"))}
                                         />
                                         {show("startAt") && (

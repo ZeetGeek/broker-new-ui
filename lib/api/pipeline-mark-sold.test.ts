@@ -11,6 +11,7 @@ import {
     findDealForMove,
     markSoldBlockedReason,
     otherLiveClientCount,
+    putBackBlockedReason,
     reopenStage,
     saleConfirmMode,
 } from "@/features/pipeline/sale-mode";
@@ -183,6 +184,21 @@ test("canPutBackOnBoard: on a sold property only the sold deal of a broker listi
     assert.equal(canPutBackOnBoard(soldOwner), false);
     assert.equal(canPutBackOnBoard(lostOnSold), false);
     assert.equal(canPutBackOnBoard(deal("d4", "lost", "p4")), true);
+});
+
+test("putBackBlockedReason says why a finished deal can't come back", () => {
+    const soldOwn = { ...deal("d1", "closed", "p1", { isSold: true }) };
+    soldOwn.property = { ...soldOwn.property, isBrokerListing: true };
+    assert.equal(putBackBlockedReason(soldOwn), null);
+    assert.equal(putBackBlockedReason(deal("d4", "lost", "p4")), null);
+    assert.equal(
+        putBackBlockedReason(deal("d3", "lost", "p1", { isSold: true })),
+        "This property is sold.",
+    );
+    assert.equal(
+        putBackBlockedReason(deal("d2", "closed", "p2", { isSold: true })),
+        "A sale on an owner's listing can't be reopened.",
+    );
 });
 
 test("reopenStage: a lost deal goes back to the stage it was lost from", () => {

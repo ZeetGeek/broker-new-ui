@@ -45,8 +45,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { FEATURE_PLATFORM_OWNER } from "@/config/index";
 import { DealPartiesPanel } from "@/features/pipeline/deal-parties-panel";
 import {
-    canPutBackOnBoard,
     markSoldBlockedReason,
+    putBackBlockedReason,
     reopenStage,
     saleConfirmMode,
 } from "@/features/pipeline/sale-mode";
@@ -185,6 +185,16 @@ function DealCardMenu({
     ) : (
         closeLabel
     );
+    // Shown disabled with its reason rather than hidden, so it's never "missing".
+    const putBackBlocked = live ? null : putBackBlockedReason(deal);
+    const putBackContent = putBackBlocked ? (
+        <span className="flex flex-col items-start text-start">
+            <span>Put back on the board</span>
+            <span className="body-xs font-normal text-ink-muted">{putBackBlocked}</span>
+        </span>
+    ) : (
+        "Put back on the board"
+    );
     const mobile = useMobileMenu();
     const [open, setOpen] = useState(false);
     const afterClose = useRef<(() => void) | null>(null);
@@ -290,65 +300,63 @@ function DealCardMenu({
                     ) : null}
                 </div>
 
-                {live || canPutBackOnBoard(deal) ? (
-                    <div className={mobileActionGroupClass}>
-                        {live ? (
-                            <>
-                                {DEAL_STAGE_ORDER.filter((stage) => stage !== deal.status).map(
-                                    (stage) => (
-                                        <button
-                                            key={stage}
-                                            type="button"
-                                            className={mobileActionClass}
-                                            onClick={() =>
-                                                selectMobileAction(() =>
-                                                    handlers.onAdvance(deal.id, stage),
-                                                )
-                                            }
+                {/* Every deal has a progress action: live moves, or putting it back. */}
+                <div className={mobileActionGroupClass}>
+                    {live ? (
+                        <>
+                            {DEAL_STAGE_ORDER.filter((stage) => stage !== deal.status).map(
+                                (stage) => (
+                                    <button
+                                        key={stage}
+                                        type="button"
+                                        className={mobileActionClass}
+                                        onClick={() =>
+                                            selectMobileAction(() =>
+                                                handlers.onAdvance(deal.id, stage),
+                                            )
+                                        }
+                                    >
+                                        <span
+                                            aria-hidden
+                                            className="flex shrink-0 items-center justify-center block-4.5 inline-4.5"
                                         >
                                             <span
-                                                aria-hidden
-                                                className="flex shrink-0 items-center justify-center block-4.5 inline-4.5"
-                                            >
-                                                <span
-                                                    className={cn(
-                                                        "rounded-full block-2 inline-2",
-                                                        DEAL_STAGE_META[stage].dotClass,
-                                                    )}
-                                                />
-                                            </span>
-                                            Move to {DEAL_STAGE_META[stage].label.toLowerCase()}
-                                        </button>
-                                    ),
-                                )}
-                                <button
-                                    type="button"
-                                    className={mobileActionClass}
-                                    disabled={soldBlocked != null}
-                                    onClick={() =>
-                                        selectMobileAction(() => handlers.onClose(deal.id))
-                                    }
-                                >
-                                    <PropertyMenuIcon name="check" aria-hidden />
-                                    {closeContent}
-                                </button>
-                            </>
-                        ) : (
+                                                className={cn(
+                                                    "rounded-full block-2 inline-2",
+                                                    DEAL_STAGE_META[stage].dotClass,
+                                                )}
+                                            />
+                                        </span>
+                                        Move to {DEAL_STAGE_META[stage].label.toLowerCase()}
+                                    </button>
+                                ),
+                            )}
                             <button
                                 type="button"
                                 className={mobileActionClass}
-                                onClick={() =>
-                                    selectMobileAction(() =>
-                                        handlers.onReopen(deal.id, reopenStage(deal)),
-                                    )
-                                }
+                                disabled={soldBlocked != null}
+                                onClick={() => selectMobileAction(() => handlers.onClose(deal.id))}
                             >
-                                <PropertyMenuIcon name="reopen" aria-hidden />
-                                Put back on the board
+                                <PropertyMenuIcon name="check" aria-hidden />
+                                {closeContent}
                             </button>
-                        )}
-                    </div>
-                ) : null}
+                        </>
+                    ) : (
+                        <button
+                            type="button"
+                            className={mobileActionClass}
+                            disabled={putBackBlocked != null}
+                            onClick={() =>
+                                selectMobileAction(() =>
+                                    handlers.onReopen(deal.id, reopenStage(deal)),
+                                )
+                            }
+                        >
+                            <PropertyMenuIcon name="reopen" aria-hidden />
+                            {putBackContent}
+                        </button>
+                    )}
+                </div>
 
                 {live ? (
                     <div className={mobileActionGroupClass}>
@@ -480,11 +488,12 @@ function DealCardMenu({
                                 {closeContent}
                             </DropdownMenuItem>
                         </>
-                    ) : !canPutBackOnBoard(deal) ? null : (
+                    ) : (
                         // On a sold property only the sold deal of the broker's own
                         // listing comes back (the property is then available again).
                         <DropdownMenuItem
                             className={DEAL_MENU_ITEM_CLASS}
+                            disabled={putBackBlocked != null}
                             onClick={(event) =>
                                 act(event, () => handlers.onReopen(deal.id, reopenStage(deal)))
                             }
@@ -494,7 +503,7 @@ function DealCardMenu({
                                 aria-hidden
                                 className={DEAL_MENU_ICON_CLASS}
                             />
-                            Put back on the board
+                            {putBackContent}
                         </DropdownMenuItem>
                     )}
                 </DropdownMenuGroup>

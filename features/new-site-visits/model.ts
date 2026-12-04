@@ -162,7 +162,15 @@ export function rescheduleDraft(visit: BrokerVisit, now: number): VisitDraft {
 
 export type DraftErrors = Partial<Record<keyof VisitDraft, string>>;
 
-export function validateVisitDraft(draft: VisitDraft, now: number): DraftErrors {
+/**
+ * `keepRemindersFrom` is the visit's current start when rescheduling. While the
+ * start stays the same, a reminder that has passed was already sent and stays.
+ */
+export function validateVisitDraft(
+    draft: VisitDraft,
+    now: number,
+    keepRemindersFrom?: string,
+): DraftErrors {
     const errors: DraftErrors = {};
     if (!draft.clientId) errors.clientId = "Choose a client.";
     if (!draft.propertyId || !draft.leadId) errors.propertyId = "Choose a property.";
@@ -173,7 +181,65 @@ export function validateVisitDraft(draft: VisitDraft, now: number): DraftErrors 
     if (draft.notes.length > MAX_CHARS.visitNote)
         errors.notes = `Keep the notes under ${MAX_CHARS.visitNote} characters.`;
     if (!draft.reminders.length) errors.reminders = "Keep at least one reminder for this visit.";
+    else if (
+        draft.startAt &&
+        draft.startAt !== keepRemindersFrom &&
+        draft.reminders.some((minutes) => reminderHasPassed(draft.startAt, minutes, now))
+    )
+        errors.reminders =
+            "A reminder time has already passed. Remove it or choose a later start time.";
     return errors;
+}
+
+function reminderHasPassed(startAt: string, minutes: number, now: number): boolean {
+    const at = visitReminderAt(startAt, minutes);
+    return at !== null && Date.parse(at) <= now;
+}
+
+/**
+ * Reminders for a newly picked start time: drop any whose moment has already
+ * passed (they would fire straight away), keeping at least one at visit time.
+ */
+export function remindersForStart(reminders: number[], startAt: string, now: number): number[] {
+    const kept = reminders.filter((minutes) => !reminderHasPassed(startAt, minutes, now));
+    return kept.length ? kept : [0];
+}
+
+/** Free start times still ahead of `now`; a form left open must not offer a past time. */
+export function upcomingStarts(starts: string[], now: number): string[] {
+    return starts.filter((startAt) => Date.parse(startAt) > now);
+}
+
+/** The client links a filter property option may carry. */
+type LinkedProperty = { id: string; clientIds?: string[] };
+
+/** Clients and properties link only when the API sends `clientIds`. */
+function hasLinks(options: LinkedProperty[]): boolean {
+    return options.some((option) => option.clientIds);
+}
+
+/**
+ * Property filter options for the chosen client: only the properties that client
+ * has visits at. With no client chosen, or links missing from an older API,
+ * every property stays available.
+ */
+export function propertiesForClient<T extends LinkedProperty>(options: T[], clientId: string): T[] {
+    if (!clientId || !hasLinks(options)) return options;
+    return options.filter((option) => option.clientIds?.includes(clientId));
+}
+
+/**
+ * Client filter options for the chosen property: only the clients with visits
+ * there. With no property chosen, or links missing, every client stays available.
+ */
+export function clientsForProperty<T extends { id: string }, P extends LinkedProperty>(
+    clients: T[],
+    properties: P[],
+    propertyId: string,
+): T[] {
+    if (!propertyId || !hasLinks(properties)) return clients;
+    const linked = new Set(properties.find((option) => option.id === propertyId)?.clientIds);
+    return clients.filter((client) => linked.has(client.id));
 }
 
 /** What a Pipeline "Schedule visit" link asked for, or null when it isn't one. */

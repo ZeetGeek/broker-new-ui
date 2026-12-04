@@ -204,6 +204,8 @@ type ListToolbarSelectProps<T extends string> = {
     tooltip?: string;
     disabled?: boolean;
     className?: string;
+    /** Leading glyph; sorting by default. Date filters pass a calendar. */
+    icon?: AppIcon;
 };
 
 /** A list dropdown: sorting and date filtering retain their page-owned meanings. */
@@ -219,6 +221,7 @@ export function ListToolbarSelect<T extends string>({
     tooltip,
     disabled = false,
     className,
+    icon: Icon = ArrowDownUp,
 }: ListToolbarSelectProps<T>) {
     const mobile = useMobileMenu();
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -242,7 +245,7 @@ export function ListToolbarSelect<T extends string>({
                             className,
                         )}
                     >
-                        <ArrowDownUp
+                        <Icon
                             aria-hidden
                             className="text-brand block-4 inline-4"
                             strokeWidth={1.75}
@@ -295,7 +298,7 @@ export function ListToolbarSelect<T extends string>({
                 />
             }
         >
-            <ArrowDownUp aria-hidden className="text-brand block-4 inline-4" strokeWidth={1.75} />
+            <Icon aria-hidden className="text-brand block-4 inline-4" strokeWidth={1.75} />
             <span className={cn("truncate", mobileLabel && "hidden sm:inline")}>
                 {selectedLabel}
             </span>

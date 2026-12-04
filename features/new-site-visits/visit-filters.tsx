@@ -2,13 +2,16 @@
 
 import { useMemo, useState } from "react";
 
+import type { VisitPropertyOption } from "@/lib/api/site-visits";
+
 import { AppDateRangeFields } from "@/components/shared/app-date-range-fields";
 import { AppModal } from "@/components/shared/app-modal";
 import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import { mapFilterPersonToPicker } from "@/components/shared/map-to-people-picker-person";
-import { mapFilterPropertyToPicker } from "@/components/shared/map-to-property-picker-property";
 import { PeopleInlineSelect } from "@/components/shared/people-inline-select";
 import { PropertyInlineSelect } from "@/components/shared/property-inline-select";
+
+import { clientsForProperty, propertiesForClient } from "./model";
 
 import styles from "./visits.module.css";
 
@@ -38,18 +41,24 @@ export function VisitFiltersDialog({
 }: {
     value: VisitFilters;
     clientOptions: { id: string; name: string }[];
-    propertyOptions: { id: string; title: string }[];
+    propertyOptions: VisitPropertyOption[];
     onApply: (value: VisitFilters) => void;
     onClose: () => void;
 }) {
     const [draft, setDraft] = useState(value);
+    // Each choice narrows the other list: a client to the properties they have
+    // visits at, a property to the clients with visits there.
     const clientPeople = useMemo(
-        () => clientOptions.map((client) => mapFilterPersonToPicker(client, "client")),
-        [clientOptions],
+        () =>
+            clientsForProperty(clientOptions, propertyOptions, draft.property).map((client) =>
+                mapFilterPersonToPicker(client, "client"),
+            ),
+        [clientOptions, propertyOptions, draft.property],
     );
+    // Options carry photo, ask, type and place, so rows match other pickers.
     const propertyRows = useMemo(
-        () => propertyOptions.map(mapFilterPropertyToPicker),
-        [propertyOptions],
+        () => propertiesForClient(propertyOptions, draft.client),
+        [propertyOptions, draft.client],
     );
     return (
         <AppModal
@@ -77,10 +86,18 @@ export function VisitFiltersDialog({
                     people={clientPeople}
                     value={draft.client || null}
                     onValueChange={(client) =>
-                        setDraft((current) => ({
-                            ...current,
-                            client: client ?? "",
-                        }))
+                        setDraft((current) => {
+                            const next = client ?? "";
+                            // Drop a property the new client has no visits at.
+                            const linked = propertiesForClient(propertyOptions, next).some(
+                                (option) => option.id === current.property,
+                            );
+                            return {
+                                ...current,
+                                client: next,
+                                property: linked ? current.property : "",
+                            };
+                        })
                     }
                     placeholder="Any client"
                     allowClear
@@ -91,10 +108,20 @@ export function VisitFiltersDialog({
                     properties={propertyRows}
                     value={draft.property || null}
                     onValueChange={(property) =>
-                        setDraft((current) => ({
-                            ...current,
-                            property: property ?? "",
-                        }))
+                        setDraft((current) => {
+                            const next = property ?? "";
+                            // Drop a client with no visits at the new property.
+                            const linked = clientsForProperty(
+                                clientOptions,
+                                propertyOptions,
+                                next,
+                            ).some((client) => client.id === current.client);
+                            return {
+                                ...current,
+                                property: next,
+                                client: linked ? current.client : "",
+                            };
+                        })
                     }
                     placeholder="Any property"
                     allowClear

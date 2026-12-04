@@ -208,7 +208,12 @@ export function VisitList({
             <PortalSectionNav>
                 <PageHeader
                     title="Visits"
-                    summaryLines={visitsSummary(counts, tab, filtered)}
+                    summaryLines={visitsSummary(
+                        counts,
+                        tab,
+                        filterCount > 0 || Boolean(search.trim()),
+                        range !== "all",
+                    )}
                     summaryLoading={loading}
                     summaryPlaceholder="Loading your visits…"
                     summaryError={
@@ -266,6 +271,16 @@ export function VisitList({
                                     }}
                                 />
                             </div>
+                            <ListToolbarSelect
+                                mobileDrawer
+                                active={range !== "all"}
+                                className={styles.toolbarDates}
+                                icon={CalendarDays}
+                                label="Visit dates"
+                                value={range}
+                                options={DATE_RANGES}
+                                onChange={onRange}
+                            />
                         </>
                     }
                     search={
@@ -296,17 +311,7 @@ export function VisitList({
                             onClick={onSchedule}
                         />
                     }
-                >
-                    <ListToolbarSelect
-                        mobileDrawer
-                        active
-                        className={styles.toolbarDates}
-                        label="Visit dates"
-                        value={range}
-                        options={DATE_RANGES}
-                        onChange={onRange}
-                    />
-                </ResponsiveListToolbar>
+                />
             )}
             <TabsContent
                 value={tab}
@@ -441,7 +446,7 @@ function VisitRow({
             <article className={styles.visitRow} data-action-count={actions.length}>
                 <div className={styles.rowProperty}>
                     <PropertyCoverImage
-                        src={null}
+                        src={visit.coverImage ?? null}
                         alt=""
                         size={64}
                         className={styles.propertyCover}
