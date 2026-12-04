@@ -181,7 +181,7 @@ export function BuyerCard({
                             {saleBudget ? (
                                 <div className="flex flex-col gap-1">
                                     <dt className="body-xs font-semibold text-ink-muted">
-                                        Sale budget
+                                        Buy budget
                                     </dt>
                                     <dd className="body tabular font-bold wrap-break-word text-brand-text">
                                         {saleBudget}

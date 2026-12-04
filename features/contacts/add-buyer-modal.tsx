@@ -548,7 +548,7 @@ export function AddBuyerModal({
                     <div className="flex flex-col gap-4">
                         {values.lookingFor !== "rent" ? (
                             <BudgetRangeField
-                                title="Sale budget"
+                                title="Buy budget"
                                 idPrefix="buyer-sale-budget"
                                 lookingFor="buy"
                                 minInr={values.saleBudgetMin ?? ""}

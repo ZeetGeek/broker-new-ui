@@ -541,7 +541,7 @@ function BuyerPanel({
                         ...(buyer.lookingFor !== "rent"
                             ? [
                                   {
-                                      label: "Sale budget",
+                                      label: "Buy budget",
                                       icon: CurrencyIcon,
                                       value: saleBudget || "—",
                                       wide: true,
