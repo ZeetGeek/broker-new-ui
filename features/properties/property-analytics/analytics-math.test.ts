@@ -196,6 +196,39 @@ test("attention picks one reason per client, most pressing first", () => {
     assert.equal(report.visits.nextAt?.toISOString(), "2026-11-19T05:30:00.000Z");
 });
 
+test("without owner decisions, offers carry no status and the highest one leads", () => {
+    const report = buildPropertyReport(
+        analytics([
+            lead({
+                id: "declined-high",
+                stage: "offer_made",
+                offerAmount: "9000000",
+                offerStatus: "rejected",
+            }),
+            lead({
+                id: "pending-low",
+                stage: "offer_made",
+                offerAmount: "8000000",
+                offerStatus: "pending",
+            }),
+        ]),
+        NOW,
+        { ownerDecisions: false },
+    );
+    assert.deepEqual(
+        report.offers.rows.map((client) => client.offer?.status),
+        [null, null],
+    );
+    assert.equal(report.offers.pending, 0);
+    assert.equal(report.offers.accepted, 0);
+    assert.equal(report.offers.rejected, 0);
+    assert.equal(report.offers.best?.id, "declined-high");
+    assert.equal(
+        report.attention.some((item) => item.kind === "offer"),
+        false,
+    );
+});
+
 test("days listed stop counting once sold", () => {
     const report = buildPropertyReport(
         analytics([], {

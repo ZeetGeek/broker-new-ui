@@ -2107,6 +2107,7 @@ function listingToDraft(
     if (portal === "broker") {
         draft.owner.contactId = listing.exclusiveOwnerId || "";
         draft.owner.name = listing.ownerName || "";
+        draft.owner.avatarUrl = listing.ownerAvatarUrl || undefined;
         draft.owner.phone = listing.ownerPhoneDigits || "";
     }
     draft.media.photos = listing.imageSrcs.map((url, index) => ({

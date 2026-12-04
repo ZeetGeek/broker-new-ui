@@ -42,15 +42,18 @@ test(
     },
 );
 
-test("note edits and call logging preserve authoritative finished and offer stages", async (t) => {
+test("note edits keep the authoritative stage; calls log through their own endpoint", async (t) => {
     const previous = api.defaults.adapter;
     t.after(() => {
         api.defaults.adapter = previous;
     });
     const writes: Array<{ status: string; note: string }> = [];
+    const calls: Array<{ url: string | undefined; body: unknown }> = [];
     let stage: string | undefined;
     api.defaults.adapter = async (config) => {
         if (config.method === "patch") writes.push(JSON.parse(config.data));
+        if (config.method === "post")
+            calls.push({ url: config.url, body: JSON.parse(config.data) });
         return {
             data: { id: "qa-lead", stage },
             status: 200,
@@ -62,9 +65,16 @@ test("note edits and call logging preserve authoritative finished and offer stag
     for (stage of ["closed_won", "closed_lost", "offer_made", "site_visit", "new"]) {
         await pipelineApi.setNote("qa-lead", "contacted", "  Buyer called  ");
         assert.deepEqual(writes.at(-1), { status: stage, note: "Buyer called" });
-        await pipelineApi.logContact("qa-lead", "contacted");
-        assert.deepEqual(writes.at(-1), { status: stage, note: "Call logged" });
     }
+    const patches = writes.length;
+    await pipelineApi.logContact("qa-lead", "  Wants a Sunday visit  ");
+    await pipelineApi.logContact("qa-lead", "   ");
+    assert.deepEqual(calls, [
+        { url: "/clients/leads/qa-lead/call", body: { note: "Wants a Sunday visit" } },
+        { url: "/clients/leads/qa-lead/call", body: {} },
+    ]);
+    // A call never rewrites the stage or the deal note.
+    assert.equal(writes.length, patches);
     stage = undefined;
     const count = writes.length;
     await assert.rejects(

@@ -45,10 +45,25 @@ import {
     StagePill,
 } from "@/features/owner-leads/owner-lead-meta";
 
-function PartyCell({ name, role, href }: { name: string; role: string; href?: string }) {
+function PartyCell({
+    name,
+    role,
+    href,
+    avatarUrl,
+}: {
+    name: string;
+    role: string;
+    href?: string;
+    avatarUrl?: string | null;
+}) {
     return (
         <div className="flex items-center gap-2.5 min-inline-0">
-            <UserAvatar name={name} size="xs" className="shrink-0" />
+            <UserAvatar
+                name={name}
+                imageUrl={avatarUrl ?? undefined}
+                size="xs"
+                className="shrink-0"
+            />
             <div className="flex flex-col min-inline-0">
                 <span className="body-xs text-ink-subtle">{role}</span>
                 <ContactName
@@ -267,6 +282,7 @@ export function OwnerLeadCard({
                     <PartyCell
                         name={brokerName}
                         role="Broker"
+                        avatarUrl={lead.broker?.avatarUrl}
                         href={
                             lead.brokerId || lead.broker?.id
                                 ? ownerBrokerProfileHref((lead.brokerId || lead.broker?.id)!)

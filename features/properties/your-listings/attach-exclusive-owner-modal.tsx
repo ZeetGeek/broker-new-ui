@@ -60,6 +60,7 @@ export function AttachExclusiveOwnerModal({
                     id: owner.id,
                     name: owner.fullName,
                     role: "owner" as const,
+                    imageUrl: owner.avatarUrl?.trim() || undefined,
                     phoneDigits: digits || undefined,
                     ownerType: owner.ownerType,
                     statusChips: [

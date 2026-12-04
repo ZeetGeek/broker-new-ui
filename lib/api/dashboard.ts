@@ -15,6 +15,9 @@ export type DashboardVisit = {
     brokerName: string;
     participantsLabel: string;
     clientPhone?: string | null;
+    /** Sent to the broker only. */
+    clientAvatarUrl?: string | null;
+    brokerAvatarUrl?: string | null;
 };
 
 export type DashboardOwnerInvite = {
@@ -175,6 +178,8 @@ export type DashboardOwnerBrokerRequest = {
     brokerName?: string;
     brokerDisplayName?: string;
     brokerIsAgency?: boolean;
+    /** Individual broker's photo; null for an agency. */
+    brokerAvatarUrl?: string | null;
     brokerVerified?: boolean;
     rating?: string | null;
     message?: string | null;

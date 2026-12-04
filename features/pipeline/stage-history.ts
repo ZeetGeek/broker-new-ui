@@ -1,4 +1,4 @@
-import { CALL_LOGGED_NOTE } from "@/lib/api/pipeline";
+import { CALL_LOGGED_NOTE, callEntryNote, isCallEntry } from "@/lib/api/pipeline";
 import { formatPrice, formatRent } from "@/lib/format/price";
 
 import { DEAL_OUTCOME_META, DEAL_STAGE_META } from "@/features/pipeline/stage-meta";
@@ -63,15 +63,15 @@ export function describeStageHistory(
     const rows = history.map((entry): StageHistoryRow => {
         const actor = entry.by ? (ACTOR_LABEL[entry.by.toLowerCase()] ?? humanize(entry.by)) : null;
         const note = readableNote(entry.note, isRent);
-        const inPlace = entry.status === currentStage || entry.status === "note";
+        const isCall = isCallEntry(entry);
+        const inPlace = isCall || entry.status === currentStage || entry.status === "note";
 
         if (inPlace) {
-            const isCall = entry.note === CALL_LOGGED_NOTE;
             return {
                 kind: isCall ? "call" : "note",
                 status: entry.status,
                 title: isCall ? CALL_LOGGED_NOTE : "Note added",
-                note: isCall ? null : note,
+                note: isCall ? readableNote(callEntryNote(entry), isRent) : note,
                 actor,
                 at: entry.at,
             };

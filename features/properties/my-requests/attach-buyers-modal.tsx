@@ -134,6 +134,7 @@ export function AttachBuyersModal({
                 id: client.id,
                 name: client.name,
                 role: "client" as const,
+                imageUrl: client.avatarUrl,
                 phoneDigits: client.phoneDigits,
                 lookingFor: client.lookingFor,
                 warning: mismatchReason(client, request),
@@ -217,11 +218,15 @@ export function AttachBuyersModal({
     );
 
     const pending = pendingIds ? diff(pendingIds) : null;
-    const removing = (pending?.toDetach ?? []).map((id) => ({
-        id,
-        name: clients.find((client) => client.id === id)?.name ?? "Client",
-        stage: attachedStages[id] ?? null,
-    }));
+    const removing = (pending?.toDetach ?? []).map((id) => {
+        const client = clients.find((item) => item.id === id);
+        return {
+            id,
+            name: client?.name ?? "Client",
+            avatarUrl: client?.avatarUrl,
+            stage: attachedStages[id] ?? null,
+        };
+    });
 
     return (
         <>
@@ -329,7 +334,11 @@ export function AttachBuyersModal({
                     <ul className="flex flex-col gap-3" aria-label="Clients to remove">
                         {removing.map((client) => (
                             <li key={client.id} className="flex items-center gap-2 min-inline-0">
-                                <UserAvatar name={client.name} size="2xs" />
+                                <UserAvatar
+                                    name={client.name}
+                                    imageUrl={client.avatarUrl}
+                                    size="2xs"
+                                />
                                 <span className="body-sm flex-1 truncate font-semibold text-ink">
                                     {client.name}
                                 </span>

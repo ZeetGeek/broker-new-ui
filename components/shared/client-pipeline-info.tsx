@@ -41,6 +41,7 @@ type PipelineClient = {
     id: string;
     contactId?: string | null;
     name: string;
+    avatarUrl?: string;
     stage?: string | null;
 };
 
@@ -72,7 +73,7 @@ function PipelineClientList({
                         mobile && styles.drawerItem,
                     )}
                 >
-                    <UserAvatar name={client.name} size="2xs" />
+                    <UserAvatar name={client.name} imageUrl={client.avatarUrl} size="2xs" />
                     <ContactName
                         name={client.name}
                         contactId={client.contactId === undefined ? client.id : client.contactId}

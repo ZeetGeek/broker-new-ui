@@ -88,6 +88,7 @@ export type ClientRow = {
     id: string;
     clientId: string | null;
     name: string;
+    avatarUrl?: string;
     phone: string | null;
     email: string | null;
     stage: LeadStageKey;
@@ -200,7 +201,12 @@ function groupOf(stage: LeadStageKey): ClientGroup {
     return "active";
 }
 
-function toClientRow(lead: PropertyAnalyticsLead, ask: ListingAsk, now: Date): ClientRow {
+function toClientRow(
+    lead: PropertyAnalyticsLead,
+    ask: ListingAsk,
+    now: Date,
+    ownerDecisions: boolean,
+): ClientRow {
     const stage: LeadStageKey = lead.stage in STAGE_TO_STATUS ? lead.stage : "new";
     const group = groupOf(stage);
     const side = leadSide(lead, ask);
@@ -213,7 +219,7 @@ function toClientRow(lead: PropertyAnalyticsLead, ask: ListingAsk, now: Date): C
             ? null
             : {
                   amountInr: offerInr,
-                  status: lead.offerStatus,
+                  status: ownerDecisions ? lead.offerStatus : null,
                   side,
                   askInr: sideAskInr,
                   gapInr: sideAskInr == null ? null : offerInr - sideAskInr,
@@ -244,6 +250,7 @@ function toClientRow(lead: PropertyAnalyticsLead, ask: ListingAsk, now: Date): C
         id: lead.id,
         clientId: lead.clientId,
         name: lead.buyerName?.trim() || "Unnamed client",
+        avatarUrl: lead.buyerAvatarUrl?.trim() || undefined,
         phone: lead.buyerPhone?.replace(/[^\d+]/g, "") || null,
         email: lead.buyerEmail?.trim() || null,
         stage,
@@ -333,9 +340,22 @@ function offerOrder(a: ClientRow, b: ClientRow): number {
     return (b.offer?.amountInr ?? 0) - (a.offer?.amountInr ?? 0);
 }
 
-export function buildPropertyReport(data: PropertyAnalytics, now: Date): PropertyReport {
+export type PropertyReportOptions = {
+    /**
+     * Whether an owner answers offers (accept / decline). Off for the
+     * broker-only launch: the broker records offers, so a stored status is
+     * not shown, counted or turned into "waiting on the owner".
+     */
+    ownerDecisions?: boolean;
+};
+
+export function buildPropertyReport(
+    data: PropertyAnalytics,
+    now: Date,
+    { ownerDecisions = true }: PropertyReportOptions = {},
+): PropertyReport {
     const ask = listingAsk(data.property);
-    const clients = data.leads.map((lead) => toClientRow(lead, ask, now));
+    const clients = data.leads.map((lead) => toClientRow(lead, ask, now, ownerDecisions));
 
     const statusCounts = Object.fromEntries(STATUS_ORDER.map((s) => [s, 0])) as Record<
         DealStatus,

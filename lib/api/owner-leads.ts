@@ -50,6 +50,7 @@ export type PropertyLead = {
         fullName?: string | null;
         email?: string;
         phone?: string | null;
+        avatarUrl?: string | null;
     } | null;
     client?: {
         id: string;

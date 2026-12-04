@@ -483,6 +483,7 @@ export function LiveSummaryPanel({
                                         <span className={cardStyles.person}>
                                             <UserAvatar
                                                 name={ownerName}
+                                                imageUrl={values.owner.avatarUrl}
                                                 size="2xs"
                                                 framed={false}
                                             />

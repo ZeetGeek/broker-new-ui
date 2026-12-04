@@ -424,6 +424,8 @@ export type OwnedPropertyCardListing = Omit<PropertyCardBase, "owner"> & {
     commissionAmount?: number | null;
     ownerId?: string | null;
     ownerName?: string | null;
+    /** Owner's contact photo, when one was added. */
+    ownerAvatarUrl?: string | null;
     /** Exclusive owner mobile — enables WhatsApp / Call on the card footer. */
     ownerPhoneDigits?: string | null;
     visibility?: "private" | "marketplace";
@@ -1027,6 +1029,7 @@ function OwnedOverlayPropertyCard({
         }) || listing.title;
     const buyers = listing.attachedClients ?? [];
     const ownerName = listing.ownerName?.trim() ?? "";
+    const ownerAvatarUrl = listing.ownerAvatarUrl?.trim() || undefined;
     const ownerPhoneDigits = listing.ownerPhoneDigits?.replace(/\D/g, "") ?? "";
     const hasOwner = ownerName.length > 0;
     const hasBuyers = buyers.length > 0;
@@ -1200,6 +1203,7 @@ function OwnedOverlayPropertyCard({
                         <OverlayPersonLine
                             label="Owner"
                             name={ownerName}
+                            avatarUrl={ownerAvatarUrl}
                             contactId={listing.ownerId}
                             contactType={audience === "broker" ? "owner" : undefined}
                         />
@@ -1239,7 +1243,12 @@ function OwnedOverlayPropertyCard({
                                 >
                                     <span className="shrink-0 text-ink-muted">Owner</span>
                                     <span className={styles.person}>
-                                        <UserAvatar name={ownerName} size="2xs" framed={false} />
+                                        <UserAvatar
+                                            name={ownerName}
+                                            imageUrl={ownerAvatarUrl}
+                                            size="2xs"
+                                            framed={false}
+                                        />
                                         <span className={styles.personName}>{ownerName}</span>
                                     </span>
                                 </button>
@@ -1437,6 +1446,7 @@ function DeletedOwnedPropertyCard({
             bathrooms: listing.bathrooms,
         }) || listing.title;
     const ownerName = listing.ownerName?.trim() ?? "";
+    const ownerAvatarUrl = listing.ownerAvatarUrl?.trim() || undefined;
     const buyers = listing.attachedClients ?? [];
     const busy = Boolean(deleted.disabled || deleted.isRestoring);
 
@@ -1489,6 +1499,7 @@ function DeletedOwnedPropertyCard({
                     <OverlayPersonLine
                         label="Owner"
                         name={ownerName}
+                        avatarUrl={ownerAvatarUrl}
                         contactId={listing.ownerId}
                         contactType={audience === "broker" ? "owner" : undefined}
                     />

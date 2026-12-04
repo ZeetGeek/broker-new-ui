@@ -40,6 +40,7 @@ function pipelineClients(clients: ClientRow[]) {
         id: client.id,
         contactId: client.clientId,
         name: client.name,
+        avatarUrl: client.avatarUrl,
         stage:
             client.status === "visit"
                 ? "site_visit"
@@ -58,7 +59,12 @@ function JourneyClientPreview({ clients }: { clients: ClientRow[] }) {
             {clients.length > 0 && (
                 <span aria-hidden className={styles.journeyClientAvatars}>
                     {clients.slice(0, VISIBLE_CLIENTS).map((client) => (
-                        <UserAvatar key={client.id} name={client.name} size="xxs" />
+                        <UserAvatar
+                            key={client.id}
+                            name={client.name}
+                            imageUrl={client.avatarUrl}
+                            size="xxs"
+                        />
                     ))}
                 </span>
             )}

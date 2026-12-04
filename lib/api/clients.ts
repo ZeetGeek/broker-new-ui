@@ -27,6 +27,8 @@ export type AttachedClientRef = {
     phoneDigits?: string | null;
     /** Raw API client type (`buyer` / `renter` / `both`). */
     clientType?: string | null;
+    /** Contact photo the broker added. */
+    avatarUrl?: string;
 };
 
 /** Fields the broker types when adding a buyer. */
@@ -279,6 +281,7 @@ type ApiPropertyLead = {
         name: string;
         phone?: string;
         clientType?: string | null;
+        avatarUrl?: string | null;
     } | null;
     stage?: string | null;
 };
@@ -719,6 +722,7 @@ function leadClientRef(lead: ApiPropertyLead): AttachedClientRef | null {
         stage: lead.stage ?? null,
         phoneDigits: phoneDigits.length === 10 ? phoneDigits : null,
         clientType: lead.client?.clientType ?? null,
+        avatarUrl: lead.client?.avatarUrl?.trim() || undefined,
     };
 }
 
@@ -783,6 +787,7 @@ export async function attachedClientsByProperty(
                     name: client.name,
                     phoneDigits: client.phoneDigits,
                     clientType: client.lookingFor,
+                    avatarUrl: client.avatarUrl,
                     stage: mockDealStage(propertyId, client.id),
                 })),
             );

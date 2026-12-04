@@ -514,6 +514,7 @@ function VisitRow({
                     <div className={styles.rowClient}>
                         <UserAvatar
                             name={visit.clientName}
+                            imageUrl={visit.clientAvatarUrl ?? undefined}
                             size="xs"
                             className="shadow-sm ring-2 ring-surface"
                         />

@@ -361,6 +361,7 @@ export function mapPropertyListingToMyItem(listing: PropertyListing): MyListingI
         updatedAt: listing.updatedAt ?? listing.createdAt ?? new Date().toISOString(),
         exclusiveOwnerId: listing.exclusiveOwnerId ?? listing.exclusiveOwner?.id ?? null,
         ownerName: listing.exclusiveOwner?.fullName ?? listing.ownerName ?? null,
+        ownerAvatarUrl: listing.exclusiveOwner?.avatarUrl?.trim() || null,
         ownerPhoneDigits: (() => {
             const phone = listing.exclusiveOwner?.phone?.trim();
             if (!phone) return null;

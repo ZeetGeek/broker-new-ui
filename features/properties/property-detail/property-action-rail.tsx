@@ -184,7 +184,11 @@ export function PropertyActionRail({
                 <section className={styles.contact}>
                     <h2>Property owner</h2>
                     <div className={styles.contactIdentity}>
-                        <UserAvatar name={item.ownerName || "Owner"} size="md" />
+                        <UserAvatar
+                            name={item.ownerName || "Owner"}
+                            imageUrl={item.ownerAvatarUrl ?? undefined}
+                            size="md"
+                        />
                         <div>
                             <strong>
                                 {item.ownerName ? (

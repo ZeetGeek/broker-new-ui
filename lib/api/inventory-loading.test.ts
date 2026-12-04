@@ -145,3 +145,24 @@ test("cancelled Pipeline searches stop before reading later lead pages", async (
     );
     assert.equal(pages, 1);
 });
+
+test("a property's attention card asks the API for that property's deals only", async (t) => {
+    const previousAdapter = api.defaults.adapter;
+    t.after(() => {
+        api.defaults.adapter = previousAdapter;
+    });
+    const urls: string[] = [];
+    api.defaults.adapter = async (config) => {
+        urls.push(`${config.url}`);
+        return {
+            data: { items: [], totalPages: 1 },
+            status: 200,
+            statusText: "OK",
+            headers: {},
+            config,
+        };
+    };
+    await pipelineApi.list({ ...DEFAULT_DEALS_FILTERS, propertyId: "property-1" });
+    assert.equal(urls.length, 1);
+    assert.equal(new URL(urls[0], "https://api.test").searchParams.get("propertyId"), "property-1");
+});

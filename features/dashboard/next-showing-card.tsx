@@ -53,6 +53,8 @@ export type NextShowing = {
     brokerNote: string;
     status: NextShowingStatus;
     clientName: string;
+    /** Photo of whoever `clientName` names — the client, or the broker on the owner portal. */
+    clientAvatarUrl?: string | null;
     clientPhoneDigits: string;
 };
 
@@ -393,7 +395,11 @@ export function NextShowingCard({
                     </div>
 
                     <div className="flex items-center gap-2.5 min-inline-0">
-                        <UserAvatar name={showing.clientName} size="md" />
+                        <UserAvatar
+                            name={showing.clientName}
+                            imageUrl={showing.clientAvatarUrl ?? undefined}
+                            size="md"
+                        />
                         <div className="min-inline-0">
                             <p className="body truncate font-medium text-ink capitalize">
                                 <ContactName name={showing.clientName} contactType="buyer" />

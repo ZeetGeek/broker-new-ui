@@ -111,7 +111,8 @@ export function AnalyticsStatStrip({
             key: "visits",
             icon: CalendarCheck,
             label: "Site visits",
-            value: visits.total,
+            // A dash, never a bare 0; the detail says what is missing.
+            value: visits.total > 0 ? visits.total : "—",
             hasValue: visits.total > 0,
             detail: visits.nextAt
                 ? `Next: ${formatShowingWhen(visits.nextAt, now)}`
@@ -123,14 +124,17 @@ export function AnalyticsStatStrip({
             key: "offers",
             icon: HandCoins,
             label: "Offers",
-            value: offers.rows.length,
+            value: offers.rows.length > 0 ? offers.rows.length : "—",
             hasValue: offers.rows.length > 0,
             detail:
                 joinParts([
                     [offers.pending, "waiting"],
                     [offers.accepted, "accepted"],
                     [offers.rejected, "declined"],
-                ]) ?? "No offers yet",
+                ]) ??
+                (offers.best?.offer
+                    ? `Highest ${formatSideAmount(offers.best.offer.amountInr, offers.best.offer.side)}`
+                    : "No offers yet"),
         },
         outcomeStat(report),
     ];

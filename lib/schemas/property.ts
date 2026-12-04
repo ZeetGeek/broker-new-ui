@@ -522,6 +522,8 @@ const ownerSchema = z.object({
     contactId: optionalText,
     listerType: z.string(),
     name: optionalText,
+    /** Attached contact's photo — display only, never sent with the listing. */
+    avatarUrl: z.string().optional(),
     phone: z.string(),
     phoneVerified: z.boolean(),
     whatsappSameAsPhone: z.boolean(),

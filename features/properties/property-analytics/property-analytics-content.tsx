@@ -23,7 +23,7 @@ import {
     Users,
 } from "@/components/shared/icons";
 
-import { PREVIEW_PROPERTY_ANALYTICS } from "@/config";
+import { FEATURE_PLATFORM_OWNER, PREVIEW_PROPERTY_ANALYTICS } from "@/config";
 import { AnalyticsClientList } from "@/features/properties/property-analytics/analytics-client-list";
 import { agoLabel } from "@/features/properties/property-analytics/analytics-labels";
 import { buildPropertyReport } from "@/features/properties/property-analytics/analytics-math";
@@ -116,7 +116,13 @@ function usePropertyAnalyticsReport({
     // "Now" is when the data was fetched, so upcoming / overdue agree with it.
     const fetchedAt = query.dataUpdatedAt;
     const now = useMemo(() => new Date(fetchedAt), [fetchedAt]);
-    const report = useMemo(() => (data ? buildPropertyReport(data, now) : null), [data, now]);
+    const report = useMemo(
+        () =>
+            data
+                ? buildPropertyReport(data, now, { ownerDecisions: FEATURE_PLATFORM_OWNER })
+                : null,
+        [data, now],
+    );
 
     return { query, data, report, now };
 }
@@ -254,7 +260,11 @@ function LivePropertyAnalyticsContent({
                         </div>
                         <div className={styles.aside}>
                             <AnalyticsOutcome report={report} listing={listing} />
-                            <AnalyticsOffers report={report} className={styles.offers} />
+                            <AnalyticsOffers
+                                report={report}
+                                showDecisions={FEATURE_PLATFORM_OWNER}
+                                className={styles.offers}
+                            />
                         </div>
                     </div>
                 </>

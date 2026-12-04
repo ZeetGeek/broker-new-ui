@@ -147,6 +147,65 @@ test("stage history rows: newest first, in-place updates named, board labels, pl
     assert.equal(rows[1].at, "2026-11-09T10:00:00Z");
 });
 
+test("a call logged with a note shows the note; old calls and the old placeholder note show none", async (t) => {
+    const rows = describeStageHistory(
+        [
+            { status: "contacted", at: "2026-11-02T10:00:00Z", by: "broker", note: null },
+            {
+                status: "contacted",
+                at: "2026-11-03T10:00:00Z",
+                by: "broker",
+                note: CALL_LOGGED_NOTE,
+            },
+            {
+                status: "contacted",
+                at: "2026-11-04T10:00:00Z",
+                by: "broker",
+                note: "Wants to see it on Sunday",
+                kind: "call",
+            },
+            {
+                status: "contacted",
+                at: "2026-11-05T10:00:00Z",
+                by: "broker",
+                note: null,
+                kind: "call",
+            },
+        ],
+        { isRent: false },
+    );
+    assert.deepEqual(
+        rows.map((row) => [row.kind, row.title, row.note]),
+        [
+            ["call", "Call logged", null],
+            ["call", "Call logged", "Wants to see it on Sunday"],
+            ["call", "Call logged", null],
+            ["stage", "Contacted", null],
+        ],
+    );
+
+    serve(t, {
+        ...base,
+        id: "deal-1",
+        stage: "contacted",
+        notes: CALL_LOGGED_NOTE,
+        stageHistory: [
+            { status: "contacted", at: "2026-11-03T10:00:00Z", by: "broker" },
+            {
+                status: "contacted",
+                at: "2026-11-06T10:00:00Z",
+                by: "broker",
+                note: "Asked about parking",
+                kind: "call",
+            },
+        ],
+    });
+    const [deal] = (await pipelineApi.list(DEFAULT_DEALS_FILTERS)).items;
+    assert.equal(deal.stageEnteredAt, "2026-11-03T10:00:00Z");
+    assert.equal(deal.lastContactedAt, "2026-11-06T10:00:00Z");
+    assert.equal(deal.note, "");
+});
+
 test("rent offers read as monthly rent", () => {
     const [row] = describeStageHistory(
         [{ status: "offer_made", at: null, by: "broker", note: "Offer submitted: ₹25000" }],

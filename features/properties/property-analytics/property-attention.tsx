@@ -45,8 +45,10 @@ function LivePropertyAttention({ propertyId }: { propertyId: string }) {
     const queryClient = useQueryClient();
     const [now, setNow] = useState(() => Date.now());
     const pipeline = useQuery({
-        queryKey: ["property-attention", "pipeline", accountId],
-        queryFn: ({ signal }) => pipelineApi.list(DEFAULT_DEALS_FILTERS, signal),
+        queryKey: ["property-attention", "pipeline", accountId, propertyId],
+        // Only this listing's deals: the API filters, so the card never pages
+        // through the broker's whole pipeline.
+        queryFn: ({ signal }) => pipelineApi.list({ ...DEFAULT_DEALS_FILTERS, propertyId }, signal),
         staleTime: 0,
         refetchInterval: 60_000,
     });
@@ -106,7 +108,7 @@ function LivePropertyAttention({ propertyId }: { propertyId: string }) {
             action={
                 loading ? (
                     <Skeleton className="block-7 inline-7" />
-                ) : (
+                ) : items.length === 0 ? null : (
                     <span
                         className={styles.count}
                         aria-label={`${items.length} ${items.length === 1 ? "item" : "items"}${failed.length ? " from available sources" : ""}`}

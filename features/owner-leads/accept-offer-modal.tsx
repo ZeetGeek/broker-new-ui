@@ -47,10 +47,15 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
     );
 }
 
-function Person({ name }: { name: string }) {
+function Person({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
     return (
         <span className="flex items-center justify-end gap-2 min-inline-0">
-            <UserAvatar name={name} size="2xs" className="shrink-0" />
+            <UserAvatar
+                name={name}
+                imageUrl={avatarUrl ?? undefined}
+                size="2xs"
+                className="shrink-0"
+            />
             <span className="truncate">{name}</span>
         </span>
     );
@@ -174,7 +179,7 @@ export function AcceptOfferModal({
                         <Person name={leadClientLabel(lead)} />
                     </DetailRow>
                     <DetailRow label="Broker">
-                        <Person name={leadBrokerLabel(lead)} />
+                        <Person name={leadBrokerLabel(lead)} avatarUrl={lead.broker?.avatarUrl} />
                     </DetailRow>
                 </div>
 

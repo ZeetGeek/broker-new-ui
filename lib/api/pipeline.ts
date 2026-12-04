@@ -44,6 +44,7 @@ type ApiLead = {
         at?: string;
         note?: string;
         by?: string;
+        kind?: string;
     }> | null;
     createdAt?: string | null;
     updatedAt?: string | null;
@@ -108,6 +109,7 @@ type ApiLead = {
         clientType?: string | null;
         budgetMax?: string | null;
         rentBudgetMax?: string | null;
+        avatarUrl?: string | null;
     } | null;
 };
 
@@ -205,8 +207,25 @@ export function fromApiStage(stage: string | null | undefined): DealStatus {
     }
 }
 
-/** History note the API stores when the broker taps "Log call". */
+/**
+ * Title of a logged call. Calls logged before calls carried a note were
+ * stored as a history entry with only this text as the note.
+ */
 export const CALL_LOGGED_NOTE = "Call logged";
+
+/** True when a history entry is a logged call, old format or new. */
+export function isCallEntry(entry: { kind?: string | null; note?: string | null }): boolean {
+    return entry.kind === "call" || entry.note?.trim() === CALL_LOGGED_NOTE;
+}
+
+/** What the broker wrote about a call; old entries have none. */
+export function callEntryNote(entry: {
+    kind?: string | null;
+    note?: string | null;
+}): string | null {
+    const note = entry.note?.trim();
+    return note && note !== CALL_LOGGED_NOTE ? note : null;
+}
 
 /** API stages a lead can sit in. Any other history status is an event on the current stage. */
 const API_STAGES = new Set([
@@ -236,7 +255,7 @@ function stageTimes(lead: ApiLead): { enteredAt: string; lastCallAt: string | nu
             stage = status;
             enteredAt = entry.at ?? enteredAt;
             lastCallAt = null;
-        } else if (entry.note?.trim() === CALL_LOGGED_NOTE && entry.at) {
+        } else if (isCallEntry(entry) && entry.at) {
             lastCallAt = entry.at;
         }
     }
@@ -268,6 +287,7 @@ function mapHistory(lead: ApiLead): DealHistoryEntry[] {
         at: entry.at ?? null,
         note: entry.note?.trim() || null,
         by: entry.by?.trim() || null,
+        ...(entry.kind === "call" ? { kind: "call" as const } : {}),
     }));
 }
 
@@ -321,6 +341,7 @@ function mapLeadToDeal(lead: ApiLead): DealItem | null {
         buyer: {
             id: client.id,
             name: client.name,
+            avatarUrl: client.avatarUrl?.trim() || undefined,
             phoneDigits: normalizedPhone,
             clientType: client.clientType ?? null,
             budgetMaxInr: (() => {
@@ -390,7 +411,8 @@ function mapLeadToDeal(lead: ApiLead): DealItem | null {
         stageEnteredAt: times.enteredAt,
         lastContactedAt: times.lastCallAt,
         nextVisitAt: lead.nextVisitAt ?? null,
-        note: lead.notes?.trim() || "",
+        // Logging a call used to overwrite the deal note with this placeholder.
+        note: lead.notes?.trim() === CALL_LOGGED_NOTE ? "" : lead.notes?.trim() || "",
         resolvedAt: resolved,
         closedAmountInr:
             status === "closed" && lead.closedAmount != null ? toNumber(lead.closedAmount) : null,
@@ -502,6 +524,7 @@ function leadFilterParams(filters: DealsFilters): URLSearchParams {
         where: filters.propertyFilters?.where || filters.locality,
     });
     if (criteria.where) params.set("where", criteria.where);
+    if (filters.propertyId) params.set("propertyId", filters.propertyId);
     appendDealListingQuery(
         params,
         dealListingApiQuery({ type: criteria.type, propertyFilters: criteria }),
@@ -616,6 +639,7 @@ function mockList(filters: DealsFilters): DealsResult {
             (deal) =>
                 matchesPeopleFilters(deal.owner.id, [deal.buyer], filters) &&
                 matchesQuery(deal, filters.q) &&
+                (!filters.propertyId || deal.property.id === filters.propertyId) &&
                 (!filters.dealType || (filters.dealType === "rent") === deal.property.isRent) &&
                 matchesPropertyCriteria(deal.property.filterFacts ?? {}, criteria),
         )
@@ -782,26 +806,22 @@ export const pipelineApi = withTestNetwork({
         });
     },
 
-    /** Same-stage update used to log a call without moving the card. */
-    async logContact(dealId: string, _currentStatus: DealStatus, note?: string): Promise<void> {
+    /** Logs a call, with what was discussed. The card stays in its stage and the deal note is untouched. */
+    async logContact(dealId: string, note?: string): Promise<void> {
+        const trimmed = note?.trim() || undefined;
         if (isMockMode()) {
             const deal = mockFind(dealId);
             deal.lastContactedAt = new Date().toISOString();
             mockPushHistory(dealId, {
                 status: toApiStage(deal.status),
-                note: note?.trim() || CALL_LOGGED_NOTE,
+                note: trimmed ?? null,
+                kind: "call",
             });
             return;
         }
-        const lead = await apiFetch<ApiLead>(`/clients/leads/${dealId}`);
-        if (!lead.stage?.trim())
-            throw new Error("Could not verify the current lead stage. Refresh and try again.");
-        await apiFetch(`/clients/leads/${dealId}/status`, {
-            method: "PATCH",
-            body: JSON.stringify({
-                status: lead.stage,
-                note: note?.trim() || CALL_LOGGED_NOTE,
-            }),
+        await apiFetch(`/clients/leads/${dealId}/call`, {
+            method: "POST",
+            body: JSON.stringify(trimmed ? { note: trimmed } : {}),
         });
     },
 

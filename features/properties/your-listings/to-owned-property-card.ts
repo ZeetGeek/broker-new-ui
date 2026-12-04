@@ -52,6 +52,7 @@ export function toOwnedPropertyCardListing(
         commissionAmount: item.commissionAmount,
         ownerId: item.ownerId,
         ownerName: item.ownerName,
+        ownerAvatarUrl: item.ownerAvatarUrl,
         ownerPhoneDigits: item.ownerPhoneDigits,
         visibility: item.visibility,
         attachedClients: item.attachedClients ?? [],

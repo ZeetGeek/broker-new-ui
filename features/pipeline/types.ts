@@ -168,6 +168,8 @@ export type DealHistoryEntry = {
     at: string | null;
     note: string | null;
     by: string | null;
+    /** A logged call: `status` repeats the stage the deal stayed in. */
+    kind?: "call";
 };
 
 /** Full lead payload for the View modal (board card + history + extras). */
@@ -184,6 +186,8 @@ export type DealDetail = DealItem & {
 export type DealsFilters = {
     ownerId?: string;
     clientId?: string;
+    /** One listing's deals only, filtered by the API. */
+    propertyId?: string;
     propertyFilters?: import("@/lib/properties/list-criteria").PropertyListCriteria;
     q: string;
     /** "" means every live stage. Terminal states use the `done` view. */

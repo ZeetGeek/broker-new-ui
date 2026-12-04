@@ -128,9 +128,12 @@ function OfferRow({
 /** Every offer on this listing, best first, each set against the asking price. */
 export function AnalyticsOffers({
     report,
+    showDecisions = true,
     className,
 }: {
     report: PropertyReport;
+    /** Owner accept / decline counts. Off while owners have no accounts. */
+    showDecisions?: boolean;
     className?: string;
 }) {
     const rows = report.offers.rows;
@@ -165,7 +168,7 @@ export function AnalyticsOffers({
                         <div className="flex flex-col gap-4 border-be border-border-warm pbe-4">
                             <div className="flex flex-col gap-1 min-inline-0">
                                 <span className="body-xs font-semibold text-ink-muted">
-                                    Best standing offer
+                                    {showDecisions ? "Best standing offer" : "Highest offer"}
                                 </span>
                                 <strong className="h3 text-ink tabular-nums">
                                     {formatSideAmount(best.offer.amountInr, best.offer.side)}
@@ -175,26 +178,28 @@ export function AnalyticsOffers({
                                     {bestGap ? ` · ${bestGap}` : ""}
                                 </span>
                             </div>
-                            <dl className="grid grid-cols-3 divide-x divide-border-warm text-center sm:min-inline-64">
-                                <div className="px-2">
-                                    <dt className="body-xs text-ink-muted">Waiting</dt>
-                                    <dd className="h5 mbs-1 text-ink tabular-nums">
-                                        {report.offers.pending}
-                                    </dd>
-                                </div>
-                                <div className="px-2">
-                                    <dt className="body-xs text-ink-muted">Accepted</dt>
-                                    <dd className="h5 mbs-1 text-brand tabular-nums">
-                                        {report.offers.accepted}
-                                    </dd>
-                                </div>
-                                <div className="px-2">
-                                    <dt className="body-xs text-ink-muted">Declined</dt>
-                                    <dd className="h5 mbs-1 text-ink tabular-nums">
-                                        {report.offers.rejected}
-                                    </dd>
-                                </div>
-                            </dl>
+                            {showDecisions ? (
+                                <dl className="grid grid-cols-3 divide-x divide-border-warm text-center sm:min-inline-64">
+                                    <div className="px-2">
+                                        <dt className="body-xs text-ink-muted">Waiting</dt>
+                                        <dd className="h5 mbs-1 text-ink tabular-nums">
+                                            {report.offers.pending}
+                                        </dd>
+                                    </div>
+                                    <div className="px-2">
+                                        <dt className="body-xs text-ink-muted">Accepted</dt>
+                                        <dd className="h5 mbs-1 text-brand tabular-nums">
+                                            {report.offers.accepted}
+                                        </dd>
+                                    </div>
+                                    <div className="px-2">
+                                        <dt className="body-xs text-ink-muted">Declined</dt>
+                                        <dd className="h5 mbs-1 text-ink tabular-nums">
+                                            {report.offers.rejected}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            ) : null}
                         </div>
                     ) : null}
                     <ol className="flex flex-col gap-5">

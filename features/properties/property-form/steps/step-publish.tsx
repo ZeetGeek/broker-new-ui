@@ -56,7 +56,7 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
     const attachedOwnerId = values.owner.contactId;
     const attachedBuyers = values.attachedBuyers ?? [];
     const [existingBuyers, setExistingBuyers] = useState<
-        { id: string; name: string; stage: string | null }[]
+        { id: string; name: string; avatarUrl?: string; stage: string | null }[]
     >([]);
     /** Every client with a deal on this property, won and lost included — they can't be re-added. */
     const [lockedBuyerIds, setLockedBuyerIds] = useState<string[]>([]);
@@ -83,11 +83,15 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                 setExistingBuyers(
                     attachedIds
                         .filter((id) => isActiveLeadStage(attachedStages[id]))
-                        .map((id) => ({
-                            id,
-                            name: clients.find((client) => client.id === id)?.name ?? "Client",
-                            stage: attachedStages[id] ?? null,
-                        })),
+                        .map((id) => {
+                            const client = clients.find((item) => item.id === id);
+                            return {
+                                id,
+                                name: client?.name ?? "Client",
+                                avatarUrl: client?.avatarUrl,
+                                stage: attachedStages[id] ?? null,
+                            };
+                        }),
                 );
             })
             .catch(() => {
@@ -102,6 +106,7 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
         const phone = owner.phoneDigits?.replace(/\D/g, "").slice(-10) ?? "";
         setValue("owner.contactId", owner.id, { shouldDirty: true, shouldValidate: true });
         setValue("owner.name", owner.name, { shouldDirty: true, shouldValidate: true });
+        setValue("owner.avatarUrl", owner.avatarUrl || undefined);
         setValue("owner.phone", phone, { shouldDirty: true, shouldValidate: true });
         setValue("owner.phoneVerified", Boolean(phone), { shouldDirty: true });
         setValue("owner.listerType", "owner", { shouldDirty: true });
@@ -110,6 +115,7 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
     function clearOwner() {
         setValue("owner.contactId", "", { shouldDirty: true, shouldValidate: true });
         setValue("owner.name", "", { shouldDirty: true, shouldValidate: true });
+        setValue("owner.avatarUrl", undefined);
         setValue("owner.phone", "", { shouldDirty: true, shouldValidate: true });
         setValue("owner.phoneVerified", false, { shouldDirty: true });
     }
@@ -167,6 +173,7 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                             ? {
                                   name: values.owner.name,
                                   phone: values.owner.phone,
+                                  avatarUrl: values.owner.avatarUrl,
                               }
                             : null
                     }
@@ -208,6 +215,7 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                                         <span aria-hidden>
                                             <UserAvatar
                                                 name={buyer.name}
+                                                imageUrl={buyer.avatarUrl}
                                                 size="2xs"
                                                 framed={false}
                                             />
@@ -231,6 +239,7 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                                         <span aria-hidden>
                                             <UserAvatar
                                                 name={buyer.name}
+                                                imageUrl={buyer.avatarUrl}
                                                 size="2xs"
                                                 framed={false}
                                             />
@@ -301,7 +310,12 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                                     "
                                 >
                                     <span aria-hidden>
-                                        <UserAvatar name={buyer.name} size="2xs" framed={false} />
+                                        <UserAvatar
+                                            name={buyer.name}
+                                            imageUrl={buyer.avatarUrl}
+                                            size="2xs"
+                                            framed={false}
+                                        />
                                     </span>
                                     <span className="truncate max-inline-48 min-inline-0">
                                         {buyer.name}
@@ -386,7 +400,7 @@ function ContactSearchPanel({
     /** Already-chosen new clients — used when confirm spans pages not currently loaded. */
     draftBuyers?: AttachedBuyer[];
     busy?: boolean;
-    selectedLabel: { name: string; phone: string } | null;
+    selectedLabel: { name: string; phone: string; avatarUrl?: string } | null;
     onSelectOwner?: (owner: OwnerRow) => void;
     /** Replaces the draft “new” attached clients (locked existing stay separate). */
     onApplyNewBuyers?: (buyers: AttachedBuyer[]) => void;
@@ -506,7 +520,7 @@ function ContactSearchPanel({
                         <span aria-hidden>
                             <UserAvatar
                                 name={selectedLabel.name}
-                                imageUrl={selectedOwner?.avatarUrl}
+                                imageUrl={selectedOwner?.avatarUrl ?? selectedLabel.avatarUrl}
                                 size="md"
                             />
                         </span>

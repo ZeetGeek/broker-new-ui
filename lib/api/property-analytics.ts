@@ -42,6 +42,7 @@ export type PropertyAnalyticsLead = {
     buyerName: string | null;
     buyerPhone: string | null;
     buyerEmail: string | null;
+    buyerAvatarUrl?: string | null;
     clientId: string | null;
     offerAmount: string | null;
     offerStatus: "pending" | "accepted" | "rejected" | null;

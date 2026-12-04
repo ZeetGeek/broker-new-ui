@@ -118,6 +118,8 @@ export type MyListingItem = {
     ownerId?: string | null;
     ownerOrigin?: "platform" | "custom" | null;
     ownerName?: string | null;
+    /** Exclusive owner's contact photo. */
+    ownerAvatarUrl?: string | null;
     /** Exclusive owner mobile digits for Call / WhatsApp on inventory cards. */
     ownerPhoneDigits?: string | null;
     /** Exclusive owner kind from the API (`individual` / `builder` / `company`). */

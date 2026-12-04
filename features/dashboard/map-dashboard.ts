@@ -62,6 +62,7 @@ export type BrokerDashboardView = {
         brokerNote: string;
         status: NextShowingMock["status"];
         clientName: string;
+        clientAvatarUrl?: string | null;
         clientPhoneDigits: string;
     } | null;
     today: TodayAgenda;
@@ -208,6 +209,8 @@ function mapNextShowing(visit: DashboardVisit | undefined, portal: "broker" | "o
         status: visit.status === "confirmed" ? ("confirmed" as const) : ("awaiting_owner" as const),
         clientName:
             portal === "owner" ? visit.brokerName || "Broker" : visit.clientName || "Client",
+        clientAvatarUrl:
+            (portal === "owner" ? visit.brokerAvatarUrl : visit.clientAvatarUrl) || null,
         clientPhoneDigits: phoneDigits(visit.clientPhone),
     };
 }

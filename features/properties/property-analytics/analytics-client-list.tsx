@@ -113,7 +113,7 @@ function ClientCard({
     return (
         <article className={styles.clientRow}>
             <div className={styles.clientIdentity}>
-                <UserAvatar name={client.name} size="md" />
+                <UserAvatar name={client.name} imageUrl={client.avatarUrl} size="md" />
                 <div className="flex flex-1 flex-col gap-1 min-inline-0">
                     <div className={styles.clientHeading}>
                         <h3 className="body-lg font-semibold wrap-anywhere text-ink min-inline-0">

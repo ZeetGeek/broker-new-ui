@@ -94,7 +94,7 @@ export function PipelineToolbar({
                         searchHelp={CRM_SEARCH_HELP.deals}
                         aria-label="Search your deals"
                         // Searched on the server, so wait for a pause in typing.
-                        debounceMs={0}
+                        debounceMs={500}
                         placeholder="Search clients or properties"
                         value={filters.q}
                         onChange={(q) => onPatch({ q })}

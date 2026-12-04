@@ -323,7 +323,11 @@ export function VisitDetail({
                 >
                     <section className={styles.detailGroup} aria-label="Client and place">
                         <div className={styles.detailLine}>
-                            <UserAvatar name={visit.clientName} size="sm" />
+                            <UserAvatar
+                                name={visit.clientName}
+                                imageUrl={visit.clientAvatarUrl ?? undefined}
+                                size="sm"
+                            />
                             <div>
                                 <span>Client</span>
                                 <strong>

@@ -5,13 +5,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { pipelineApi } from "@/lib/api/pipeline";
 import { usePathname, useRouter, useSearchParams } from "@/lib/navigation";
 import { PREF_KEYS } from "@/lib/prefs/keys";
+import { readPrefJson } from "@/lib/prefs/storage";
 import { EMPTY_PROPERTY_CRITERIA } from "@/lib/properties/list-criteria";
 import { pipelineStageFromQuery } from "@/lib/properties/pipeline-stage-query";
 import { StageOperationGate } from "@/lib/properties/stage-operation-gate";
 import { saveWorkflowDealOffer, saveWorkflowDealStage } from "@/lib/workflows/deal-actions";
 import { notifyWorkflowSaved, subscribeWorkflowSaved } from "@/lib/workflows/refresh";
 import { getDealWithVisit, listDealsWithVisits } from "@/lib/workflows/visit-deal-sync";
-import { useDebouncedValue } from "@/hooks/use-locations";
 import { usePersistedJson } from "@/hooks/use-persisted-json";
 
 import { EmptyStateAction } from "@/components/empty-state";
@@ -28,6 +28,7 @@ import { useVisitsLive } from "@/features/new-site-visits/use-visits";
 import { DealCard, type DealCardHandlers } from "@/features/pipeline/deal-card";
 import { DealDetailModal } from "@/features/pipeline/deal-detail-modal";
 import { DealNoteModal } from "@/features/pipeline/deal-note-modal";
+import { LogCallModal } from "@/features/pipeline/log-call-modal";
 import { MakeOfferModal } from "@/features/pipeline/make-offer-modal";
 import { PipelineBoard } from "@/features/pipeline/pipeline-board";
 import {
@@ -134,6 +135,17 @@ function pinSort(pinnedDealIds: string[]) {
     };
 }
 
+/**
+ * The search lives in the address, as on My listings, so reload, Back and a
+ * shared link keep it. Written without a navigation, like My listings.
+ */
+function writeSearchToUrl(q: string) {
+    const url = new URL(window.location.href);
+    if (q) url.searchParams.set("q", q);
+    else url.searchParams.delete("q");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+}
+
 /** Owner listings wait for the owner once the owner portal is live. */
 function saleModeFor(deal: DealItem): SaleConfirmMode {
     return saleConfirmMode({
@@ -155,20 +167,39 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
     const searchParams = useSearchParams();
     const urlStage = pipelineStageFromQuery(searchParams.get("stage"));
     const activeOverview = searchParams.get("view") === "active";
+    const urlSearch = searchParams.get("q");
     const [prefs, setPrefs] = usePersistedJson<PipelinePrefs>(
         PREF_KEYS.broker.pipeline.prefs,
         DEFAULT_PIPELINE_PREFS,
         { isValid: isPipelinePrefs },
     );
-    const filters = useMemo(
-        () =>
-            activeOverview
-                ? DEFAULT_PIPELINE_PREFS.filters
-                : urlStage
-                  ? { ...prefs.filters, stage: urlStage }
-                  : prefs.filters,
-        [prefs.filters, urlStage, activeOverview],
-    );
+    const filters = useMemo(() => {
+        if (activeOverview) return DEFAULT_PIPELINE_PREFS.filters;
+        const saved = urlStage ? { ...prefs.filters, stage: urlStage } : prefs.filters;
+        // The address wins over the saved search.
+        return urlSearch != null && urlSearch !== saved.q ? { ...saved, q: urlSearch } : saved;
+    }, [prefs.filters, urlStage, activeOverview, urlSearch]);
+    // Once per visit: a search in the address is saved; a clean address gets
+    // the saved search, the same way My listings restores its filters.
+    const searchRestored = useRef(false);
+    useEffect(() => {
+        if (searchRestored.current || activeOverview) return;
+        searchRestored.current = true;
+        // Read storage directly: the first render may still hold the defaults.
+        const savedSearch = readPrefJson(
+            PREF_KEYS.broker.pipeline.prefs,
+            DEFAULT_PIPELINE_PREFS,
+            isPipelinePrefs,
+        ).filters.q;
+        if (urlSearch == null) {
+            if (savedSearch) writeSearchToUrl(savedSearch);
+        } else if (urlSearch !== savedSearch) {
+            setPrefs((previous) => ({
+                ...previous,
+                filters: { ...previous.filters, q: urlSearch },
+            }));
+        }
+    }, [activeOverview, urlSearch, setPrefs]);
     // "done" is the old combined Finished tab, still in some saved prefs.
     const view: DealsView =
         activeOverview || urlStage || (prefs.view as string) === "done" ? "board" : prefs.view;
@@ -184,6 +215,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
             }));
             const query = new URLSearchParams(searchParams.toString());
             query.delete("view");
+            query.delete("q");
             router.replace(`${pathname}${query.size ? `?${query}` : ""}`, { scroll: false });
         }, 0);
         return () => window.clearTimeout(timer);
@@ -217,12 +249,11 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
 
     const setFilters = useCallback(
         (next: DealsFilters | ((prev: DealsFilters) => DealsFilters)) => {
-            setPrefs((prev) => ({
-                ...prev,
-                filters: typeof next === "function" ? next(prev.filters) : next,
-            }));
+            const resolved = typeof next === "function" ? next(filters) : next;
+            setPrefs((prev) => ({ ...prev, filters: resolved }));
+            if (resolved.q !== filters.q) writeSearchToUrl(resolved.q);
         },
-        [setPrefs],
+        [filters, setPrefs],
     );
 
     const setMobileStage = useCallback(
@@ -242,8 +273,8 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
         [setPrefs, urlStage, filters.stage, searchParams, router, pathname],
     );
 
-    // The box updates as the broker types; the request waits until they pause.
-    const searchTerm = useDebouncedValue(filters.q.trim());
+    // The search box waits for a pause in typing before it updates the filters.
+    const searchTerm = filters.q.trim();
 
     const [deals, setDeals] = useState<DealItem[] | null>(null);
     const [summary, setSummary] = useState<DealsSummary | null>(null);
@@ -304,6 +335,9 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
     const [noteDealId, setNoteDealId] = useState<string | null>(null);
     const [noteFallback, setNoteFallback] = useState<DealItem | null>(null);
     const [isSavingNote, setIsSavingNote] = useState(false);
+    const [callDealId, setCallDealId] = useState<string | null>(null);
+    const [isLoggingCall, setIsLoggingCall] = useState(false);
+    const [callError, setCallError] = useState<string | null>(null);
     const [stageGate] = useState(() => new StageOperationGate());
     const mounted = useRef(true);
     useEffect(() => {
@@ -703,6 +737,34 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
         [deals, noteDealId, noteFallback, stageGate],
     );
 
+    const handleConfirmCall = useCallback(
+        async (note: string) => {
+            if (!callDealId) return;
+            if (stageGate.begin(callDealId) == null) return;
+
+            setIsLoggingCall(true);
+            setBusyId(callDealId);
+            try {
+                setCallError(null);
+                await pipelineApi.logContact(callDealId, note);
+                setCallDealId(null);
+                toast.message("call-logged");
+            } catch (logError) {
+                setCallError(
+                    logError instanceof Error
+                        ? logError.message
+                        : "Couldn't log that call. Your note is still here. Try again.",
+                );
+            } finally {
+                stageGate.end();
+                setIsLoggingCall(false);
+                setBusyId(null);
+                setRevision((value) => value + 1);
+            }
+        },
+        [callDealId, stageGate],
+    );
+
     const handlers = useMemo<DealCardHandlers>(
         () => ({
             onView: (dealId) => {
@@ -715,27 +777,9 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                     `Moved to ${DEAL_STAGE_META[stage].label.toLowerCase()}`,
                 );
             },
-            onLogContact: (dealId, currentStatus) => {
-                if (stageGate.begin(dealId) == null) return;
-                setBusyId(dealId);
-                setActionError(null);
-                void pipelineApi
-                    .logContact(dealId, currentStatus)
-                    .then(() => {
-                        toast.message("call-logged");
-                    })
-                    .catch((logError) => {
-                        setActionError(
-                            logError instanceof Error
-                                ? logError.message
-                                : "Couldn't log that call. Try again.",
-                        );
-                    })
-                    .finally(() => {
-                        stageGate.end();
-                        setBusyId(null);
-                        setRevision((value) => value + 1);
-                    });
+            onLogContact: (dealId) => {
+                setCallError(null);
+                setCallDealId(dealId);
             },
             onClose: (dealId) => {
                 requestMove(dealId, "closed", "Marked as sold");
@@ -767,7 +811,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 setNoteDealId(dealId);
             },
         }),
-        [openLeadView, requestMove, setPrefs, stageGate, deals, openOfferRecord, pinnedDealIds],
+        [openLeadView, requestMove, setPrefs, deals, openOfferRecord, pinnedDealIds],
     );
 
     const handlePatch = useCallback(
@@ -793,6 +837,8 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
         if (searchParams.has("stage")) {
             const query = new URLSearchParams(searchParams.toString());
             query.delete("stage");
+            // setFilters has just taken the search out of the address.
+            query.delete("q");
             router.replace(`${pathname}${query.size ? `?${query}` : ""}`);
         }
     }, [setFilters, setPrefs, searchParams, router, pathname]);
@@ -861,10 +907,13 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
     const isFirstLoad = deals === null;
     // Describes the deals on screen, so a pending clear never flashes first-run copy.
     const hasSearch = loadedWithFilters;
-    // Only changed criteria replace the results; stage-save refreshes keep the board usable.
+    // Changed search or filters: the previous deals stay on screen, dimmed,
+    // until the new ones arrive (same as My listings).
     const isStale = !isFirstLoad && loadedKey !== requestKey;
-    const resultsLoading =
-        (isFirstLoad && isFetching) || isStale || filters.q.trim() !== searchTerm;
+    const visibleDealCount = view === "board" ? liveDeals.length : outcomeDeals.length;
+    const showingPreviousResults = isStale && visibleDealCount > 0;
+    // Placeholders only when there is nothing on screen to keep.
+    const resultsLoading = (isFirstLoad && isFetching) || (isStale && !showingPreviousResults);
     const isFirstRun =
         !hasSearch &&
         summary != null &&
@@ -903,7 +952,8 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                     deals={view === "board" ? liveDeals : outcomeDeals}
                     view={view}
                     hasActiveFilters={hasSearch}
-                    isLoading={isFirstLoad && isFetching}
+                    // The count belongs to the previous search until the new deals arrive.
+                    isLoading={(isFirstLoad && isFetching) || isStale}
                     hasError={error != null}
                 />
             </PortalSectionNav>
@@ -968,8 +1018,11 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 key={view}
                 value={view}
                 aria-busy={!error && (resultsLoading || isFetching)}
+                className={
+                    showingPreviousResults && !error ? "pointer-events-none opacity-60" : undefined
+                }
             >
-                {isFetching && !isFirstLoad && !resultsLoading ? (
+                {isFetching && !isFirstLoad && !resultsLoading && !showingPreviousResults ? (
                     <span role="status" className="sr-only">
                         Updating your deals…
                     </span>
@@ -1111,6 +1164,18 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 }}
             />
 
+            <LogCallModal
+                open={callDealId != null}
+                deal={(deals ?? []).find((deal) => deal.id === callDealId) ?? null}
+                isSaving={isLoggingCall}
+                submitError={callError}
+                onConfirm={(note) => {
+                    void handleConfirmCall(note);
+                }}
+                onCancel={() => {
+                    if (!isLoggingCall) setCallDealId(null);
+                }}
+            />
             <DealNoteModal
                 open={noteDealId != null}
                 deal={noteDeal}

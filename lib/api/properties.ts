@@ -162,6 +162,8 @@ export type PropertyListing = PropertyBrowseListing & {
         society?: string | null;
         area?: string | null;
         city?: string | null;
+        /** Contact photo the broker added. */
+        avatarUrl?: string | null;
     } | null;
     permissions?: {
         canEdit?: boolean;
