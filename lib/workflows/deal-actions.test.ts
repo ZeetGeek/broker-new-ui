@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { pipelineApi } from "@/lib/api/pipeline";
-import { type BrokerVisit, siteVisitsApi, type VisitListPage } from "@/lib/api/site-visits";
+import { siteVisitsApi } from "@/lib/api/site-visits";
 import { saveWorkflowDealOffer, saveWorkflowDealStage } from "@/lib/workflows/deal-actions";
 
 import type { DealDetail, DealItem } from "@/features/pipeline/types";
@@ -132,32 +132,16 @@ test("recording an offer is available in the broker portal and keeps live-deal r
     ]);
 });
 
-test("saving an offer from Site visit cancels its active visit before recording the offer", async (t) => {
+test("saving an offer from Site visit sends only the offer; the server cancels its visits", async (t) => {
     const current = deal({ status: "visit" });
     const writes = capture(t, current);
-    const previous = { searchSource: siteVisitsApi.searchSource, cancel: siteVisitsApi.cancel };
+    const previous = { cancel: siteVisitsApi.cancel };
     t.after(() => Object.assign(siteVisitsApi, previous));
-    siteVisitsApi.searchSource = async () =>
-        ({
-            items: [{ id: "visit-1", leadId: current.id, status: "confirmed" } as BrokerVisit],
-        }) as VisitListPage;
     siteVisitsApi.cancel = async (id) => {
         writes.push({ cancel: id });
     };
     await assert.rejects(saveWorkflowDealOffer(current.id, 0, ""), /valid offer amount/);
     assert.deepEqual(writes, []);
     await saveWorkflowDealOffer(current.id, 4000000, "Agreed after the visit");
-    assert.deepEqual(writes, [
-        { cancel: "visit-1" },
-        { offer: [current.id, 4000000, "Agreed after the visit"] },
-    ]);
-    siteVisitsApi.cancel = async () => {
-        throw new Error("Could not cancel the visit");
-    };
-    await assert.rejects(saveWorkflowDealOffer(current.id, 4100000, ""), /Could not cancel/);
-    assert.equal(
-        writes.length,
-        2,
-        "a failed cancellation must not record the offer or move the deal",
-    );
+    assert.deepEqual(writes, [{ offer: [current.id, 4000000, "Agreed after the visit"] }]);
 });

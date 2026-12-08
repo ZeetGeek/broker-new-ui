@@ -1,4 +1,3 @@
-import { QueryClient } from "@tanstack/react-query";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -6,7 +5,7 @@ import { api } from "@/lib/api/client";
 import { contactsApi } from "@/lib/api/contacts";
 import { myListingsApi } from "@/lib/api/my-listings";
 import { propertiesApi, type PropertyListing } from "@/lib/api/properties";
-import { siteVisitsApi, type VisitListQuery } from "@/lib/api/site-visits";
+import { siteVisitsApi } from "@/lib/api/site-visits";
 
 import { DEFAULT_CONTACTS_FILTERS } from "@/features/contacts/types";
 
@@ -170,74 +169,40 @@ test("listing search and the client filter go to the server together in one requ
     assert.equal(result.items[0].attachedClients?.[0].name, "Ravi Patel");
 });
 
-test("visit search retains status/date/person filters, searches later pages and paginates matches", async (t) => {
+test("visit search goes to the server with the status, date and person filters in one request", async (t) => {
     const previous = api.defaults.adapter;
-    const cache = new QueryClient();
     t.after(() => {
         api.defaults.adapter = previous;
-        cache.clear();
     });
-    let calls = 0;
+    const urls: URL[] = [];
     api.defaults.adapter = async (config) => {
-        calls++;
-        const url = new URL(config.url!, "https://test.invalid");
-        assert.equal(url.searchParams.has("search"), false);
-        assert.equal(url.searchParams.get("tab"), "completed");
-        assert.equal(url.searchParams.get("from"), "2026-11-01");
-        assert.equal(url.searchParams.get("clientId"), "c1");
-        const page = Number(url.searchParams.get("page"));
+        urls.push(new URL(config.url!, "https://test.invalid"));
         return {
-            data: {
-                items: [
-                    {
-                        id: `v${page}`,
-                        leadId: "l1",
-                        propertyId: "p1",
-                        scheduledDate: "2026-11-19T04:30:00Z",
-                        status: "completed",
-                        client: { id: "c1", name: "Ravi Patel", phone: "9876543210" },
-                        owner: { id: "o1", fullName: page === 2 ? "Meera Shah" : "Other owner" },
-                        property: {
-                            id: "p1",
-                            title: "Orchid Heights",
-                            city: "Mumbai",
-                            address: "Andheri",
-                        },
-                        notes: "Bring keys",
-                    },
-                ],
-                page,
-                total: 2,
-                totalPages: 2,
-                counts: { completed: 2 },
-            },
+            data: { items: [], page: 2, total: 21, totalPages: 2, counts: { completed: 21 } },
             status: 200,
             statusText: "OK",
             headers: {},
             config,
         };
     };
-    const base: VisitListQuery = { tab: "completed", from: "2026-11-01", clientId: "c1", limit: 1 };
-    const source = () =>
-        cache.fetchQuery({
-            queryKey: ["visits-search"],
-            queryFn: () => siteVisitsApi.searchSource(base),
-            staleTime: Infinity,
-        });
-    const found = await siteVisitsApi.list({ ...base, search: "Meera keys" }, undefined, source);
-    assert.deepEqual(
-        found.items.map((visit) => visit.id),
-        ["v2"],
-    );
-    assert.equal(found.counts.completed, 2);
-    const paged = await siteVisitsApi.list({ ...base, search: "Ravi", page: 2 }, undefined, source);
-    assert.deepEqual(
-        paged.items.map((visit) => visit.id),
-        ["v2"],
-    );
-    assert.equal(paged.total, 2);
-    assert.equal(paged.totalPages, 2);
-    assert.equal(calls, 2);
+    const page = await siteVisitsApi.list({
+        tab: "completed",
+        from: "2026-11-01",
+        clientId: "c1",
+        search: "Meera keys",
+        page: 2,
+        limit: 20,
+    });
+    assert.equal(urls.length, 1);
+    const params = urls[0].searchParams;
+    assert.equal(params.get("search"), "Meera keys");
+    assert.equal(params.get("tab"), "completed");
+    assert.equal(params.get("from"), "2026-11-01");
+    assert.equal(params.get("clientId"), "c1");
+    assert.equal(params.get("page"), "2");
+    // Counts come from the same searched query, so tabs agree with the list.
+    assert.equal(page.counts.completed, 21);
+    assert.equal(page.totalPages, 2);
 });
 
 test("a cancelled visit scan stops before fetching another page", async (t) => {

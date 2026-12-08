@@ -179,9 +179,9 @@ export function OwnerVisitsPage() {
         const timer = window.setTimeout(() => {
             setSlotsLoading(true);
             void ownerSlotsApi
-                .list({ limit: 200 })
-                .then((page) => {
-                    if (!cancelled) setSlots(page.items);
+                .listUpcoming()
+                .then((items) => {
+                    if (!cancelled) setSlots(items);
                 })
                 .catch((err) => {
                     if (!cancelled) {
