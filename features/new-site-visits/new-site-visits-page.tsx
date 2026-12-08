@@ -19,6 +19,8 @@ import toast from "@/components/shared/app-toast";
 import { VisitWorkflow } from "@/features/workflows/visit-workflow";
 
 import {
+    customDateLimits,
+    effectiveDateRange,
     matchIntent,
     parseScheduleIntent,
     resolveScheduleIntent,
@@ -49,11 +51,6 @@ const EMPTY_COUNTS: Record<VisitTab, number> = {
     not_attended: 0,
     cancelled: 0,
 };
-
-/** Finished tabs look back 30 days by default; everything else shows all dates. */
-function defaultRange(tab: VisitTab) {
-    return tab === "completed" || tab === "not_attended" ? "past30" : "all";
-}
 
 type View =
     | { kind: "schedule"; intent: BookableLead | null; intentMissed: boolean }
@@ -105,7 +102,8 @@ export function NewSiteVisitsPage() {
     const [actionError, setActionError] = useState("");
     const scheduleVisit = () => setView({ kind: "schedule", intent: null, intentMissed: false });
 
-    const range = filters.range || defaultRange(tab);
+    // A preset that can't match this status (Past 30 days on Upcoming) is ignored.
+    const range = effectiveDateRange(tab, filters.range);
     const bounds = range === "custom" ? filters : visitDateBounds(range, now);
     const list = useVisitList({
         tab,
@@ -120,7 +118,7 @@ export function NewSiteVisitsPage() {
     useVisitsLive(firstPage?.nextChangeAt ?? null, list.dataUpdatedAt);
     const visits = list.data?.pages.flatMap((page) => page.items) ?? [];
     const filterCount = (filters.client ? 1 : 0) + (filters.property ? 1 : 0);
-    const filtered = filterCount > 0 || Boolean(search) || Boolean(filters.range);
+    const filtered = filterCount > 0 || Boolean(search) || range === filters.range;
 
     // A Pipeline "Schedule visit" link: reschedule the deal's booked visit, or
     // book a new one with the client and property filled in.
@@ -309,6 +307,7 @@ export function NewSiteVisitsPage() {
             {dialog === "dates" && (
                 <VisitDateRangeDialog
                     value={{ ...filters, range: "custom" }}
+                    {...customDateLimits(tab, now)}
                     onClose={() => setDialog(null)}
                     onApply={(next) => {
                         setFilters(next);

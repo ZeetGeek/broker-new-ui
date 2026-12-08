@@ -135,14 +135,24 @@ export function VisitFiltersDialog({
 /** Custom visit dates stay on the toolbar, separate from the filters. */
 export function VisitDateRangeDialog({
     value,
+    min,
+    max,
     onApply,
     onClose,
 }: {
     value: VisitFilters;
+    /** Inclusive yyyy-MM-dd limits that fit the selected status. */
+    min?: string;
+    max?: string;
     onApply: (value: VisitFilters) => void;
     onClose: () => void;
 }) {
-    const [draft, setDraft] = useState(value);
+    // Drop saved dates that fall outside this status's limits.
+    const [draft, setDraft] = useState(() => ({
+        ...value,
+        from: fits(value.from, min, max) ? value.from : "",
+        to: fits(value.to, min, max) ? value.to : "",
+    }));
     const invalid = !!(draft.from && draft.to && draft.from > draft.to);
     return (
         <AppModal
@@ -168,9 +178,15 @@ export function VisitDateRangeDialog({
                 <AppDateRangeFields
                     from={draft.from}
                     to={draft.to}
+                    min={min}
+                    max={max}
                     onChange={(range) => setDraft((current) => ({ ...current, ...range }))}
                 />
             </div>
         </AppModal>
     );
+}
+
+function fits(date: string, min?: string, max?: string) {
+    return !date || ((!min || date >= min) && (!max || date <= max));
 }

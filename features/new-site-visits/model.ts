@@ -54,6 +54,43 @@ export const DATE_RANGES = [
     { value: "custom", label: "Custom dates" },
 ];
 
+/**
+ * Date presets that can match a visit in each status. Upcoming visits are all
+ * ahead, outcomes are only set once a visit has started, and an in-progress
+ * visit is happening now, so it has no date filter at all.
+ */
+const TAB_DATE_RANGES: Record<VisitTab, string[]> = {
+    upcoming: ["next7", "today", "tomorrow", "all", "custom"],
+    running: [],
+    needs_update: ["today", "past30", "all", "custom"],
+    completed: ["today", "past30", "all", "custom"],
+    not_attended: ["today", "past30", "all", "custom"],
+    cancelled: DATE_RANGES.map((range) => range.value),
+};
+
+export function dateRangesForTab(tab: VisitTab) {
+    return DATE_RANGES.filter((range) => TAB_DATE_RANGES[tab].includes(range.value));
+}
+
+/** Finished tabs look back 30 days by default; everything else shows all dates. */
+export function defaultDateRange(tab: VisitTab) {
+    return tab === "completed" || tab === "not_attended" ? "past30" : "all";
+}
+
+/** The chosen preset when it can apply to this status, else the status's default. */
+export function effectiveDateRange(tab: VisitTab, range: string) {
+    return range && TAB_DATE_RANGES[tab].includes(range) ? range : defaultDateRange(tab);
+}
+
+/** Inclusive IST date limits for custom dates, so a range can't miss every visit. */
+export function customDateLimits(tab: VisitTab, now: number): { min?: string; max?: string } {
+    const today = istDateKey(new Date(now));
+    if (tab === "upcoming") return { min: today };
+    if (tab === "needs_update" || tab === "completed" || tab === "not_attended")
+        return { max: today };
+    return {};
+}
+
 export function visitDateBounds(range: string, now: number) {
     const today = istDateKey(new Date(now));
     if (range === "today") return { from: today, to: today };
