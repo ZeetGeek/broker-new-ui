@@ -14,7 +14,7 @@ export function LandingWorkspace() {
                     overflow: "clip",
                     background: "#0B1F17",
                     color: "#EFEAE0",
-                    padding: "96px 0 88px",
+                    padding: "96px 0",
                 }}
             >
                 <div
@@ -33,7 +33,7 @@ export function LandingWorkspace() {
                     }}
                 ></div>
                 <div
-                    className="lp-jrw lp-c"
+                    className="lp-jrw lp-c lp-cg"
                     style={{
                         position: "relative",
                         maxWidth: "1280px",
@@ -159,7 +159,7 @@ export function LandingWorkspace() {
                                 fontWeight: "600",
                                 letterSpacing: ".1em",
                                 textTransform: "uppercase",
-                                color: "rgba(239,234,224,.75)",
+                                color: "#C9F24D",
                                 lineHeight: "1.2",
                             }}
                         >
@@ -190,7 +190,8 @@ export function LandingWorkspace() {
                                 color: "rgba(239,234,224,.85)",
                             }}
                         >
-                            Five screens, one job each. Click a screen or a step to look closer.
+                            Five screens, one job each. Choose a screen or a step to see it up
+                            close.
                         </p>
                     </div>
                     <div
@@ -765,7 +766,7 @@ export function LandingWorkspace() {
                             style={{
                                 position: "absolute",
                                 right: "0",
-                                top: "0",
+                                top: "-12px",
                                 display: "inline-flex",
                                 alignItems: "center",
                                 minHeight: "28px",
@@ -813,7 +814,7 @@ export function LandingWorkspace() {
                                 style={{
                                     fontFamily:
                                         "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
-                                    fontSize: "19px",
+                                    fontSize: "20px",
                                     fontWeight: "600",
                                     lineHeight: "1.2",
                                     color: "#EFEAE0",
@@ -821,7 +822,7 @@ export function LandingWorkspace() {
                             >
                                 Add a listing once.
                             </span>
-                            <span style={{ fontSize: "14px", color: "rgba(239,234,224,.82)" }}>
+                            <span style={{ fontSize: "16px", color: "rgba(239,234,224,.82)" }}>
                                 Photos, price and details stay together.
                             </span>
                         </label>
@@ -857,7 +858,7 @@ export function LandingWorkspace() {
                                 style={{
                                     fontFamily:
                                         "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
-                                    fontSize: "19px",
+                                    fontSize: "20px",
                                     fontWeight: "600",
                                     lineHeight: "1.2",
                                     color: "#EFEAE0",
@@ -865,7 +866,7 @@ export function LandingWorkspace() {
                             >
                                 Keep every client in one place.
                             </span>
-                            <span style={{ fontSize: "14px", color: "rgba(239,234,224,.82)" }}>
+                            <span style={{ fontSize: "16px", color: "rgba(239,234,224,.82)" }}>
                                 Areas, budget and contact in one card.
                             </span>
                         </label>
@@ -901,16 +902,16 @@ export function LandingWorkspace() {
                                 style={{
                                     fontFamily:
                                         "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
-                                    fontSize: "19px",
+                                    fontSize: "20px",
                                     fontWeight: "600",
                                     lineHeight: "1.2",
                                     color: "#EFEAE0",
                                 }}
                             >
-                                Move each deal along.
+                                See every deal at a glance.
                             </span>
-                            <span style={{ fontSize: "14px", color: "rgba(239,234,224,.82)" }}>
-                                Every deal by stage, with owner and client.
+                            <span style={{ fontSize: "16px", color: "rgba(239,234,224,.82)" }}>
+                                Today&apos;s visits, tasks and deals on one screen.
                             </span>
                         </label>
                         <label
@@ -945,7 +946,7 @@ export function LandingWorkspace() {
                                 style={{
                                     fontFamily:
                                         "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
-                                    fontSize: "19px",
+                                    fontSize: "20px",
                                     fontWeight: "600",
                                     lineHeight: "1.2",
                                     color: "#EFEAE0",
@@ -953,7 +954,7 @@ export function LandingWorkspace() {
                             >
                                 Plan your days.
                             </span>
-                            <span style={{ fontSize: "14px", color: "rgba(239,234,224,.82)" }}>
+                            <span style={{ fontSize: "16px", color: "rgba(239,234,224,.82)" }}>
                                 Tasks and follow-ups by day or by week.
                             </span>
                         </label>
@@ -989,7 +990,7 @@ export function LandingWorkspace() {
                                 style={{
                                     fontFamily:
                                         "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
-                                    fontSize: "19px",
+                                    fontSize: "20px",
                                     fontWeight: "600",
                                     lineHeight: "1.2",
                                     color: "#EFEAE0",
@@ -997,16 +998,16 @@ export function LandingWorkspace() {
                             >
                                 See what you earn.
                             </span>
-                            <span style={{ fontSize: "14px", color: "rgba(239,234,224,.82)" }}>
+                            <span style={{ fontSize: "16px", color: "rgba(239,234,224,.82)" }}>
                                 Estimated commission by month and area.
                             </span>
                         </label>
                     </div>
                     <p
                         style={{
-                            margin: "12px 0 0",
-                            fontSize: "12px",
+                            margin: "0",
                             textAlign: "center",
+                            fontSize: "16px",
                             color: "rgba(239,234,224,.7)",
                         }}
                     >

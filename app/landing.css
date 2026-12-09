@@ -659,12 +659,6 @@
         transform 0.5s var(--ease),
         filter 0.4s;
 }
-.lp-jrw:not(:has(input:checked:not(#jr0))) .lp-fcd:hover {
-    z-index: 20 !important;
-}
-.lp-jrw:not(:has(input:checked:not(#jr0))) .lp-fcd:hover .lp-fci {
-    transform: translateX(calc(var(--n) * -6px)) rotate(calc(var(--a) * -1)) scale(1.4);
-}
 @supports (animation-timeline: view()) {
     .lp-fcd {
         animation: lp-fan linear both;
@@ -673,10 +667,18 @@
     }
 }
 .lp-lnf {
-    transition: width 0.6s var(--ease);
+    transition:
+        width 0.6s var(--ease),
+        opacity 0.3s;
 }
 .lp-tkn {
-    transition: left 0.6s var(--ease);
+    transition:
+        left 0.6s var(--ease),
+        opacity 0.3s;
+}
+/* The step line only fills for a picked screen; scrolling does not move it. */
+.lp-jrw:not(:has(input:checked:not(#jr0))) :is(.lp-lnf, .lp-tkn) {
+    opacity: 0;
 }
 .lp-cl {
     opacity: 0;
@@ -943,88 +945,11 @@
         animation-range: entry 0% entry 85%;
     }
 }
-@keyframes lp-hwk {
-    from {
-        transform: none;
-    }
-    to {
-        transform: translateX(80cqw);
-    }
-}
-@keyframes lp-hwo {
-    from {
-        opacity: 0;
-        transform: scale(0.6);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-@keyframes lp-hwlf {
-    from {
-        width: 8px;
-    }
-    to {
-        width: calc(80% + 8px);
-    }
-}
-@keyframes lp-hwc {
-    from {
-        color: #efeae0;
-    }
-    to {
-        color: #c9f24d;
-    }
-}
-@keyframes lp-hwb {
-    from {
-        background: rgba(239, 234, 224, 0.55);
-    }
-    to {
-        background: #c9f24d;
-    }
-}
 @supports (animation-timeline: view()) {
-    .lp-jrw {
-        view-timeline: --jr block;
-    }
-    /* The step timings (--s) are spaced for the whole section; squeeze them so the
-       last slide has popped by the time the fan is still on screen. */
-    .lp-fcd,
-    .lp-jrc,
-    .lp-jrs {
-        --t: calc(32% + (var(--s) - 22%) * 0.36);
-    }
     .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-fcd {
         animation: lp-fan linear both;
         animation-timeline: view();
         animation-range: entry 10% cover 30%;
-    }
-    .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-tkn {
-        animation: lp-hwk linear both;
-        animation-timeline: --jr;
-        animation-range: cover 38% cover 62%;
-    }
-    .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-cl {
-        animation: lp-hwo linear both;
-        animation-timeline: --jr;
-        animation-range: cover 59% cover 63%;
-    }
-    .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-lnf {
-        animation: lp-hwlf linear both;
-        animation-timeline: --jr;
-        animation-range: cover 38% cover 62%;
-    }
-    .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-jrt {
-        animation: lp-hwc linear both;
-        animation-timeline: --jr;
-        animation-range: cover var(--t) calc(var(--t) + 3%);
-    }
-    .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-jrs span {
-        animation: lp-hwb linear both;
-        animation-timeline: --jr;
-        animation-range: cover var(--t) calc(var(--t) + 3%);
     }
 }
 .lp-jrz {
@@ -1285,13 +1210,13 @@
 .lp-fqi::after {
     transform: rotate(90deg);
 }
-.lp-fq summary:hover .lp-fqi {
-    border-color: #1b7a5a;
-}
+.lp-fq summary:hover .lp-fqi,
 .lp-fq[open] .lp-fqi {
     background: var(--color-ink);
     border-color: var(--color-ink);
 }
+.lp-fq summary:hover .lp-fqi::before,
+.lp-fq summary:hover .lp-fqi::after,
 .lp-fq[open] .lp-fqi::before,
 .lp-fq[open] .lp-fqi::after {
     background: #efeae0;
@@ -1421,9 +1346,18 @@
 }
 
 @media (max-width: 767px) {
+    /* rem, not px: the stylesheet's px are scaled to a 15px root, so 2.6667rem is 40px. */
     .lp .lp-sec {
-        padding-top: 64px !important;
-        padding-bottom: 64px !important;
+        padding-top: 2.6667rem !important;
+        padding-bottom: 2.6667rem !important;
+    }
+    /* Gap between a section's heading block and its content (1.6rem = 24px). */
+    .lp .lp-cg,
+    .lp .lp-faqrow {
+        gap: 1.6rem !important;
+    }
+    .lp .lp-hg {
+        margin-bottom: 1.6rem !important;
     }
     .lp .lp-c {
         padding-left: 20px !important;
@@ -1577,8 +1511,6 @@
     }
 }
 
-/* Tablet and small desktop: the fan is wider than the screen, so a hover
-   pop stays modest instead of scaling a half-visible card out of view. */
 @media (min-width: 768px) and (max-width: 1400px) {
     .lp .lp-fcd {
         transform-origin: 50% 1000px !important;
@@ -1600,44 +1532,20 @@
         transform: none;
         scale: 1.4;
     }
-    .lp .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-fcd:hover .lp-fci {
-        transform: translateX(calc(var(--n) * -6px)) rotate(calc(var(--a) * -1));
-        scale: 1.4;
-        transition:
-            transform 0.5s var(--ease),
-            scale 0.5s var(--ease),
-            filter 0.4s;
-    }
-}
-@media (min-width: 768px) and (max-width: 1400px) {
-    .lp .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-fcd:hover .lp-fci {
-        scale: 1.15;
-    }
 }
 
 /* Nothing picked yet: the middle screen (Pipeline) starts zoomed so the fan has a
-   clear focal point. Hovering another screen hands the zoom over to it. */
+   clear focal point. */
 @media (min-width: 768px) {
-    .lp
-        .lp-jrw:not(:has(input:checked:not(#jr0)))
-        .lp-fan:not(:has(.lp-fcd:not(:nth-child(3)):hover))
-        .lp-fcd:nth-child(3) {
+    .lp .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-fcd:nth-child(3) {
         z-index: 20 !important;
     }
-    .lp
-        .lp-jrw:not(:has(input:checked:not(#jr0)))
-        .lp-fan:not(:has(.lp-fcd:not(:nth-child(3)):hover))
-        .lp-fcd:nth-child(3)
-        .lp-fci {
+    .lp .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-fcd:nth-child(3) .lp-fci {
         scale: 1.25;
     }
 }
 @media (min-width: 768px) and (max-width: 1400px) {
-    .lp
-        .lp-jrw:not(:has(input:checked:not(#jr0)))
-        .lp-fan:not(:has(.lp-fcd:not(:nth-child(3)):hover))
-        .lp-fcd:nth-child(3)
-        .lp-fci {
+    .lp .lp-jrw:not(:has(input:checked:not(#jr0))) .lp-fcd:nth-child(3) .lp-fci {
         scale: 1.12;
     }
 }
@@ -1650,6 +1558,10 @@
    --------------------------------------------------------------------------- */
 .lp-dcap {
     display: none;
+}
+/* Only the phone layout scrolls the chips; elsewhere the wrapper is transparent. */
+.lp .lp-dsscroll {
+    display: contents;
 }
 @media (max-width: 1279px) {
     .lp .lp-stage > svg {
@@ -1674,19 +1586,41 @@
         position: sticky;
         top: 8px;
         z-index: 10;
-        display: flex;
-        gap: 8px;
         margin: 20px 12px 4px !important;
-        padding: 8px !important;
-        overflow-x: auto;
-        scrollbar-width: none;
-        scroll-snap-type: x proximity;
+        padding: 0 !important;
+        overflow: hidden;
         border: 1px solid rgba(239, 234, 224, 0.14);
         border-radius: 999px;
         background: rgba(11, 31, 23, 0.94);
         box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.7);
     }
-    .lp .lp-dsnav::-webkit-scrollbar {
+    /* The chips scroll inside the pill and fade out at its ends instead of being cut. */
+    .lp .lp-dsscroll {
+        display: flex;
+        gap: 8px;
+        padding: 8px 15px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity;
+        /* --fl / --fr are set by SceneSmall: a fade shows only on a side with more chips. */
+        --fl: 0px;
+        --fr: 0px;
+        -webkit-mask-image: linear-gradient(
+            90deg,
+            transparent,
+            #000 var(--fl),
+            #000 calc(100% - var(--fr)),
+            transparent
+        );
+        mask-image: linear-gradient(
+            90deg,
+            transparent,
+            #000 var(--fl),
+            #000 calc(100% - var(--fr)),
+            transparent
+        );
+    }
+    .lp .lp-dsscroll::-webkit-scrollbar {
         display: none;
     }
     .lp .lp-dsr {
@@ -1715,10 +1649,10 @@
     .lp .lp-dst {
         font-size: 15px !important;
     }
-    .lp .lp-dsnav > .lp-dsr:first-child {
+    .lp .lp-dsscroll > .lp-dsr:first-child {
         margin-left: auto !important;
     }
-    .lp .lp-dsnav > .lp-dsr:last-child {
+    .lp .lp-dsscroll > .lp-dsr:last-child {
         margin-right: auto !important;
     }
     .lp .lp-dsr:focus-visible {
@@ -1749,7 +1683,7 @@
     .lp .lp-dcap {
         display: block;
         margin: -4px 4px 12px;
-        font-size: 14px;
+        font-size: 16px;
         line-height: 1.5;
         color: rgba(239, 234, 224, 0.85);
     }
@@ -1758,15 +1692,15 @@
     }
 }
 
-/* Stacked cards: the deal card's progress labels hang below its fixed height. */
+/* Stacked cards: size to their content so every card has the same padding all round. */
 @media (max-width: 1279px) {
+    .lp .lp-dc2,
+    .lp .lp-dc3,
     .lp .lp-dc4,
+    .lp .lp-dc2 .lp-dci,
+    .lp .lp-dc3 .lp-dci,
     .lp .lp-dc4 .lp-dci {
         height: auto !important;
-        min-height: 118px;
-    }
-    .lp .lp-dc4 .lp-dci {
-        padding-bottom: 36px !important;
     }
 }
 @media (max-width: 767px) {
@@ -1779,6 +1713,11 @@
 @media (max-width: 1023px) {
     .lp .lp-lt.lp-sec {
         padding-top: 0 !important;
+    }
+}
+@media (max-width: 767px) {
+    .lp .lp-lt.lp-sec {
+        padding-top: 2.6667rem !important;
     }
 }
 @media (max-width: 767px) {
@@ -1836,7 +1775,7 @@
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: start;
-        gap: 24px;
+        gap: 40px;
         padding: 56px 32px 48px;
     }
     .lp .lp-dc {
@@ -1847,6 +1786,8 @@
     .lp .lp-dc1 {
         grid-column: 1;
         grid-row: 1 / span 2;
+        align-self: stretch;
+        height: auto !important;
     }
     .lp .lp-dc2 {
         grid-column: 2;
@@ -1855,7 +1796,6 @@
     .lp .lp-dc3 {
         grid-column: 2;
         grid-row: 2;
-        align-self: end;
     }
     .lp .lp-dc4 {
         grid-column: 1 / -1;
@@ -1981,38 +1921,39 @@
     animation-name: lp-fan--16;
 }
 
-/* Full-screen viewer for a workspace screenshot (phones). The image keeps its natural
-   size so it can be panned; pinch-zoom is left to the browser. */
+/* Lightbox for a workspace screenshot (phones): the whole screen, fitted and centred. */
 .lp-zoom {
     width: 100%;
     max-width: none;
     height: 100%;
     max-height: none;
     margin: 0;
-    padding: 0;
+    padding: 16px;
+    box-sizing: border-box;
     border: 0;
-    background: var(--color-brand-ink);
-    color: var(--color-canvas);
+    background: rgba(11, 31, 23, 0.96);
 }
 .lp-zoom[open] {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 .lp-zoom::backdrop {
     background: var(--color-brand-ink);
 }
-.lp-zoom-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 8px 8px 16px;
-    font-size: 14px;
+.lp-zoom img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.6);
 }
-.lp-zoom-bar p {
-    margin: 0;
-}
-.lp-zoom-bar button {
+.lp-zoom-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2020,19 +1961,111 @@
     height: 44px;
     border: 1px solid rgba(239, 234, 224, 0.25);
     border-radius: 999px;
-    background: transparent;
-    color: inherit;
+    background: var(--color-brand-ink);
+    color: var(--color-canvas);
     cursor: pointer;
 }
-.lp-zoom-body {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
+
+@media (min-width: 768px) {
+    .lp .lp-fcd {
+        transition: rotate 0.6s var(--ease);
+    }
 }
-.lp-zoom-body img {
-    display: block;
-    width: 1500px;
-    max-width: none;
-    height: auto;
+
+/* Desktop step list: the divider between rows is a separate line, because a top border on
+   a rounded row curves at both ends and runs into the hover highlight. */
+@media (min-width: 1280px) {
+    .lp .lp-dsr {
+        position: relative;
+        border-top: 0 !important;
+    }
+    .lp .lp-dsr::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 14px;
+        right: 14px;
+        height: 1px;
+        background: rgba(239, 234, 224, 0.14);
+    }
+    /* A row with the hover background shows no divider above or below it. */
+    .lp .lp-ds:has(.lp-dsr1:hover) .lp-dsr1::before,
+    .lp .lp-ds:has(.lp-dsr1:hover) .lp-dsr1 + .lp-dsr::before,
+    .lp .lp-ds:has(.lp-dc1:hover) .lp-dsr1::before,
+    .lp .lp-ds:has(.lp-dc1:hover) .lp-dsr1 + .lp-dsr::before,
+    .lp .lp-ds:has(.lp-dsr2:hover) .lp-dsr2::before,
+    .lp .lp-ds:has(.lp-dsr2:hover) .lp-dsr2 + .lp-dsr::before,
+    .lp .lp-ds:has(.lp-dc2:hover) .lp-dsr2::before,
+    .lp .lp-ds:has(.lp-dc2:hover) .lp-dsr2 + .lp-dsr::before,
+    .lp .lp-ds:has(.lp-dsr3:hover) .lp-dsr3::before,
+    .lp .lp-ds:has(.lp-dsr3:hover) .lp-dsr3 + .lp-dsr::before,
+    .lp .lp-ds:has(.lp-dc3:hover) .lp-dsr3::before,
+    .lp .lp-ds:has(.lp-dc3:hover) .lp-dsr3 + .lp-dsr::before,
+    .lp .lp-ds:has(.lp-dsr4:hover) .lp-dsr4::before,
+    .lp .lp-ds:has(.lp-dsr4:hover) .lp-dsr4 + .lp-dsr::before,
+    .lp .lp-ds:has(.lp-dc4:hover) .lp-dsr4::before,
+    .lp .lp-ds:has(.lp-dc4:hover) .lp-dsr4 + .lp-dsr::before {
+        opacity: 0;
+    }
+}
+
+/* Desktop collage: the cards are placed on a 836 x 640 board. The stage is taller than
+   that when the text column is, so centre the board in it; the content then has the same
+   space above and below. 5px lifts the visual centre (the number badges stick out above). */
+@media (min-width: 1280px) {
+    .lp .lp-stage > svg {
+        inset: auto 0 auto 0 !important;
+        top: calc(50% - 327px) !important;
+        height: 640px !important;
+    }
+    .lp .lp-dc1 {
+        top: calc(50% - 327px + 64px) !important;
+    }
+    .lp .lp-dc2 {
+        top: calc(50% - 327px + 36px) !important;
+    }
+    .lp .lp-dc3 {
+        top: calc(50% - 327px + 258px) !important;
+    }
+    .lp .lp-dc4 {
+        top: calc(50% - 327px + 500px) !important;
+    }
+}
+
+/* Tablet: the cards sit in a grid with an even 40px gap, so the desktop connector svg is
+   hidden and each pair gets a short S-curve like the desktop one, drawn as a background on
+   a pseudo-element: 01 to 02 across the column gap, 02 to 03 down the right column, 03 to
+   04 across the row gap. non-scaling-stroke keeps the line 2px when the curve is stretched. */
+@media (min-width: 768px) and (max-width: 1279px) {
+    .lp .lp-dc2::before,
+    .lp .lp-dc3::before,
+    .lp .lp-dc4::before {
+        content: "";
+        position: absolute;
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        opacity: 0.7;
+        pointer-events: none;
+    }
+    .lp .lp-dc2::before {
+        left: -46px;
+        top: 50%;
+        width: 46px;
+        height: 56px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 56' preserveAspectRatio='none'%3E%3Cpath d='M0 55 C26 55 20 1 46 1' fill='none' stroke='%23C9F24D' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    }
+    .lp .lp-dc3::before {
+        left: calc(50% - 12px);
+        top: -40px;
+        width: 24px;
+        height: 40px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40' preserveAspectRatio='none'%3E%3Cpath d='M1 0 C1 20 23 20 23 40' fill='none' stroke='%23C9F24D' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    }
+    .lp .lp-dc4::before {
+        left: 50%;
+        top: -40px;
+        width: calc(25% + 6px);
+        height: 40px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M99 0 C99 24 1 16 1 40' fill='none' stroke='%23C9F24D' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    }
 }

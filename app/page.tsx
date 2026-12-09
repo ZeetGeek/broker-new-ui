@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+
+import { APP_NAME } from "@/config/index";
 import { HomeEntry } from "@/features/marketing/home-entry";
 import { HomeHero } from "@/features/marketing/home-hero";
 import { LandingFaq } from "@/features/marketing/landing/faq";
@@ -7,7 +10,14 @@ import { LandingHow } from "@/features/marketing/landing/how";
 import { LandingMoreFeatures } from "@/features/marketing/landing/more-features";
 import { LandingRegister } from "@/features/marketing/landing/register";
 import { LandingScene } from "@/features/marketing/landing/scene";
+import { LandingSlips } from "@/features/marketing/landing/slips";
 import { LandingWorkspace } from "@/features/marketing/landing/workspace";
+
+export const metadata: Metadata = {
+    title: { absolute: `${APP_NAME} · Listings, clients and site visits for brokers` },
+    description:
+        "Property listings, client records, site visits and deals in one place on your phone. Built for real estate brokers.",
+};
 
 export default function Page() {
     return (
@@ -26,6 +36,7 @@ export default function Page() {
                     }}
                 >
                     <LandingFeatures />
+                    <LandingSlips />
                     <LandingScene />
                     <LandingWorkspace />
                     <LandingMoreFeatures />

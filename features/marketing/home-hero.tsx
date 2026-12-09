@@ -14,6 +14,9 @@ import { RotatingBrokerHeadline } from "./rotating-broker-headline";
 
 const BROKER_SIGNUP_HREF = "/register?portal=broker";
 
+// Same fixed 16px as the content text on the rest of the landing page (px, not rem).
+const LANDING_TEXT = { fontSize: "16px" } as const;
+
 function scrollToContent(event: React.MouseEvent<HTMLAnchorElement>) {
     const target = document.getElementById("features");
     if (!target) return;
@@ -36,7 +39,7 @@ const HERO_COPY = {
 
 export function HomeHero() {
     return (
-        <section className="relative overflow-hidden min-block-svh">
+        <section className="relative overflow-hidden sm:min-block-svh">
             <div className="absolute inset-0 bg-brand-ink" aria-hidden="true">
                 <HeroBg />
 
@@ -95,8 +98,8 @@ export function HomeHero() {
 
             <div
                 className="
-                  relative z-10 mx-auto flex items-center justify-center px-5 pbs-28 pbe-40 max-inline-[800px]
-                  min-block-svh sm:pbe-28
+                  relative z-10 mx-auto flex items-center justify-center px-5 pbs-28 pbe-24 max-inline-[800px]
+                  sm:pbe-28 sm:min-block-svh
                 "
             >
                 <div className="relative flex flex-col items-center gap-6 text-center inline-full md:p-8">
@@ -112,6 +115,7 @@ export function HomeHero() {
                     <RotatingBrokerHeadline />
 
                     <p
+                        style={LANDING_TEXT}
                         className="
                           body relative -mbs-2 text-canvas/90
                           [text-shadow:0_1px_16px_var(--color-brand-ink)] max-inline-[460px]
@@ -122,23 +126,24 @@ export function HomeHero() {
 
                     <div
                         className="
-                          relative flex flex-col gap-2.5 inline-full
-                          sm:flex-row sm:inline-auto
+                          relative flex flex-col gap-2.5 inline-auto
+                          sm:flex-row
                         "
                     >
                         <Link
                             href={HERO_COPY.primary.href}
                             className={buttonVariants({ size: "lg", variant: "highlight" })}
                         >
-                            <UserPlus aria-hidden="true" data-icon="inline-end" />
+                            <UserPlus aria-hidden="true" data-icon="inline-start" />
                             {HERO_COPY.primary.label}
                         </Link>
                     </div>
 
                     <ul
+                        style={LANDING_TEXT}
                         className="
-                          body-sm relative flex flex-wrap items-center justify-center gap-x-5
-                          gap-y-3 text-canvas
+                          body-sm relative flex flex-wrap items-center justify-center gap-x-5 gap-y-3
+                          text-canvas
                         "
                     >
                         {HERO_COPY.features.map(({ icon: Icon, label }) => (
@@ -154,7 +159,9 @@ export function HomeHero() {
                         className="relative bg-linear-to-r from-transparent via-canvas/40 to-transparent block-px inline-full max-inline-xs"
                     />
 
-                    <p className="body-sm relative text-canvas/90">{HERO_COPY.note}</p>
+                    <p className="body-sm relative text-canvas/90" style={LANDING_TEXT}>
+                        {HERO_COPY.note}
+                    </p>
                 </div>
             </div>
             <a

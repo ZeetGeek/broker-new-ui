@@ -3,7 +3,7 @@ export function LandingMoreFeatures() {
         <>
             <section className="lp-sec" id="more-features" style={{ padding: "96px 0" }}>
                 <div
-                    className="lp-c"
+                    className="lp-c lp-cg"
                     style={{
                         maxWidth: "1280px",
                         margin: "0 auto",
@@ -137,7 +137,7 @@ export function LandingMoreFeatures() {
                                 >
                                     One form for every property.
                                 </h3>
-                                <p style={{ margin: "0", fontSize: "15px", color: "#52564B" }}>
+                                <p style={{ margin: "0", fontSize: "16px", color: "#52564B" }}>
                                     Add photos, price and amenities once. Use Quick add to get a
                                     listing up fast, or Save draft to finish it later.
                                 </p>
@@ -209,7 +209,7 @@ export function LandingMoreFeatures() {
                                 >
                                     Clients with what they want.
                                 </h3>
-                                <p style={{ margin: "0", fontSize: "15px", color: "#52564B" }}>
+                                <p style={{ margin: "0", fontSize: "16px", color: "#52564B" }}>
                                     Note whether a client wants to buy or rent, the areas they like
                                     and their budget. Then attach properties to them.
                                 </p>
@@ -279,7 +279,7 @@ export function LandingMoreFeatures() {
                                 >
                                     Prices the way you say them.
                                 </h3>
-                                <p style={{ margin: "0", fontSize: "15px", color: "#52564B" }}>
+                                <p style={{ margin: "0", fontSize: "16px", color: "#52564B" }}>
                                     Amounts show in lakh and crore, such as ₹35 L or ₹4.8 Cr, so
                                     nobody has to count zeros.
                                 </p>
@@ -351,7 +351,7 @@ export function LandingMoreFeatures() {
                                 >
                                     Visits of the right length.
                                 </h3>
-                                <p style={{ margin: "0", fontSize: "15px", color: "#52564B" }}>
+                                <p style={{ margin: "0", fontSize: "16px", color: "#52564B" }}>
                                     Pick a client and a property, choose 30 minutes, 45 minutes or
                                     an hour, and set a reminder.
                                 </p>
@@ -421,9 +421,10 @@ export function LandingMoreFeatures() {
                                 >
                                     Follow-ups that do not slip.
                                 </h3>
-                                <p style={{ margin: "0", fontSize: "15px", color: "#52564B" }}>
-                                    A calendar of your tasks. Add one under any day and view 1, 3, 5
-                                    or 7 days at a time.
+                                <p style={{ margin: "0", fontSize: "16px", color: "#52564B" }}>
+                                    Type a task the way you say it, like &quot;Call Rahul tomorrow
+                                    5pm&quot;, and the day and time fill in. View 1, 3, 5 or 7 days
+                                    at a time.
                                 </p>
                             </div>
                         </div>
@@ -491,7 +492,7 @@ export function LandingMoreFeatures() {
                                 >
                                     Know what you earn.
                                 </h3>
-                                <p style={{ margin: "0", fontSize: "15px", color: "#52564B" }}>
+                                <p style={{ margin: "0", fontSize: "16px", color: "#52564B" }}>
                                     See your estimated commission by month and by area, based on the
                                     commission set on each listing.
                                 </p>

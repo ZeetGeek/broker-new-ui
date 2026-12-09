@@ -6,7 +6,7 @@ export function LandingScene() {
     return (
         <>
             <SceneSmall />
-            <section className="lp-lt lp-sec" style={{ padding: "0 0 112px" }}>
+            <section className="lp-lt lp-sec" style={{ padding: "0 0 96px" }}>
                 <div
                     className="lp-c"
                     style={{
@@ -34,7 +34,7 @@ export function LandingScene() {
                             style={{
                                 flex: "0 0 380px",
                                 boxSizing: "border-box",
-                                padding: "48px 24px 32px 56px",
+                                padding: "40px 24px 40px 56px",
                                 display: "flex",
                                 flexDirection: "column",
                                 position: "relative",
@@ -81,214 +81,216 @@ export function LandingScene() {
                                 and a deal.
                             </p>
                             <div className="lp-dsnav" style={{ marginTop: "auto" }}>
-                                <a
-                                    href="#scene-card-1"
-                                    className="lp-dsr lp-dsr1"
-                                    style={{
-                                        display: "flex",
-                                        gap: "16px",
-                                        alignItems: "flex-start",
-                                        padding: "16px 14px",
-                                        margin: "0 -14px",
-                                        borderTop: "1px solid rgba(239,234,224,.14)",
-                                        borderRadius: "12px",
-                                        textDecoration: "none",
-                                    }}
-                                >
-                                    <span
+                                <div className="lp-dsscroll">
+                                    <a
+                                        href="#scene-card-1"
+                                        className="lp-dsr lp-dsr1"
                                         style={{
-                                            flex: "0 0 24px",
-                                            fontSize: "12px",
-                                            fontWeight: "700",
-                                            letterSpacing: ".08em",
-                                            color: "#C9F24D",
-                                            paddingTop: "5px",
-                                            fontVariantNumeric: "tabular-nums",
+                                            display: "flex",
+                                            gap: "16px",
+                                            alignItems: "flex-start",
+                                            padding: "16px 14px",
+                                            margin: "0 -14px",
+                                            borderTop: "1px solid rgba(239,234,224,.14)",
+                                            borderRadius: "12px",
+                                            textDecoration: "none",
                                         }}
                                     >
-                                        01
-                                    </span>
-                                    <div>
-                                        <div
-                                            className="lp-dst"
+                                        <span
                                             style={{
-                                                fontFamily:
-                                                    "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
-                                                fontSize: "19px",
-                                                fontWeight: "600",
-                                                lineHeight: "1.2",
-                                                color: "#EFEAE0",
+                                                flex: "0 0 24px",
+                                                fontSize: "12px",
+                                                fontWeight: "700",
+                                                letterSpacing: ".08em",
+                                                color: "#C9F24D",
+                                                paddingTop: "5px",
+                                                fontVariantNumeric: "tabular-nums",
                                             }}
                                         >
-                                            Property listings
+                                            01
+                                        </span>
+                                        <div>
+                                            <div
+                                                className="lp-dst"
+                                                style={{
+                                                    fontFamily:
+                                                        "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
+                                                    fontSize: "20px",
+                                                    fontWeight: "600",
+                                                    lineHeight: "1.2",
+                                                    color: "#EFEAE0",
+                                                }}
+                                            >
+                                                Property listings
+                                            </div>
+                                            <p
+                                                style={{
+                                                    margin: "4px 0 0",
+                                                    fontSize: "16px",
+                                                    color: "rgba(239,234,224,.8)",
+                                                }}
+                                            >
+                                                Photos, details and price in one record.
+                                            </p>
                                         </div>
-                                        <p
-                                            style={{
-                                                margin: "4px 0 0",
-                                                fontSize: "14px",
-                                                color: "rgba(239,234,224,.8)",
-                                            }}
-                                        >
-                                            Photos, details and price in one record.
-                                        </p>
-                                    </div>
-                                </a>
-                                <a
-                                    href="#scene-card-2"
-                                    className="lp-dsr lp-dsr2"
-                                    style={{
-                                        display: "flex",
-                                        gap: "16px",
-                                        alignItems: "flex-start",
-                                        padding: "16px 14px",
-                                        margin: "0 -14px",
-                                        borderTop: "1px solid rgba(239,234,224,.14)",
-                                        borderRadius: "12px",
-                                        textDecoration: "none",
-                                    }}
-                                >
-                                    <span
+                                    </a>
+                                    <a
+                                        href="#scene-card-2"
+                                        className="lp-dsr lp-dsr2"
                                         style={{
-                                            flex: "0 0 24px",
-                                            fontSize: "12px",
-                                            fontWeight: "700",
-                                            letterSpacing: ".08em",
-                                            color: "#C9F24D",
-                                            paddingTop: "5px",
-                                            fontVariantNumeric: "tabular-nums",
+                                            display: "flex",
+                                            gap: "16px",
+                                            alignItems: "flex-start",
+                                            padding: "16px 14px",
+                                            margin: "0 -14px",
+                                            borderTop: "1px solid rgba(239,234,224,.14)",
+                                            borderRadius: "12px",
+                                            textDecoration: "none",
                                         }}
                                     >
-                                        02
-                                    </span>
-                                    <div>
-                                        <div
-                                            className="lp-dst"
+                                        <span
                                             style={{
-                                                fontFamily:
-                                                    "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
-                                                fontSize: "19px",
-                                                fontWeight: "600",
-                                                lineHeight: "1.2",
-                                                color: "#EFEAE0",
+                                                flex: "0 0 24px",
+                                                fontSize: "12px",
+                                                fontWeight: "700",
+                                                letterSpacing: ".08em",
+                                                color: "#C9F24D",
+                                                paddingTop: "5px",
+                                                fontVariantNumeric: "tabular-nums",
                                             }}
                                         >
-                                            Client records
+                                            02
+                                        </span>
+                                        <div>
+                                            <div
+                                                className="lp-dst"
+                                                style={{
+                                                    fontFamily:
+                                                        "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
+                                                    fontSize: "20px",
+                                                    fontWeight: "600",
+                                                    lineHeight: "1.2",
+                                                    color: "#EFEAE0",
+                                                }}
+                                            >
+                                                Client records
+                                            </div>
+                                            <p
+                                                style={{
+                                                    margin: "4px 0 0",
+                                                    fontSize: "16px",
+                                                    color: "rgba(239,234,224,.8)",
+                                                }}
+                                            >
+                                                Buyers and tenants, each with a budget.
+                                            </p>
                                         </div>
-                                        <p
-                                            style={{
-                                                margin: "4px 0 0",
-                                                fontSize: "14px",
-                                                color: "rgba(239,234,224,.8)",
-                                            }}
-                                        >
-                                            Buyers, tenants and investors in one list.
-                                        </p>
-                                    </div>
-                                </a>
-                                <a
-                                    href="#scene-card-3"
-                                    className="lp-dsr lp-dsr3"
-                                    style={{
-                                        display: "flex",
-                                        gap: "16px",
-                                        alignItems: "flex-start",
-                                        padding: "16px 14px",
-                                        margin: "0 -14px",
-                                        borderTop: "1px solid rgba(239,234,224,.14)",
-                                        borderRadius: "12px",
-                                        textDecoration: "none",
-                                    }}
-                                >
-                                    <span
+                                    </a>
+                                    <a
+                                        href="#scene-card-3"
+                                        className="lp-dsr lp-dsr3"
                                         style={{
-                                            flex: "0 0 24px",
-                                            fontSize: "12px",
-                                            fontWeight: "700",
-                                            letterSpacing: ".08em",
-                                            color: "#C9F24D",
-                                            paddingTop: "5px",
-                                            fontVariantNumeric: "tabular-nums",
+                                            display: "flex",
+                                            gap: "16px",
+                                            alignItems: "flex-start",
+                                            padding: "16px 14px",
+                                            margin: "0 -14px",
+                                            borderTop: "1px solid rgba(239,234,224,.14)",
+                                            borderRadius: "12px",
+                                            textDecoration: "none",
                                         }}
                                     >
-                                        03
-                                    </span>
-                                    <div>
-                                        <div
-                                            className="lp-dst"
+                                        <span
                                             style={{
-                                                fontFamily:
-                                                    "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
-                                                fontSize: "19px",
-                                                fontWeight: "600",
-                                                lineHeight: "1.2",
-                                                color: "#EFEAE0",
+                                                flex: "0 0 24px",
+                                                fontSize: "12px",
+                                                fontWeight: "700",
+                                                letterSpacing: ".08em",
+                                                color: "#C9F24D",
+                                                paddingTop: "5px",
+                                                fontVariantNumeric: "tabular-nums",
                                             }}
                                         >
-                                            Site visits
+                                            03
+                                        </span>
+                                        <div>
+                                            <div
+                                                className="lp-dst"
+                                                style={{
+                                                    fontFamily:
+                                                        "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
+                                                    fontSize: "20px",
+                                                    fontWeight: "600",
+                                                    lineHeight: "1.2",
+                                                    color: "#EFEAE0",
+                                                }}
+                                            >
+                                                Site visits
+                                            </div>
+                                            <p
+                                                style={{
+                                                    margin: "4px 0 0",
+                                                    fontSize: "16px",
+                                                    color: "rgba(239,234,224,.8)",
+                                                }}
+                                            >
+                                                See your whole day in order.
+                                            </p>
                                         </div>
-                                        <p
-                                            style={{
-                                                margin: "4px 0 0",
-                                                fontSize: "14px",
-                                                color: "rgba(239,234,224,.8)",
-                                            }}
-                                        >
-                                            See your whole day in order.
-                                        </p>
-                                    </div>
-                                </a>
-                                <a
-                                    href="#scene-card-4"
-                                    className="lp-dsr lp-dsr4"
-                                    style={{
-                                        display: "flex",
-                                        gap: "16px",
-                                        alignItems: "flex-start",
-                                        padding: "16px 14px",
-                                        margin: "0 -14px",
-                                        borderTop: "1px solid rgba(239,234,224,.14)",
-                                        borderRadius: "12px",
-                                        textDecoration: "none",
-                                    }}
-                                >
-                                    <span
+                                    </a>
+                                    <a
+                                        href="#scene-card-4"
+                                        className="lp-dsr lp-dsr4"
                                         style={{
-                                            flex: "0 0 24px",
-                                            fontSize: "12px",
-                                            fontWeight: "700",
-                                            letterSpacing: ".08em",
-                                            color: "#C9F24D",
-                                            paddingTop: "5px",
-                                            fontVariantNumeric: "tabular-nums",
+                                            display: "flex",
+                                            gap: "16px",
+                                            alignItems: "flex-start",
+                                            padding: "16px 14px",
+                                            margin: "0 -14px",
+                                            borderTop: "1px solid rgba(239,234,224,.14)",
+                                            borderRadius: "12px",
+                                            textDecoration: "none",
                                         }}
                                     >
-                                        04
-                                    </span>
-                                    <div>
-                                        <div
-                                            className="lp-dst"
+                                        <span
                                             style={{
-                                                fontFamily:
-                                                    "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
-                                                fontSize: "19px",
-                                                fontWeight: "600",
-                                                lineHeight: "1.2",
-                                                color: "#EFEAE0",
+                                                flex: "0 0 24px",
+                                                fontSize: "12px",
+                                                fontWeight: "700",
+                                                letterSpacing: ".08em",
+                                                color: "#C9F24D",
+                                                paddingTop: "5px",
+                                                fontVariantNumeric: "tabular-nums",
                                             }}
                                         >
-                                            Deals
+                                            04
+                                        </span>
+                                        <div>
+                                            <div
+                                                className="lp-dst"
+                                                style={{
+                                                    fontFamily:
+                                                        "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
+                                                    fontSize: "20px",
+                                                    fontWeight: "600",
+                                                    lineHeight: "1.2",
+                                                    color: "#EFEAE0",
+                                                }}
+                                            >
+                                                Deals
+                                            </div>
+                                            <p
+                                                style={{
+                                                    margin: "4px 0 0",
+                                                    fontSize: "16px",
+                                                    color: "rgba(239,234,224,.8)",
+                                                }}
+                                            >
+                                                Follow each client from first call to a closed deal.
+                                            </p>
                                         </div>
-                                        <p
-                                            style={{
-                                                margin: "4px 0 0",
-                                                fontSize: "14px",
-                                                color: "rgba(239,234,224,.8)",
-                                            }}
-                                        >
-                                            Follow each client from first call to a closed deal.
-                                        </p>
-                                    </div>
-                                </a>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                         <div
@@ -305,6 +307,7 @@ export function LandingScene() {
                             <svg
                                 aria-hidden="true"
                                 viewBox="0 0 836 640"
+                                preserveAspectRatio="xMinYMin meet"
                                 style={{
                                     position: "absolute",
                                     inset: "0",
@@ -329,12 +332,12 @@ export function LandingScene() {
                                     <path
                                         className="lp-dsl"
                                         pathLength="100"
-                                        d="M585 166 C585 196 618 196 618 226"
+                                        d="M585 151 C585 200 618 210 618 258"
                                     />
                                     <path
                                         className="lp-dsl"
                                         pathLength="100"
-                                        d="M618 416 C618 456 450 452 450 488"
+                                        d="M618 391 C618 450 450 448 450 500"
                                     />
                                 </g>
                             </svg>
@@ -357,6 +360,7 @@ export function LandingScene() {
                                         width: "100%",
                                         height: "100%",
                                         transform: "rotate(-3deg)",
+                                        borderRadius: "18px", // the highlight ring follows this
                                     }}
                                 >
                                     <span
@@ -816,7 +820,7 @@ export function LandingScene() {
                                     left: "420px",
                                     top: "36px",
                                     width: "330px",
-                                    height: "132px",
+                                    height: "115px",
                                     zIndex: "2",
                                 }}
                             >
@@ -896,7 +900,7 @@ export function LandingScene() {
                                                     fontSize: "13px",
                                                 }}
                                             >
-                                                Buyer · ₹80 L to ₹1 Cr
+                                                Buyer · ₹4 Cr to ₹5 Cr
                                             </span>
                                         </span>
                                     </div>
@@ -945,8 +949,8 @@ export function LandingScene() {
                                 </div>
                             </div>
                             <p className="lp-dcap">
-                                <strong>Client records.</strong> Buyers, tenants and investors in
-                                one list.
+                                <strong>Client records.</strong> Buyers and tenants, each with a
+                                budget.
                             </p>
 
                             <div
@@ -955,9 +959,9 @@ export function LandingScene() {
                                 style={{
                                     position: "absolute",
                                     left: "448px",
-                                    top: "226px",
+                                    top: "258px",
                                     width: "340px",
-                                    height: "190px",
+                                    height: "133px",
                                     zIndex: "2",
                                 }}
                             >
@@ -1016,7 +1020,7 @@ export function LandingScene() {
                                                 fontVariantNumeric: "tabular-nums",
                                             }}
                                         >
-                                            11:30 am
+                                            11:30 AM
                                         </span>
                                         <span style={{ flex: "1", fontSize: "14px" }}>
                                             Villa with a pool
@@ -1032,7 +1036,7 @@ export function LandingScene() {
                                                 color: "var(--color-brand-deep)",
                                             }}
                                         >
-                                            Confirmed
+                                            Completed
                                         </span>
                                     </div>
                                     <div
@@ -1050,7 +1054,7 @@ export function LandingScene() {
                                                 fontVariantNumeric: "tabular-nums",
                                             }}
                                         >
-                                            5:15 pm
+                                            5:30 PM
                                         </span>
                                         <span style={{ flex: "1", fontSize: "14px" }}>
                                             Bungalow
@@ -1066,7 +1070,7 @@ export function LandingScene() {
                                                 color: "var(--color-brand-deep)",
                                             }}
                                         >
-                                            Confirmed
+                                            Upcoming
                                         </span>
                                     </div>
                                     <div style={{ marginTop: "auto" }}>
@@ -1113,9 +1117,9 @@ export function LandingScene() {
                                 style={{
                                     position: "absolute",
                                     left: "150px",
-                                    top: "488px",
+                                    top: "500px",
                                     width: "600px",
-                                    height: "118px",
+                                    height: "130px",
                                     zIndex: "3",
                                 }}
                             >
@@ -1126,7 +1130,7 @@ export function LandingScene() {
                                         width: "100%",
                                         height: "100%",
                                         boxSizing: "border-box",
-                                        padding: "14px 20px",
+                                        padding: "16px",
                                         transform: "rotate(1deg)",
                                         background: "#fff",
                                         color: "var(--color-ink)",
@@ -1216,7 +1220,7 @@ export function LandingScene() {
                                                 color: "var(--color-brand-deep)",
                                             }}
                                         >
-                                            In talks
+                                            Negotiation
                                         </span>
                                     </div>
                                     <div
@@ -1336,7 +1340,7 @@ export function LandingScene() {
                                                 whiteSpace: "nowrap",
                                             }}
                                         >
-                                            Visit
+                                            Site visit
                                         </span>
                                         <span
                                             style={{
@@ -1348,7 +1352,7 @@ export function LandingScene() {
                                                 whiteSpace: "nowrap",
                                             }}
                                         >
-                                            In talks
+                                            Negotiation
                                         </span>
                                         <span
                                             style={{

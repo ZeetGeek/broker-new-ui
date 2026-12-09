@@ -14,8 +14,8 @@ const SMALL = "(max-width: 767px)";
  * fan. The fan's own "none selected" state has no single screen to show, so on
  * small viewports start on screen 1 and return to the fan when the viewport grows.
  *
- * Also on phones: tapping a screen opens it full size in a viewer the visitor can pan and
- * pinch-zoom, because a whole app screen is too small to read at phone width.
+ * Also on phones: tapping a screen opens it in a lightbox that fits the screen, because
+ * the thumbnail is too small to read. Any tap closes it; pinch-zoom is left to the browser.
  */
 export function WorkspaceSmall() {
     const dialog = useRef<HTMLDialogElement>(null);
@@ -84,20 +84,13 @@ export function WorkspaceSmall() {
             className="lp-zoom"
             aria-label={shot?.alt ?? "Screen preview"}
             onClose={() => setShot(null)}
-            onClick={(event) => {
-                if (event.target === event.currentTarget) dialog.current?.close();
-            }}
+            onClick={() => dialog.current?.close()}
         >
-            <div className="lp-zoom-bar">
-                <p>Drag to move, pinch to zoom</p>
-                <button type="button" aria-label="Close" onClick={() => dialog.current?.close()}>
-                    <X aria-hidden="true" width={20} height={20} />
-                </button>
-            </div>
-            <div className="lp-zoom-body">
-                {/* eslint-disable-next-line @next/next/no-img-element -- static WebP screenshot, shown at natural size */}
-                {shot && <img src={shot.src} alt={shot.alt} />}
-            </div>
+            <button type="button" className="lp-zoom-close" aria-label="Close">
+                <X aria-hidden="true" width={20} height={20} />
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static WebP screenshot */}
+            {shot && <img src={shot.src} alt={shot.alt} />}
         </dialog>
     );
 }

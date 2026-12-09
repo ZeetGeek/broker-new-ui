@@ -6,10 +6,10 @@ export function LandingFeatures() {
             <section
                 className="lp-sec"
                 id="features"
-                style={{ padding: "112px 0 96px", overflow: "clip" }}
+                style={{ padding: "96px 0", overflow: "clip" }}
             >
                 <div
-                    className="lp-rv lp-c"
+                    className="lp-rv lp-c lp-hg"
                     style={{
                         maxWidth: "1280px",
                         margin: "0 auto",
@@ -52,8 +52,20 @@ export function LandingFeatures() {
                         <span style={{ color: "var(--color-ink)" }}>
                             Listings, clients and visits.
                         </span>{" "}
-                        <span style={{ color: "#52564B" }}>All in one place.</span>
+                        <span style={{ color: "#1B7A5A" }}>All in one place.</span>
                     </h2>
+                    <p
+                        style={{
+                            margin: "0",
+                            maxWidth: "640px",
+                            textAlign: "center",
+                            fontSize: "16px",
+                            color: "#52564B",
+                        }}
+                    >
+                        No more searching WhatsApp chats, a diary and a spreadsheet for one number.
+                        Every listing, client and visit is in one account on your phone.
+                    </p>
                 </div>
                 <div
                     className="lp-mq"

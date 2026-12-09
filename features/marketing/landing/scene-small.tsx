@@ -15,21 +15,35 @@ export function SceneSmall() {
     useEffect(() => {
         const ds = document.querySelector<HTMLElement>(".lp-ds");
         const nav = ds?.querySelector<HTMLElement>(".lp-dsnav");
-        if (!ds || !nav) return;
+        const scroller = ds?.querySelector<HTMLElement>(".lp-dsscroll");
+        if (!ds || !nav || !scroller) return;
         const cards = [...ds.querySelectorAll<HTMLElement>(".lp-dc")];
         const small = matchMedia(SMALL);
         const tablet = matchMedia(TABLET);
         const reduced = matchMedia("(prefers-reduced-motion: reduce)");
         ds.dataset.active = "1";
+        let tapping = false; // a chip tap is scrolling the page
+
+        // Fade the chips out only on a side that has more chips beyond it.
+        const fade = () => {
+            const max = scroller.scrollWidth - scroller.clientWidth;
+            scroller.style.setProperty("--fl", scroller.scrollLeft > 2 ? "32px" : "0px");
+            scroller.style.setProperty("--fr", scroller.scrollLeft < max - 2 ? "32px" : "0px");
+        };
+        scroller.addEventListener("scroll", fade, { passive: true });
+        fade();
 
         const setActive = (n: number) => {
             if (ds.dataset.active === String(n)) return;
             ds.dataset.active = String(n);
             const chip = ds.querySelector<HTMLElement>(`.lp-dsr${n}`);
             if (!chip) return;
-            // Instant on purpose: a smooth scroll here cancels the page's own smooth
-            // scroll when a chip tap is what changed the active step.
-            nav.scrollLeft = chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2;
+            // Glide while the visitor scrolls; jump while a chip tap is scrolling the page,
+            // because a smooth scroll here would cancel the page's own smooth scroll.
+            scroller.scrollTo({
+                left: chip.offsetLeft - (scroller.clientWidth - chip.offsetWidth) / 2,
+                behavior: tapping || reduced.matches ? "auto" : "smooth",
+            });
         };
 
         // The current step is the last card whose top has reached the pinned chips.
@@ -49,6 +63,7 @@ export function SceneSmall() {
         };
         addEventListener("scroll", onScroll, { passive: true });
         addEventListener("resize", onScroll);
+        addEventListener("resize", fade);
         update();
 
         const onClick = (e: MouseEvent) => {
@@ -68,7 +83,9 @@ export function SceneSmall() {
             card.scrollIntoView({ behavior, block: "start" });
             // Cards slide in as they arrive, so the first measurement can be off by
             // their entry offset: settle on the real position once the scroll ends.
+            tapping = true;
             const stop = () => {
+                tapping = false;
                 removeEventListener("scrollend", settle);
                 clearTimeout(timer);
             };
@@ -90,6 +107,8 @@ export function SceneSmall() {
         return () => {
             removeEventListener("scroll", onScroll);
             removeEventListener("resize", onScroll);
+            removeEventListener("resize", fade);
+            scroller.removeEventListener("scroll", fade);
             if (frame) cancelAnimationFrame(frame);
             ds.removeEventListener("click", onClick);
         };

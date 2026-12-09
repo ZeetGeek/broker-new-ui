@@ -1,5 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 
+import Link from "next/link";
+
+import { cn } from "@/lib/utils";
+
+import { UserPlus } from "@/components/shared/icons";
+import { buttonVariants } from "@/components/ui/button";
+
 export function LandingHow() {
     return (
         <>
@@ -56,7 +63,7 @@ export function LandingHow() {
                     }}
                 ></div>
                 <div
-                    className="lp-c"
+                    className="lp-c lp-cg"
                     style={{
                         position: "relative",
                         maxWidth: "1280px",
@@ -85,7 +92,7 @@ export function LandingHow() {
                                 fontWeight: "600",
                                 letterSpacing: ".1em",
                                 textTransform: "uppercase",
-                                color: "rgba(239,234,224,.8)",
+                                color: "#C9F24D",
                                 lineHeight: "1.2",
                             }}
                         >
@@ -116,8 +123,8 @@ export function LandingHow() {
                                 color: "rgba(239,234,224,.85)",
                             }}
                         >
-                            Sign up, add one property and one client, then book a visit between
-                            them. That is the whole setup.
+                            Sign up, add one listing with its owner, and attach a client to it. That
+                            starts a deal, and you can book the first site visit.
                         </p>
                     </div>
                     <div
@@ -218,12 +225,12 @@ export function LandingHow() {
                                         <p
                                             style={{
                                                 margin: "0",
-                                                fontSize: "15px",
+                                                fontSize: "16px",
                                                 color: "rgba(239,234,224,.85)",
                                             }}
                                         >
-                                            Sign up as a broker with your name, phone number and
-                                            city.
+                                            Pick the country you work in, then sign up with Google
+                                            or your email address.
                                         </p>
                                     </div>
                                     <div
@@ -397,12 +404,12 @@ export function LandingHow() {
                                         <p
                                             style={{
                                                 margin: "0",
-                                                fontSize: "15px",
+                                                fontSize: "16px",
                                                 color: "rgba(239,234,224,.85)",
                                             }}
                                         >
-                                            Enter each property and each client once. Both stay
-                                            ready to use.
+                                            Enter each property and each client once. Attach a
+                                            client to a listing and a deal starts in your pipeline.
                                         </p>
                                         <div
                                             style={{
@@ -722,12 +729,12 @@ export function LandingHow() {
                                         <p
                                             style={{
                                                 margin: "0",
-                                                fontSize: "15px",
+                                                fontSize: "16px",
                                                 color: "rgba(239,234,224,.85)",
                                             }}
                                         >
-                                            Schedule site visits and move each client toward a
-                                            closed deal.
+                                            Book site visits, log calls and offers, and move each
+                                            deal through to closed.
                                         </p>
                                         <div
                                             style={{
@@ -872,7 +879,7 @@ export function LandingHow() {
                                         <p
                                             style={{
                                                 margin: "0",
-                                                fontSize: "15px",
+                                                fontSize: "16px",
                                                 color: "#1E3A05",
                                             }}
                                         >
@@ -887,43 +894,19 @@ export function LandingHow() {
                                                 alignSelf: "flex-start",
                                             }}
                                         >
-                                            <a
-                                                className="lp-btn"
+                                            <Link
                                                 href="/register?portal=broker"
-                                                style={{
-                                                    position: "relative",
-                                                    display: "inline-flex",
-                                                    alignItems: "center",
-                                                    justifyContent: "center",
-                                                    gap: "10px",
-                                                    minHeight: "52px",
-                                                    padding: "0 24px",
-                                                    borderRadius: "12px",
-                                                    background: "#0B1F17",
-                                                    color: "#C9F24D",
-                                                    fontWeight: "600",
-                                                    fontSize: "16px",
-                                                    textDecoration: "none",
-                                                }}
+                                                className={cn(
+                                                    buttonVariants({ size: "lg" }),
+                                                    "bg-ink text-highlight hover:bg-ink/85",
+                                                )}
                                             >
-                                                <svg
-                                                    width="20"
-                                                    height="20"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    strokeWidth="2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
+                                                <UserPlus
                                                     aria-hidden="true"
-                                                >
-                                                    <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
-                                                    <path d="M16 19h6" />
-                                                    <path d="M19 16v6" />
-                                                    <path d="M6 21v-2a4 4 0 0 1 4 -4h4" />
-                                                </svg>
+                                                    data-icon="inline-start"
+                                                />
                                                 Create broker account
-                                            </a>
+                                            </Link>
                                         </span>
                                     </div>
                                 </div>
