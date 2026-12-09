@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { AuthFormFrame } from "./auth-back-link";
-import { AuthBusyState } from "./auth-busy-state";
 import { AuthCheckEmailPanel } from "./auth-check-email-panel";
 import { AuthHeading } from "./auth-heading";
 import { AuthTextLink } from "./auth-text-link";
@@ -127,19 +126,6 @@ export function ForgotPasswordForm() {
         void sendReset(email);
     }
 
-    const isRequestBusy = (isSending || isSubmitting) && step === "request";
-
-    if (isRequestBusy) {
-        return (
-            <AuthFormFrame>
-                <AuthBusyState
-                    title="Sending reset link"
-                    description="This can take a few seconds."
-                />
-            </AuthFormFrame>
-        );
-    }
-
     return (
         <AuthFormFrame>
             <div className="mx-auto flex flex-col gap-6 inline-full max-inline-96">
@@ -191,6 +177,7 @@ export function ForgotPasswordForm() {
                                                 !fieldState.invalid &&
                                                 field.value.length > 0
                                             }
+                                            disabled={isSending || isSubmitting}
                                         />
                                     </div>
                                 )}
@@ -204,7 +191,7 @@ export function ForgotPasswordForm() {
                                 className="inline-full"
                             >
                                 {isSending || isSubmitting
-                                    ? "Sending reset link"
+                                    ? "Sending reset link…"
                                     : "Send reset link"}
                             </Button>
                         </form>

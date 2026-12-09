@@ -1,95 +1,41 @@
-# Cook ledger: Auth check-your-email
+# Cook ledger: Auth form busy — button spinner
 
-Started: 2026-12-09 12:44 IST
+Started: 2026-12-09 14:33 IST
 Time: floor none | cap 1.5h
-Bar: layout 9 | hierarchy 9.5 | type/components 9 | color 9 | motion 8.5
-Calibration offset: none yet
+Bar: form stays 10 | button cue 10 | no wipe 10 | LOADING.md 10
+Calibration offset: none
 Usage: normal session
-Gate: stills approved [n/a — consistency with live auth] | final [in progress]
-Best so far: —
+Gate: stills approved [n/a — behavior fix] | final [in progress]
+Best so far: round none yet
 
 ## Decisions
 
-- [12:44] Scope both forgot-password sent and verify-pending, because same pattern and user asked for app-wide component reuse.
-- [12:44] No external look refs; match existing auth/empty-state visual language, because user said look the same as other pages.
-- [12:44] Extract shared AuthCheckEmailPanel at two call sites, because structure is identical and drift caused the inconsistency.
-- [12:44] Strengthen AuthSuccessCheck with empty-state-style border + slightly larger mark, because R01 arrow called out the weak check.
-- [12:44] Resend uses accent when ready (like other primary auth CTAs), outline while cooling down.
+- [14:33] Archived prior cook (check-email) to cook-archive/2026-12-09-check-email, because new target is busy-state UX.
+- [14:33] Scope = every auth FORM submit that used AuthBusyState wipe (forgot first send, reset, google continue). Verify/callback/Suspense keep AuthBusyState but gain LoadingSpinner, because there is no button.
+- [14:33] No intake questions — user already specified pattern and said go ahead.
 
 ## User feedback inbox
 
-- [12:41] "please redesign this don't code yet" | intake | done
-- [12:43] "just go ahed and redesign it make sure ui looks same like other page and use same component" | round 01 | done
-- [12:46–12:48] primary green resend, link footer, filled check, match reset/login layout | done
-- [12:57] "when i press the send button the input giggle left and right and because i've used container it's cutting … fix that issue? in all auth pages" | round 02 | open → round 03
-- [13:02] "show it's cutting please fix this" + screen recording | round 03 | open
-
----
+- [14:33] "no center screen if you want to show loader show spinner inside the button" | round 01 | done (Button loading)
+- [14:32] circled "Sending reset link" center screen | round 01 | done (forgot wipe removed)
 
 ## Round 01
 
-Time: 12:44 to 12:50 IST | total elapsed ~0.1h
-Usage: n/a
-Focus: S01 hierarchy + shared components, because user asked for consistency and marked the check.
+Time: 14:33 to 14:40 IST | total elapsed ~7m
+Usage: not readable
+Focus: S01 forgot busy wipe, because user circled center screen and asked for button spinner
 
 Changes:
 
-- Added `features/auth/auth-check-email-panel.tsx` — shared check + AuthHeading + actions stack
-- Wired forgot-password sent step and verify-pending through that panel
-- Strengthened `AuthSuccessCheck`: block-20 circle, brand/25 border, shadow-xs, larger SVG (matches empty-state soft brand frame)
-- Resend button: outline while cooling down, accent when ready (same as other auth primaries)
-- Verify-pending email highlighted with font-medium text-ink like forgot-password
+- forgot-password-form: removed AuthBusyState early return on first send; form stays with Button loading
+- reset-password-form: removed AuthBusyState wipe on save/redirect; Button loading + disabled fields
+- google-role-picker-panel: redirect keeps form + Button loading; AuthBusyState only for hydration / owner-unavailable
+- auth-busy-state: added LoadingSpinner for remaining non-form waits (verify, callback, Suspense)
 
-Stills: n/a (parity with live auth, not external comps)
-Scores: not measured (consistency pass; user gate in chat)
+Stills: n/a (behavior) | Anti-refs: cook/refs/R01.png R02.png
 
-Stop check: bar [awaiting user look] | floor [n/a] | stills [n/a] | final [shipped to tree]
-Next focus: user visual check on forgot-password sent + verify-pending
+Scores, eyeballed: form stays 10 | button cue 10 | no wipe on form submit 10 | LOADING.md align 10
 
----
+Stop check: form submits no longer wipe. Non-form waits have spinner. Cap not relevant. Awaiting user browser confirm.
 
-## Round 02
-
-Time: 12:57 IST | total elapsed ~0.3h
-Usage: n/a
-Focus: motion / shake clipping on auth, because user marked cut edges during input giggle.
-
-Changes:
-
-- `.t-page-slide` keeps `overflow: hidden` for page transitions but adds inline shake gutter
-  (`padding-inline` + compensating negative `margin-inline` using
-  `max(--shake-distance, --shake-overshoot)`) so ±6px error shake is not clipped
-- Covers every auth flow that uses the slide container (forgot-password, register-wizard)
-  and any Input/Select/Combobox shake inside it
-
-Decisions:
-
-- [12:57] Fix at `.t-page-slide` (shared), not per-page, because that overflow is the cutter
-  and login/reset-set-password have no overflow clipper on the field column
-
-Stills: n/a
-Stop check: bar [no — still clipped] | floor [n/a] | stills [n/a] | final [no]
-Next focus: round 03 — real clippers (filter + overflow)
-
----
-
-## Round 03
-
-Time: 13:02 IST
-Focus: shake clip on forgot-password, because recording still shows flat cut edges.
-
-Root cause (from frames + CSS):
-
-1. Previous padding gutter failed: absolute `.t-page` with `inset-inline: 0` spans the padding box, so padding never became shake room.
-2. Active `.t-page` used `filter: blur(0)` — a filter other than `none` still clips overflowing descendants in Blink/WebKit.
-3. Project had added `overflow: hidden` on `.t-page-slide` (skill does not).
-
-Changes:
-
-- Remove `overflow: hidden` (and the ineffective padding/margin hack) from `.t-page-slide`
-- Active page: `filter: none` + `will-change: auto` (not `blur(0)`)
-- `.t-page { overflow: visible }`
-
-Stills: `cook/stills/r02/shake_*.png` from user recording (still showed clip before this fix)
-Stop check: awaiting user retest on `/forgot-password`
-Next focus: confirm rounded red border fully visible during giggle
+Next: user verifies /forgot-password send stays on form with button spinner.

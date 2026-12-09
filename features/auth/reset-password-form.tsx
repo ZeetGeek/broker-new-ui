@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { AuthFormFrame } from "./auth-back-link";
-import { AuthBusyState } from "./auth-busy-state";
 import { AuthHeading } from "./auth-heading";
 import { AuthTextLink } from "./auth-text-link";
 
@@ -77,19 +76,6 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
     const isBusy = isSubmitting || isRedirecting;
 
-    if (isBusy) {
-        return (
-            <AuthFormFrame>
-                <AuthBusyState
-                    title={isRedirecting ? "Password updated" : "Saving your password"}
-                    description={
-                        isRedirecting ? "Taking you to sign in." : "This can take a few seconds."
-                    }
-                />
-            </AuthFormFrame>
-        );
-    }
-
     return (
         <AuthFormFrame>
             <div className="mx-auto flex flex-col gap-6 inline-full max-inline-96">
@@ -125,6 +111,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
                                     onBlur={field.onBlur}
                                     name={field.name}
                                     errorText={fieldState.error?.message}
+                                    disabled={isBusy}
                                 />
                             </div>
                         )}
@@ -156,6 +143,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
                                     onBlur={field.onBlur}
                                     name={field.name}
                                     errorText={fieldState.error?.message}
+                                    disabled={isBusy}
                                 />
                             </div>
                         )}
@@ -166,9 +154,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
                         variant="accent"
                         type="submit"
                         className="inline-full"
-                        loading={isSubmitting}
+                        loading={isBusy}
                     >
-                        {isSubmitting ? "Saving password" : "Reset password"}
+                        {isRedirecting
+                            ? "Opening sign in…"
+                            : isSubmitting
+                              ? "Saving password…"
+                              : "Reset password"}
                     </Button>
                 </form>
 
