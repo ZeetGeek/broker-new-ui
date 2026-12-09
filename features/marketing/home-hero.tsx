@@ -5,31 +5,23 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 import { ProgressiveBlur } from "@/components/motion-primitives/progressive-blur";
-import {
-    Building2,
-    Calendar,
-    Contact,
-    FacebookIcon,
-    InstagramIcon,
-    LinkedInIcon,
-    UserPlus,
-} from "@/components/shared/icons";
+import { Building2, Calendar, ChevronDown, Contact, UserPlus } from "@/components/shared/icons";
 import { Logo } from "@/components/shared/logo";
 import { buttonVariants } from "@/components/ui/button";
-
-import { APP_NAME } from "@/config";
 
 import { HeroBg } from "./hero-bg";
 import { RotatingBrokerHeadline } from "./rotating-broker-headline";
 
 const BROKER_SIGNUP_HREF = "/register?portal=broker";
 
-// Replace these placeholders with the product's official profile URLs at launch.
-const SOCIAL_LINKS = [
-    { label: "Instagram", icon: InstagramIcon, href: "#" },
-    { label: "Facebook", icon: FacebookIcon, href: "#" },
-    { label: "LinkedIn", icon: LinkedInIcon, href: "#" },
-];
+function scrollToContent(event: React.MouseEvent<HTMLAnchorElement>) {
+    const target = document.getElementById("features");
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+}
 
 const HERO_COPY = {
     lede: "Add property listings, keep contact details handy and schedule site visits. Track your deals in one place, right from your phone.",
@@ -103,8 +95,8 @@ export function HomeHero() {
 
             <div
                 className="
-                  relative z-10 mx-auto flex items-center justify-center px-5 py-28
-                  max-inline-[800px] min-block-svh
+                  relative z-10 mx-auto flex items-center justify-center px-5 pbs-28 pbe-40 max-inline-[800px]
+                  min-block-svh sm:pbe-28
                 "
             >
                 <div className="relative flex flex-col items-center gap-6 text-center inline-full md:p-8">
@@ -165,25 +157,14 @@ export function HomeHero() {
                     <p className="body-sm relative text-canvas/90">{HERO_COPY.note}</p>
                 </div>
             </div>
-            <footer className="absolute inset-x-0 inset-be-0 z-10 flex flex-col items-center justify-between gap-2 px-4 py-3 text-canvas/90 sm:flex-row md:px-6 md:py-4">
-                <p className="body-sm">
-                    © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
-                </p>
-                <nav aria-label="Social media" className="flex items-center">
-                    {SOCIAL_LINKS.map(({ label, icon: Icon, href }) => (
-                        <a
-                            key={label}
-                            href={href}
-                            onClick={(event) => event.preventDefault()}
-                            aria-label={`${label} (coming soon)`}
-                            title={`${label} — coming soon`}
-                            className="flex items-center justify-center rounded-control text-canvas/90 block-11 inline-11 hover:text-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight sm:inline-9"
-                        >
-                            <Icon aria-hidden="true" className="block-5 inline-5" />
-                        </a>
-                    ))}
-                </nav>
-            </footer>
+            <a
+                href="#features"
+                onClick={scrollToContent}
+                aria-label="Scroll down to see more"
+                className="absolute inset-x-0 inset-be-6 z-10 mx-auto flex items-center justify-center rounded-full border border-canvas/40 text-canvas/90 block-9 inline-9 hover:border-highlight hover:text-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight motion-safe:animate-bounce sm:inset-be-8"
+            >
+                <ChevronDown aria-hidden="true" className="block-5 inline-5" />
+            </a>
         </section>
     );
 }
