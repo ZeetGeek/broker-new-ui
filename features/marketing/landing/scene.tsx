@@ -42,7 +42,7 @@ export function LandingScene() {
                             }}
                         >
                             <p
-                                className="lp-dseye"
+                                className="lp-dseye lp-rv"
                                 style={{
                                     margin: "0",
                                     fontSize: "12px",
@@ -55,7 +55,7 @@ export function LandingScene() {
                                 One property, start to finish
                             </p>
                             <h2
-                                className="lp-h2"
+                                className="lp-h2 lp-rv"
                                 style={{
                                     margin: "12px 0 0",
                                     fontFamily:
@@ -71,6 +71,7 @@ export function LandingScene() {
                                 <span style={{ color: "#C9F24D" }}>Follow it all the way.</span>
                             </h2>
                             <p
+                                className="lp-rv2"
                                 style={{
                                     margin: "16px 0 28px",
                                     fontSize: "16px",
@@ -80,7 +81,7 @@ export function LandingScene() {
                                 The same property carries from its listing to a client, a site visit
                                 and a deal.
                             </p>
-                            <div className="lp-dsnav" style={{ marginTop: "auto" }}>
+                            <div className="lp-dsnav lp-rv2" style={{ marginTop: "auto" }}>
                                 <div className="lp-dsscroll">
                                     <a
                                         href="#scene-card-1"

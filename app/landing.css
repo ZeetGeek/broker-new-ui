@@ -2069,3 +2069,326 @@
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M99 0 C99 24 1 16 1 40' fill='none' stroke='%23C9F24D' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
     }
 }
+
+/* Where deals slip: radio-driven tabs, same pattern as the workspace steps. */
+.lp-sq {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #e4ded2;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 40px 70px -48px rgba(11, 31, 23, 0.5);
+}
+.lp-sqr {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.lp-sqt {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px 20px;
+    background:
+        radial-gradient(420px 260px at 100% 0%, rgba(201, 242, 77, 0.16), transparent 70%),
+        linear-gradient(135deg, #0f3d2e, #0b1f17);
+}
+.lp-sqh {
+    margin: 0 0 8px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c9f24d;
+}
+.lp-sqx {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 18px;
+    color: rgba(239, 234, 224, 0.88);
+    font-size: 16px;
+    line-height: 1.4;
+    cursor: pointer;
+    transition:
+        background 0.3s,
+        color 0.3s,
+        transform 0.4s var(--ease);
+}
+.lp-sqx:hover {
+    background: rgba(239, 234, 224, 0.09);
+}
+.lp-sqn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(239, 234, 224, 0.35);
+    border-radius: 999px;
+    font-family: var(--font-heading), "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #efeae0;
+    transition:
+        background 0.3s,
+        color 0.3s,
+        border-color 0.3s;
+}
+.lp-sqk {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+#sq1:checked ~ .lp-sqt label[for="sq1"],
+#sq2:checked ~ .lp-sqt label[for="sq2"],
+#sq3:checked ~ .lp-sqt label[for="sq3"],
+#sq4:checked ~ .lp-sqt label[for="sq4"] {
+    background: #c9f24d;
+    color: #0b1f17;
+    transform: translateX(8px);
+}
+#sq1:checked ~ .lp-sqt label[for="sq1"] .lp-sqn,
+#sq2:checked ~ .lp-sqt label[for="sq2"] .lp-sqn,
+#sq3:checked ~ .lp-sqt label[for="sq3"] .lp-sqn,
+#sq4:checked ~ .lp-sqt label[for="sq4"] .lp-sqn {
+    background: #0b1f17;
+    border-color: #0b1f17;
+    color: #c9f24d;
+}
+#sq1:focus-visible ~ .lp-sqt label[for="sq1"],
+#sq2:focus-visible ~ .lp-sqt label[for="sq2"],
+#sq3:focus-visible ~ .lp-sqt label[for="sq3"],
+#sq4:focus-visible ~ .lp-sqt label[for="sq4"] {
+    outline: 3px solid #efeae0;
+    outline-offset: 3px;
+}
+.lp-sqs {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    background:
+        radial-gradient(circle at 1px 1px, rgba(15, 61, 46, 0.14) 1px, transparent 0) 0 0 / 22px
+            22px,
+        #fbf9f4;
+}
+.lp-sqp {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-width: 0;
+    padding: 40px;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+        opacity 0.35s,
+        visibility 0s 0.35s;
+}
+#sq1:checked ~ .lp-sqs .lp-sqp1,
+#sq2:checked ~ .lp-sqs .lp-sqp2,
+#sq3:checked ~ .lp-sqs .lp-sqp3,
+#sq4:checked ~ .lp-sqs .lp-sqp4 {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+}
+.lp-sqm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+}
+.lp-sqc {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+.lp-sqb {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.lp-sqb-bad {
+    background: #e4ded2;
+    color: #3e4239;
+}
+.lp-sqb-good {
+    background: #c9f24d;
+    color: #0b1f17;
+}
+.lp-sqbad {
+    transform: rotate(-3deg) scale(0.96);
+    filter: saturate(0.55);
+    opacity: 0.92;
+}
+.lp-sqa {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: #0b1f17;
+    color: #c9f24d;
+    box-shadow: 0 0 0 6px #fbf9f4;
+}
+.lp-sqf {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 640px;
+}
+@keyframes lp-sqin {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes lp-sqwob {
+    0%,
+    100% {
+        transform: rotate(-3deg) scale(0.96);
+    }
+    50% {
+        transform: rotate(-1.5deg) translateY(-4px) scale(0.96);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #sq1:checked ~ .lp-sqs .lp-sqp1 .lp-sqgood,
+    #sq2:checked ~ .lp-sqs .lp-sqp2 .lp-sqgood,
+    #sq3:checked ~ .lp-sqs .lp-sqp3 .lp-sqgood,
+    #sq4:checked ~ .lp-sqs .lp-sqp4 .lp-sqgood {
+        animation: lp-sqin 0.7s var(--ease) 0.12s both;
+    }
+    #sq1:checked ~ .lp-sqs .lp-sqp1 .lp-sqbad,
+    #sq2:checked ~ .lp-sqs .lp-sqp2 .lp-sqbad,
+    #sq3:checked ~ .lp-sqs .lp-sqp3 .lp-sqbad,
+    #sq4:checked ~ .lp-sqs .lp-sqp4 .lp-sqbad {
+        animation: lp-sqwob 3.6s ease-in-out infinite;
+    }
+}
+.lp-sqq {
+    display: none;
+    margin: 0;
+    font-family: var(--font-heading), "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-ink);
+}
+@media (max-width: 1023px) {
+    .lp-sq {
+        grid-template-columns: minmax(0, 1fr);
+        border-radius: 20px;
+    }
+    .lp-sqt {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 20px 16px 16px;
+    }
+    .lp-sqh {
+        grid-column: 1 / -1;
+        margin: 0 0 4px 4px;
+    }
+    .lp-sqx {
+        justify-content: center;
+        align-items: center;
+        padding: 0;
+        height: 52px;
+        border: 1px solid rgba(239, 234, 224, 0.18);
+        border-radius: 16px;
+        background: rgba(239, 234, 224, 0.07);
+    }
+    .lp .lp-sqx {
+        transform: none !important;
+    }
+    .lp-sqn,
+    #sq1:checked ~ .lp-sqt label[for="sq1"] .lp-sqn,
+    #sq2:checked ~ .lp-sqt label[for="sq2"] .lp-sqn,
+    #sq3:checked ~ .lp-sqt label[for="sq3"] .lp-sqn,
+    #sq4:checked ~ .lp-sqt label[for="sq4"] .lp-sqn {
+        width: auto;
+        height: auto;
+        border: 0;
+        background: transparent;
+        font-size: 18px;
+    }
+    #sq1:checked ~ .lp-sqt label[for="sq1"] .lp-sqn,
+    #sq2:checked ~ .lp-sqt label[for="sq2"] .lp-sqn,
+    #sq3:checked ~ .lp-sqt label[for="sq3"] .lp-sqn,
+    #sq4:checked ~ .lp-sqt label[for="sq4"] .lp-sqn {
+        color: #0b1f17;
+    }
+    #sq1:checked ~ .lp-sqt label[for="sq1"],
+    #sq2:checked ~ .lp-sqt label[for="sq2"],
+    #sq3:checked ~ .lp-sqt label[for="sq3"],
+    #sq4:checked ~ .lp-sqt label[for="sq4"] {
+        border-color: #c9f24d;
+        box-shadow: 0 10px 24px -12px rgba(201, 242, 77, 0.7);
+    }
+    /* On small screens the number pills are the tabs; the problem text moves into the panel. */
+    .lp-sqtx {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .lp-sqq {
+        display: block;
+    }
+    .lp-sqp {
+        display: none;
+        gap: 24px;
+        padding: 24px 20px;
+    }
+    #sq1:checked ~ .lp-sqs .lp-sqp1,
+    #sq2:checked ~ .lp-sqs .lp-sqp2,
+    #sq3:checked ~ .lp-sqs .lp-sqp3,
+    #sq4:checked ~ .lp-sqs .lp-sqp4 {
+        display: flex;
+    }
+}
+@media (max-width: 767px) {
+    .lp-sqm {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+    .lp-sqbad,
+    .lp-sqgood {
+        width: 100%;
+        max-width: 420px;
+    }
+    .lp-sqc {
+        align-items: center;
+    }
+    .lp-sqb {
+        align-self: center;
+    }
+    .lp-sqa {
+        justify-self: center;
+        transform: rotate(90deg);
+    }
+}
