@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+/** Completion mark: solid brand fill, white check, soft glow — no border. */
 export function AuthSuccessCheck() {
     const checkRef = React.useRef<HTMLSpanElement>(null);
 
@@ -24,8 +25,8 @@ export function AuthSuccessCheck() {
     return (
         <span
             className="
-              flex items-center justify-center rounded-full bg-brand-soft text-brand-text block-16
-              inline-16
+              flex items-center justify-center rounded-full bg-brand text-surface
+              shadow-brand-glow-soft block-16 inline-16
             "
         >
             <span ref={checkRef} className="t-success-check" data-state="out" aria-hidden="true">

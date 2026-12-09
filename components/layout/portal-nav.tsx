@@ -52,9 +52,12 @@ export function PortalNav({ items }: PortalNavProps) {
                             className={cn(
                                 `
                                   body-sm relative px-0.5 py-1 font-semibold transition-colors
-                                  duration-160
+                                  duration-160 outline-none
+                                  focus-visible:outline-none
                                 `,
-                                isActive ? "text-ink" : "text-ink-muted hover:text-ink",
+                                isActive
+                                    ? "text-ink"
+                                    : "text-ink-muted hover:text-ink focus-visible:text-ink",
                                 index >= 3 && "hidden xl:inline-flex",
                             )}
                         >

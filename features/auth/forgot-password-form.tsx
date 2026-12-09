@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import Link from "next/link";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { authApi } from "@/lib/api/auth";
@@ -18,8 +16,9 @@ import { Input } from "@/components/ui/input";
 
 import { AuthFormFrame } from "./auth-back-link";
 import { AuthBusyState } from "./auth-busy-state";
+import { AuthCheckEmailPanel } from "./auth-check-email-panel";
 import { AuthHeading } from "./auth-heading";
-import { AuthSuccessCheck } from "./auth-success-check";
+import { AuthTextLink } from "./auth-text-link";
 
 const RESEND_WAIT_SEC = 30;
 
@@ -212,58 +211,59 @@ export function ForgotPasswordForm() {
 
                         <p className="body text-center text-ink-muted">
                             Remember your password?{" "}
-                            <Link
-                                href="/login"
-                                className="body font-medium text-brand underline underline-offset-4"
-                            >
+                            <AuthTextLink href="/login" className="body underline">
                                 Log in
-                            </Link>
+                            </AuthTextLink>
                         </p>
                     </section>
 
-                    <section
-                        className="t-page flex flex-col items-center gap-6 text-center"
-                        data-page-id="2"
-                        role="status"
-                        aria-live="polite"
-                    >
-                        {step === "sent" ? <AuthSuccessCheck /> : null}
-
-                        <div className="flex flex-col gap-2">
-                            <h1 className="h1 text-ink">Check your email</h1>
-                            <p className="body text-ink-muted">
-                                If an account exists for{" "}
-                                <span className="font-medium text-ink">{sentEmail}</span>, a reset
-                                link is on its way. Look in spam if it is not in the inbox.
-                            </p>
-                        </div>
-
-                        <div className="flex flex-col gap-3 inline-full">
-                            <Button
-                                size="lg"
-                                variant="outline"
-                                type="button"
-                                loading={isSending}
-                                disabled={secondsLeft > 0}
-                                onClick={handleResend}
-                                className="border-border-warm bg-surface inline-full"
+                    <section className="t-page flex flex-col gap-6" data-page-id="2">
+                        {step === "sent" ? (
+                            <AuthCheckEmailPanel
+                                description={
+                                    <>
+                                        If an account exists for{" "}
+                                        <span className="font-medium text-ink">{sentEmail}</span>, a
+                                        reset link is on its way. Look in spam if it is not in the
+                                        inbox.
+                                    </>
+                                }
+                                footer={
+                                    <>
+                                        Wrong email?{" "}
+                                        <Button
+                                            variant="link"
+                                            type="button"
+                                            onClick={handleUseDifferentEmail}
+                                            className="
+                                              body inline h-auto p-0 font-medium text-brand
+                                              underline underline-offset-4 outline-none
+                                              focus-visible:border-transparent
+                                              focus-visible:ring-0
+                                            "
+                                        >
+                                            Use a different email
+                                        </Button>
+                                    </>
+                                }
                             >
-                                {isSending
-                                    ? "Sending"
-                                    : secondsLeft > 0
-                                      ? `Resend in ${secondsLeft}s`
-                                      : "Resend link"}
-                            </Button>
-                            <Button
-                                size="lg"
-                                variant="ghost"
-                                type="button"
-                                onClick={handleUseDifferentEmail}
-                                className="inline-full"
-                            >
-                                Use a different email
-                            </Button>
-                        </div>
+                                <Button
+                                    size="lg"
+                                    variant="accent"
+                                    type="button"
+                                    loading={isSending}
+                                    disabled={secondsLeft > 0}
+                                    onClick={handleResend}
+                                    className="inline-full"
+                                >
+                                    {isSending
+                                        ? "Sending"
+                                        : secondsLeft > 0
+                                          ? `Resend in ${secondsLeft}s`
+                                          : "Resend link"}
+                                </Button>
+                            </AuthCheckEmailPanel>
+                        ) : null}
                     </section>
                 </div>
             </div>
