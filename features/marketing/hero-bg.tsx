@@ -1,18 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { AppImage } from "@/components/shared/app-image";
 
+const VIDEO_QUERY = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+
+function subscribe(onChange: () => void) {
+    const query = window.matchMedia(VIDEO_QUERY);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+}
+
 export function HeroBg() {
-    const [desktop] = useState(() => {
-        if (typeof window === "undefined") {
-            return false;
-        }
-        const mq = window.matchMedia("(min-width: 768px)");
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-        return mq.matches && !reduced.matches;
-    });
+    const playVideo = useSyncExternalStore(
+        subscribe,
+        () => window.matchMedia(VIDEO_QUERY).matches,
+        () => false,
+    );
+    const [posterReady, setPosterReady] = useState(false);
 
     return (
         <>
@@ -22,9 +28,10 @@ export function HeroBg() {
                 fill
                 sizes="100vw"
                 preload
+                onLoad={() => setPosterReady(true)}
                 className="absolute inset-0 object-cover block-full inline-full"
             />
-            {desktop && (
+            {playVideo && posterReady && (
                 <video
                     autoPlay
                     muted

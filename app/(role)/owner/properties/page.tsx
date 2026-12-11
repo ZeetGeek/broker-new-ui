@@ -5,6 +5,7 @@ import { MyListingsPanel } from "@/features/properties/your-listings/my-listings
 import { MyListingsPageSkeleton } from "@/features/properties/your-listings/my-listings-skeleton";
 
 export const metadata: Metadata = {
+    title: "My properties",
     robots: { index: false, follow: false },
 };
 

@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { propertiesApi } from "@/lib/api/properties";
 import { formatAreaSqft } from "@/lib/format/area";
+import type { Currency } from "@/lib/format/currency";
 import { toLegacyAmountFields } from "@/lib/format/listing-availability";
 import { formatPrice, formatRent } from "@/lib/format/price";
 import { parseTourEmbed, parseVideoEmbed } from "@/lib/media/embed-url";
@@ -327,17 +328,19 @@ export function PropertyDetailLayout({
 
 export function PropertyDetailContent({
     item,
+    currency,
     revealAddress,
     locationHint = "The exact address is shared once the owner approves you.",
     showTitle = true,
 }: {
     item: MyListingItem;
+    currency?: Currency;
     revealAddress: boolean;
     locationHint?: string;
     showTitle?: boolean;
 }) {
     const [expanded, setExpanded] = useState(false);
-    const facts = buildPropertyFacts(item);
+    const facts = buildPropertyFacts(item, currency);
     const termKeys = new Set(["securityDeposit", "maintenance", "available"]);
     const propertyFacts = facts.filter((fact) => !termKeys.has(fact.key));
     const terms = facts.filter((fact) => termKeys.has(fact.key));

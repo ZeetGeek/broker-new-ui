@@ -11,6 +11,7 @@ import { VisitsPageSkeleton } from "@/features/site-visits/broker/visits-page-sk
 import { USE_MOCK_VISITS } from "@/mocks/visits";
 
 export const metadata: Metadata = {
+    title: "Legacy visits",
     robots: { index: false, follow: false },
 };
 

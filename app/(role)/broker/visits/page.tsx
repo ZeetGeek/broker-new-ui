@@ -3,7 +3,10 @@ import type { Metadata } from "next";
 
 import { NewSiteVisitsPage } from "@/features/new-site-visits/new-site-visits-page";
 
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+    title: "Visits",
+    robots: { index: false, follow: false },
+};
 
 export default function Page() {
     return (
