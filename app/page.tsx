@@ -11,7 +11,7 @@ import { LandingMoreFeatures } from "@/features/marketing/landing/more-features"
 import { LandingRegister } from "@/features/marketing/landing/register";
 import { LandingScene } from "@/features/marketing/landing/scene";
 import { LandingSlips } from "@/features/marketing/landing/slips";
-import { LandingWorkspace } from "@/features/marketing/landing/workspace";
+import { LandingTour } from "@/features/marketing/landing/tour";
 
 export const metadata: Metadata = {
     title: { absolute: `${APP_NAME} · Listings, clients and site visits for brokers` },
@@ -38,7 +38,7 @@ export default function Page() {
                     <LandingFeatures />
                     <LandingSlips />
                     <LandingScene />
-                    <LandingWorkspace />
+                    <LandingTour />
                     <LandingMoreFeatures />
                     <LandingHow />
                     <LandingFaq />
