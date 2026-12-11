@@ -6,6 +6,7 @@ import { RequestsPageSkeleton } from "@/features/properties/my-requests/requests
 import type { RequestsTab } from "@/features/properties/my-requests/requests-tabs";
 
 export const metadata: Metadata = {
+    title: "Requests & invitations",
     robots: { index: false, follow: false },
 };
 

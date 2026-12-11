@@ -1,30 +1,20 @@
-"use client";
-
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
 import { ProgressiveBlur } from "@/components/motion-primitives/progressive-blur";
-import { Building2, Calendar, ChevronDown, Contact, UserPlus } from "@/components/shared/icons";
+import { Building2, Calendar, Contact, UserPlus } from "@/components/shared/icons";
 import { Logo } from "@/components/shared/logo";
 import { buttonVariants } from "@/components/ui/button";
 
 import { HeroBg } from "./hero-bg";
+import { HeroScrollCue } from "./hero-scroll-cue";
 import { RotatingBrokerHeadline } from "./rotating-broker-headline";
 
 const BROKER_SIGNUP_HREF = "/register?portal=broker";
 
 // Same fixed 16px as the content text on the rest of the landing page (px, not rem).
 const LANDING_TEXT = { fontSize: "16px" } as const;
-
-function scrollToContent(event: React.MouseEvent<HTMLAnchorElement>) {
-    const target = document.getElementById("features");
-    if (!target) return;
-    event.preventDefault();
-    target.scrollIntoView({
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
-}
 
 const HERO_COPY = {
     lede: "Add property listings, keep contact details handy and schedule site visits. Track your deals in one place, right from your phone.",
@@ -80,6 +70,7 @@ export function HomeHero() {
                 <nav aria-label="Account" className="flex items-center gap-2">
                     <Link
                         href="/login"
+                        prefetch={false}
                         className={cn(
                             buttonVariants({ variant: "link" }),
                             "text-canvas hover:text-canvas",
@@ -89,6 +80,7 @@ export function HomeHero() {
                     </Link>
                     <Link
                         href={BROKER_SIGNUP_HREF}
+                        prefetch={false}
                         className={buttonVariants({ variant: "highlight" })}
                     >
                         Get started
@@ -96,7 +88,7 @@ export function HomeHero() {
                 </nav>
             </header>
 
-            <div
+            <main
                 className="
                   relative z-10 mx-auto flex items-center justify-center px-5 pbs-28 pbe-24 max-inline-[800px]
                   sm:pbe-28 sm:min-block-svh
@@ -132,6 +124,7 @@ export function HomeHero() {
                     >
                         <Link
                             href={HERO_COPY.primary.href}
+                            prefetch={false}
                             className={buttonVariants({ size: "lg", variant: "highlight" })}
                         >
                             <UserPlus aria-hidden="true" data-icon="inline-start" />
@@ -163,15 +156,8 @@ export function HomeHero() {
                         {HERO_COPY.note}
                     </p>
                 </div>
-            </div>
-            <a
-                href="#features"
-                onClick={scrollToContent}
-                aria-label="Scroll down to see more"
-                className="absolute inset-x-0 inset-be-6 z-10 mx-auto flex items-center justify-center rounded-full border border-canvas/40 text-canvas/90 block-9 inline-9 hover:border-highlight hover:text-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight motion-safe:animate-bounce sm:inset-be-8"
-            >
-                <ChevronDown aria-hidden="true" className="block-5 inline-5" />
-            </a>
+            </main>
+            <HeroScrollCue />
         </section>
     );
 }

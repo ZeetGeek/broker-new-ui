@@ -22,7 +22,10 @@ export function AuthFormFrame({ children }: { children: ReactNode }) {
                 <Button
                     variant="link"
                     render={<Link href="/" />}
-                    className="body gap-2 px-0 font-medium text-ink-muted hover:text-ink"
+                    className="
+                      body gap-2 px-0 font-medium text-ink-muted outline-none hover:text-ink
+                      focus-visible:border-transparent focus-visible:ring-0
+                    "
                 >
                     <Home className="block-4 inline-4" aria-hidden="true" />
                     Go to home

@@ -1,7 +1,40 @@
 import type { NextConfig } from "next";
 
+import { getSeoConfig, NO_INDEX_HEADER } from "./lib/seo/policy";
+
 const nextConfig: NextConfig = {
     devIndicators: false,
+    async headers() {
+        const { productionOrigin } = getSeoConfig();
+        const host =
+            productionOrigin &&
+            new URL(productionOrigin).host.replace(/[a-z.]/g, (character) =>
+                character === "." ? "\\." : `[${character}${character.toUpperCase()}]`,
+            );
+        const restricted = {
+            source: "/:path*",
+            headers: [{ key: "X-Robots-Tag", value: NO_INDEX_HEADER }],
+        };
+
+        // Next applies config headers before its built-in redirects and static files.
+        return [
+            ...(host
+                ? [
+                      {
+                          ...restricted,
+                          missing: [{ type: "header" as const, key: "host", value: host }],
+                      },
+                      {
+                          ...restricted,
+                          missing: [
+                              { type: "header" as const, key: "x-forwarded-proto", value: "https" },
+                          ],
+                      },
+                  ]
+                : [restricted]),
+            { ...restricted, source: "/broker/your-listings/:path*" },
+        ];
+    },
     async redirects() {
         return [
             {

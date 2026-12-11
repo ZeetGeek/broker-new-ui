@@ -3,6 +3,7 @@ import { isMockMode } from "@/lib/api/mock-mode";
 import { toApiUtcParts } from "@/lib/datetime/api";
 import { formatTimeIn } from "@/lib/format/date";
 import { withTestNetwork } from "@/lib/testing/test-network";
+import { istDateKey } from "@/lib/visits/time";
 
 export type VisitSlotStatus = "open" | "closed" | "booked";
 
@@ -163,6 +164,8 @@ export const ownerSlotsApi = withTestNetwork({
     list(params?: {
         propertyId?: string;
         status?: VisitSlotStatus;
+        /** IST date key; only slots starting on or after this day. */
+        from?: string;
         page?: number;
         limit?: number;
     }) {
@@ -170,10 +173,23 @@ export const ownerSlotsApi = withTestNetwork({
         const q = new URLSearchParams();
         if (params?.propertyId) q.set("propertyId", params.propertyId);
         if (params?.status) q.set("status", params.status);
+        if (params?.from) q.set("from", params.from);
         if (params?.page) q.set("page", String(params.page));
         if (params?.limit) q.set("limit", String(params.limit));
         const qs = q.toString();
         return apiFetch<PagedResult<VisitSlot>>(`/slots/owner${qs ? `?${qs}` : ""}`);
+    },
+
+    /** Every slot from today on, across pages (the API returns at most 100 a page). */
+    async listUpcoming(): Promise<VisitSlot[]> {
+        const from = istDateKey(new Date());
+        const items: VisitSlot[] = [];
+        for (let page = 1; page <= 50; page++) {
+            const result = await ownerSlotsApi.list({ from, page, limit: 100 });
+            items.push(...result.items);
+            if (page >= (result.totalPages ?? 1) || result.items.length === 0) break;
+        }
+        return items;
     },
 
     create(body: { propertyId: string; startAt: string; endAt: string }) {

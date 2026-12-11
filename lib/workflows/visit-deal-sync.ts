@@ -3,13 +3,7 @@ import { type BrokerVisit, siteVisitsApi } from "@/lib/api/site-visits";
 import { VisitSyncError } from "@/lib/visits/sync-error";
 import { notifyWorkflowSaved } from "@/lib/workflows/refresh";
 
-import type {
-    DealDetail,
-    DealHistoryEntry,
-    DealsFilters,
-    DealStage,
-    DealStatus,
-} from "@/features/pipeline/types";
+import type { DealDetail, DealsFilters, DealStatus } from "@/features/pipeline/types";
 import { isLiveStage } from "@/features/pipeline/types";
 
 const savingLeads = new Set<string>();
@@ -34,29 +28,16 @@ async function activeVisits(leadId: string) {
     return page.items.filter((visit) => visit.leadId === leadId && active(visit));
 }
 
-/** Ignore same-stage notes/calls and non-stage events when restoring a cancelled visit's deal. */
-export function stageBeforeVisit(history: DealHistoryEntry[]): DealStage {
-    const stages: Record<string, DealStage> = {
-        new: "new",
-        contacted: "contacted",
-        site_visit: "visit",
-        visit: "visit",
-        negotiation: "negotiation",
-        offer_made: "negotiation",
-    };
-    const ordered = history
-        .map((entry, index) => ({ ...entry, index }))
-        .sort((a, b) =>
-            a.at && b.at
-                ? Date.parse(a.at) - Date.parse(b.at) || a.index - b.index
-                : a.index - b.index,
-        );
-    for (let index = ordered.length - 1; index >= 0; index--) {
-        const stage = stages[ordered[index].status];
-        if (stage && stage !== "visit") return stage;
-    }
-    return "contacted";
-}
+/*
+ * The backend keeps the deal's stage in step with its visits, in the same
+ * transaction as each visit write:
+ * - booking, or moving a visit to a new time, puts a live deal in Site visit;
+ * - cancelling the deal's last active visit returns it to its earlier stage;
+ * - moving the deal off Site visit, recording an offer or marking it sold
+ *   cancels its visits that haven't started.
+ * Reminder and note edits never move the deal. The checks below only give
+ * clearer messages before a request is sent.
+ */
 
 function matchesBooking(
     visit: BrokerVisit | null,
@@ -72,23 +53,7 @@ function matchesBooking(
     );
 }
 
-async function finishBooking(deal: DealDetail) {
-    const current = await pipelineApi.get(deal.id);
-    if (current.status === "visit") return;
-    if (current.status !== deal.status || !isLiveStage(current.status) || current.property.isSold)
-        throw new VisitSyncError(
-            "The visit was saved, but the deal changed. Review Pipeline before changing its stage.",
-        );
-    try {
-        await pipelineApi.setStage(deal.id, "visit");
-    } catch {
-        throw new VisitSyncError(
-            "The visit was saved, but Pipeline could not be updated. Save again to finish syncing; a second visit will not be created.",
-        );
-    }
-}
-
-/** Save the booking first. Dismissing the form or a rejected booking never moves the deal. */
+/** Book once, even when a lost response makes the broker try again. */
 export async function bookVisitForDeal(input: Parameters<typeof siteVisitsApi.book>[0]) {
     return forLead(input.leadId, async () => {
         const deal = await pipelineApi.get(input.leadId);
@@ -100,39 +65,26 @@ export async function bookVisitForDeal(input: Parameters<typeof siteVisitsApi.bo
             throw new VisitSyncError(
                 "This property no longer matches the deal. Reopen the scheduler.",
             );
-        const existing = (await activeVisits(deal.id)).find((visit) =>
-            matchesBooking(visit, input),
-        );
         // Retry the same booking without blocking a separate follow-up visit on another date.
-        if (existing) return finishBooking(deal);
+        if ((await activeVisits(deal.id)).some((visit) => matchesBooking(visit, input))) return;
         try {
             await siteVisitsApi.book(input);
         } catch (error) {
-            let booked: BrokerVisit | null;
+            let booked: boolean;
             try {
                 // A lost response can still mean the booking succeeded.
-                booked =
-                    (await activeVisits(deal.id)).find((visit) => matchesBooking(visit, input)) ??
-                    null;
+                booked = (await activeVisits(deal.id)).some((visit) =>
+                    matchesBooking(visit, input),
+                );
             } catch {
                 throw new VisitSyncError(
                     "Could not verify whether the visit was saved. Check Visits before trying again.",
                 );
             }
-            if (matchesBooking(booked, input)) return finishBooking(deal);
+            if (booked) return;
             throw error;
         }
-        await finishBooking(deal);
     });
-}
-
-/** Cancel active bookings only, retaining completed and not-attended history. */
-export async function cancelDealVisits(leadId: string) {
-    try {
-        for (const visit of await activeVisits(leadId)) await siteVisitsApi.cancel(visit.id);
-    } finally {
-        notifyWorkflowSaved("visit");
-    }
 }
 
 async function updateActiveVisit(id: string, save: () => Promise<BrokerVisit>) {
@@ -143,20 +95,7 @@ async function updateActiveVisit(id: string, save: () => Promise<BrokerVisit>) {
         const deal = await pipelineApi.get(visit.leadId);
         if (!isLiveStage(deal.status) || deal.property.isSold)
             throw new VisitSyncError("This deal is finished. Its visit cannot be updated.");
-        const updated = await save();
-        const current = await pipelineApi.get(deal.id);
-        if (current.status !== "visit") {
-            try {
-                if (current.status !== deal.status)
-                    throw new VisitSyncError("This deal changed while the visit was saving.");
-                await pipelineApi.setStage(deal.id, "visit");
-            } catch {
-                throw new VisitSyncError(
-                    "The visit was saved, but Pipeline could not be updated. Review the deal and save the visit again to finish syncing.",
-                );
-            }
-        }
-        return updated;
+        return save();
     });
 }
 
@@ -171,6 +110,7 @@ export function updateVisitRemindersForDeal(id: string, reminders: number[]) {
     return updateActiveVisit(id, () => siteVisitsApi.updateReminders(id, reminders));
 }
 
+/** Moving off Site visit cancels its visits that haven't started (on the server). */
 export async function moveDealWithVisits(
     deal: DealDetail,
     status: DealStatus,
@@ -179,26 +119,11 @@ export async function moveDealWithVisits(
     return forLead(deal.id, async () => {
         if (status === "visit" && !(await siteVisitsApi.activeForLead(deal.id)))
             throw new VisitSyncError("Schedule a visit before moving this deal to Site visit.");
-        let cancelled = false;
-        if (deal.status === "visit" && status !== "visit") {
-            for (const visit of await activeVisits(deal.id)) {
-                await siteVisitsApi.cancel(visit.id);
-                cancelled = true;
-            }
-        }
-        try {
-            await pipelineApi.setStage(deal.id, status, options);
-        } catch (error) {
-            if (cancelled)
-                throw new VisitSyncError(
-                    "The visit was cancelled, but the deal could not be moved. Try moving the deal again.",
-                );
-            throw error;
-        }
+        await pipelineApi.setStage(deal.id, status, options);
     }).finally(() => notifyWorkflowSaved("deal"));
 }
 
-/** Another active booking keeps the deal in Site visit. Historical outcomes never move it back. */
+/** The server returns the deal to its earlier stage when this was its last visit. */
 export async function cancelVisitForDeal(id: string) {
     const visit = await siteVisitsApi.get(id);
     if (!visit)
@@ -207,20 +132,8 @@ export async function cancelVisitForDeal(id: string) {
         );
     if (visit.status === "completed" || visit.status === "no_show")
         throw new VisitSyncError("This visit has already been marked. Its history has been kept.");
-    return forLead(visit.leadId, async () => {
-        const before = await pipelineApi.get(visit.leadId);
-        if (visit.status !== "cancelled") await siteVisitsApi.cancel(id);
-        try {
-            if ((await activeVisits(visit.leadId)).length) return;
-            const current = await pipelineApi.get(visit.leadId);
-            if (current.status === "visit")
-                await pipelineApi.setStage(current.id, stageBeforeVisit(before.history));
-        } catch {
-            throw new VisitSyncError(
-                "The visit was cancelled, but Pipeline could not be updated. Try cancelling again to finish syncing.",
-            );
-        }
-    });
+    if (visit.status === "cancelled") return;
+    return forLead(visit.leadId, () => siteVisitsApi.cancel(id));
 }
 
 /** Both pages read dates from the same bookings, including in mock mode. */

@@ -1,6 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { PUBLIC_PAGES } from "@/lib/seo/public-pages";
+import { getProductionOrigin } from "@/lib/seo/request";
 
-import { APP_NAME } from "@/config/index";
+import { HomeStructuredData } from "@/components/seo/home-structured-data";
+
 import { HomeEntry } from "@/features/marketing/home-entry";
 import { HomeHero } from "@/features/marketing/home-hero";
 import { LandingFaq } from "@/features/marketing/landing/faq";
@@ -13,15 +16,17 @@ import { LandingScene } from "@/features/marketing/landing/scene";
 import { LandingSlips } from "@/features/marketing/landing/slips";
 import { LandingTour } from "@/features/marketing/landing/tour";
 
-export const metadata: Metadata = {
-    title: { absolute: `${APP_NAME} · Listings, clients and site visits for brokers` },
-    description:
-        "Property listings, client records, site visits and deals in one place on your phone. Built for real estate brokers.",
-};
+export async function generateMetadata() {
+    const origin = await getProductionOrigin();
+    return pageMetadata({ ...PUBLIC_PAGES.home, origin, indexable: true });
+}
 
-export default function Page() {
+export default async function Page() {
+    const origin = await getProductionOrigin();
+
     return (
         <div className="bg-canvas">
+            {origin && <HomeStructuredData origin={origin} />}
             <HomeEntry>
                 <HomeHero />
                 <main

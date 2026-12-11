@@ -832,7 +832,8 @@
 
 .t-page-slide {
     position: relative;
-    overflow: hidden;
+    /* Do not use overflow:hidden here — it clips input error-shake (±6px).
+       Page slide distance is only 8px; slight bleed is fine inside auth chrome. */
 }
 .t-page-slide .t-page[data-page-id="1"] {
     --t-page-from-x: calc(var(--page-slide-distance) * -1);
@@ -845,9 +846,12 @@
     inset-inline: 0;
     inset-block-start: 0;
     height: fit-content;
+    overflow: visible;
     opacity: 0;
     pointer-events: none;
     transform: translateX(calc(var(--t-page-from-x, 0px) * var(--page-exit-enabled)));
+    /* Inactive only. blur(0) still enables a filter and clips overflowing
+       descendants (shake) in Blink/WebKit — active state must be filter: none. */
     filter: blur(calc(var(--page-blur) * var(--page-exit-enabled)));
     transition:
         opacity var(--page-fade-dur) var(--page-fade-ease),
@@ -860,7 +864,8 @@
     opacity: 1;
     pointer-events: auto;
     transform: translateX(0);
-    filter: blur(0);
+    filter: none;
+    will-change: auto;
     transition-delay: var(--page-stagger);
 }
 

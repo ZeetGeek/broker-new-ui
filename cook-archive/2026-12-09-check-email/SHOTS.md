@@ -1,0 +1,6 @@
+# Shots
+
+| Shot | Ref                     | Shows                                                             | Viewport                      | Take from it                                                                                       | Watch for                                                      |
+| ---- | ----------------------- | ----------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| S01  | R01                     | Forgot-password sent: check, title, copy, resend, different email | Desktop ~1440, also 360 phone | Auth frame (logo + Go to home), cream canvas, centered column max-inline-96, outline/ghost buttons | Weak tiny check; heading not using AuthHeading; hierarchy flat |
+| S02  | verify-pending (in-app) | Same structure, verification copy                                 | Same                          | AuthSuccessCheck + AuthHeading + outline/ghost stack                                               | Keep parity with S01 after redesign                            |

@@ -10,6 +10,7 @@ import { YourListingsPage } from "@/features/properties/your-listings/your-listi
 import { type YourListingsTab } from "@/features/properties/your-listings-tabs";
 
 export const metadata: Metadata = {
+    title: "My listings",
     robots: { index: false, follow: false },
 };
 

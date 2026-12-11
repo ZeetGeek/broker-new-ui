@@ -110,6 +110,29 @@ test("a brand-new task yields create", () => {
     assert.deepEqual(ops, [{ kind: "create", task: fresh }]);
 });
 
+test("edit plus delete sends the edit before the delete", () => {
+    const before = sampleTasks(NOW);
+    const after = setTaskDeleted(before, "sample-task-5", true, NOW).map((task) =>
+        task.id === "sample-task-5" ? { ...task, title: "Renamed" } : task,
+    );
+    const kinds = diffTasks(before, after).map((op) => op.kind);
+    assert.deepEqual(kinds, ["patch", "remove"]);
+});
+
+test("restore plus reopen sends restore first", () => {
+    const start = sampleTasks(NOW);
+    const done = setTaskCompleted(start, "sample-task-5", true, NOW);
+    const before = setTaskDeleted(done, "sample-task-5", true, NOW);
+    const after = setTaskCompleted(
+        setTaskDeleted(before, "sample-task-5", false, NOW),
+        "sample-task-5",
+        false,
+        NOW,
+    );
+    const kinds = diffTasks(before, after).map((op) => op.kind);
+    assert.ok(kinds.indexOf("restore") < kinds.indexOf("reopen"), kinds.join());
+});
+
 test("updatedAt-only changes yield nothing", () => {
     const before = sampleTasks(NOW);
     const after = before.map((task) => ({ ...task, updatedAt: new Date(NOW).toISOString() }));
