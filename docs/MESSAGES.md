@@ -107,7 +107,7 @@ Say what's expected, not what's wrong.
 | ------------------------ | -------------------------------------------------------- |
 | Invalid input            | Enter a 10-digit mobile number                           |
 | This field is required   | Enter the property's locality                            |
-| Value must match pattern | PIN code should be 6 digits                              |
+| Value must match pattern | Enter a valid PIN code, e.g. 400001                      |
 | Error in field           | Price must be more than ₹0                               |
 | Min length not met       | Add at least 20 characters so buyers know what to expect |
 
@@ -116,7 +116,7 @@ Say what's expected, not what's wrong.
 | Field          | Rule                    | Message                                                               |
 | -------------- | ----------------------- | --------------------------------------------------------------------- |
 | Mobile         | 10 digits, +91          | Enter a 10-digit mobile number                                        |
-| PIN code       | 6 digits                | PIN code should be 6 digits                                           |
+| PIN code       | 3–10 letters/digits     | Enter a valid PIN code, e.g. 400001                                   |
 | Price          | > 0, sensible range     | Enter a price between ₹1 L and ₹100 Cr                                |
 | Carpet area    | > 0, less than built-up | Carpet area can't be more than built-up area                          |
 | RERA number    | State format            | Enter your RERA registration number as it appears on your certificate |

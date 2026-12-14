@@ -12,7 +12,7 @@ import { AppTimePicker } from "@/components/shared/app-time-picker";
 import { CharacterCount } from "@/components/shared/character-count";
 import { revealDrawerSections } from "@/components/shared/drawer-section";
 import { DrawerLoading, DrawerSkeletonField } from "@/components/shared/drawer-skeleton";
-import { Bell, LockKeyhole, Pencil } from "@/components/shared/icons";
+import { ArrowRight, Bell, Check, LockKeyhole, Pencil, Sun, X } from "@/components/shared/icons";
 import { ListToolbarSelect } from "@/components/shared/list-toolbar";
 import {
     mapTaskClientToPicker,
@@ -279,18 +279,11 @@ export function TaskForm({
         reschedule: "Reschedule task",
         reminder: "Task reminders",
     }[mode];
-    const description =
-        mode === "reschedule"
-            ? "Choose a new date and time. All times are in IST."
-            : mode === "reminder"
-              ? "Add one or more reminders, including your own custom times."
-              : "";
     const primary = mode === "create" ? "Add task" : "Save changes";
     return (
         <TaskPanel
             title={title}
             className={mode === "reminder" ? styles.reminderPanel : undefined}
-            description={description}
             onClose={onClose}
             busy={busy}
             dirty={dirty}
@@ -428,7 +421,6 @@ export function TaskForm({
                                     label="Start time (IST)"
                                     htmlFor={`${formId}-start-time`}
                                     required={needsSchedule}
-                                    hint="Leave empty for an unscheduled task. Scheduled tasks get a reminder at the start time."
                                 >
                                     <AppTimePicker
                                         id={`${formId}-start-time`}
@@ -504,40 +496,41 @@ export function TaskForm({
                                 </FormField>
                             </div>
 
-                            <div
-                                className={cn(
-                                    "flex flex-wrap items-center gap-2",
-                                    styles.dateShortcuts,
-                                )}
-                            >
-                                <Button
-                                    variant="outline"
-                                    size="md"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => setDate(taskDateKey())}
-                                >
-                                    Today
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="md"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => setDate(taskDateKey(Date.now() + 86_400_000))}
-                                >
-                                    Tomorrow
-                                </Button>
+                            <div className={styles.dateShortcuts}>
+                                <span className={styles.dateShortcutsLabel}>Due</span>
+                                {[
+                                    { label: "Today", icon: Sun, key: taskDateKey(now) },
+                                    {
+                                        label: "Tomorrow",
+                                        icon: ArrowRight,
+                                        key: taskDateKey(now + 86_400_000),
+                                    },
+                                ].map(({ label, icon: Icon, key }) => {
+                                    const active = draft.dueDate === key;
+                                    return (
+                                        <button
+                                            key={label}
+                                            type="button"
+                                            className={styles.dateChip}
+                                            aria-pressed={active}
+                                            disabled={busy}
+                                            onClick={() => setDate(key)}
+                                        >
+                                            {active ? <Check aria-hidden /> : <Icon aria-hidden />}
+                                            {label}
+                                        </button>
+                                    );
+                                })}
                                 {draft.dueDate ? (
-                                    <Button
-                                        variant="ghost"
-                                        size="md"
+                                    <button
                                         type="button"
+                                        className={styles.dateClear}
                                         disabled={busy}
                                         onClick={() => setDate(null)}
                                     >
-                                        Remove date
-                                    </Button>
+                                        <X aria-hidden />
+                                        Remove due date
+                                    </button>
                                 ) : null}
                             </div>
 
@@ -567,14 +560,15 @@ export function TaskForm({
                                     ) : null}
                                 </>
                             ) : (
-                                <p className="flex items-start gap-2 text-sm/6 text-ink-muted">
-                                    <Bell
-                                        aria-hidden
-                                        className="mbs-0.5 shrink-0 text-brand block-4 inline-4"
-                                    />
-                                    You get a reminder at the start time. Add a due date and time
-                                    for extra reminders.
-                                </p>
+                                <div className={styles.formNote} data-tone="brand">
+                                    <span className={styles.formNoteIcon} aria-hidden>
+                                        <Bell />
+                                    </span>
+                                    <div>
+                                        <strong>We’ll remind you at the start time</strong>
+                                        <p>Add a due date and time to set extra reminders.</p>
+                                    </div>
+                                </div>
                             )}
                         </div>
                     </WizardSection>
@@ -642,7 +636,7 @@ export function TaskForm({
                                             placeholder="No linked property"
                                             allowClear
                                             clearLabel="No linked property"
-                                            triggerSize="default"
+                                            triggerSize="md"
                                         />
                                     </div>
                                 )}
@@ -671,14 +665,17 @@ export function TaskForm({
                     ) : null}
 
                     {mode !== "reminder" ? (
-                        <p className="flex items-start gap-2 text-sm/6 text-ink-muted">
-                            <LockKeyhole
-                                aria-hidden
-                                className="mbs-0.5 shrink-0 block-4 inline-4"
-                            />
-                            Only you can see this task. Linked clients, owners and properties stay
-                            unchanged.
-                        </p>
+                        <div className={`${styles.privacyWrap} pbs-0!`}>
+                            <div className={styles.formNote}>
+                                <span className={styles.formNoteIcon} aria-hidden>
+                                    <LockKeyhole />
+                                </span>
+                                <div>
+                                    <strong>Only you can see this task</strong>
+                                    <p>Linked clients, owners and properties stay unchanged.</p>
+                                </div>
+                            </div>
+                        </div>
                     ) : null}
 
                     {error || saveError ? (

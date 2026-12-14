@@ -1,3 +1,5 @@
+import { isValidPostalCode, POSTAL_CODE_MESSAGE } from "@/lib/validation/postal-code";
+
 /** Example localities for demos — not a city-locked list. */
 export const EXAMPLE_LOCALITIES = [
     "Andheri West",
@@ -360,8 +362,8 @@ export function validateOwnerStep(values: OwnerContactForm, step: number): Error
             errors.configuration = "Choose a configuration";
         if (!values.societyName.trim()) errors.societyName = "Enter the project or building name";
         if (!values.locality.trim()) errors.locality = "Choose or enter a locality";
-        if (values.pincode && !/^\d{6}$/.test(values.pincode))
-            errors.pincode = "Enter a 6-digit pincode";
+        if (values.pincode.trim() && !isValidPostalCode(values.pincode))
+            errors.pincode = POSTAL_CODE_MESSAGE;
         if (!values.carpetArea || Number(values.carpetArea) <= 0)
             errors.carpetArea = "Enter the carpet area";
         if (values.photos.length > 10) errors.photos = "Add no more than 10 photos";

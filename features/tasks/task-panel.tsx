@@ -15,6 +15,7 @@ export function TaskPanel({
     description,
     children,
     footer,
+    headerActions,
     onClose,
     busy = false,
     dirty = false,
@@ -25,6 +26,7 @@ export function TaskPanel({
     description?: ReactNode;
     children: ReactNode;
     footer?: ReactNode | ((close: () => void) => ReactNode);
+    headerActions?: ReactNode;
     onClose: () => void;
     busy?: boolean;
     dirty?: boolean;
@@ -60,14 +62,8 @@ export function TaskPanel({
                           sm:max-inline-(--drawer-width)!
                         `,
                 )}
-                headerClassName={
-                    compact
-                        ? undefined
-                        : `
-                          !space-y-0 !pbs-(--dialog-pad) !pbe-(--dialog-pad) border-b
-                          border-border-warm
-                        `
-                }
+                headerActions={headerActions}
+                headerClassName={compact ? undefined : "!space-y-0 !pbs-0.5"}
                 footerClassName={styles.footer}
                 footer={typeof footer === "function" ? footer(close) : footer}
             >

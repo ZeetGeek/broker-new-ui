@@ -9,6 +9,7 @@ import { myListingsApi } from "@/lib/api/my-listings";
 import { dashboardSummary } from "@/lib/format/broker-page-summary";
 import { formatWeekdayDate } from "@/lib/format/date";
 import { formatPlaceName } from "@/lib/format/owner-listings-labels";
+import { BROKER_ADD_OWNER_HREF } from "@/lib/routes/broker";
 import { areaColorClassName } from "@/lib/styles/area-color";
 import { isTestSampleMode } from "@/lib/testing/test-lab";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ import {
     ChevronDown,
     Clock,
     MapPin,
+    OwnersTabIcon,
     Pencil,
     Plus,
     UserRoundPlus,
@@ -374,6 +376,17 @@ export function NewBrokerDashboard() {
                                 Add client
                                 <PortalProfileShortcutHint
                                     shortcutId="add_contact"
+                                    showWhenAvailable
+                                />
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                className={portalProfileMenuItemClass}
+                                render={<Link href={BROKER_ADD_OWNER_HREF} />}
+                            >
+                                <OwnersTabIcon aria-hidden />
+                                Add owner
+                                <PortalProfileShortcutHint
+                                    shortcutId="add_owner"
                                     showWhenAvailable
                                 />
                             </DropdownMenuItem>

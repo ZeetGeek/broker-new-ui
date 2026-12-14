@@ -6,6 +6,7 @@ import { Controller, useFormContext } from "react-hook-form";
 import { formatAreaSqft } from "@/lib/format/area";
 import { buildPropertyTitle } from "@/lib/format/property-title";
 import { cn } from "@/lib/utils";
+import { POSTAL_CODE_MAX_LENGTH } from "@/lib/validation/postal-code";
 import {
     needsBhk,
     PROPERTY_BHK_OPTIONS,
@@ -293,10 +294,10 @@ export function StepDetails({
                                 <Input
                                     id="pinCode"
                                     aria-invalid={errors.pinCode != null}
-                                    inputMode="numeric"
-                                    maxLength={6}
+                                    autoComplete="postal-code"
+                                    maxLength={POSTAL_CODE_MAX_LENGTH}
                                     className={FORM_CONTROL_CLASS}
-                                    placeholder="Optional · 6 digits"
+                                    placeholder="Optional · e.g. 400001"
                                     {...register("pinCode")}
                                 />
                                 <FieldError>{errors.pinCode?.message}</FieldError>

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { isValidPostalCode, POSTAL_CODE_MESSAGE } from "@/lib/validation/postal-code";
 import { MAX_CHARS } from "@/lib/validation/text-limits";
 
 export const exclusiveOwnerTypeSchema = z.enum(["individual", "builder", "company"]);
@@ -38,8 +39,8 @@ export const exclusiveOwnerFormSchema = z.object({
         .trim()
         .optional()
         .or(z.literal(""))
-        .refine((value) => !value || /^\d{6}$/.test(value), {
-            message: "Enter a 6-digit pincode",
+        .refine((value) => !value || isValidPostalCode(value), {
+            message: POSTAL_CODE_MESSAGE,
         }),
     fullAddress: z.string().trim().optional().or(z.literal("")),
     reraNumber: z.string().trim().optional().or(z.literal("")),

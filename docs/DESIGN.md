@@ -591,6 +591,18 @@ Source files live in `public/logo/`. In the app, use `Logo` from
 Minimum size 32px; below that the windows merge into the house. The product
 name lives in `config/site.ts` only.
 
+Favicons follow the **browser's** colour scheme, not the app's, and carry no
+field of their own: a light browser gets the green mark
+(`favicon-on-light.svg`) and a dark browser the cream mark
+(`favicon-on-dark.svg`), both declared in `app/layout.tsx` with `media`. The
+mark sits on whatever the tab strip paints behind it, so the house stays
+negative space. Both files are the official mark at **full box size**: it fills
+the icon edge to edge, panes included; only the 22% diagonal is dropped, so the
+panes stay the single second tone. The full mark with the diagonal stays
+everywhere else. `public/favicon.ico` covers the legacy path and
+`ogently-apple-touch.png` the iOS one; iOS paints its own field, so the touch
+icon keeps a brand-deep square with the highlight mark.
+
 ### 4.10 Input
 
 One base-ui primitive, wrapped once in `components/ui/input.tsx`. Five
@@ -610,7 +622,7 @@ error/success/loading states that share one wiring instead of three.
 â”‚ ðŸ‘¤  Broker name          â—Œ   â”‚  loading â€” Tailspin in the end slot
 â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤
 â”‚    395                    âš   â”‚  error â€” danger border + ring
-â”‚ PIN code must be 6 digits    â”‚  message region, danger text
+â”‚ Enter a valid PIN code       â”‚  message region, danger text
 â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
@@ -1189,7 +1201,7 @@ bug, not a style preference.
 | Date                     | `dd/mm/yyyy`                  | `18/08/2026`      |
 | Date, conversational     | `18 Aug` or `Today, 9:30 AM`  |                   |
 | Phone                    | `+91 XXXXX XXXXX`             | `+91 98765 43210` |
-| PIN code                 | 6 digits, no space            | `400001`          |
+| PIN code                 | 3–10 letters / digits         | `400001`          |
 | Configuration            | `X BHK`, never `X bedroom`    | `3 BHK`           |
 
 One rupee helper formats all of these. It lives in `lib/format.ts` and no component

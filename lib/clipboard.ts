@@ -16,19 +16,45 @@ export async function copyText(value: string): Promise<boolean> {
         await navigator.clipboard.writeText(value);
         return true;
     } catch {
-        try {
-            const input = document.createElement("textarea");
-            input.value = value;
-            input.setAttribute("readonly", "");
-            input.style.position = "fixed";
-            input.style.opacity = "0";
-            document.body.appendChild(input);
-            input.select();
-            const copied = document.execCommand("copy");
-            document.body.removeChild(input);
-            return copied;
-        } catch {
-            return false;
-        }
+        return copyWithSelection(value);
+    }
+}
+
+/**
+ * The legacy path. The textarea goes inside the open dialog or menu, if any:
+ * their focus traps pull focus straight back out of anything appended to
+ * `<body>`, and an unfocused selection copies nothing.
+ */
+function copyWithSelection(value: string): boolean {
+    const previousFocus =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const host =
+        previousFocus?.closest<HTMLElement>(
+            "[role='dialog'], [role='menu'], [role='alertdialog']",
+        ) ?? document.body;
+    const input = document.createElement("textarea");
+    try {
+        input.value = value;
+        input.setAttribute("readonly", "");
+        input.setAttribute("aria-hidden", "true");
+        input.tabIndex = -1;
+        // Fixed and off-screen so selecting it never scrolls the page.
+        Object.assign(input.style, {
+            position: "fixed",
+            insetBlockStart: "0",
+            insetInlineStart: "-9999px",
+            opacity: "0",
+            pointerEvents: "none",
+        });
+        host.appendChild(input);
+        input.focus({ preventScroll: true });
+        input.select();
+        input.setSelectionRange(0, value.length);
+        return document.execCommand("copy");
+    } catch {
+        return false;
+    } finally {
+        input.remove();
+        previousFocus?.focus({ preventScroll: true });
     }
 }

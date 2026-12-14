@@ -12,6 +12,36 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Disabled controls never show a hover style. `:where()` keeps hover's
+   specificity unchanged so later variants (data-*, aria-*) still win. */
+@custom-variant hover {
+    @media (hover: hover) {
+        &:hover:not(
+                :where(
+                    :disabled,
+                    [aria-disabled="true"],
+                    [data-disabled]:not([data-disabled="false"])
+                )
+            ) {
+            @slot;
+        }
+    }
+}
+
+/* App-wide disabled affordance (unlayered, so it beats utility classes such as
+   `disabled:pointer-events-none`). Pointer events stay on so the not-allowed
+   cursor and the <DisabledHint /> tooltip work; clicks are blocked in JS. */
+:disabled,
+[aria-disabled="true"],
+[data-disabled]:not([data-disabled="false"]) {
+    cursor: not-allowed;
+    pointer-events: auto;
+}
+
+:is(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) * {
+    cursor: not-allowed;
+}
+
 /* App-wide route progress: the transparent tail grows into a focused green beam. */
 .bprogress.bprogress .bar {
     background: linear-gradient(90deg, rgba(27, 122, 90, 0) 0%, rgba(27, 122, 90, 1) 100%);

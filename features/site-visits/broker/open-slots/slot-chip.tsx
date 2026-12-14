@@ -101,6 +101,7 @@ export const SlotChip = memo(function SlotChip({
         <button
             type="button"
             data-slot-chip
+            data-disabled-hint="off"
             tabIndex={tabIndex}
             aria-disabled={blocked || undefined}
             aria-label={`${actionLabel} ${formatVisitTime(slot.startsAt)} to ${formatVisitTime(slot.endsAt)}, ${formatVisitA11yDate(slot.startsAt)}, ${stateText}, ${propertyName}`}

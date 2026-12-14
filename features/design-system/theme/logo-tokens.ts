@@ -114,6 +114,21 @@ export const LOGO_SOURCE_FILES = [
     {
         file: "public/logo/ogently-app-icon.svg",
         fill: "highlight on brand-deep",
-        usage: "Square app icon. Favicon, PWA, splash.",
+        usage: "Square app icon for PWA and splash. Source art for the Apple touch icon.",
+    },
+    {
+        file: "public/logo/favicon-on-light.svg",
+        fill: "brand #1B7A5A, no tile",
+        usage: "Favicon for a light browser. Full mark at box size, panes included. Wired in app/layout.tsx under prefers-color-scheme: light.",
+    },
+    {
+        file: "public/logo/favicon-on-dark.svg",
+        fill: "canvas #EFEAE0, no tile",
+        usage: "Favicon for a dark browser. Full mark at box size, cream. Wired in app/layout.tsx under prefers-color-scheme: dark.",
+    },
+    {
+        file: "public/logo/ogently-apple-touch.png",
+        fill: "highlight on brand-deep",
+        usage: "180px iOS touch icon. Opaque, square; iOS masks the corners.",
     },
 ] as const;

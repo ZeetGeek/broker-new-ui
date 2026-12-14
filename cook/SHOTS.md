@@ -1,19 +1,27 @@
 # Shots
 
-## S01 — Forgot password request (anti → fixed)
+## S01 — Light browser UI, dark artwork
 
-Camera: desktop / phone viewport of `/forgot-password` after Submit.
-Anti (R01/R02): full-page center "Sending reset link" / "This can take
-a few seconds." with form gone.
-Take: form must stay; primary button shows Tailspin + "Sending reset
-link"; then slide to Check your email.
+Camera: 16px and 32px tile centred on a light tab strip (`#F1F3F4`),
+1x and 2x. Reference: R01 (existing app icon, brand-deep + highlight).
+Take: must read as a dark green tile with a house notch at 16px; mark
+fills more of the tile than R01 does (R01 leaves 51% of the tile to the
+mark, too small at 16px).
 
-## S02 — Reset password submit
+## S02 — Dark browser UI, light artwork
 
-Same rule: no AuthBusyState wipe; button loading through save +
-redirect to login.
+Camera: 16px and 32px tile on a dark tab strip (`#202124`), 1x and 2x.
+Reference: R02 (bare mark). Take: cream field must not glare, brand
+green mark must clear 4.5:1 on cream, and the tile must separate from
+the dark strip without a border.
 
-## S03 — Google role continue
+## S03 — Safari / iOS touch icon
 
-No "All set" center wipe on submit/redirect; button loading while
-navigating. Hydration-only waits may still use AuthBusyState + spinner.
+Camera: 180px, no transparency, rounded by the OS. Take: field must
+bleed to the edge; no corner radius drawn that the OS will double.
+
+## S04 — Head markup
+
+Camera: served HTML of `/` and `/design-system/logo`. Take: exactly one
+`rel="icon"` per scheme, each with the right `media`, plus `apple`.
+No `/favicon.ico` from the file convention, no Vercel icon.
