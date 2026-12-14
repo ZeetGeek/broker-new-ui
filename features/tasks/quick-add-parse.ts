@@ -854,6 +854,33 @@ export function taskRowTitle(
     );
 }
 
+/**
+ * The name to show for a saved task anywhere outside the composer (detail
+ * heading, delete dialog, reminders list, toasts). Relative date words such as
+ * "today" are encoded when the task is saved and go stale, so never show the
+ * raw stored title; the schedule is shown separately.
+ */
+export function taskDisplayTitle(
+    task: {
+        title: string;
+        startDate: string | null;
+        clientId: string | null;
+        ownerId?: string | null;
+        propertyId: string | null;
+    },
+    catalogs: QuickAddCatalogs,
+    now: number,
+): string {
+    const shown = taskRowTitle(
+        task.title,
+        { propertyId: task.propertyId, clientId: task.clientId, ownerId: task.ownerId ?? null },
+        catalogs,
+        now,
+        task.startDate,
+    );
+    return shown || task.title.trim();
+}
+
 const OPTION_LIMIT = 8;
 
 export function quickAddPropertyOptions(

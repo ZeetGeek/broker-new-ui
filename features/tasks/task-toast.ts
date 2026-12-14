@@ -2,6 +2,9 @@ import toast from "@/components/shared/app-toast";
 
 import { nextTaskDates, setTaskCompleted } from "./lifecycle";
 import type { Task } from "./model";
+import { taskDisplayTitle } from "./quick-add-parse";
+
+const NO_CATALOGS = { clients: [], owners: [], properties: [] };
 
 export function showTaskCompletedToast(
     task: Task,
@@ -15,7 +18,7 @@ export function showTaskCompletedToast(
     toast.message("task-completed", {
         id: `task-completed-${task.id}`,
         description: nextTaskDates(task, now) ? "Next occurrence added." : undefined,
-        detail: task.title,
+        detail: taskDisplayTitle(task, NO_CATALOGS, now),
         action: {
             label: "Undo",
             onClick: () => {

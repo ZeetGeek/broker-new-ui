@@ -13,8 +13,11 @@ import { useWorkflow } from "@/components/shared/workflow-context";
 import { useAppSelector } from "@/store/hooks";
 
 import { taskDueLabel, taskDueReminders, taskReminderDescription } from "./model";
+import { taskDisplayTitle } from "./quick-add-parse";
 import { type ReminderToastContent, reminderToastContent } from "./reminder-toast";
 import { useTasks } from "./task-store";
+
+const NO_CATALOGS = { clients: [], owners: [], properties: [] };
 
 export function TaskReminderListener() {
     const accountId = useAppSelector((state) => state.auth.user?.id);
@@ -138,7 +141,7 @@ function AccountTaskReminders({ accountId }: { accountId: string }) {
                         {
                             kind: "task",
                             title: "Task reminder",
-                            line: task.title,
+                            line: taskDisplayTitle(task, NO_CATALOGS, now),
                             detail: `${taskReminderDescription(reminder)} · ${taskDueLabel(task)}`,
                             href: `/broker/tasks?view=detail&task=${encodeURIComponent(task.id)}`,
                             action: "View task",
