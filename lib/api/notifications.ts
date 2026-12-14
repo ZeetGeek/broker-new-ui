@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
+import { notificationHref } from "@/lib/notifications/href";
 import { isLaunchEventVisible } from "@/lib/notifications/launch-policy";
 import { testData } from "@/lib/testing/test-data";
 import { isTestSampleMode } from "@/lib/testing/test-lab";
@@ -177,7 +178,13 @@ const rawNotificationsApi = {
         const qs = q.toString();
         return apiFetch<NotificationListResponse>(`/notifications${qs ? `?${qs}` : ""}`, {
             signal,
-        });
+        }).then((result) => ({
+            ...result,
+            items: (result.items ?? []).map((item) => ({
+                ...item,
+                href: notificationHref(item.href),
+            })),
+        }));
     },
 
     unreadCount(): Promise<{ unreadCount: number }> {

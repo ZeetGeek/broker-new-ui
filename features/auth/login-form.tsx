@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
-import Link from "next/link";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { authApi } from "@/lib/api/auth";
@@ -24,6 +22,7 @@ import { login } from "@/store/slices/auth-slice";
 
 import { AuthFormFrame } from "./auth-back-link";
 import { AuthHeading } from "./auth-heading";
+import { AuthTextLink } from "./auth-text-link";
 import { OrDivider } from "./or-divider";
 import { SocialAuthButtons } from "./social-auth-buttons";
 
@@ -236,15 +235,9 @@ export function LoginForm() {
                                                 *
                                             </span>
                                         </label>
-                                        <Link
-                                            href="/forgot-password"
-                                            className="
-                                              body-sm font-medium text-brand underline-offset-4
-                                              hover:underline
-                                            "
-                                        >
+                                        <AuthTextLink href="/forgot-password" className="body-sm">
                                             Forgot password?
-                                        </Link>
+                                        </AuthTextLink>
                                     </div>
                                     <Input
                                         id="login-password"
@@ -322,12 +315,9 @@ export function LoginForm() {
 
                 <p className="body text-center text-ink-muted">
                     Don&apos;t have an account?{" "}
-                    <Link
-                        href="/register"
-                        className="body font-medium text-brand underline underline-offset-4"
-                    >
+                    <AuthTextLink href="/register" className="body underline">
                         Sign up
-                    </Link>
+                    </AuthTextLink>
                 </p>
             </div>
         </AuthFormFrame>

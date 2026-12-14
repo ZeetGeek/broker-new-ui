@@ -102,13 +102,22 @@ export function GoogleRolePickerPanel() {
         }
     }
 
-    if (!hydrated || isRedirecting || isOwnerUnavailable(currentRole)) {
+    // Hydration / forced redirect away — no form yet. Submit/redirect keeps
+    // the form and uses Button loading (same pattern as login).
+    if (!hydrated || isOwnerUnavailable(currentRole)) {
         return (
             <AuthFormFrame>
-                <AuthBusyState title="All set" description="Taking you to your dashboard." />
+                <AuthBusyState
+                    title={!hydrated ? "Loading" : "All set"}
+                    description={
+                        !hydrated ? "Getting your account ready." : "Taking you to your dashboard."
+                    }
+                />
             </AuthFormFrame>
         );
     }
+
+    const isBusy = isSubmitting || isRedirecting;
 
     return (
         <AuthFormFrame>
@@ -146,6 +155,7 @@ export function GoogleRolePickerPanel() {
                                 setCountryError(undefined);
                             }}
                             errorText={countryError}
+                            disabled={isBusy}
                         />
                     </div>
                 )}
@@ -156,10 +166,14 @@ export function GoogleRolePickerPanel() {
                         variant="accent"
                         type="button"
                         className="inline-full"
-                        loading={isSubmitting}
+                        loading={isBusy}
                         onClick={() => void handleContinue()}
                     >
-                        Continue
+                        {isRedirecting
+                            ? "Opening dashboard…"
+                            : isSubmitting
+                              ? "Saving…"
+                              : "Continue"}
                     </Button>
                 </div>
             </div>

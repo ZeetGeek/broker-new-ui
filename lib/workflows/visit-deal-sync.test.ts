@@ -11,7 +11,6 @@ import {
     listDealsWithVisits,
     moveDealWithVisits,
     rescheduleVisitForDeal,
-    stageBeforeVisit,
     updateVisitRemindersForDeal,
 } from "@/lib/workflows/visit-deal-sync";
 
@@ -27,7 +26,7 @@ import {
 const input = {
     leadId: "deal",
     propertyId: "property",
-    startAt: "2026-12-01T05:00:00Z",
+    startAt: "2030-12-01T05:00:00Z",
     durationMinutes: 30 as const,
 };
 function booking(id = "visit", extra: Partial<BrokerVisit> = {}): BrokerVisit {
@@ -119,11 +118,13 @@ function setup(t: test.TestContext, status: DealStatus = "contacted", visits: Br
         visits.find((visit) => visit.id === id)!.status = "cancelled";
     };
     siteVisitsApi.reschedule = async (id, body) => {
+        state.writes.push(`reschedule:${id}`);
         const visit = visits.find((item) => item.id === id)!;
         visit.startsAt = body.startAt;
         return structuredClone(visit);
     };
     siteVisitsApi.updateReminders = async (id, reminders) => {
+        state.writes.push(`reminders:${id}`);
         const visit = visits.find((item) => item.id === id)!;
         visit.reminders = reminders;
         return structuredClone(visit);
@@ -131,11 +132,13 @@ function setup(t: test.TestContext, status: DealStatus = "contacted", visits: Br
     return state;
 }
 
-test("booking from Visits moves the existing deal and uses its existing property", async (t) => {
+// The backend moves the deal's stage with each visit write; these tests check
+// that the phone sends only the visit write and never a second stage request.
+
+test("booking from Visits sends one booking and leaves the stage to the server", async (t) => {
     const state = setup(t);
     await bookVisitForDeal(input);
-    assert.deepEqual(state.writes, ["book", "stage:visit"]);
-    assert.equal(state.deal.status, "visit");
+    assert.deepEqual(state.writes, ["book"]);
     assert.equal((await getDealWithVisit("deal")).nextVisitAt, input.startAt);
 });
 
@@ -148,26 +151,13 @@ test("a failed booking leaves the original stage untouched without inventing a v
     assert.equal(state.visits.length, 0);
 });
 
-test("a saved booking with a lost response is not rolled back or duplicated on retry", async (t) => {
+test("a saved booking with a lost response is not duplicated on retry", async (t) => {
     const state = setup(t);
     state.lostBookResponse = true;
     await bookVisitForDeal(input);
-    assert.equal(state.deal.status, "visit");
     await bookVisitForDeal(input);
     assert.equal(state.visits.length, 1);
-    assert.deepEqual(state.writes, ["book", "stage:visit"]);
-});
-
-test("a booked visit whose stage failed can be retried without booking twice", async (t) => {
-    const state = setup(t);
-    state.failStage = true;
-    await assert.rejects(bookVisitForDeal(input), /visit was saved.*Pipeline could not be updated/);
-    assert.equal(state.deal.status, "contacted");
-    assert.equal(state.visits.length, 1);
-    state.failStage = false;
-    await bookVisitForDeal(input);
-    assert.equal(state.deal.status, "visit");
-    assert.equal(state.visits.length, 1);
+    assert.deepEqual(state.writes, ["book"]);
 });
 
 test("the same saved booking is idempotent and finished deals cannot book visits", async (t) => {
@@ -179,50 +169,35 @@ test("the same saved booking is idempotent and finished deals cannot book visits
 });
 
 test("a separate follow-up visit is allowed and retries still find it after an earlier booking", async (t) => {
-    const state = setup(t, "visit", [booking("earlier", { startsAt: "2026-11-30T05:00:00Z" })]);
+    const state = setup(t, "visit", [booking("earlier", { startsAt: "2030-11-30T05:00:00Z" })]);
     await bookVisitForDeal(input);
     await bookVisitForDeal(input);
     assert.equal(state.visits.length, 2);
     assert.deepEqual(state.writes, ["book"]);
 });
 
-test("leaving Site visit cancels all active bookings and preserves completed history", async (t) => {
-    const state = setup(t, "visit", [
-        booking("one"),
-        booking("two"),
-        booking("past", { status: "completed" }),
-    ]);
+test("leaving Site visit sends only the stage change; the server cancels its visits", async (t) => {
+    const state = setup(t, "visit", [booking("one"), booking("past", { status: "completed" })]);
     await moveDealWithVisits(state.deal, "negotiation", {});
-    assert.deepEqual(state.writes, ["cancel:one", "cancel:two", "stage:negotiation"]);
-    assert.equal(state.visits[2].status, "completed");
-});
-
-test("a failed cancellation prevents the stage move", async (t) => {
-    const state = setup(t, "visit", [booking()]);
-    state.failCancel = true;
-    await assert.rejects(moveDealWithVisits(state.deal, "new", {}), /cancel failed/);
-    assert.equal(state.deal.status, "visit");
-});
-
-test("partial failures explain that the visit was cancelled and retain its history", async (t) => {
-    const state = setup(t, "visit", [booking()]);
-    state.failStage = true;
-    await assert.rejects(moveDealWithVisits(state.deal, "negotiation", {}), /visit was cancelled/);
-    assert.equal(state.visits[0].status, "cancelled");
-    state.failStage = false;
-    await moveDealWithVisits(state.deal, "negotiation", {});
+    assert.deepEqual(state.writes, ["stage:negotiation"]);
     assert.equal(state.deal.status, "negotiation");
 });
 
-test("cancelling from Visits restores the previous stage, including after a retry", async (t) => {
+test("a failed stage move is reported and nothing is cancelled from the phone", async (t) => {
     const state = setup(t, "visit", [booking()]);
-    state.deal.history = history("new", "negotiation", "site_visit", "site_visit");
     state.failStage = true;
-    await assert.rejects(cancelVisitForDeal("visit"), /Pipeline could not be updated/);
-    state.failStage = false;
+    await assert.rejects(moveDealWithVisits(state.deal, "negotiation", {}), /stage failed/);
+    assert.deepEqual(state.writes, []);
+    assert.equal(state.visits[0].status, "confirmed");
+});
+
+test("cancelling from Visits sends only the cancel; the server restores the stage", async (t) => {
+    const state = setup(t, "visit", [booking()]);
     await cancelVisitForDeal("visit");
-    assert.equal(state.deal.status, "negotiation");
+    assert.deepEqual(state.writes, ["cancel:visit"]);
     assert.equal(state.visits[0].status, "cancelled");
+    await cancelVisitForDeal("visit");
+    assert.deepEqual(state.writes, ["cancel:visit"]);
 });
 
 test("cancelling one booking leaves a deal with another active visit in Site visit", async (t) => {
@@ -246,48 +221,41 @@ test("moving to Site visit without a booking is rejected", async (t) => {
     assert.deepEqual(state.writes, []);
 });
 
-test("rescheduling updates the shared booking and repairs its deal stage", async (t) => {
-    const state = setup(t, "new", [booking()]);
-    await rescheduleVisitForDeal("visit", { startAt: "2026-12-02T05:00:00Z", durationMinutes: 30 });
-    assert.equal(state.deal.status, "visit");
-    assert.equal((await getDealWithVisit("deal")).nextVisitAt, "2026-12-02T05:00:00Z");
+test("rescheduling updates the shared booking without a separate stage write", async (t) => {
+    const state = setup(t, "visit", [booking()]);
+    await rescheduleVisitForDeal("visit", { startAt: "2030-12-02T05:00:00Z", durationMinutes: 30 });
+    assert.deepEqual(state.writes, ["reschedule:visit"]);
+    assert.equal((await getDealWithVisit("deal")).nextVisitAt, "2030-12-02T05:00:00Z");
+});
+
+test("reminder edits never move the deal", async (t) => {
+    const state = setup(t, "negotiation", [booking()]);
+    await updateVisitRemindersForDeal("visit", [30]);
+    assert.deepEqual(state.writes, ["reminders:visit"]);
+    assert.equal(state.deal.status, "negotiation");
+});
+
+test("visits of a finished deal cannot be updated", async (t) => {
+    const state = setup(t, "visit", [booking()]);
+    state.deal.status = "closed";
+    await assert.rejects(updateVisitRemindersForDeal("visit", [30]), /finished/);
+    assert.deepEqual(state.writes, []);
 });
 
 test("Pipeline displays the earliest active visit and clears dates after cancellation", async (t) => {
     const state = setup(t, "visit", [
-        booking("later", { startsAt: "2026-12-03T05:00:00Z" }),
+        booking("later", { startsAt: "2030-12-03T05:00:00Z" }),
         booking("earlier"),
     ]);
     let result = await listDealsWithVisits(DEFAULT_DEALS_FILTERS);
     assert.equal(result.items[0].nextVisitAt, input.startAt);
     await cancelVisitForDeal("earlier");
     result = await listDealsWithVisits(DEFAULT_DEALS_FILTERS);
-    assert.equal(result.items[0].nextVisitAt, "2026-12-03T05:00:00Z");
+    assert.equal(result.items[0].nextVisitAt, "2030-12-03T05:00:00Z");
     await cancelVisitForDeal("later");
     result = await listDealsWithVisits(DEFAULT_DEALS_FILTERS);
     assert.equal(result.items[0].nextVisitAt, null);
     assert.equal(state.visits.length, 2);
-});
-
-test("saving unchanged visit times can finish syncing after a stage update failed", async (t) => {
-    const state = setup(t, "new", [booking()]);
-    state.failStage = true;
-    await assert.rejects(
-        rescheduleVisitForDeal("visit", { startAt: input.startAt, durationMinutes: 30 }),
-        /Pipeline could not be updated/,
-    );
-    state.failStage = false;
-    await updateVisitRemindersForDeal("visit", [30]);
-    assert.equal(state.deal.status, "visit");
-    assert.equal(state.visits[0].status, "confirmed");
-});
-
-test("previous stage ignores non-stage activity and uses the existing Contacted stage as fallback", () => {
-    assert.equal(
-        stageBeforeVisit(history("new", "offer_made", "site_visit", "call_logged")),
-        "negotiation",
-    );
-    assert.equal(stageBeforeVisit(history("site_visit")), "contacted");
 });
 
 test("parallel booking submissions cannot create two visits for the same deal", async (t) => {
@@ -297,9 +265,9 @@ test("parallel booking submissions cannot create two visits for the same deal", 
     assert.equal(state.visits.length, 1);
 });
 
-test("sync recovery instructions are shown without exposing arbitrary runtime errors", () => {
+test("sync messages are shown without exposing arbitrary runtime errors", () => {
     const message =
-        "The visit was saved, but Pipeline could not be updated. Save again to finish syncing.";
+        "Could not verify whether the visit was saved. Check Visits before trying again.";
     assert.equal(visitErrorMessage(new VisitSyncError(message)), message);
     assert.equal(
         visitErrorMessage(new Error("https://private-server.invalid stack trace")),

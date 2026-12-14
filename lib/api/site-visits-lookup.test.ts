@@ -49,7 +49,7 @@ test("visit lookup finds an exact ID on a later page of complete finished histor
             2,
         );
     };
-    assert.equal((await siteVisitsApi.get("correct", controller.signal))?.id, "correct");
+    assert.equal((await siteVisitsApi.findInLists("correct", controller.signal))?.id, "correct");
     assert.deepEqual(requests, [
         ["upcoming", 1],
         ["running", 1],
@@ -69,7 +69,7 @@ test("missing visits inspect every supported tab once and never return another r
         visited.push(query.tab);
         return page([{ id: "similar" } as BrokerVisit]);
     };
-    assert.equal(await siteVisitsApi.get("missing"), null);
+    assert.equal(await siteVisitsApi.findInLists("missing"), null);
     assert.deepEqual(visited, [
         "upcoming",
         "running",
@@ -90,7 +90,7 @@ test("lookup failures remain retryable errors instead of being reported as missi
         calls += 1;
         throw new Error("Offline");
     };
-    await assert.rejects(siteVisitsApi.get("saved-visit"), /Offline/);
+    await assert.rejects(siteVisitsApi.findInLists("saved-visit"), /Offline/);
     assert.equal(calls, 1);
 });
 
@@ -106,11 +106,11 @@ test("abort signals stop both future pages and a just-completed obsolete lookup"
         controller.abort();
         return page([{ id: "saved-visit" } as BrokerVisit]);
     };
-    await assert.rejects(siteVisitsApi.get("saved-visit", controller.signal), {
+    await assert.rejects(siteVisitsApi.findInLists("saved-visit", controller.signal), {
         name: "AbortError",
     });
     assert.equal(calls, 1);
-    await assert.rejects(siteVisitsApi.get("saved-visit", controller.signal), {
+    await assert.rejects(siteVisitsApi.findInLists("saved-visit", controller.signal), {
         name: "AbortError",
     });
     assert.equal(calls, 1);
@@ -126,11 +126,47 @@ test("blank IDs perform no requests and mismatched pagination cannot loop", asyn
         requested.push(query);
         return page([], 1, 3);
     };
-    assert.equal(await siteVisitsApi.get("  "), null);
+    assert.equal(await siteVisitsApi.findInLists("  "), null);
     assert.equal(requested.length, 0);
-    await assert.rejects(siteVisitsApi.get("saved-visit"), /requested visit page/);
+    await assert.rejects(siteVisitsApi.findInLists("saved-visit"), /requested visit page/);
     assert.deepEqual(
         requested.map((query) => query.page),
         [1, 2],
     );
+});
+
+test("visit lookup reads one visit by id from the API", async (t) => {
+    const { api } = await import("@/lib/api/client");
+    const previous = api.defaults.adapter;
+    t.after(() => {
+        api.defaults.adapter = previous;
+    });
+    const urls: string[] = [];
+    api.defaults.adapter = async (config) => {
+        urls.push(config.url!);
+        if (config.url!.includes("missing"))
+            return Promise.reject(
+                Object.assign(new Error("Request failed"), {
+                    isAxiosError: true,
+                    response: { status: 404, data: { message: "Visit not found" } },
+                    config,
+                }),
+            );
+        return {
+            data: {
+                id: "v1",
+                leadId: "l1",
+                propertyId: "p1",
+                scheduledDate: "2030-01-02T04:30:00Z",
+                status: "confirmed",
+            },
+            status: 200,
+            statusText: "OK",
+            headers: {},
+            config,
+        };
+    };
+    assert.equal((await siteVisitsApi.get("v1"))?.id, "v1");
+    assert.equal(await siteVisitsApi.get("missing"), null);
+    assert.deepEqual(urls, ["/slots/broker/showings/v1", "/slots/broker/showings/missing"]);
 });

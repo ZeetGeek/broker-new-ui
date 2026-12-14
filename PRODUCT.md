@@ -8,9 +8,9 @@ web
 
 ## Users
 
-The product serves two user roles in the Indian real-estate market: Owners and Brokers. Organization accounts may manage team members later, but team membership does not create another role. Buyers are offline contacts created and managed by brokers; they are not users and do not log in.
+The product serves two user roles in real estate worldwide: Owners and Brokers. Organization accounts may manage team members later, but team membership does not create another role. Buyers are offline contacts created and managed by brokers; they are not users and do not log in.
 
-The product launches for India nationwide. Users are generally non-technical and primarily use inexpensive Android phones, often while travelling between properties and reading the screen outdoors.
+The product is intended for a global launch. Users are generally non-technical and primarily use inexpensive Android phones, often while travelling between properties and reading the screen outdoors.
 
 ## Product Purpose
 
@@ -28,16 +28,16 @@ Owners publish property visit slots. Brokers book those slots for one to three b
 
 - Roles are only Owner and Broker. Account type (`individual` or `organization`) is a flag, not a role.
 - The frontend is a Next.js App Router application. The NestJS, Prisma, and PostgreSQL backend is a separate repository and is accessed over HTTP.
-- Store visit timestamps as UTC ISO strings and render them in `Asia/Kolkata`.
-- Money is INR and is displayed using lakh/crore conventions.
-- The product must work well across India on narrow, lower-powered Android devices.
+- Store visit timestamps as UTC ISO strings. Some scheduling views currently use `Asia/Kolkata`, so timezone behavior needs validation for international markets.
+- Use the listing or account's configured currency. INR uses lakh and crore formatting.
+- The product must work well on narrow, lower-powered Android devices.
 - Representation is the consent-gated owner/broker relationship for one property.
 - Deferred scope: team-management screens, payments, WhatsApp Business automation, in-app chat, ratings/reviews, AI features, and buyer-facing accounts.
-- Open decisions: final product name and domain; the meaning/duration of “free”; exact pipeline stage names and count.
+- Open decisions include the production domain, the meaning and duration of “free,” and the exact pipeline stages.
 
 ## Brand Commitments
 
-“YesBroker” is a placeholder only. Runtime product naming must come from the existing centralized app/site configuration so the final name can be changed in one place. User-facing copy is direct, plain, sentence case, and avoids exposing internal enum language.
+The product name is Ogently. Use the centralized app configuration for runtime product naming. User-facing copy is direct, plain, and in sentence case.
 
 ## Evidence on Hand
 

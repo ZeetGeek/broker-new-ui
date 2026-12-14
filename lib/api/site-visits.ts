@@ -7,9 +7,8 @@ import {
     showingListingFacts,
     type VisitPropertyOption,
 } from "@/lib/api/broker-visits-map";
-import { apiFetch } from "@/lib/api/client";
-import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
-import { matchesVisitSearch } from "@/lib/search/crm-search";
+import { ApiError, apiFetch } from "@/lib/api/client";
+import { isMockMode } from "@/lib/api/mock-mode";
 import { withTestNetwork } from "@/lib/testing/test-network";
 
 /**
@@ -206,22 +205,13 @@ export const siteVisitsApi = withTestNetwork({
         return { ...first, items, total: items.length, page: 1, totalPages: 1 };
     },
 
-    async list(
-        q: VisitListQuery,
-        signal?: AbortSignal,
-        searchSource?: () => Promise<VisitListPage>,
-    ): Promise<VisitListPage> {
+    /** Search runs on the server, so tab counts and pages follow it too. */
+    async list(q: VisitListQuery, signal?: AbortSignal): Promise<VisitListPage> {
         if (isMockMode()) {
             const { sampleVisits } = await import("@/lib/testing/sample-visits");
             return sampleVisits.list(q);
         }
 
-        if (q.search?.trim()) {
-            const source = await (searchSource?.() ?? siteVisitsApi.searchSource(q, signal));
-            signal?.throwIfAborted();
-            const matched = source.items.filter((visit) => matchesVisitSearch(visit, q.search!));
-            return { ...source, ...paginateItems(matched, q.page ?? 1, q.limit ?? 20) };
-        }
         const response = await apiFetch<ApiVisitListPage>(
             `/slots/broker/bookings?${visitListParams(q)}`,
             { signal },
@@ -240,6 +230,29 @@ export const siteVisitsApi = withTestNetwork({
 
     /** Resolve a real visit without depending on the current list's tab or loaded pages. */
     async get(id: string, signal?: AbortSignal): Promise<BrokerVisit | null> {
+        if (!id.trim()) return null;
+        if (!isMockMode()) {
+            try {
+                return mapShowing(
+                    await apiFetch<ApiShowing>(`/slots/broker/showings/${encodeURIComponent(id)}`, {
+                        signal,
+                    }),
+                );
+            } catch (error) {
+                if (!(error instanceof ApiError)) throw error;
+                // 403: another broker's visit. "Visit not found": no such visit.
+                if (error.status === 403) return null;
+                if (error.status === 404 && /visit not found/i.test(error.message)) return null;
+                // An older API without the single-visit read answers 404 too;
+                // fall back to scanning the lists.
+                if (error.status !== 404) throw error;
+            }
+        }
+        return siteVisitsApi.findInLists(id, signal);
+    },
+
+    /** Fallback for an API without the single-visit read: scan every tab. */
+    async findInLists(id: string, signal?: AbortSignal): Promise<BrokerVisit | null> {
         if (!id.trim()) return null;
         // No single-showing read endpoint is assumed. The existing list supports
         // all six tabs, and omitting date bounds includes the complete history.

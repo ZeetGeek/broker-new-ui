@@ -786,7 +786,7 @@ export const pipelineApi = withTestNetwork({
 
     async get(dealId: string): Promise<DealDetail> {
         if (isMockMode()) return mockDetail(dealId);
-        const lead = await apiFetch<ApiLead>(`/clients/leads/${dealId}`);
+        const lead = await apiFetch<ApiLead>(`/clients/leads/${encodeURIComponent(dealId)}`);
         const detail = mapLeadToDetail(lead);
         if (!detail) {
             throw new Error("Lead is missing property or client details.");
@@ -804,7 +804,7 @@ export const pipelineApi = withTestNetwork({
             status === "closed" && options.closedAmountInr != null && options.closedAmountInr > 0
                 ? Math.round(options.closedAmountInr)
                 : null;
-        await apiFetch(`/clients/leads/${dealId}/status`, {
+        await apiFetch(`/clients/leads/${encodeURIComponent(dealId)}/status`, {
             method: "PATCH",
             body: JSON.stringify({
                 status: toApiStage(status),
@@ -829,7 +829,7 @@ export const pipelineApi = withTestNetwork({
             mockPushHistory(dealId, { status: "offer_made", note: notes?.trim() || null });
             return;
         }
-        await apiFetch(`/clients/leads/${dealId}/offer`, {
+        await apiFetch(`/clients/leads/${encodeURIComponent(dealId)}/offer`, {
             method: "POST",
             body: JSON.stringify({
                 offerAmount,
@@ -851,7 +851,7 @@ export const pipelineApi = withTestNetwork({
             });
             return;
         }
-        await apiFetch(`/clients/leads/${dealId}/call`, {
+        await apiFetch(`/clients/leads/${encodeURIComponent(dealId)}/call`, {
             method: "POST",
             body: JSON.stringify(trimmed ? { note: trimmed } : {}),
         });
@@ -868,10 +868,10 @@ export const pipelineApi = withTestNetwork({
             mockPushHistory(dealId, { status: toApiStage(deal.status), note: note.trim() });
             return;
         }
-        const lead = await apiFetch<ApiLead>(`/clients/leads/${dealId}`);
+        const lead = await apiFetch<ApiLead>(`/clients/leads/${encodeURIComponent(dealId)}`);
         if (!lead.stage?.trim())
             throw new Error("Could not verify the current lead stage. Refresh and try again.");
-        await apiFetch(`/clients/leads/${dealId}/status`, {
+        await apiFetch(`/clients/leads/${encodeURIComponent(dealId)}/status`, {
             method: "PATCH",
             body: JSON.stringify({
                 status: lead.stage,

@@ -8,7 +8,10 @@ import { type BookableLead, type BrokerVisit, mapShowing } from "@/lib/api/site-
 import {
     bookableDates,
     clientsForProperty,
+    customDateLimits,
+    dateRangesForTab,
     DURATION_CHIPS,
+    effectiveDateRange,
     EMPTY_DRAFT,
     getVisitActions,
     isTimeTaken,
@@ -424,4 +427,29 @@ test("a property filter option carries the listing details the picker shows", ()
         commissionPercent: null,
         commissionAmountInr: null,
     });
+});
+
+test("date presets only offer ranges that can match the status", () => {
+    const values = (tab: Parameters<typeof dateRangesForTab>[0]) =>
+        dateRangesForTab(tab).map((range) => range.value);
+    assert.deepEqual(values("upcoming"), ["next7", "today", "tomorrow", "all", "custom"]);
+    assert.deepEqual(values("running"), []);
+    for (const tab of ["needs_update", "completed", "not_attended"] as const)
+        assert.deepEqual(values(tab), ["today", "past30", "all", "custom"]);
+    assert.equal(values("cancelled").length, 6);
+});
+
+test("a preset that can't apply falls back to the status default", () => {
+    assert.equal(effectiveDateRange("upcoming", "past30"), "all");
+    assert.equal(effectiveDateRange("completed", "next7"), "past30");
+    assert.equal(effectiveDateRange("running", "today"), "all");
+    assert.equal(effectiveDateRange("upcoming", "tomorrow"), "tomorrow");
+    assert.equal(effectiveDateRange("needs_update", ""), "all");
+});
+
+test("custom dates stay on the side of today the status lives on", () => {
+    const now = Date.parse("2030-01-02T04:30:00.000Z");
+    assert.deepEqual(customDateLimits("upcoming", now), { min: "2030-01-02" });
+    assert.deepEqual(customDateLimits("completed", now), { max: "2030-01-02" });
+    assert.deepEqual(customDateLimits("cancelled", now), {});
 });

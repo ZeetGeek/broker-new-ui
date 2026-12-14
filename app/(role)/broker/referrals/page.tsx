@@ -5,6 +5,7 @@ import { FEATURE_PLATFORM_OWNER } from "@/config";
 import { ReferralsPage } from "@/features/referrals/referrals-page";
 
 export const metadata: Metadata = {
+    title: "Referrals",
     robots: { index: false, follow: false },
 };
 

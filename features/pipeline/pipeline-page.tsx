@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { pipelineApi, sortDeals } from "@/lib/api/pipeline";
+import { hasUpcomingVisit, pipelineApi, sortDeals } from "@/lib/api/pipeline";
 import { usePathname, useRouter, useSearchParams } from "@/lib/navigation";
 import { PREF_KEYS } from "@/lib/prefs/keys";
 import { readPrefJson } from "@/lib/prefs/storage";
@@ -27,6 +27,7 @@ import { FEATURE_PLATFORM_OWNER } from "@/config";
 import { useVisitsLive } from "@/features/new-site-visits/use-visits";
 import { DealCard, type DealCardHandlers } from "@/features/pipeline/deal-card";
 import { DealDetailModal } from "@/features/pipeline/deal-detail-modal";
+import { dealLoadErrorMessage } from "@/features/pipeline/deal-load-error";
 import { DealNoteModal } from "@/features/pipeline/deal-note-modal";
 import { LogCallModal } from "@/features/pipeline/log-call-modal";
 import { MakeOfferModal } from "@/features/pipeline/make-offer-modal";
@@ -110,6 +111,9 @@ const DEFAULT_PIPELINE_PREFS: PipelinePrefs = {
     pinnedDealIds: [],
 };
 
+/** Shortest gap between two refreshes caused by the window regaining focus. */
+const FOCUS_REFRESH_MS = 30_000;
+
 function isDealStage(value: unknown): value is DealStage {
     return value === "new" || value === "contacted" || value === "visit" || value === "negotiation";
 }
@@ -147,6 +151,18 @@ function writeSearchToUrl(q: string) {
     window.history.replaceState(null, "", `${url.pathname}${url.search}`);
 }
 
+/**
+ * Leaving a deal opened from its own link (`/broker/pipeline/:id`) goes back
+ * to the board's address without a navigation. `router.replace` would load a
+ * different page file, remount the board and drop whatever the modal just
+ * started (the confirm, visit scheduler or offer form).
+ */
+function leaveDealUrl() {
+    const { pathname, search } = window.location;
+    if (pathname === "/broker/pipeline") return;
+    window.history.replaceState(null, "", `/broker/pipeline${search}`);
+}
+
 /** Owner listings wait for the owner once the owner portal is live. */
 function saleModeFor(deal: DealItem): SaleConfirmMode {
     return saleConfirmMode({
@@ -176,7 +192,11 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
     );
     const filters = useMemo(() => {
         if (activeOverview) return DEFAULT_PIPELINE_PREFS.filters;
-        const saved = urlStage ? { ...prefs.filters, stage: urlStage } : prefs.filters;
+        // A stage saved by an older build may not exist any more: drop just that.
+        const stored = isDealStage(prefs.filters.stage)
+            ? prefs.filters
+            : { ...prefs.filters, stage: "" as const };
+        const saved = urlStage ? { ...stored, stage: urlStage } : stored;
         // The address wins over the saved search.
         return urlSearch != null && urlSearch !== saved.q ? { ...saved, q: urlSearch } : saved;
     }, [prefs.filters, urlStage, activeOverview, urlSearch]);
@@ -285,10 +305,11 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
      * "No deals yet" for an instant while the unfiltered list is loading.
      */
     const [loadedWithFilters, setLoadedWithFilters] = useState(false);
+    // Sorting happens on the device (see liveDeals / outcomeDeals), so a new
+    // sort never refetches every deal.
     const requestKey = JSON.stringify([
         searchTerm,
         filters.stage,
-        filters.sort,
         filters.dealType,
         filters.locality,
         filters.propertyFilters ?? null,
@@ -360,7 +381,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
             const request: DealsFilters = {
                 q: searchTerm,
                 stage: filters.stage,
-                sort: filters.sort,
+                sort: DEFAULT_DEALS_FILTERS.sort,
                 dealType: filters.dealType,
                 locality: filters.locality,
                 ownerName: "",
@@ -394,7 +415,6 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
         };
     }, [
         searchTerm,
-        filters.sort,
         filters.stage,
         filters.dealType,
         filters.locality,
@@ -458,27 +478,38 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
 
     /** Latest detail request. An older, slower response must not replace a newer deal. */
     const viewRequest = useRef(0);
-    const openLeadView = useCallback((dealId: string) => {
+    /** A deal is opening. A background refresh then waits: it would orphan the load. */
+    const viewLoading = useRef(false);
+    /**
+     * Opens a deal, or with `background` refreshes the open one in place: the
+     * deal stays on screen (and a half-typed note with it) until the new copy
+     * arrives, and a failed refresh keeps what's showing.
+     */
+    const openLeadView = useCallback((dealId: string, options?: { background?: boolean }) => {
+        const background = options?.background ?? false;
+        if (background && viewLoading.current) return;
         const request = ++viewRequest.current;
-        setViewDealId(dealId);
-        setViewDetail(null);
-        setViewError(null);
-        setIsLoadingView(true);
+        if (!background) {
+            viewLoading.current = true;
+            setViewDealId(dealId);
+            setViewDetail(null);
+            setViewError(null);
+            setIsLoadingView(true);
+        }
 
         void getDealWithVisit(dealId)
             .then((detail) => {
                 if (request === viewRequest.current) setViewDetail(detail);
             })
             .catch((loadError) => {
-                if (request !== viewRequest.current) return;
-                setViewError(
-                    loadError instanceof Error
-                        ? loadError.message
-                        : "Couldn't load this deal. Check your internet and try again.",
-                );
+                if (request !== viewRequest.current || background) return;
+                setViewError(dealLoadErrorMessage(loadError));
             })
             .finally(() => {
-                if (request === viewRequest.current) setIsLoadingView(false);
+                if (request === viewRequest.current && !background) {
+                    viewLoading.current = false;
+                    setIsLoadingView(false);
+                }
             });
     }, []);
 
@@ -492,10 +523,17 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
         const refresh = (kind: string) => {
             if (!["contact", "visit", "property", "deal"].includes(kind)) return;
             setRevision((value) => value + 1);
-            if (viewDealId) openLeadView(viewDealId);
+            if (viewDealId) openLeadView(viewDealId, { background: true });
         };
         const unsubscribe = subscribeWorkflowSaved(refresh);
-        const focus = () => refresh("visit");
+        // Coming back from WhatsApp or the dialer refreshes, but not more than
+        // once in FOCUS_REFRESH_MS: each refresh reloads every deal.
+        let lastFocusRefresh = Date.now();
+        const focus = () => {
+            if (Date.now() - lastFocusRefresh < FOCUS_REFRESH_MS) return;
+            lastFocusRefresh = Date.now();
+            refresh("visit");
+        };
         window.addEventListener("focus", focus);
         return () => {
             unsubscribe();
@@ -503,23 +541,26 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
         };
     }, [openLeadView, viewDealId]);
 
-    const applyLocalStage = useCallback((dealId: string, status: DealStatus) => {
-        setDeals((prev) =>
-            (prev ?? []).map((deal) =>
-                deal.id === dealId
-                    ? {
-                          ...deal,
-                          status,
-                          stageEnteredAt: new Date().toISOString(),
-                          resolvedAt:
-                              status === "closed" || status === "lost"
-                                  ? new Date().toISOString()
-                                  : null,
-                      }
-                    : deal,
-            ),
-        );
-    }, []);
+    const applyLocalStage = useCallback(
+        (dealId: string, status: DealStatus) => {
+            setDeals((prev) =>
+                (prev ?? []).map((deal) =>
+                    deal.id === dealId
+                        ? {
+                              ...deal,
+                              status,
+                              stageEnteredAt: new Date().toISOString(),
+                              resolvedAt:
+                                  status === "closed" || status === "lost"
+                                      ? new Date().toISOString()
+                                      : null,
+                          }
+                        : deal,
+                ),
+            );
+        },
+        [setDeals],
+    );
 
     const moveOptimistically = useCallback(
         (dealId: string, status: DealStage) => {
@@ -531,6 +572,24 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
             }
             if (status === "negotiation") {
                 openOfferRecord(current);
+                return;
+            }
+            // While the owner hasn't answered an offer, the deal can only be
+            // marked lost (the server refuses any other move).
+            if (offerAwaitingOwner(current)) {
+                setActionError(
+                    "This offer is waiting for the owner's answer. Wait for their reply, or mark the deal lost.",
+                );
+                return;
+            }
+            // A drop that would cancel a booked visit asks first, like the
+            // "Move to" menu does. Undo can't bring the visit back.
+            if (current.status === "visit" && hasUpcomingVisit(current)) {
+                requestMove(
+                    dealId,
+                    status,
+                    `Moved to ${DEAL_STAGE_META[status].label.toLowerCase()}`,
+                );
                 return;
             }
             const version = stageGate.begin(dealId);
@@ -619,7 +678,15 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                     }
                 });
         },
-        [applyLocalStage, deals, stageGate, openVisitSchedule, openOfferRecord],
+        [
+            applyLocalStage,
+            deals,
+            stageGate,
+            openVisitSchedule,
+            openOfferRecord,
+            requestMove,
+            setDeals,
+        ],
     );
 
     const handleConfirmMove = useCallback(
@@ -714,7 +781,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 setRevision((value) => value + 1);
             }
         },
-        [offerDealId, stageGate],
+        [offerDealId, stageGate, setDeals],
     );
 
     const handleConfirmNote = useCallback(
@@ -879,8 +946,8 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
 
     const liveDeals = useMemo(() => {
         const live = filteredDeals.filter((deal) => isLiveStage(deal.status));
-        return [...live].sort(pinSort(pinnedDealIds));
-    }, [filteredDeals, pinnedDealIds]);
+        return sortDeals(live, filters.sort).sort(pinSort(pinnedDealIds));
+    }, [filteredDeals, pinnedDealIds, filters.sort]);
 
     const outcomeDeals = useMemo(() => {
         if (view === "board") return [];
@@ -1248,8 +1315,8 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                               }
                               const refreshRevision = stageGate.revision;
                               // Refresh activity without treating a failed read as a failed save.
-                              void pipelineApi
-                                  .get(deal.id)
+                              // With the booked visit, so "Scheduled visit" doesn't drop out.
+                              void getDealWithVisit(deal.id)
                                   .then((latest) => {
                                       if (stageGate.revision === refreshRevision)
                                           setViewDetail((current) =>
@@ -1270,6 +1337,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                               setViewDealId(null);
                               setViewDetail(null);
                               setViewError(null);
+                              if (initialLeadId) leaveDealUrl();
                           }
                         : undefined
                 }
@@ -1285,13 +1353,13 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                     setViewDealId(null);
                     setViewDetail(null);
                     setViewError(null);
-                    if (initialLeadId) router.replace("/broker/pipeline");
+                    if (initialLeadId) leaveDealUrl();
                 }}
                 onClose={() => {
                     setViewDealId(null);
                     setViewDetail(null);
                     setViewError(null);
-                    if (initialLeadId) router.replace("/broker/pipeline");
+                    if (initialLeadId) leaveDealUrl();
                 }}
             />
         </Tabs>

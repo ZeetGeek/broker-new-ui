@@ -37,7 +37,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 import {
-    DATE_RANGES,
+    dateRangesForTab,
     getVisitActions,
     VISIT_TABS,
     type VisitActionKind,
@@ -196,6 +196,8 @@ export function VisitList({
                 ? "Yesterday"
                 : formatVisitDate(startsAt);
     const empty = EMPTY_TAB_COPY[tab];
+    // Only presets that can match this status; In progress has none.
+    const dateOptions = dateRangesForTab(tab);
 
     return (
         <Tabs
@@ -271,16 +273,18 @@ export function VisitList({
                                     }}
                                 />
                             </div>
-                            <ListToolbarSelect
-                                mobileDrawer
-                                active={range !== "all"}
-                                className={styles.toolbarDates}
-                                icon={CalendarDays}
-                                label="Visit dates"
-                                value={range}
-                                options={DATE_RANGES}
-                                onChange={onRange}
-                            />
+                            {dateOptions.length > 0 && (
+                                <ListToolbarSelect
+                                    mobileDrawer
+                                    active={range !== "all"}
+                                    className={styles.toolbarDates}
+                                    icon={CalendarDays}
+                                    label="Visit dates"
+                                    value={range}
+                                    options={dateOptions}
+                                    onChange={onRange}
+                                />
+                            )}
                         </>
                     }
                     search={

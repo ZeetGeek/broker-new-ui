@@ -21,7 +21,7 @@ export function HomeEntry({ children }: { children: ReactNode }) {
         router.replace(portalHomeForRole(user.role));
     }, [accessToken, hydrated, router, user]);
 
-    if (!hydrated || isAuthenticated) {
+    if (isAuthenticated) {
         return (
             <div
                 className="flex items-center justify-center rounded-card bg-surface block-full"
@@ -29,9 +29,7 @@ export function HomeEntry({ children }: { children: ReactNode }) {
                 aria-live="polite"
                 aria-busy="true"
             >
-                <span className="sr-only">
-                    {isAuthenticated ? "Opening your dashboard" : "Loading"}
-                </span>
+                <span className="sr-only">Opening your dashboard</span>
                 <div
                     className="animate-pulse rounded-inner bg-surface-muted block-10 inline-40"
                     aria-hidden

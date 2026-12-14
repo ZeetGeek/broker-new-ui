@@ -19,6 +19,7 @@ import { ContactName } from "@/components/shared/contact-name";
 import { IconButton } from "@/components/shared/icon-button";
 import {
     type AppIcon,
+    ArrowLeft,
     ArrowRight,
     BadgeCheck,
     Briefcase,
@@ -48,6 +49,7 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 
 import { FEATURE_PLATFORM_OWNER } from "@/config";
+import { DEAL_UNAVAILABLE_MESSAGE } from "@/features/pipeline/deal-load-error";
 import { PipelineDetailSkeleton } from "@/features/pipeline/pipeline-skeleton";
 import { markSoldBlockedReason, saleConfirmMode } from "@/features/pipeline/sale-mode";
 import {
@@ -531,18 +533,32 @@ export function DealDetailModal({
                 {isLoading ? (
                     <PipelineDetailSkeleton />
                 ) : error && !deal ? (
-                    <EmptyState
-                        size="card"
-                        variant="error"
-                        icon={Briefcase}
-                        heading="Couldn't load this deal"
-                        description="Check your internet and try again."
-                        action={
-                            onRetry
-                                ? { label: "Try again", icon: RefreshCw, onClick: onRetry }
-                                : undefined
-                        }
-                    />
+                    error === DEAL_UNAVAILABLE_MESSAGE ? (
+                        <EmptyState
+                            size="card"
+                            icon={Briefcase}
+                            heading="Deal not available"
+                            description={error}
+                            action={{
+                                label: "Back to Pipeline",
+                                icon: ArrowLeft,
+                                onClick: onClose,
+                            }}
+                        />
+                    ) : (
+                        <EmptyState
+                            size="card"
+                            variant="error"
+                            icon={Briefcase}
+                            heading="Couldn't load this deal"
+                            description="Check your internet and try again."
+                            action={
+                                onRetry
+                                    ? { label: "Try again", icon: RefreshCw, onClick: onRetry }
+                                    : undefined
+                            }
+                        />
+                    )
                 ) : deal ? (
                     <div className={styles.layout}>
                         {error ? (

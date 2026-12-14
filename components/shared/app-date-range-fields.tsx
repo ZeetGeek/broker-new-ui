@@ -11,11 +11,16 @@ export function AppDateRangeFields({
     from,
     to,
     onChange,
+    min,
+    max,
     disabled = false,
     className,
 }: {
     from: string;
     to: string;
+    /** Inclusive yyyy-MM-dd limits for both dates. */
+    min?: string;
+    max?: string;
     onChange: (range: { from: string; to: string }) => void;
     disabled?: boolean;
     className?: string;
@@ -34,6 +39,8 @@ export function AppDateRangeFields({
                     onChange={(next) => onChange({ from: next ?? "", to })}
                     placeholder="Select start date"
                     allowPast
+                    min={min}
+                    max={max}
                     disabled={disabled}
                 />
             </div>
@@ -47,7 +54,8 @@ export function AppDateRangeFields({
                     onChange={(next) => onChange({ from, to: next ?? "" })}
                     placeholder="Select end date"
                     allowPast
-                    min={from || undefined}
+                    min={from || min}
+                    max={max}
                     disabled={disabled}
                     invalid={invalid}
                     aria-describedby={invalid ? `${id}-error` : undefined}

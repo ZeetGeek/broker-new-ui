@@ -96,7 +96,10 @@ export function diffTasks(before: Task[], after: Task[]): TaskOp[] {
     }
 
     const creates: TaskOp[] = [];
-    const lifecycle: TaskOp[] = [];
+    const restores: TaskOp[] = [];
+    const reopens: TaskOp[] = [];
+    const completes: TaskOp[] = [];
+    const removes: TaskOp[] = [];
     const deliveries: TaskOp[] = [];
     const items: ({ id: string } & TaskWriteDto)[] = [];
     const successors = new Map<string, string>();
@@ -112,7 +115,7 @@ export function diffTasks(before: Task[], after: Task[]): TaskOp[] {
     for (const task of before) {
         if (next.has(task.id)) continue;
         if (task.repeatFromId && reopening.has(task.repeatFromId)) continue;
-        lifecycle.push({ kind: "remove", id: task.id });
+        removes.push({ kind: "remove", id: task.id });
     }
 
     for (const task of after) {
@@ -120,11 +123,11 @@ export function diffTasks(before: Task[], after: Task[]): TaskOp[] {
         if (!old) continue;
         if (completing.has(task.id)) {
             const nextId = successors.get(task.id);
-            lifecycle.push({ kind: "complete", id: task.id, ...(nextId ? { nextId } : {}) });
+            completes.push({ kind: "complete", id: task.id, ...(nextId ? { nextId } : {}) });
         }
-        if (reopening.has(task.id)) lifecycle.push({ kind: "reopen", id: task.id });
-        if (!old.deletedAt && task.deletedAt) lifecycle.push({ kind: "remove", id: task.id });
-        if (old.deletedAt && !task.deletedAt) lifecycle.push({ kind: "restore", id: task.id });
+        if (reopening.has(task.id)) reopens.push({ kind: "reopen", id: task.id });
+        if (!old.deletedAt && task.deletedAt) removes.push({ kind: "remove", id: task.id });
+        if (old.deletedAt && !task.deletedAt) restores.push({ kind: "restore", id: task.id });
 
         const changed = WRITABLE_KEYS.filter(
             (key) => !sameValue(value(old, key), value(task, key)),
@@ -156,7 +159,17 @@ export function diffTasks(before: Task[], after: Task[]): TaskOp[] {
     for (let index = 0; index < items.length; index += PATCH_CHUNK) {
         patches.push({ kind: "patch", items: items.slice(index, index + PATCH_CHUNK) });
     }
-    return [...creates, ...lifecycle, ...deliveries, ...patches];
+    // The API rejects edits to deleted tasks and copies the row into the next
+    // occurrence on completion: restore first, edit before completing, delete last.
+    return [
+        ...creates,
+        ...restores,
+        ...reopens,
+        ...deliveries,
+        ...patches,
+        ...completes,
+        ...removes,
+    ];
 }
 
 export async function applyTaskOps(

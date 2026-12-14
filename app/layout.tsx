@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
 import { fontVariables } from "@/lib/fonts";
+import { NO_INDEX_ROBOTS } from "@/lib/seo/policy";
+import { SITE_LANGUAGE } from "@/lib/seo/public-pages";
+import { TEST_LAB_AVAILABLE } from "@/lib/testing/test-lab";
 import { cn } from "@/lib/utils";
 
 import { TestLab } from "@/components/dev-tools/test-lab";
@@ -16,14 +19,7 @@ import "./common.scss";
 
 export const metadata: Metadata = {
     title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
-    robots: {
-        index: false,
-        follow: false,
-        googleBot: {
-            index: false,
-            follow: false,
-        },
-    },
+    robots: NO_INDEX_ROBOTS,
 };
 
 export default function RootLayout({
@@ -33,7 +29,7 @@ export default function RootLayout({
 }>) {
     return (
         <html
-            lang="en"
+            lang={SITE_LANGUAGE}
             className={cn("light font-sans antialiased", fontVariables)}
             style={{ colorScheme: "light" }}
         >
@@ -43,7 +39,7 @@ export default function RootLayout({
                         <ThemeProvider>
                             <ProgressProvider>
                                 {children}
-                                <TestLab />
+                                {TEST_LAB_AVAILABLE && <TestLab />}
                             </ProgressProvider>
                         </ThemeProvider>
                     </QueryProvider>

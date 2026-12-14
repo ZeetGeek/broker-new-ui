@@ -6,6 +6,7 @@ import { LoadingSpinner } from "@/components/shared/loading-spinner";
 import { OwnerBrokersPage } from "@/features/owner-brokers/owner-brokers-page";
 
 export const metadata: Metadata = {
+    title: "Browse brokers",
     robots: { index: false, follow: false },
 };
 

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { PipelinePage } from "@/features/pipeline/pipeline-page";
 
 export const metadata: Metadata = {
+    title: "Deal details",
     robots: { index: false, follow: false },
 };
 
