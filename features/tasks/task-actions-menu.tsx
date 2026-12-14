@@ -116,8 +116,8 @@ export function TaskActionsMenu({
         <>
             <fieldset className={styles.section} disabled={disabled}>
                 <legend>
-                    Date{" "}
-                    <span>{task.dueDate ? taskDateLabel(task.dueDate, now) : "Not scheduled"}</span>
+                    Due date{" "}
+                    <span>{task.dueDate ? taskDateLabel(task.dueDate, now) : "No due date"}</span>
                 </legend>
                 <div className={styles.dateOptions}>
                     {dates.map(({ label, date, icon: Icon }) => (

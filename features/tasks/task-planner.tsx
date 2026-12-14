@@ -52,7 +52,7 @@ import {
     type PlannerTaskExtras,
 } from "./planner-model";
 import { QuickAddComposer } from "./quick-add-composer";
-import type { QuickAddCatalogs } from "./quick-add-parse";
+import { type QuickAddCatalogs, taskDisplayTitle } from "./quick-add-parse";
 import { shiftTaskDate } from "./recurrence";
 import { TaskLine, type TaskRowActions } from "./task-list";
 import { TaskLists } from "./task-lists";
@@ -487,7 +487,7 @@ export function TaskPlanner({
                                     dragged.completedAt ? styles.completedPreview : undefined
                                 }
                             >
-                                {dragged.title}
+                                {taskDisplayTitle(dragged, catalogs, actions.now)}
                             </span>
                         </div>
                     )}
