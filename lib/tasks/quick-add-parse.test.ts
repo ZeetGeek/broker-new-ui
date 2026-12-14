@@ -7,6 +7,7 @@ import {
     quickAddContactOptions,
     type QuickAddEntity,
     quickAddPropertyOptions,
+    taskDisplayTitle,
     taskRowTitle,
 } from "@/features/tasks/quick-add-parse";
 
@@ -238,4 +239,31 @@ test("saved row titles are plain: no chips, no #/@, no date or priority words", 
         taskRowTitle(text, links, catalogs, now, "2030-11-16"),
         "I've to show this Aarav Shah client this Happy Elegance property at 11am and this is very urgent",
     );
+});
+
+test("taskDisplayTitle drops stale relative date words from a saved chip title", () => {
+    // Saved on 19 Nov with "day after tomorrow" → 21 Nov; read weeks later.
+    const task = {
+        title: "Visit site day after tomorrow 5:31pm due 22 Nov 11am",
+        startDate: "2030-11-21",
+        clientId: null,
+        ownerId: null,
+        propertyId: null,
+    };
+    const later = Date.parse("2030-12-14T09:00:00+05:30");
+    const shown = taskDisplayTitle(task, catalogs, later);
+    assert.equal(shown.includes("day after tomorrow"), false);
+    assert.equal(shown.includes("22 Nov"), false);
+    assert.equal(shown.startsWith("Visit site"), true);
+});
+
+test("taskDisplayTitle falls back to the raw title when stripping leaves nothing", () => {
+    const task = {
+        title: "tomorrow",
+        startDate: "2030-11-17",
+        clientId: null,
+        ownerId: null,
+        propertyId: null,
+    };
+    assert.equal(taskDisplayTitle(task, catalogs, now), "tomorrow");
 });

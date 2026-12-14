@@ -51,6 +51,7 @@ import {
     validateTaskDraft,
 } from "./model";
 import { bareTaskDraftTitle } from "./quick-add-draft";
+import { taskDisplayTitle } from "./quick-add-parse";
 import { type TaskRepeat, taskRepeatLabel, taskWeekday, WEEKDAYS } from "./recurrence";
 import { useTaskCatalogs } from "./task-catalogs";
 import { TaskPanel } from "./task-panel";
@@ -310,7 +311,7 @@ export function TaskForm({
                     {!fullForm && task ? (
                         <div className="flex flex-col gap-1.5">
                             <p className="font-display text-xl font-semibold tracking-[-0.02em] text-ink">
-                                {task.title}
+                                {taskDisplayTitle(task, catalogs, now)}
                             </p>
                             {task.details ? (
                                 <p className="text-sm/6 text-ink-muted">{task.details}</p>

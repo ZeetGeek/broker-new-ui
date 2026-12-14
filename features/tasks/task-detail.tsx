@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { isMockMode } from "@/lib/api/mock-mode";
 import { formatVisitDate, formatVisitTime } from "@/lib/visits/time";
 
@@ -37,6 +39,7 @@ import {
     taskReminders,
     taskTimeLabel,
 } from "./model";
+import { taskDisplayTitle } from "./quick-add-parse";
 import { taskRepeatLabel } from "./recurrence";
 import { useTaskCatalogs } from "./task-catalogs";
 import { TaskPanel } from "./task-panel";
@@ -155,7 +158,7 @@ export function TaskDetail({
                         ? "Overdue"
                         : "To do"}
             </span>
-            <h2 className={styles.detailTitle}>{task.title}</h2>
+            <h2 className={styles.detailTitle}>{taskDisplayTitle(task, catalogs, now)}</h2>
             {task.details && <p className={styles.detailDescription}>{task.details}</p>}
             <DrawerSection
                 title="Schedule and reminders"
@@ -374,6 +377,8 @@ export function TaskDeleteDialog({
     onClose: () => void;
     onConfirm: () => void;
 }) {
+    const catalogs = useTaskCatalogs();
+    const [openedAt] = useState(() => Date.now());
     return (
         <AppModal
             open
@@ -398,7 +403,7 @@ export function TaskDeleteDialog({
                 />
             }
         >
-            <p className={styles.deleteTaskName}>{task.title}</p>
+            <p className={styles.deleteTaskName}>{taskDisplayTitle(task, catalogs, openedAt)}</p>
             {error && (
                 <p role="alert" className={styles.error}>
                     {error}
@@ -421,6 +426,7 @@ export function TaskReminders({
     onOpen: (task: Task) => void;
     onEdit: (task: Task) => void;
 }) {
+    const catalogs = useTaskCatalogs();
     const reminders = tasks
         .filter((task) => !task.completedAt && !task.deletedAt)
         .flatMap((task) => taskReminders(task).map((reminder) => ({ task, ...reminder })))
@@ -480,7 +486,7 @@ export function TaskReminders({
                                             className={styles.taskTitle}
                                             onClick={() => onOpen(task)}
                                         >
-                                            {task.title}
+                                            {taskDisplayTitle(task, catalogs, now)}
                                         </button>
                                         <p>
                                             {at
