@@ -20,7 +20,7 @@ export function LogoThemePage() {
         <DesignSystemShell
             eyebrow="Theme"
             title="Logo."
-            description="One mark, one fill, currentColor. Colour comes from the surface it sits on. Green family only: never urgent, never danger, never lime on cream. See docs/DESIGN.md §4.9."
+            description="One mark, one fill, currentColor. The source art is blue gradient; here it is the theme greens only. Colour comes from the surface it sits on. Never urgent, never danger, never lime on cream. See docs/DESIGN.md §4.9."
         >
             <div className="space-y-10">
                 <section className="rounded-card bg-surface p-8 md:p-12">
@@ -31,12 +31,13 @@ export function LogoThemePage() {
                           md:flex-row md:items-end md:gap-8
                         "
                     >
-                        <LogoMark size={200} className="text-brand-ink" />
+                        <LogoMark size={200} className="text-brand" />
                         <div className="text-center md:text-start">
                             <p className="h1 text-ink">{SITE_NAME}</p>
                             <p className="body-sm mbs-2 text-ink-muted max-inline-[40ch]">
-                                Brand-ink on canvas. Reads black, is green. This is the default for
-                                headers, auth, and the wordmark.
+                                Brand green on canvas — the same green as prices and nav. This is
+                                the mark on every light surface: headers, auth, and the wordmark.
+                                Never brand-ink on light.
                             </p>
                         </div>
                     </div>
@@ -45,8 +46,10 @@ export function LogoThemePage() {
                 <section>
                     <h2 className="h4 text-ink">Colour</h2>
                     <p className="body-sm mbs-1 text-ink-muted max-inline-[65ch]">
-                        Five fills, all from the existing palette. The plus is a cutout: the surface
-                        shows through. That is the second colour. Do not paint it.
+                        Five fills, all from the existing palette. The house is a cutout: the
+                        surface shows through it and the four windows float inside. That is the
+                        second colour. Do not paint it. The diagonal is white at low opacity over
+                        the fill — a lighter tone of the same colour, not a second hue.
                     </p>
                     <div
                         className="
@@ -96,7 +99,7 @@ export function LogoThemePage() {
                 <section>
                     <h2 className="h4 text-ink">Size</h2>
                     <p className="body-sm mbs-1 text-ink-muted max-inline-[65ch]">
-                        Floor is {LOGO_MIN_SIZE_PX}px. Below that the plus collapses into the walls.
+                        Floor is {LOGO_MIN_SIZE_PX}px. Below that the windows merge into the house.
                         Nav and header use 32. Auth uses 64 or larger.
                     </p>
                     <div
@@ -108,7 +111,7 @@ export function LogoThemePage() {
                     >
                         {LOGO_SIZES_PX.map((size) => (
                             <div key={size} className="flex flex-col items-center gap-2">
-                                <LogoMark size={size} className="text-brand-ink" decorative />
+                                <LogoMark size={size} className="text-brand" decorative />
                                 <span className="body-xs tabular text-ink-subtle">{size}</span>
                             </div>
                         ))}
@@ -172,10 +175,13 @@ export function LogoThemePage() {
                 <section className="rounded-card bg-brand-deep p-5 md:p-6">
                     <p className="eyebrow text-highlight">Rules</p>
                     <ul className="body-sm mbs-3 list-disc space-y-2 ps-5 text-[#B8CFC4]">
-                        <li>One fill. The plus is negative space, not a second colour.</li>
                         <li>
-                            Brand-ink on canvas is the default. Highlight only on brand-deep or
-                            brand-ink.
+                            One fill. The house is negative space, not a second colour. The diagonal
+                            is white over the fill, never a second hue — and never the source blue.
+                        </li>
+                        <li>
+                            Brand on light surfaces, always. Never brand-ink for the mark on light.
+                            Highlight or canvas only on brand-deep or brand-ink (dark surfaces).
                         </li>
                         <li>Never urgent or danger. Those colours mean a deadline or a destroy.</li>
                         <li>Never rotate, outline, add a drop shadow, or sit it on a gradient.</li>

@@ -19,7 +19,7 @@ export const LOGO_MIN_SIZE_PX = 32;
 export const LOGO_COMPONENT_VARIANTS = [
     {
         name: "default",
-        note: "Light chrome. Brand-ink mark, ink wordmark.",
+        note: "Light chrome. Brand green mark, ink wordmark.",
         surfaceClass: "border border-border-warm bg-surface",
     },
     {
@@ -36,12 +36,20 @@ export const LOGO_COMPONENT_VARIANTS = [
 
 export const LOGO_COLOR_VARIANTS: LogoColorVariant[] = [
     {
+        name: "Brand",
+        fillClass: "text-brand",
+        surfaceClass: "bg-canvas",
+        token: "brand",
+        hex: "#1B7A5A",
+        usage: "Preferred on every light surface. Headers, auth, wordmark. Same green as prices and nav.",
+    },
+    {
         name: "Brand ink",
         fillClass: "text-brand-ink",
         surfaceClass: "bg-canvas",
         token: "brand-ink",
         hex: "#0B1F17",
-        usage: "Preferred mark on canvas. Headers, auth, wordmark.",
+        usage: "Palette specimen only. Never the placed mark on light surfaces; brand-ink is a dark field colour.",
     },
     {
         name: "Ink",
@@ -49,15 +57,7 @@ export const LOGO_COLOR_VARIANTS: LogoColorVariant[] = [
         surfaceClass: "bg-surface",
         token: "ink",
         hex: "#191C1A",
-        usage: "On white cards, when the mark must match body text.",
-    },
-    {
-        name: "Brand",
-        fillClass: "text-brand",
-        surfaceClass: "bg-canvas",
-        token: "brand",
-        hex: "#1B7A5A",
-        usage: "Active state. Same green as prices and nav.",
+        usage: "Palette specimen only. The placed mark on light surfaces is always brand.",
     },
     {
         name: "Inverse",
@@ -92,7 +92,7 @@ export const LOGO_APP_ICONS: LogoAppIconVariant[] = [
     },
     {
         name: "Soft",
-        fillClass: "text-brand-ink",
+        fillClass: "text-brand",
         surfaceClass: "bg-brand-soft",
         usage: "Tinted chip. Profile, settings header.",
     },
@@ -102,22 +102,17 @@ export const LOGO_SIZES_PX = [32, 48, 64, 96, 128] as const;
 
 export const LOGO_SOURCE_FILES = [
     {
-        file: "public/logo/yes-broker-logo.svg",
-        fill: "brand-ink #0B1F17",
-        usage: "Default mark. Inline via Logo from components/shared/logo.tsx.",
-    },
-    {
-        file: "public/logo/yes-broker-logo-brand.svg",
+        file: "public/logo/ogently-logo.svg",
         fill: "brand #1B7A5A",
-        usage: "Static mid-green mark for <img> tags.",
+        usage: "Default mark on light surfaces. Inline via Logo from components/shared/logo.tsx.",
     },
     {
-        file: "public/logo/yes-broker-logo-inverse.svg",
+        file: "public/logo/ogently-logo-inverse.svg",
         fill: "canvas #EFEAE0",
         usage: "Static inverse for dark fields.",
     },
     {
-        file: "public/logo/yes-broker-app-icon.svg",
+        file: "public/logo/ogently-app-icon.svg",
         fill: "highlight on brand-deep",
         usage: "Square app icon. Favicon, PWA, splash.",
     },
