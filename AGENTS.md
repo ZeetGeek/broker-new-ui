@@ -1,15 +1,13 @@
-# YesBroker
+# Ogently
 
-> **The name "YesBroker" is a PLACEHOLDER.** The real product name has not been
-> decided yet. Do not treat it as final branding. Keep the name in one place
-> (a config constant or env var) so it can be changed in a single edit later.
-> Do not scatter it across UI copy, page titles, or file names.
+Use the configured app name from `config/index.ts` in UI copy, page titles,
+and social previews.
 
 ---
 
 ## What this platform is
 
-A real estate CRM and marketplace for the **Indian market**, connecting two
+A real estate CRM and marketplace for a **global audience**, connecting two
 sides of a property deal in one system:
 
 - **Owners** — property owners and builders who have property to sell or rent
@@ -85,14 +83,13 @@ show users. "Request to represent" reads better to an owner as something like
 
 ## Market context
 
-- Target market is **India**; the product is built for nationwide use,
-  not a single-city rollout
+- The launch targets a **global audience**.
 - Users are onboarded **by hand** in the first phase, from personal contacts —
   not through marketing or paid acquisition
 - Users are **not technical**, and will mostly be on **inexpensive Android
   phones**, not laptops
-- Money is in **INR**; property prices are large numbers and are read in
-  lakh/crore terms, not raw digits
+- Use the listing or account's market currency. Format **INR** property prices
+  in lakh and crore terms.
 
 ---
 
@@ -110,8 +107,8 @@ this repo. Data comes from the API over HTTP.
 
 ## Scope — what is NOT being built yet
 
-The first phase is deliberately narrow: make the core loop work well across
-India, on a phone. The following are explicitly **deferred** and should not be
+The first phase focuses on making the core loop work well on a phone. The
+following are explicitly **deferred** and should not be
 built, scaffolded, or designed for right now:
 
 - WhatsApp Business API automation
@@ -130,7 +127,7 @@ If a request seems to need one of these, flag it rather than building it.
 
 These are genuinely undecided. Do not invent an answer — ask.
 
-- Final product name and domain
+- Official production domain
 - What "free" means and for how long
 - Exact pipeline stage names and count
 

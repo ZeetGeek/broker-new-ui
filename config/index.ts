@@ -19,7 +19,7 @@ export const PREVIEW_PROPERTY_ATTENTION =
     process.env.NODE_ENV !== "production" &&
     process.env.NEXT_PUBLIC_PREVIEW_PROPERTY_ATTENTION !== "false";
 
-export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "YesBroker";
+export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Ogently";
 
 /**
  * Owner accounts and marketplace workflows are deferred for the broker-only launch.

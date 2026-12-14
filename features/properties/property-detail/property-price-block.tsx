@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import type { Currency } from "@/lib/format/currency";
 import {
     defaultPriceMode,
     type ListingPriceMode,
@@ -32,11 +33,13 @@ import styles from "./property-detail.module.css";
  */
 export function PropertyPriceBlock({
     item: rawItem,
+    currency,
     audience = "broker",
     hideCommission = false,
     compact = false,
 }: {
     item: MyListingItem;
+    currency?: Currency;
     /** Owner portal: "Broker gets". Broker portal: "You get". */
     audience?: CommissionAudience;
     /** Public share page: price only, no broker commission line or tip. */
@@ -62,7 +65,7 @@ export function PropertyPriceBlock({
 
     // The price alone leaves half the card empty on a sale-only listing, so the
     // headline numbers a broker quotes on a call sit beside it.
-    const headlineStats = buildPropertyHeadlineFacts(item);
+    const headlineStats = compact ? [] : buildPropertyHeadlineFacts(item);
 
     return (
         <div
@@ -102,6 +105,7 @@ export function PropertyPriceBlock({
                             commissionPercent={item.commissionPercent}
                             commissionAmountInr={item.commissionAmount}
                             audience={audience}
+                            currency={currency}
                             size={compact ? "xl" : "2xl"}
                             showEmptyTip={showEmptyTip}
                         />
@@ -115,7 +119,7 @@ export function PropertyPriceBlock({
 
                 <div className="body-sm flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted">
                     {perSqft ? (
-                        <span className="tabular">{formatPrice(perSqft)} per sq ft</span>
+                        <span className="tabular">{formatPrice(perSqft, currency)} per sq ft</span>
                     ) : null}
                     {both ? (
                         <span className="tabular">
@@ -130,6 +134,7 @@ export function PropertyPriceBlock({
                                 commissionPercent={item.commissionPercent}
                                 commissionAmountInr={item.commissionAmount}
                                 audience={audience}
+                                currency={currency}
                                 size="sm"
                                 showEmptyTip={showEmptyTip}
                                 className="text-ink"
@@ -138,7 +143,7 @@ export function PropertyPriceBlock({
                     ) : null}
                     {item.maintenanceInr != null && item.maintenanceInr > 0 ? (
                         <span className="tabular">
-                            + {formatPrice(item.maintenanceInr)}/mo maintenance
+                            + {formatPrice(item.maintenanceInr, currency)}/mo maintenance
                         </span>
                     ) : null}
                 </div>
@@ -150,6 +155,7 @@ export function PropertyPriceBlock({
                               commissionPercent: item.commissionPercent,
                               commissionAmountInr: item.commissionAmount,
                               audience,
+                              currency,
                           });
                           return tip ? (
                               <div className={styles.commissionSummary}>

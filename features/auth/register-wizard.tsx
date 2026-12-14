@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import Link from "next/link";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -33,6 +31,7 @@ import { FEATURE_PLATFORM_OWNER } from "@/config";
 
 import { AuthFormFrame } from "./auth-back-link";
 import { AuthHeading } from "./auth-heading";
+import { AuthTextLink } from "./auth-text-link";
 import { CountryPicker, useSuggestedCountryIso2 } from "./country-picker";
 import { OrDivider } from "./or-divider";
 import { type Portal, PORTAL_OPTIONS } from "./portal";
@@ -70,12 +69,9 @@ function RegisterLoginHint() {
     return (
         <p className="body text-center text-ink-muted">
             Already have an account?{" "}
-            <Link
-                href="/login"
-                className="body font-medium text-brand underline underline-offset-4"
-            >
+            <AuthTextLink href="/login" className="body underline">
                 Log in
-            </Link>
+            </AuthTextLink>
         </p>
     );
 }
@@ -472,7 +468,9 @@ export function RegisterWizard({
                                                 variant="link"
                                                 onClick={handleGeneratePassword}
                                                 className="
-                                                  body-sm px-0 font-medium text-brand block-auto
+                                                  body-sm block-auto px-0 font-medium text-brand
+                                                  outline-none focus-visible:border-transparent
+                                                  focus-visible:ring-0
                                                 "
                                             >
                                                 Generate password

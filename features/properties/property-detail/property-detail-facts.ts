@@ -1,4 +1,5 @@
 import { formatAreaSqft } from "@/lib/format/area";
+import type { Currency } from "@/lib/format/currency";
 import { formatDateIn } from "@/lib/format/date";
 import { formatPrice } from "@/lib/format/price";
 import { normalizePropertySubtype } from "@/lib/properties/list-criteria";
@@ -64,7 +65,7 @@ function floorLabel(item: MyListingItem): string | null {
  * The spec table under the gallery. Only facts the owner actually filled in
  * appear — an empty row reads as missing data, not as a neutral blank.
  */
-export function buildPropertyFacts(item: MyListingItem): PropertyFact[] {
+export function buildPropertyFacts(item: MyListingItem, currency?: Currency): PropertyFact[] {
     const facts: PropertyFact[] = [];
     const visible = (path: keyof typeof FIELD_RULES) => propertyDetailFieldVisible(item, path);
 
@@ -169,7 +170,7 @@ export function buildPropertyFacts(item: MyListingItem): PropertyFact[] {
         facts.push({
             key: "maintenance",
             label: "Maintenance",
-            value: `${formatPrice(item.maintenanceInr)}/mo`,
+            value: `${formatPrice(item.maintenanceInr, currency)}/mo`,
         });
     }
 
@@ -189,7 +190,7 @@ export function buildPropertyFacts(item: MyListingItem): PropertyFact[] {
             value:
                 item.securityDepositMode === "months_of_rent"
                     ? `${item.securityDeposit} ${item.securityDeposit === 1 ? "month" : "months"} of rent`
-                    : formatPrice(item.securityDeposit),
+                    : formatPrice(item.securityDeposit, currency),
         });
     }
 

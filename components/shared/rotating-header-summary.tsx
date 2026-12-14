@@ -31,7 +31,6 @@ export function RotatingHeaderSummary({
     reservePlaceholder?: boolean;
 }) {
     const [isHovered, setIsHovered] = useState(false);
-    const [isFocused, setIsFocused] = useState(false);
     const reduceMotion = useReducedMotion();
     const visibleLines = errorMessage
         ? [errorMessage]
@@ -54,15 +53,12 @@ export function RotatingHeaderSummary({
             aria-live="polite"
             aria-atomic="true"
             aria-busy={isLoading}
-            tabIndex={!isLoading && !errorMessage && visibleLines.length > 1 ? 0 : undefined}
             className={`${singleLineOnMobile ? styles.singleLine : ""}
               relative inline-grid grid-cols-[minmax(0,1fr)] align-bottom text-ink-muted
               max-inline-full
             `}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
         >
             {(isLoading
                 ? [loadingPlaceholder]
@@ -99,7 +95,7 @@ export function RotatingHeaderSummary({
                 <TextLoop
                     key={visibleLines.length}
                     interval={6.5}
-                    trigger={!isHovered && !isFocused}
+                    trigger={!isHovered}
                     className="absolute inset-0 whitespace-normal"
                 >
                     {visibleLines.map((line, index) => (

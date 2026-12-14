@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
+
 import { signupPortal } from "@/lib/auth/launch-policy";
 
 import { readPortal } from "@/features/auth/portal";
 import { RegisterWizard } from "@/features/auth/register-wizard";
+
+export const metadata: Metadata = { title: "Create an account" };
 
 function normalizeReferralCode(value: string | undefined): string {
     return (value ?? "").trim().toUpperCase();

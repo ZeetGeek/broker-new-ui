@@ -11,8 +11,7 @@ import toast from "@/components/shared/app-toast";
 import { Button } from "@/components/ui/button";
 
 import { AuthFormFrame } from "./auth-back-link";
-import { AuthHeading } from "./auth-heading";
-import { AuthSuccessCheck } from "./auth-success-check";
+import { AuthCheckEmailPanel } from "./auth-check-email-panel";
 
 export function VerifyPendingPanel() {
     const searchParams = useSearchParams();
@@ -50,29 +49,45 @@ export function VerifyPendingPanel() {
 
     return (
         <AuthFormFrame>
-            <div
-                className="
-                  mx-auto flex flex-col items-center gap-6 text-center inline-full max-inline-96
-                "
-            >
-                <AuthSuccessCheck />
-                <AuthHeading
-                    title="Check your email"
+            <div className="mx-auto flex flex-col gap-6 inline-full max-inline-96">
+                <AuthCheckEmailPanel
                     description={
-                        email
-                            ? `We sent a verification link to ${email}. Open it to activate your account.`
-                            : "We sent a verification link to your email. Open it to activate your account."
+                        email ? (
+                            <>
+                                We sent a verification link to{" "}
+                                <span className="font-medium text-ink">{email}</span>. Open it to
+                                activate your account.
+                            </>
+                        ) : (
+                            "We sent a verification link to your email. Open it to activate your account."
+                        )
                     }
-                />
-                <div className="flex flex-col gap-3 inline-full">
+                    footer={
+                        <>
+                            Already verified?{" "}
+                            <Button
+                                variant="link"
+                                nativeButton={false}
+                                render={<Link href="/login" />}
+                                className="
+                                  body inline h-auto p-0 font-medium text-brand underline
+                                  underline-offset-4 outline-none focus-visible:border-transparent
+                                  focus-visible:ring-0
+                                "
+                            >
+                                Back to sign in
+                            </Button>
+                        </>
+                    }
+                >
                     <Button
                         size="lg"
-                        variant="outline"
+                        variant="accent"
                         type="button"
                         loading={isSending}
                         disabled={!email || secondsLeft > 0}
                         onClick={() => void handleResend()}
-                        className="border-border-warm bg-surface inline-full"
+                        className="inline-full"
                     >
                         {isSending
                             ? "Sending"
@@ -80,16 +95,7 @@ export function VerifyPendingPanel() {
                               ? `Resend in ${secondsLeft}s`
                               : "Resend verification email"}
                     </Button>
-                    <Button
-                        size="lg"
-                        variant="ghost"
-                        nativeButton={false}
-                        render={<Link href="/login" />}
-                        className="inline-full"
-                    >
-                        Back to sign in
-                    </Button>
-                </div>
+                </AuthCheckEmailPanel>
             </div>
         </AuthFormFrame>
     );

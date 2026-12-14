@@ -9,6 +9,6 @@ import { Bricolage_Grotesque, DM_Sans, Geist_Mono } from "next/font/google";
  */
 const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
 const heading = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-heading" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", preload: false });
 
 export const fontVariables = `${sans.variable} ${heading.variable} ${mono.variable}`;

@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -26,9 +24,9 @@ const BROKER_SIGNUP_HREF = "/register?portal=broker";
 
 // Replace these placeholders with the product's official profile URLs at launch.
 const SOCIAL_LINKS = [
-    { label: "Instagram", icon: InstagramIcon, href: "#" },
-    { label: "Facebook", icon: FacebookIcon, href: "#" },
-    { label: "LinkedIn", icon: LinkedInIcon, href: "#" },
+    { label: "Instagram", icon: InstagramIcon },
+    { label: "Facebook", icon: FacebookIcon },
+    { label: "LinkedIn", icon: LinkedInIcon },
 ];
 
 const HERO_COPY = {
@@ -44,7 +42,7 @@ const HERO_COPY = {
 
 export function HomeHero() {
     return (
-        <section className="relative overflow-hidden min-block-svh">
+        <div className="relative overflow-hidden min-block-svh">
             <div className="absolute inset-0 bg-brand-ink" aria-hidden="true">
                 <HeroBg />
 
@@ -85,6 +83,7 @@ export function HomeHero() {
                 <nav aria-label="Account" className="flex items-center gap-2">
                     <Link
                         href="/login"
+                        prefetch={false}
                         className={cn(
                             buttonVariants({ variant: "link" }),
                             "text-canvas hover:text-canvas",
@@ -94,6 +93,7 @@ export function HomeHero() {
                     </Link>
                     <Link
                         href={BROKER_SIGNUP_HREF}
+                        prefetch={false}
                         className={buttonVariants({ variant: "highlight" })}
                     >
                         Get started
@@ -101,7 +101,7 @@ export function HomeHero() {
                 </nav>
             </header>
 
-            <div
+            <main
                 className="
                   relative z-10 mx-auto flex items-center justify-center px-5 py-28
                   max-inline-[800px] min-block-svh
@@ -136,6 +136,7 @@ export function HomeHero() {
                     >
                         <Link
                             href={HERO_COPY.primary.href}
+                            prefetch={false}
                             className={buttonVariants({ size: "lg", variant: "highlight" })}
                         >
                             <UserPlus aria-hidden="true" data-icon="inline-end" />
@@ -164,26 +165,23 @@ export function HomeHero() {
 
                     <p className="body-sm relative text-canvas/90">{HERO_COPY.note}</p>
                 </div>
-            </div>
+            </main>
             <footer className="absolute inset-x-0 inset-be-0 z-10 flex flex-col items-center justify-between gap-2 px-4 py-3 text-canvas/90 sm:flex-row md:px-6 md:py-4">
                 <p className="body-sm">
                     © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
                 </p>
-                <nav aria-label="Social media" className="flex items-center">
-                    {SOCIAL_LINKS.map(({ label, icon: Icon, href }) => (
-                        <a
+                <div className="flex items-center">
+                    {SOCIAL_LINKS.map(({ label, icon: Icon }) => (
+                        <span
                             key={label}
-                            href={href}
-                            onClick={(event) => event.preventDefault()}
-                            aria-label={`${label} (coming soon)`}
                             title={`${label} — coming soon`}
-                            className="flex items-center justify-center rounded-control text-canvas/90 block-11 inline-11 hover:text-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight sm:inline-9"
+                            className="flex items-center justify-center text-canvas/90 block-11 inline-11 sm:inline-9"
                         >
                             <Icon aria-hidden="true" className="block-5 inline-5" />
-                        </a>
+                        </span>
                     ))}
-                </nav>
+                </div>
             </footer>
-        </section>
+        </div>
     );
 }
