@@ -8,6 +8,7 @@ import {
     buildPropertyShareUrl,
     buildTelegramShareUrl,
     buildWhatsAppShareUrl,
+    isMachineLocalOrigin,
 } from "@/lib/share/property";
 
 import { APP_NAME } from "@/config";
@@ -59,6 +60,24 @@ test("owned card title never repeats or invents a broken place", () => {
 test("share URL points at the public property page and encodes the id", () => {
     assert.match(buildPropertyShareUrl("own_001"), /\/property\/own_001$/);
     assert.match(buildPropertyShareUrl("a b"), /\/property\/a%20b$/);
+});
+
+test("machine-local origins are never used as a share origin", () => {
+    for (const origin of [
+        "http://localhost:3000",
+        "https://localhost",
+        "http://127.0.0.1:3000",
+        "http://0.0.0.0:3000",
+        "http://[::1]:3000",
+        "http://web:3000",
+        "http://app.localhost",
+        "not a url",
+    ]) {
+        assert.equal(isMachineLocalOrigin(origin), true, origin);
+    }
+    for (const origin of ["https://broker-new-ui.vercel.app", "http://192.168.1.5:3000"]) {
+        assert.equal(isMachineLocalOrigin(origin), false, origin);
+    }
 });
 
 test("channel URLs carry the link and the text", () => {
