@@ -88,7 +88,9 @@ export function CommissionEarned({ now }: { now: Date }) {
     const [chartScrollable, setChartScrollable] = useState(false);
     const [tooltipPortal, setTooltipPortal] = useState<HTMLDivElement | null>(null);
     const [legendPortal, setLegendPortal] = useState<HTMLDivElement | null>(null);
-    const report = useDashboardEarnings(months, page, now);
+    // The page fetched the default window on arrival; other windows still load
+    // the first time they are opened.
+    const report = useDashboardEarnings(months, page, now, { refetchOnMount: false });
     const lastPage = maxCommissionPage(months);
 
     const chartViewportRef = useCallback((viewport: HTMLDivElement | null) => {

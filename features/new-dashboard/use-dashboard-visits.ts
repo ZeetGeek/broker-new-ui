@@ -15,6 +15,21 @@ import { useAppSelector } from "@/store/hooks";
  * - `next`: the earliest upcoming visit, any day
  */
 export function useDashboardVisits(now: Date | null) {
+    return useDashboardVisitQueries(now);
+}
+
+/**
+ * The page-level reader: the same queries plus the live socket / refresh
+ * subscription. Call it once per page — each extra subscriber would repeat
+ * every refresh (dashboard, profile, earnings, visits, listings).
+ */
+export function useLiveDashboardVisits(now: Date | null) {
+    const visits = useDashboardVisitQueries(now);
+    useVisitsLive(visits.today.data?.nextChangeAt ?? null, visits.today.dataUpdatedAt);
+    return visits;
+}
+
+function useDashboardVisitQueries(now: Date | null) {
     const hydrated = useAppSelector((state) => state.auth.hydrated);
     // The dashboard and Visits page use the same date-filtered source, including test samples.
     const enabled = hydrated && now !== null;
@@ -41,7 +56,5 @@ export function useDashboardVisits(now: Date | null) {
             siteVisitsApi.list({ tab: "upcoming", sort: "start_asc", limit: 1 }, signal),
         enabled,
     });
-    useVisitsLive(todayQuery.data?.nextChangeAt ?? null, todayQuery.dataUpdatedAt);
-
     return { today: todayQuery, needsUpdate, next };
 }

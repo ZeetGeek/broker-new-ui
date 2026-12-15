@@ -64,7 +64,7 @@ import { refreshDashboardQueries } from "./dashboard-refresh";
 import { DashboardSkeleton, DashboardStatSkeleton } from "./dashboard-skeleton";
 import { InventoryAndUpdates } from "./inventory-and-updates";
 import { useDashboardEarnings } from "./use-dashboard-earnings";
-import { useDashboardVisits } from "./use-dashboard-visits";
+import { useLiveDashboardVisits } from "./use-dashboard-visits";
 import { WorkOverview } from "./work-overview";
 
 import styles from "./dashboard.module.css";
@@ -182,7 +182,7 @@ export function NewBrokerDashboard() {
         queryFn: () => myListingsApi.summary(),
         enabled: hydrated,
     });
-    const visits = useDashboardVisits(now);
+    const visits = useLiveDashboardVisits(now);
     const todayVisits = visits.today;
     const earnings = useDashboardEarnings(DASHBOARD_DEFAULT_MONTHS, 0, now);
 
@@ -196,7 +196,9 @@ export function NewBrokerDashboard() {
     }, []);
 
     useEffect(() => {
-        if (hydrated) void dispatch(fetchBrokerDashboard());
+        // A background refresh: a revisit keeps the cached dashboard on screen
+        // instead of dropping back to the skeleton. A first visit still loads.
+        if (hydrated) void dispatch(fetchBrokerDashboard({ background: true }));
     }, [hydrated, dispatch]);
 
     if (status === "failed") {
@@ -465,7 +467,7 @@ export function NewBrokerDashboard() {
                 onOpenChange={setAddClientOpen}
                 onCreated={() => {
                     setAddClientOpen(false);
-                    void dispatch(fetchBrokerDashboard());
+                    void dispatch(fetchBrokerDashboard({ background: true }));
                     void refreshDashboardQueries(queryClient);
                 }}
             />

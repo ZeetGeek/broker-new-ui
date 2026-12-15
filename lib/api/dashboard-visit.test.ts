@@ -171,3 +171,11 @@ test("today's paginated source reports a later-page failure instead of a false e
     });
     await assert.rejects(siteVisitsApi.searchSource({ tab: "active" }), /Offline/);
 });
+
+test("a visit starting within the minute never reads 'Starts Started'", async () => {
+    const { visitStatusLabel } = await import("@/features/new-dashboard/dashboard-visit");
+    const soon = visit("n", "2026-11-23T15:00", "2026-11-23T15:45");
+    // 20 seconds before the start: still upcoming, but rounds to 0 minutes.
+    const now = new Date(Date.parse(soon.startsAt) - 20_000);
+    assert.equal(visitStatusLabel(soon, now), "Starting now");
+});

@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { Label, PolarAngleAxis, PolarRadiusAxis, RadialBar, RadialBarChart } from "recharts";
 
 import type { BrokerVisit } from "@/lib/api/site-visits";
-import { formatBudgetAmount } from "@/lib/format/price";
 import { plural } from "@/lib/format/plural";
+import { formatBudgetAmount } from "@/lib/format/price";
 import { cn } from "@/lib/utils";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
@@ -58,12 +57,9 @@ import {
 import { getVisitActions, visitErrorMessage } from "@/features/new-site-visits/model";
 import { useVisitMutations } from "@/features/new-site-visits/use-visits";
 import { DashboardTasksCard } from "@/features/tasks/dashboard-tasks-card";
-import { useAppDispatch } from "@/store/hooks";
-import { fetchBrokerDashboard } from "@/store/slices/dashboard-slice";
 
 import { CardError } from "./card-states";
 import { DASHBOARD_DEFAULT_MONTHS } from "./commission-window";
-import { refreshDashboardQueries } from "./dashboard-refresh";
 import {
     DashboardVisitListSkeleton,
     NextVisitSkeleton,
@@ -139,7 +135,10 @@ function PipelineHeader() {
 }
 
 function PipelineOverview({ now, onAddClient }: { now: Date; onAddClient?: () => void }) {
-    const report = useDashboardEarnings(DASHBOARD_DEFAULT_MONTHS, 0, now);
+    // The page already fetched this report on arrival; don't refetch on mount.
+    const report = useDashboardEarnings(DASHBOARD_DEFAULT_MONTHS, 0, now, {
+        refetchOnMount: false,
+    });
 
     if (report.isPending || (report.isError && !report.data)) {
         return (
@@ -913,8 +912,6 @@ function TodayVisits({
 }
 
 export function WorkOverview({ now, onAddClient }: { now: Date; onAddClient?: () => void }) {
-    const dispatch = useAppDispatch();
-    const queryClient = useQueryClient();
     const visits = useDashboardVisits(now);
     const mutations = useVisitMutations();
     const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());
@@ -935,10 +932,10 @@ export function WorkOverview({ now, onAddClient }: { now: Date; onAddClient?: ()
         refetch: () => Promise.all([visits.today.refetch(), visits.needsUpdate.refetch()]),
     };
 
+    // The visit mutations already announce the save (notifyWorkflowSaved), and
+    // the page refreshes every dashboard query on that signal.
     const settled = (message: string) => {
         setAnnouncement(message);
-        void dispatch(fetchBrokerDashboard({ background: true }));
-        void refreshDashboardQueries(queryClient);
     };
 
     const markOutcome = async (visit: BrokerVisit, status: "completed" | "no_show") => {

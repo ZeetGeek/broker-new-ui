@@ -69,7 +69,9 @@ export function visitStatusLabel(visit: BrokerVisit, now: Date): string {
     const phase = dashboardVisitPhase(visit, now.getTime());
     if (phase === "needs_update") return "Ended · needs outcome";
     if (phase === "running") return "Happening now";
-    return `Starts ${formatDurationUntil(new Date(visit.startsAt), now).label}`;
+    const until = formatDurationUntil(new Date(visit.startsAt), now);
+    // Under 30 seconds out rounds to 0 minutes, which the formatter calls "Started".
+    return until.isPast ? "Starting now" : `Starts ${until.label}`;
 }
 
 /** A copy of `ids` with `id` added or removed. */

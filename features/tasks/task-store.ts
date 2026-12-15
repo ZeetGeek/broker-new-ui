@@ -78,7 +78,9 @@ export function useTasks(accountId: string) {
     return {
         tasks: query.data ?? [],
         isLoading: query.isPending,
-        error: query.error,
+        // A failed background poll keeps the tasks already on screen; only a
+        // first load with nothing cached is an error.
+        error: query.data ? null : query.error,
         save,
         update,
         reset,

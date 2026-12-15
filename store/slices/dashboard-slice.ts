@@ -30,7 +30,12 @@ export const fetchBrokerDashboard = createAsyncThunk(
                 await simulateTestRequest();
                 return { data: null, profile: MOCK_PROFILE };
             }
-            const [data, profile] = await Promise.all([dashboardApi.get(), profileApi.get()]);
+            // The profile only feeds the header and working areas: if it fails,
+            // keep the dashboard and whatever profile is already on screen.
+            const [data, profile] = await Promise.all([
+                dashboardApi.get(),
+                profileApi.get().catch(() => null),
+            ]);
             return { data, profile };
         } catch (err) {
             if (err instanceof ApiError) {
@@ -76,7 +81,7 @@ const dashboardSlice = createSlice({
                 if (state.requestId !== action.meta.requestId) return;
                 state.status = "succeeded";
                 state.data = action.payload.data;
-                state.profile = action.payload.profile;
+                state.profile = action.payload.profile ?? state.profile;
                 state.error = null;
             })
             .addCase(fetchBrokerDashboard.rejected, (state, action) => {
