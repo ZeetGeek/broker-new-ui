@@ -223,6 +223,13 @@ test("earnings report uses estimated commission and omits unavailable rates", ()
     assert.ok(rows.every((row) => !/win rate|on average|Up |Down /.test(row.text)));
 });
 
+test("an empty earnings period never leads with a bare zero", () => {
+    const report = buildEarningsReport([], { preset: "last_fy" }, (key) => key, now);
+    const rows = earningsSummary(report);
+    assert.equal(rows[0].text, "Nothing sold in the selected period.");
+    assert.ok(rows.every((row) => !/\b0 |₹0/.test(`${row.text} ${row.mobile}`)));
+});
+
 test("each fact has distinct short mobile wording suitable for the narrow header", () => {
     const rows = [
         ...dashboardSummary({

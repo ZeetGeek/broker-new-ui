@@ -224,7 +224,9 @@ export function EarningsOpenDeals({
                             className="relative z-1 -mx-4 -mbs-4 -mbe-4 rounded-b-card border-bs border-border-warm bg-surface p-4 data-[scroll-shadow=true]:shadow-scroll-edge sm:-mx-5 sm:-mbe-5 sm:px-5"
                         >
                             <p className="body-sm text-ink-muted">
-                                Your top {deals.length} deals hold{" "}
+                                {deals.length === 1
+                                    ? "Your top deal holds"
+                                    : `Your top ${deals.length} deals hold`}{" "}
                                 <strong className="font-semibold text-ink">{topShare}%</strong> of
                                 the {formatCommission(live.potentialInr, true)} commission in your
                                 pipeline.

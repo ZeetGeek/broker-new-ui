@@ -454,15 +454,20 @@ export function tasksSummary(
 }
 
 export function earningsSummary(report: EarningsReport): PageSummaryLine[] {
+    // An empty period says so in words, never "0 deals" or "₹0".
     const rows = [
-        line(
-            `${count(report.closedCount, "deal")} completed in the selected period.`,
-            `${count(report.closedCount, "completed deal")}`,
-        ),
-        line(
-            `${formatCommission(report.earnedInr)} estimated commission in this period.`,
-            `${formatCommission(report.earnedInr, true)} est. commission`,
-        ),
+        report.closedCount > 0
+            ? line(
+                  `${count(report.closedCount, "deal")} completed in the selected period.`,
+                  `${count(report.closedCount, "completed deal")}`,
+              )
+            : line("Nothing sold in the selected period.", "Nothing sold yet"),
+        report.earnedInr > 0
+            ? line(
+                  `${formatCommission(report.earnedInr)} estimated commission in this period.`,
+                  `${formatCommission(report.earnedInr, true)} est. commission`,
+              )
+            : line("No estimated commission in this period.", "No commission yet"),
     ];
     if (report.lostCount)
         rows.push(

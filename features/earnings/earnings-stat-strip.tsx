@@ -75,7 +75,8 @@ export function EarningsStatStrip({ report }: { report: EarningsReport }) {
             key: "win-rate",
             icon: Award,
             label: "Win rate",
-            value: `${report.winRate ?? 0}%`,
+            // No finished deal means no rate yet, not 0%.
+            value: report.winRate == null ? "—" : `${report.winRate}%`,
             valueClass: "text-brand",
             iconClass: report.winRate == null ? "text-ink-muted" : "text-brand",
             detail:
@@ -87,7 +88,7 @@ export function EarningsStatStrip({ report }: { report: EarningsReport }) {
             key: "time-to-sell",
             icon: Hourglass,
             label: "Time to sell",
-            value: plural(report.avgDaysToClose ?? 0, "day"),
+            value: report.avgDaysToClose == null ? "—" : plural(report.avgDaysToClose, "day"),
             valueClass: report.avgDaysToClose == null ? "text-brand" : "text-ink",
             iconClass: "text-ink-muted",
             detail: report.avgDaysToClose == null ? "Shows after a sale" : "Average days to sell",

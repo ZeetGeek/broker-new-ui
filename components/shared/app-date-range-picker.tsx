@@ -224,9 +224,13 @@ export function AppDateRangePicker({
     }
 
     const displayRange = open ? range : committed;
-    const triggerDates = `${formatTriggerDate(displayRange.from, locale)}${
-        displayRange.to ? ` - ${formatTriggerDate(displayRange.to, locale)}` : ""
-    }`;
+    // An open-ended period (all time) has no start: say "Up to", never today→today.
+    const triggerDates =
+        !open && value.from == null
+            ? `Up to ${formatTriggerDate(displayRange.to, locale)}`
+            : `${formatTriggerDate(displayRange.from, locale)}${
+                  displayRange.to ? ` - ${formatTriggerDate(displayRange.to, locale)}` : ""
+              }`;
 
     const presetSelectItems = presets?.map((p) => ({ value: p.value, label: p.label })) ?? [];
 

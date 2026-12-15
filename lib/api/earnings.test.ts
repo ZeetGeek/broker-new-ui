@@ -9,6 +9,7 @@ import {
     earningsReportQueryOptions,
     mapEarningsReport,
 } from "@/lib/api/earnings";
+import { toApiInstant } from "@/lib/datetime/api";
 
 import { USE_MOCK_DATA } from "@/config";
 import { comparisonFor, resolveEarningsWindow } from "@/features/earnings/earnings-math";
@@ -146,13 +147,15 @@ test(
         const comparison = comparisonFor(selection, window, NOW)!;
         assert.equal(urls.length, 1);
         assert.equal(urls[0].pathname, "/earnings/report");
-        assert.equal(urls[0].searchParams.get("from"), window.from!.toISOString());
-        assert.equal(urls[0].searchParams.get("to"), window.to.toISOString());
+        // UTC instants with `Z`, never a local offset.
+        assert.equal(urls[0].searchParams.get("from"), toApiInstant(window.from!));
+        assert.equal(urls[0].searchParams.get("to"), toApiInstant(window.to));
+        assert.match(urls[0].searchParams.get("from")!, /Z$/);
         assert.equal(
             urls[0].searchParams.get("compareFrom"),
-            comparison.window.from!.toISOString(),
+            toApiInstant(comparison.window.from!),
         );
-        assert.equal(urls[0].searchParams.get("compareTo"), comparison.window.to.toISOString());
+        assert.equal(urls[0].searchParams.get("compareTo"), toApiInstant(comparison.window.to));
     },
 );
 
@@ -251,8 +254,8 @@ test("earnings query keeps the previous report while a new period loads", () => 
     assert.equal(a.placeholderData, keepPreviousData);
     assert.notDeepEqual(a.queryKey, b.queryKey);
     const window = resolveEarningsWindow({ preset: "last_6_months" }, NOW);
-    assert.ok(a.queryKey.includes(window.from!.toISOString()));
-    assert.ok(a.queryKey.includes(window.to.toISOString()));
+    assert.ok(a.queryKey.includes(toApiInstant(window.from!)));
+    assert.ok(a.queryKey.includes(toApiInstant(window.to)));
 });
 
 test("demo report splits live asking value per stage into sale and monthly rent", async () => {

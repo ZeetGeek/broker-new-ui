@@ -9,7 +9,11 @@
  *
  * - Sale: final price (when saved) → accepted offer → listed ask, × commission %.
  * - Rent: the fixed brokerage the owner set (one-time, not monthly).
+ *
+ * Every date here is on the app's calendar (APP_TIME_ZONE, India time), the
+ * same calendar the API buckets by, whatever zone the device is in.
  */
+import { TZDate } from "@date-fns/tz";
 import {
     addMonths,
     addQuarters,
@@ -34,6 +38,8 @@ import {
 } from "date-fns";
 
 import { isStalled } from "@/lib/api/pipeline";
+import { percentOfInr } from "@/lib/calc/percent-of";
+import { APP_TIME_ZONE } from "@/lib/datetime/timezone";
 import { formatCommission } from "@/lib/format/commission";
 import { formatDateRangeMedium } from "@/lib/format/date";
 import { plural } from "@/lib/format/plural";
@@ -93,10 +99,26 @@ export type EarningsSelection = {
 /** Resolved window. `from` is null for "all time" (no lower bound). */
 export type EarningsWindow = { from: Date | null; to: Date };
 
+/** An instant on the app's calendar: date-fns maths on it runs in India time. */
+export function inAppZone(date: Date | string | number): TZDate {
+    // Parse strings to an instant first: TZDate reads a string in the device zone.
+    const time =
+        typeof date === "string" ? Date.parse(date) : date instanceof Date ? date.getTime() : date;
+    return new TZDate(time, APP_TIME_ZONE);
+}
+
+/**
+ * The calendar day a date picker or URL gave, as midnight on the app's
+ * calendar. Pickers hand back device-local midnights; their day is what counts.
+ */
+function appCalendarDay(date: Date): TZDate {
+    return new TZDate(date.getFullYear(), date.getMonth(), date.getDate(), APP_TIME_ZONE);
+}
+
 /** Indian financial year starts 1 April. */
 function financialYearStart(now: Date): Date {
     const year = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
-    return new Date(year, 3, 1);
+    return new TZDate(year, 3, 1, APP_TIME_ZONE);
 }
 
 /** "Last N months" includes the current month: 3 months on 17 Nov = 1 Sep → today. */
@@ -106,8 +128,9 @@ function lastMonths(now: Date, months: number): EarningsWindow {
 
 export function resolveEarningsWindow(
     selection: EarningsSelection,
-    now = new Date(),
+    at = new Date(),
 ): EarningsWindow {
+    const now = inAppZone(at);
     switch (selection.preset) {
         case "this_month":
             return { from: startOfMonth(now), to: endOfDay(now) };
@@ -135,9 +158,11 @@ export function resolveEarningsWindow(
             return { from: null, to: endOfDay(now) };
         case "custom": {
             const from = selection.customFrom
-                ? startOfDay(selection.customFrom)
+                ? appCalendarDay(selection.customFrom)
                 : startOfMonth(now);
-            const to = selection.customTo ? endOfDay(selection.customTo) : endOfDay(from);
+            const to = selection.customTo
+                ? endOfDay(appCalendarDay(selection.customTo))
+                : endOfDay(from);
             return isAfter(from, to) ? { from: startOfDay(to), to: endOfDay(from) } : { from, to };
         }
     }
@@ -173,9 +198,10 @@ const MONTH_PRESETS: Partial<Record<EarningsPreset, number>> = {
 export function comparisonFor(
     selection: EarningsSelection,
     window: EarningsWindow,
-    now = new Date(),
+    at = new Date(),
 ): EarningsComparison | null {
     if (!window.from) return null;
+    const now = inAppZone(at);
     const months = MONTH_PRESETS[selection.preset];
     if (months) {
         return {
@@ -240,7 +266,7 @@ function inWindow(iso: string | null | undefined, window: EarningsWindow): boole
 /** Calendar days from deal created → sold. Null when either date is missing. */
 export function dealDaysToClose(deal: DealItem): number | null {
     if (!deal.createdAt || !deal.resolvedAt) return null;
-    const days = differenceInCalendarDays(new Date(deal.resolvedAt), new Date(deal.createdAt));
+    const days = differenceInCalendarDays(inAppZone(deal.resolvedAt), inAppZone(deal.createdAt));
     return Number.isFinite(days) ? Math.max(0, days) : null;
 }
 
@@ -264,7 +290,7 @@ export function dealCommissionInr(deal: DealItem): number | null {
     }
     const percent = deal.property.commissionPercent ?? 0;
     if (percent <= 0) return null;
-    return Math.round((dealBaseAmountInr(deal) * percent) / 100);
+    return percentOfInr(dealBaseAmountInr(deal), percent);
 }
 
 // ---------------------------------------------------------------------------
@@ -354,7 +380,8 @@ function oldestAllowedBucket(to: Date, unit: BucketUnit): Date {
     }
 }
 
-export function bucketLabels(cursor: Date, unit: BucketUnit): { label: string; longLabel: string } {
+export function bucketLabels(start: Date, unit: BucketUnit): { label: string; longLabel: string } {
+    const cursor = inAppZone(start);
     switch (unit) {
         case "week":
             return {
@@ -392,7 +419,7 @@ function buildBuckets(from: Date, to: Date, unit: BucketUnit, now: Date): Earnin
         const isToDate = !isBefore(now, cursor) && isBefore(now, next);
         const { label, longLabel } = bucketLabels(cursor, unit);
         buckets.push({
-            key: cursor.toISOString(),
+            key: new Date(cursor.getTime()).toISOString(),
             label,
             longLabel,
             saleInr: 0,
@@ -413,9 +440,9 @@ function buildBuckets(from: Date, to: Date, unit: BucketUnit, now: Date): Earnin
 /** Month labels gain a year when the chart spans more than one calendar year. */
 export function labelMonthsWithYears(buckets: EarningsBucket[], unit: BucketUnit): void {
     if (unit !== "month" || buckets.length === 0) return;
-    const years = new Set(buckets.map((b) => new Date(b.key).getFullYear()));
+    const years = new Set(buckets.map((b) => inAppZone(b.key).getFullYear()));
     if (years.size > 1) {
-        for (const b of buckets) b.label = format(new Date(b.key), "MMM yy");
+        for (const b of buckets) b.label = format(inAppZone(b.key), "MMM yy");
     }
 }
 
@@ -658,8 +685,9 @@ export function buildEarningsReport(
     deals: DealItem[],
     selection: EarningsSelection,
     lostReasonLabel: (key: DealLostReason) => string,
-    now = new Date(),
+    at = new Date(),
 ): EarningsReport {
+    const now = inAppZone(at);
     const window = resolveEarningsWindow(selection, now);
     const comparison = comparisonFor(selection, window, now);
     const prev = comparison?.window ?? null;
@@ -676,7 +704,7 @@ export function buildEarningsReport(
 
     // Chart window: all time starts at the first resolved deal (or 6 months back).
     const firstResolved = [...closedAll, ...lostAll]
-        .map((d) => new Date(d.resolvedAt as string))
+        .map((d) => inAppZone(d.resolvedAt as string))
         .filter((d) => !Number.isNaN(d.getTime()))
         .sort((a, b) => a.getTime() - b.getTime())[0];
     let chartFrom =

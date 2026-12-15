@@ -158,12 +158,16 @@ export function EarningsPipeline({
                                     <dd className="h5 mbs-1 text-ink tabular-nums">
                                         {live.likelyInr > 0
                                             ? formatCommission(live.likelyInr, true)
-                                            : "None yet"}
+                                            : live.likelyCount > 0
+                                              ? "—"
+                                              : "None yet"}
                                     </dd>
                                     <dd className="body-xs mbs-0.5 text-ink-muted">
-                                        {live.likelyCount > 0
-                                            ? `${plural(live.likelyCount, "deal")} near closing`
-                                            : "None near closing"}
+                                        {live.likelyCount === 0
+                                            ? "None near closing"
+                                            : live.likelyInr > 0
+                                              ? `${plural(live.likelyCount, "deal")} near closing`
+                                              : `${plural(live.likelyCount, "deal")} near closing, no commission set`}
                                     </dd>
                                 </div>
                                 <div className="border-s border-border-warm px-3">
@@ -174,7 +178,9 @@ export function EarningsPipeline({
                                         {formatCommission(live.potentialInr, true)}
                                     </dd>
                                     <dd className="body-xs mbs-0.5 text-ink-muted">
-                                        If all {plural(live.valuedCount, "deal")} sell
+                                        {live.valuedCount === 1
+                                            ? "If this deal sells"
+                                            : `If all ${plural(live.valuedCount, "deal")} sell`}
                                     </dd>
                                 </div>
                             </dl>

@@ -1,3 +1,5 @@
+import { percentOfInr } from "@/lib/calc/percent-of";
+
 export type FinalCommissionType = "percent" | "amount";
 
 export function resolveFinalCommission(
@@ -26,7 +28,7 @@ export function resolveFinalCommission(
         };
     }
     return {
-        amount: type === "percent" ? Math.round((finalPrice * number) / 100) : number,
+        amount: type === "percent" ? percentOfInr(finalPrice, number) : number,
         error: null,
     };
 }

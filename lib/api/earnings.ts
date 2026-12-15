@@ -10,6 +10,7 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
 import { pipelineApi } from "@/lib/api/pipeline";
+import { toApiInstant } from "@/lib/datetime/api";
 import { withTestNetwork } from "@/lib/testing/test-network";
 
 import {
@@ -22,6 +23,7 @@ import {
     type EarningsReport,
     type EarningsSelection,
     type EarningsWindow,
+    inAppZone,
     labelMonthsWithYears,
     lostReasonRows,
     resolveEarningsWindow,
@@ -109,7 +111,7 @@ export function mapEarningsReport(
     const buckets = raw.buckets.map((bucket) => ({
         ...bucket,
         key: bucket.start,
-        ...bucketLabels(new Date(bucket.start), raw.bucketUnit),
+        ...bucketLabels(inAppZone(bucket.start), raw.bucketUnit),
     }));
     labelMonthsWithYears(buckets, raw.bucketUnit);
 
@@ -117,7 +119,10 @@ export function mapEarningsReport(
         hasResolvedDeals: raw.hasResolvedDeals,
         window: input.window,
         comparison: input.comparison,
-        chartWindow: { from: new Date(raw.chartWindow.from), to: new Date(raw.chartWindow.to) },
+        chartWindow: {
+            from: inAppZone(raw.chartWindow.from),
+            to: inAppZone(raw.chartWindow.to),
+        },
         chartTrimmed: raw.chartTrimmed,
         bucketUnit: raw.bucketUnit,
         earnedInr: raw.earnedInr,
@@ -163,11 +168,11 @@ export const earningsApi = withTestNetwork({
         }
 
         const qs = new URLSearchParams();
-        if (window.from) qs.set("from", window.from.toISOString());
-        qs.set("to", window.to.toISOString());
+        if (window.from) qs.set("from", toApiInstant(window.from));
+        qs.set("to", toApiInstant(window.to));
         if (comparison?.window.from) {
-            qs.set("compareFrom", comparison.window.from.toISOString());
-            qs.set("compareTo", comparison.window.to.toISOString());
+            qs.set("compareFrom", toApiInstant(comparison.window.from));
+            qs.set("compareTo", toApiInstant(comparison.window.to));
         }
         const raw = await apiFetch<EarningsReportApi>(`/earnings/report?${qs}`, { signal });
         return mapEarningsReport(raw, { window, comparison });
@@ -186,8 +191,8 @@ export function earningsReportQueryOptions(selection: EarningsSelection, now = n
             "earnings",
             "report",
             selection.preset,
-            window.from?.toISOString() ?? "all",
-            window.to.toISOString(),
+            window.from ? toApiInstant(window.from) : "all",
+            toApiInstant(window.to),
         ],
         queryFn: ({ signal }) => earningsApi.report(selection, signal, now),
         placeholderData: keepPreviousData,

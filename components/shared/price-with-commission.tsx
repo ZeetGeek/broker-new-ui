@@ -2,6 +2,7 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { percentOfInr } from "@/lib/calc/percent-of";
 import type { Currency } from "@/lib/format/currency";
 import { offersBoth, offersRent, offersSale } from "@/lib/format/listing-availability";
 import { formatPrice, formatRent } from "@/lib/format/price";
@@ -172,7 +173,7 @@ export function listingCommissionTip({
     }
     if (priceInr <= 0) return null;
 
-    const cutInr = Math.round((priceInr * percent) / 100);
+    const cutInr = percentOfInr(priceInr, percent);
     if (cutInr <= 0) return null;
 
     return {

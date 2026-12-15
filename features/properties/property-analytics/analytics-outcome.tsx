@@ -1,3 +1,4 @@
+import { percentOfInr } from "@/lib/calc/percent-of";
 import { formatCommission } from "@/lib/format/commission";
 import { plural } from "@/lib/format/plural";
 import { cn } from "@/lib/utils";
@@ -37,7 +38,7 @@ function estimatedCommission(
 
     const percent = listing.commissionPercent ?? 0;
     return {
-        amountInr: percent > 0 && baseInr != null ? Math.round((baseInr * percent) / 100) : null,
+        amountInr: percent > 0 && baseInr != null ? percentOfInr(baseInr, percent) : null,
         side,
         baseInr,
     };
