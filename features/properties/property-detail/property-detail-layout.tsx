@@ -227,7 +227,11 @@ export function PropertyDetailLayout({
                             title: item.title,
                             locality: item.locality,
                             city: item.city,
-                            priceLabel: isRent ? formatRent(amountInr) : formatPrice(amountInr),
+                            priceLabel: !hasPrice
+                                ? "Price on request"
+                                : isRent
+                                  ? formatRent(amountInr)
+                                  : formatPrice(amountInr),
                             imageSrc: item.imageSrc,
                             configLabel: item.configLabel,
                             propertyTypeLabel: item.propertyTypeLabel,

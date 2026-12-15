@@ -12,6 +12,7 @@ import {
     MIN_PROPERTY_DESCRIPTION_LENGTH,
 } from "@/lib/properties/form-limits";
 import { isUsablePropertyPhoto, MAX_PROPERTY_PHOTOS } from "@/lib/properties/form-media";
+import { isValidPostalCode, POSTAL_CODE_MESSAGE } from "@/lib/validation/postal-code";
 import { missingRequiredFields, requiredFieldMessage } from "@/lib/visibility/rules";
 
 import {
@@ -142,7 +143,7 @@ const locationSchema = z.object({
     towerOrBlock: optionalText,
     unitNumber: optionalText,
     streetOrRoad: optionalText,
-    pincode: z.string().regex(/^[1-9]\d{5}$/, "Enter a 6-digit PIN code"),
+    pincode: z.string().trim().refine(isValidPostalCode, POSTAL_CODE_MESSAGE),
     fullAddress: z
         .string()
         .max(

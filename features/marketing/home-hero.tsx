@@ -3,31 +3,18 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 import { ProgressiveBlur } from "@/components/motion-primitives/progressive-blur";
-import {
-    Building2,
-    Calendar,
-    Contact,
-    FacebookIcon,
-    InstagramIcon,
-    LinkedInIcon,
-    UserPlus,
-} from "@/components/shared/icons";
+import { Building2, Calendar, Contact, UserPlus } from "@/components/shared/icons";
 import { Logo } from "@/components/shared/logo";
 import { buttonVariants } from "@/components/ui/button";
 
-import { APP_NAME } from "@/config";
-
 import { HeroBg } from "./hero-bg";
+import { HeroScrollCue } from "./hero-scroll-cue";
 import { RotatingBrokerHeadline } from "./rotating-broker-headline";
 
 const BROKER_SIGNUP_HREF = "/register?portal=broker";
 
-// Replace these placeholders with the product's official profile URLs at launch.
-const SOCIAL_LINKS = [
-    { label: "Instagram", icon: InstagramIcon },
-    { label: "Facebook", icon: FacebookIcon },
-    { label: "LinkedIn", icon: LinkedInIcon },
-];
+// Same fixed 16px as the content text on the rest of the landing page (px, not rem).
+const LANDING_TEXT = { fontSize: "16px" } as const;
 
 const HERO_COPY = {
     lede: "Add property listings, keep contact details handy and schedule site visits. Track your deals in one place, right from your phone.",
@@ -42,7 +29,7 @@ const HERO_COPY = {
 
 export function HomeHero() {
     return (
-        <div className="relative overflow-hidden min-block-svh">
+        <section className="relative overflow-hidden sm:min-block-svh">
             <div className="absolute inset-0 bg-brand-ink" aria-hidden="true">
                 <HeroBg />
 
@@ -103,8 +90,8 @@ export function HomeHero() {
 
             <main
                 className="
-                  relative z-10 mx-auto flex items-center justify-center px-5 py-28
-                  max-inline-[800px] min-block-svh
+                  relative z-10 mx-auto flex items-center justify-center px-5 pbs-28 pbe-24 max-inline-[800px]
+                  sm:pbe-28 sm:min-block-svh
                 "
             >
                 <div className="relative flex flex-col items-center gap-6 text-center inline-full md:p-8">
@@ -120,6 +107,7 @@ export function HomeHero() {
                     <RotatingBrokerHeadline />
 
                     <p
+                        style={LANDING_TEXT}
                         className="
                           body relative -mbs-2 text-canvas/90
                           [text-shadow:0_1px_16px_var(--color-brand-ink)] max-inline-[460px]
@@ -130,8 +118,8 @@ export function HomeHero() {
 
                     <div
                         className="
-                          relative flex flex-col gap-2.5 inline-full
-                          sm:flex-row sm:inline-auto
+                          relative flex flex-col gap-2.5 inline-auto
+                          sm:flex-row
                         "
                     >
                         <Link
@@ -139,15 +127,16 @@ export function HomeHero() {
                             prefetch={false}
                             className={buttonVariants({ size: "lg", variant: "highlight" })}
                         >
-                            <UserPlus aria-hidden="true" data-icon="inline-end" />
+                            <UserPlus aria-hidden="true" data-icon="inline-start" />
                             {HERO_COPY.primary.label}
                         </Link>
                     </div>
 
                     <ul
+                        style={LANDING_TEXT}
                         className="
-                          body-sm relative flex flex-wrap items-center justify-center gap-x-5
-                          gap-y-3 text-canvas
+                          body-sm relative flex flex-wrap items-center justify-center gap-x-5 gap-y-3
+                          text-canvas
                         "
                     >
                         {HERO_COPY.features.map(({ icon: Icon, label }) => (
@@ -163,25 +152,12 @@ export function HomeHero() {
                         className="relative bg-linear-to-r from-transparent via-canvas/40 to-transparent block-px inline-full max-inline-xs"
                     />
 
-                    <p className="body-sm relative text-canvas/90">{HERO_COPY.note}</p>
+                    <p className="body-sm relative text-canvas/90" style={LANDING_TEXT}>
+                        {HERO_COPY.note}
+                    </p>
                 </div>
             </main>
-            <footer className="absolute inset-x-0 inset-be-0 z-10 flex flex-col items-center justify-between gap-2 px-4 py-3 text-canvas/90 sm:flex-row md:px-6 md:py-4">
-                <p className="body-sm">
-                    © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
-                </p>
-                <div className="flex items-center">
-                    {SOCIAL_LINKS.map(({ label, icon: Icon }) => (
-                        <span
-                            key={label}
-                            title={`${label} — coming soon`}
-                            className="flex items-center justify-center text-canvas/90 block-11 inline-11 sm:inline-9"
-                        >
-                            <Icon aria-hidden="true" className="block-5 inline-5" />
-                        </span>
-                    ))}
-                </div>
-            </footer>
-        </div>
+            <HeroScrollCue />
+        </section>
     );
 }

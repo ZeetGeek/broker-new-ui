@@ -25,8 +25,15 @@ import {
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { WorkflowLink as Link } from "@/components/shared/workflow-link";
 import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-import { getVisitActions, visitDurationLabel, visitState } from "./model";
+import { getVisitActions, type VisitActionKind, visitDurationLabel, visitState } from "./model";
 import { VISIT_ACTIONS } from "./visit-actions";
 import { VisitOverlay } from "./visit-overlay";
 import { VisitStatusBadge } from "./visit-status";
@@ -118,6 +125,22 @@ export function AttendanceConfirmation({
     );
 }
 
+/** Lower rank sits left; the last footer button is the primary one. */
+const FOOTER_RANK: Record<VisitActionKind, number> = {
+    view: 0,
+    not_attended: 1,
+    reschedule: 2,
+    completed: 3,
+    cancelled: 4,
+};
+
+const MENU_CONTENT_CLASS =
+    "t-dropdown animate-none! rounded-card border border-border-warm bg-surface p-1.5 text-ink shadow-xl ring-0 min-inline-56 before:backdrop-blur-none data-open:animate-none! data-closed:animate-none!";
+const MENU_ITEM_CLASS =
+    "body-sm cursor-pointer gap-3 rounded-inner px-3 font-medium text-ink min-block-11 focus:bg-surface-muted! focus:text-ink! data-highlighted:bg-surface-muted! data-highlighted:text-ink!";
+const MENU_DANGER_CLASS =
+    "body-sm cursor-pointer gap-3 rounded-inner px-3 font-medium text-danger! min-block-11 focus:bg-danger-soft! focus:text-danger! data-highlighted:bg-danger-soft! data-highlighted:text-danger!";
+
 export function VisitDetail({
     visit,
     now,
@@ -140,40 +163,29 @@ export function VisitDetail({
     const pendingAction = useRef<(() => void) | null>(null);
     const state = visitState(visit, now);
     const waitingForOwner = visit.status === "scheduled" && !visit.isExclusive;
-    const primary = (action: string) => action === "completed" || action === "reschedule";
     const followUpHref = `/broker/tasks?${new URLSearchParams({
         view: "create",
         visitClient: visit.clientId,
         visitProperty: visit.propertyId,
         visitTitle: `Follow up with ${visit.clientName} after ${visit.propertyTitle}`,
     })}`;
-    const visitActions = getVisitActions(visit, now).sort((a, b) => {
-        const rank = (action: keyof typeof VISIT_ACTIONS) =>
-            VISIT_ACTIONS[action].danger ? 0 : primary(action) ? 2 : 1;
-        return rank(a) - rank(b);
-    });
-    const footerActions = mobile ? visitActions.filter(primary) : visitActions;
-    const menuActions = visitActions.filter((action) => !primary(action) && action !== "view");
-    const relatedActions = (
-        <>
-            {visit.isExclusive && (
-                <Button size="sm" variant="outline" disabled={busy} onClick={onScheduleAnother}>
-                    <CalendarPlus aria-hidden />
-                    Schedule another visit
-                </Button>
-            )}
-            <Button
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                render={<Link href={followUpHref} />}
-            >
-                <Plus aria-hidden />
-                Add follow-up task
-            </Button>
-        </>
+    const visitActions = getVisitActions(visit, now).filter((action) => action !== "view");
+    // Footer keeps at most two decisions; everything else lives in the header menu.
+    const footerActions = visitActions
+        .filter((action) => !VISIT_ACTIONS[action].danger)
+        .sort((a, b) => FOOTER_RANK[b] - FOOTER_RANK[a])
+        .slice(0, 2)
+        .reverse();
+    const menuActions = visitActions.filter(
+        (action) => !footerActions.includes(action) && !VISIT_ACTIONS[action].danger,
     );
-    function runVisitAction(action: keyof typeof VISIT_ACTIONS) {
+    const dangerActions = visitActions.filter((action) => VISIT_ACTIONS[action].danger);
+    // A correction (e.g. "Mark not attended" on a completed visit) never takes the accent.
+    const primaryAction = footerActions.findLast(
+        (action) => action === "completed" || action === "reschedule",
+    );
+
+    function runVisitAction(action: VisitActionKind) {
         if (action === "reschedule") onReschedule();
         else if (action === "view") onBack();
         else onConfirm(action);
@@ -182,77 +194,152 @@ export function VisitDetail({
         pendingAction.current = action;
         setActionsOpen(false);
     }
+
+    const menuTrigger = (
+        <IconButton size="md" disabled={busy} aria-label="More visit actions">
+            <MoreHorizontal aria-hidden />
+        </IconButton>
+    );
+    const headerMenu = mobile ? (
+        <MobileActionDrawer
+            open={actionsOpen}
+            onOpenChange={setActionsOpen}
+            onOpenChangeComplete={(open) => {
+                if (open) return;
+                const action = pendingAction.current;
+                pendingAction.current = null;
+                action?.();
+            }}
+            title="Visit actions"
+            description={`${visit.clientName} · ${visit.propertyTitle}`}
+            trigger={menuTrigger}
+        >
+            <div className={mobileActionGroupClass}>
+                {visit.isExclusive && (
+                    <button
+                        type="button"
+                        className={mobileActionClass}
+                        disabled={busy}
+                        onClick={() => selectAction(onScheduleAnother)}
+                    >
+                        <CalendarPlus aria-hidden />
+                        Schedule another visit
+                    </button>
+                )}
+                <Link
+                    href={followUpHref}
+                    className={mobileActionClass}
+                    onClick={() => setActionsOpen(false)}
+                >
+                    <Plus aria-hidden />
+                    Add follow-up task
+                </Link>
+                {menuActions.map((action) => {
+                    const { label, icon: Icon } = VISIT_ACTIONS[action];
+                    return (
+                        <button
+                            key={action}
+                            type="button"
+                            className={mobileActionClass}
+                            disabled={busy}
+                            onClick={() => selectAction(() => runVisitAction(action))}
+                        >
+                            <Icon aria-hidden />
+                            {label}
+                        </button>
+                    );
+                })}
+            </div>
+            {dangerActions.length > 0 && (
+                <div className={mobileActionGroupClass}>
+                    {dangerActions.map((action) => {
+                        const { label, icon: Icon } = VISIT_ACTIONS[action];
+                        return (
+                            <button
+                                key={action}
+                                type="button"
+                                className={mobileActionClass}
+                                data-destructive="true"
+                                disabled={busy}
+                                onClick={() => selectAction(() => runVisitAction(action))}
+                            >
+                                <Icon aria-hidden />
+                                {label}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+        </MobileActionDrawer>
+    ) : (
+        <DropdownMenu open={actionsOpen} onOpenChange={setActionsOpen}>
+            <DropdownMenuTrigger disabled={busy} render={menuTrigger} />
+            <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
+                {visit.isExclusive && (
+                    <DropdownMenuItem className={MENU_ITEM_CLASS} onClick={onScheduleAnother}>
+                        <CalendarPlus aria-hidden />
+                        Schedule another visit
+                    </DropdownMenuItem>
+                )}
+                <DropdownMenuItem className={MENU_ITEM_CLASS} render={<Link href={followUpHref} />}>
+                    <Plus aria-hidden />
+                    Add follow-up task
+                </DropdownMenuItem>
+                {menuActions.map((action) => {
+                    const { label, icon: Icon } = VISIT_ACTIONS[action];
+                    return (
+                        <DropdownMenuItem
+                            key={action}
+                            className={MENU_ITEM_CLASS}
+                            onClick={() => runVisitAction(action)}
+                        >
+                            <Icon aria-hidden />
+                            {label}
+                        </DropdownMenuItem>
+                    );
+                })}
+                {dangerActions.length > 0 && <DropdownMenuSeparator className="my-1" />}
+                {dangerActions.map((action) => {
+                    const { label, icon: Icon } = VISIT_ACTIONS[action];
+                    return (
+                        <DropdownMenuItem
+                            key={action}
+                            variant="destructive"
+                            className={MENU_DANGER_CLASS}
+                            onClick={() => runVisitAction(action)}
+                        >
+                            <Icon aria-hidden />
+                            {label}
+                        </DropdownMenuItem>
+                    );
+                })}
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+
     return (
         <VisitOverlay
             title="Visit details"
             busy={busy}
             onClose={onBack}
-            headerActions={
-                mobile && menuActions.length > 0 ? (
-                    <MobileActionDrawer
-                        open={actionsOpen}
-                        onOpenChange={setActionsOpen}
-                        onOpenChangeComplete={(open) => {
-                            if (open) return;
-                            const action = pendingAction.current;
-                            pendingAction.current = null;
-                            action?.();
-                        }}
-                        title="Visit actions"
-                        trigger={
-                            <IconButton size="md" disabled={busy} aria-label="Visit actions">
-                                <MoreHorizontal aria-hidden />
-                            </IconButton>
-                        }
-                    >
-                        <div className={mobileActionGroupClass}>
-                            {menuActions.map((action) => {
-                                const { label, icon: Icon, danger } = VISIT_ACTIONS[action];
-                                return (
-                                    <button
-                                        key={action}
-                                        type="button"
-                                        className={mobileActionClass}
-                                        data-destructive={danger || undefined}
-                                        disabled={busy}
-                                        onClick={() => selectAction(() => runVisitAction(action))}
-                                    >
-                                        <Icon aria-hidden />
-                                        {label}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </MobileActionDrawer>
-                ) : undefined
-            }
+            headerActions={headerMenu}
             footer={
-                mobile && footerActions.length === 0
+                footerActions.length === 0
                     ? undefined
                     : () => (
-                          <AppModalFooter
-                              className={mobile ? styles.detailButtonGrid : styles.detailFooter}
-                          >
-                              {!mobile && relatedActions}
+                          <AppModalFooter className={styles.detailFooter}>
                               {footerActions.map((action) => {
-                                  const { label, icon: Icon, danger } = VISIT_ACTIONS[action];
+                                  const { label, icon: Icon } = VISIT_ACTIONS[action];
                                   return (
                                       <Button
                                           key={action}
-                                          size="sm"
-                                          className={danger ? styles.detailFooterDanger : undefined}
+                                          size={mobile ? "lg" : "default"}
                                           disabled={busy}
-                                          variant={
-                                              danger
-                                                  ? "ghost"
-                                                  : primary(action)
-                                                    ? "accent"
-                                                    : "outline"
-                                          }
+                                          variant={action === primaryAction ? "accent" : "outline"}
                                           onClick={() => runVisitAction(action)}
                                       >
                                           <Icon aria-hidden />
-                                          {action === "view" ? "Close" : label}
+                                          {label}
                                       </Button>
                                   );
                               })}
@@ -280,17 +367,17 @@ export function VisitDetail({
                                 Waiting for the owner to confirm this time.
                             </p>
                         )}
+                        {state === "needs_update" && (
+                            <div className={styles.attendancePrompt} role="status">
+                                <Clock aria-hidden />
+                                <div>
+                                    <strong>Did this visit happen?</strong>
+                                    <p>The visit time has ended. Mark what happened, or move it.</p>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </DrawerSection>
-                {state === "needs_update" && (
-                    <div className={styles.attendancePrompt}>
-                        <Clock aria-hidden />
-                        <div>
-                            <strong>Did this visit happen?</strong>
-                            <p>The visit time has ended. Mark what happened, or move it.</p>
-                        </div>
-                    </div>
-                )}
                 <DrawerSection
                     title="Visit date and time"
                     description="Check when the visit starts and how long it lasts."
@@ -366,9 +453,6 @@ export function VisitDetail({
                             </div>
                         </section>
                     </DrawerSection>
-                )}
-                {mobile && (
-                    <div className={`mbs-4 ${styles.detailButtonGrid}`}>{relatedActions}</div>
                 )}
             </div>
         </VisitOverlay>

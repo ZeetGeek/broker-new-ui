@@ -1,22 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { addCollection, Icon } from "@iconify/react/offline";
 
-import {
-    buildEmailShareUrl,
-    buildFacebookShareUrl,
-    buildPropertyShareText,
-    buildPropertyShareUrl,
-    buildTelegramShareUrl,
-    buildWhatsAppShareUrl,
-    type PropertyShareInput,
-} from "@/lib/share/property";
+import type { PropertyShareInput } from "@/lib/share/property";
 import { cn } from "@/lib/utils";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
-import toast from "@/components/shared/app-toast";
 import { IconButton } from "@/components/shared/icon-button";
 import { Check, Link2, Share2 } from "@/components/shared/icons";
 import { InfoTip, InfoTipContent, InfoTipTrigger } from "@/components/shared/info-tip";
@@ -25,6 +16,10 @@ import {
     MobileActionDrawer,
     mobileActionGroupClass,
 } from "@/components/shared/mobile-action-drawer";
+import {
+    type PropertyShareChannel,
+    usePropertyShare,
+} from "@/components/shared/use-property-share";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -38,23 +33,6 @@ import shareBrands from "./thesvg-color-share.json";
 
 addCollection(shareBrands as Parameters<typeof addCollection>[0]);
 
-type ShareBrandIcon =
-    | "thesvg-color:whatsapp"
-    | "thesvg-color:telegram"
-    | "thesvg-color:facebook"
-    | "thesvg-color:instagram"
-    | "thesvg-color:gmail-2026";
-
-type ShareChannel = {
-    id: string;
-    label: string;
-    href?: string;
-    icon?: ShareBrandIcon;
-    iconSize?: number;
-    lucide?: "share";
-    action?: "native-share" | "copy";
-};
-
 export type PropertySharePopoverProps = {
     listing: PropertyShareInput;
     /** Icon-only trigger for photo overlays. Style it through `className`. */
@@ -66,26 +44,6 @@ export type PropertySharePopoverProps = {
     className?: string;
 };
 
-async function copyText(value: string): Promise<boolean> {
-    try {
-        await navigator.clipboard.writeText(value);
-        return true;
-    } catch {
-        let input: HTMLInputElement | null = null;
-        try {
-            input = document.createElement("input");
-            input.value = value;
-            document.body.appendChild(input);
-            input.select();
-            return document.execCommand("copy");
-        } catch {
-            return false;
-        } finally {
-            input?.remove();
-        }
-    }
-}
-
 const rowClassName = `
   body-sm flex w-full items-center gap-3 rounded-inner px-2.5 py-2.5 font-medium
   text-ink-muted outline-none transition-colors duration-160
@@ -93,6 +51,27 @@ const rowClassName = `
   focus-visible:bg-surface-muted focus-visible:text-ink
   focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset
 `;
+
+/** The square wordmarks read larger than the round ones at the same size. */
+const iconSizeFor = (channel: PropertyShareChannel) =>
+    channel.id === "instagram" || channel.id === "email" ? 18 : 20;
+
+function ChannelMark({ channel }: { channel: PropertyShareChannel }) {
+    if (!channel.icon) {
+        return (
+            <Share2
+                aria-hidden
+                className="shrink-0 text-ink-muted block-5 inline-5"
+                strokeWidth={1.75}
+            />
+        );
+    }
+    return (
+        <span className="flex shrink-0 items-center justify-center block-5 inline-5" aria-hidden>
+            <Icon icon={channel.icon} width={iconSizeFor(channel)} height={iconSizeFor(channel)} />
+        </span>
+    );
+}
 
 export function PropertySharePopover({
     listing,
@@ -103,98 +82,58 @@ export function PropertySharePopover({
 }: PropertySharePopoverProps) {
     const mobile = useMobileMenu();
     const [open, setOpen] = useState(false);
-    const [copiedAt, setCopiedAt] = useState<number | null>(null);
-    const copied = copiedAt !== null;
+    // Always controlled: flipping `open` between a boolean and undefined makes
+    // the tooltip switch controlled/uncontrolled, which React warns about.
+    const [tipOpen, setTipOpen] = useState(false);
+    const { channels, copied, copyLink, resetCopied, runChannel } = usePropertyShare(listing);
 
-    const shareUrl = useMemo(() => buildPropertyShareUrl(listing.id), [listing.id]);
-    const shareText = useMemo(() => buildPropertyShareText(listing), [listing]);
-
-    useEffect(() => {
-        if (copiedAt === null) return;
-        const timer = window.setTimeout(() => setCopiedAt(null), 1800);
-        return () => window.clearTimeout(timer);
-    }, [copiedAt]);
-
-    const handleOpenChange = useCallback((nextOpen: boolean) => {
-        setOpen(nextOpen);
-        if (!nextOpen) setCopiedAt(null);
-    }, []);
-
-    const handleCopyLink = useCallback(async () => {
-        const copied = await copyText(shareUrl);
-        if (!copied) {
-            toast.error("Couldn't copy the property link. Try again.", {
-                id: "property-link-copy-error",
-            });
-            return;
-        }
-        setCopiedAt(performance.now());
-        toast.message("copied", { id: "property-link-copied" });
-    }, [shareUrl]);
-
-    const handleNativeShare = useCallback(async () => {
-        if (typeof navigator === "undefined" || !navigator.share) {
-            await handleCopyLink();
-            return;
-        }
-        try {
-            await navigator.share({
-                title: listing.title,
-                text: shareText,
-                url: shareUrl,
-            });
-            setOpen(false);
-        } catch {
-            // User cancelled or share failed — stay open.
-        }
-    }, [handleCopyLink, listing.title, shareText, shareUrl]);
-
-    const channels: ShareChannel[] = useMemo(
-        () => [
-            {
-                id: "whatsapp",
-                label: "WhatsApp",
-                icon: "thesvg-color:whatsapp",
-                iconSize: 20,
-                href: buildWhatsAppShareUrl(shareUrl, shareText),
-            },
-            {
-                id: "facebook",
-                label: "Facebook",
-                icon: "thesvg-color:facebook",
-                iconSize: 20,
-                href: buildFacebookShareUrl(shareUrl),
-            },
-            {
-                id: "telegram",
-                label: "Telegram",
-                icon: "thesvg-color:telegram",
-                iconSize: 20,
-                href: buildTelegramShareUrl(shareUrl, shareText),
-            },
-            {
-                id: "instagram",
-                label: "Instagram",
-                icon: "thesvg-color:instagram",
-                iconSize: 18,
-                action: "copy",
-            },
-            {
-                id: "email",
-                label: "Email",
-                icon: "thesvg-color:gmail-2026",
-                iconSize: 18,
-                href: buildEmailShareUrl(shareUrl, shareText),
-            },
-            {
-                id: "native",
-                label: "Share via…",
-                lucide: "share",
-                action: "native-share",
-            },
-        ],
-        [shareText, shareUrl],
+    const handleOpenChange = useCallback(
+        (nextOpen: boolean) => {
+            setOpen(nextOpen);
+            if (!nextOpen) resetCopied();
+        },
+        [resetCopied],
     );
+
+    const handleChannel = useCallback(
+        async (channel: PropertyShareChannel) => {
+            if (await runChannel(channel)) setOpen(false);
+        },
+        [runChannel],
+    );
+
+    const renderChannel = (channel: PropertyShareChannel, className: string) => {
+        const mark = <ChannelMark channel={channel} />;
+        // Links stay real anchors so long-press / middle-click work; mailto
+        // stays in this tab.
+        if (channel.href) {
+            const isEmail = channel.id === "email";
+            return (
+                <a
+                    key={channel.id}
+                    href={channel.href}
+                    target={isEmail ? undefined : "_blank"}
+                    rel={isEmail ? undefined : "noopener noreferrer"}
+                    className={className}
+                    onClick={() => setOpen(false)}
+                >
+                    {mark}
+                    {channel.label}
+                </a>
+            );
+        }
+        return (
+            <button
+                key={channel.id}
+                type="button"
+                className={className}
+                onClick={() => void handleChannel(channel)}
+            >
+                {mark}
+                {channel.label}
+            </button>
+        );
+    };
 
     const ActionButton = iconOnly ? IconButton : Button;
     const triggerButton = (
@@ -254,71 +193,12 @@ export function PropertySharePopover({
                 trigger={triggerButton}
             >
                 <div className={mobileActionGroupClass}>
-                    {channels.map((channel) => {
-                        const mark = channel.icon ? (
-                            <span
-                                className="flex shrink-0 items-center justify-center block-5 inline-5"
-                                aria-hidden
-                            >
-                                <Icon
-                                    icon={channel.icon}
-                                    width={channel.iconSize ?? 20}
-                                    height={channel.iconSize ?? 20}
-                                />
-                            </span>
-                        ) : (
-                            <Share2
-                                aria-hidden
-                                className="shrink-0 text-ink-muted block-5 inline-5"
-                                strokeWidth={1.75}
-                            />
-                        );
-
-                        if (channel.action === "native-share") {
-                            return (
-                                <button
-                                    key={channel.id}
-                                    type="button"
-                                    className={mobileActionClass}
-                                    onClick={() => void handleNativeShare()}
-                                >
-                                    {mark}
-                                    {channel.label}
-                                </button>
-                            );
-                        }
-                        if (channel.action === "copy") {
-                            return (
-                                <button
-                                    key={channel.id}
-                                    type="button"
-                                    className={mobileActionClass}
-                                    onClick={() => void handleCopyLink()}
-                                >
-                                    {mark}
-                                    {channel.label}
-                                </button>
-                            );
-                        }
-                        return (
-                            <a
-                                key={channel.id}
-                                href={channel.href}
-                                target={channel.id === "email" ? undefined : "_blank"}
-                                rel={channel.id === "email" ? undefined : "noopener noreferrer"}
-                                className={mobileActionClass}
-                                onClick={() => setOpen(false)}
-                            >
-                                {mark}
-                                {channel.label}
-                            </a>
-                        );
-                    })}
+                    {channels.map((channel) => renderChannel(channel, mobileActionClass))}
                 </div>
                 <div className={mobileActionGroupClass}>
                     <button
                         type="button"
-                        onClick={() => void handleCopyLink()}
+                        onClick={() => void copyLink()}
                         className={cn(mobileActionClass, copied && "text-ink")}
                     >
                         {copied ? (
@@ -340,7 +220,7 @@ export function PropertySharePopover({
 
     return (
         <DropdownMenu open={open} onOpenChange={handleOpenChange}>
-            <Tooltip open={open ? false : undefined}>
+            <Tooltip open={tipOpen && !open} onOpenChange={setTipOpen}>
                 <TooltipTrigger render={trigger} />
                 <TooltipContent side="bottom">Share this listing with a client</TooltipContent>
             </Tooltip>
@@ -359,77 +239,14 @@ export function PropertySharePopover({
                 )}
             >
                 <div className="flex flex-col gap-0.5">
-                    {channels.map((channel) => {
-                        const mark = channel.icon ? (
-                            <span
-                                className="
-                                  flex shrink-0 items-center justify-center block-5 inline-5
-                                "
-                                aria-hidden
-                            >
-                                <Icon
-                                    icon={channel.icon}
-                                    width={channel.iconSize ?? 20}
-                                    height={channel.iconSize ?? 20}
-                                />
-                            </span>
-                        ) : (
-                            <Share2
-                                aria-hidden
-                                className="shrink-0 text-ink-muted block-5 inline-5"
-                                strokeWidth={1.75}
-                            />
-                        );
-
-                        if (channel.action === "native-share") {
-                            return (
-                                <button
-                                    key={channel.id}
-                                    type="button"
-                                    className={rowClassName}
-                                    onClick={() => void handleNativeShare()}
-                                >
-                                    {mark}
-                                    {channel.label}
-                                </button>
-                            );
-                        }
-
-                        if (channel.action === "copy") {
-                            return (
-                                <button
-                                    key={channel.id}
-                                    type="button"
-                                    className={rowClassName}
-                                    onClick={() => void handleCopyLink()}
-                                >
-                                    {mark}
-                                    {channel.label}
-                                </button>
-                            );
-                        }
-
-                        return (
-                            <a
-                                key={channel.id}
-                                href={channel.href}
-                                target={channel.id === "email" ? undefined : "_blank"}
-                                rel={channel.id === "email" ? undefined : "noopener noreferrer"}
-                                className={rowClassName}
-                                onClick={() => setOpen(false)}
-                            >
-                                {mark}
-                                {channel.label}
-                            </a>
-                        );
-                    })}
+                    {channels.map((channel) => renderChannel(channel, rowClassName))}
                 </div>
 
                 <DropdownMenuSeparator className="my-1" />
 
                 <button
                     type="button"
-                    onClick={() => void handleCopyLink()}
+                    onClick={() => void copyLink()}
                     className={cn(rowClassName, copied && "text-ink")}
                 >
                     {copied ? (

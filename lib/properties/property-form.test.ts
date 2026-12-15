@@ -662,7 +662,7 @@ test("Quick add validates its visible choices without demanding unrelated full-f
     values.details.propertyAge = 999;
     values.media.photos = values.media.photos.slice(0, 1);
     assert.deepEqual(quickAddValidationIssues(values, "owner"), []);
-    values.location.pincode = "123";
+    values.location.pincode = "40@01";
     assert.ok(
         quickAddValidationIssues(values, "owner").some(
             (issue) => issue.path === "location.pincode",

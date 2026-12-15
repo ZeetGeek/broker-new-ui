@@ -17,9 +17,27 @@ export type PropertyShareInput = {
     listingKind?: "sale" | "rent";
 };
 
+/** Instagram has no web share URL; Direct is where a pasted link goes. */
+export const INSTAGRAM_DIRECT_URL = "https://www.instagram.com/direct/inbox/";
+
+const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+/**
+ * Origin for shared links. `SITE_URL` is the canonical answer, but when it was
+ * never configured it falls back to localhost — a link nobody else can open.
+ * In the browser, the page's own origin is the better answer then (a preview
+ * deploy, or a phone testing over the LAN).
+ */
+function shareOrigin(): string {
+    if (LOCAL_ORIGIN.test(SITE_URL) && typeof window !== "undefined") {
+        return window.location.origin;
+    }
+    return SITE_URL;
+}
+
 /** Public listing URL brokers can share with contacts. */
 export function buildPropertyShareUrl(propertyId: string): string {
-    return `${SITE_URL}/property/${propertyId}`;
+    return `${shareOrigin()}/property/${encodeURIComponent(propertyId)}`;
 }
 
 export function buildPropertyShareText(input: PropertyShareInput): string {

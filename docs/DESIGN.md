@@ -551,18 +551,24 @@ Never `Nothing here yet.` Never an illustration.
 
 ### 4.9 Logo
 
-The mark is a house with a plus cut out of the centre. One path, one fill,
-`currentColor`. Colour comes from the surface it sits on. The plus is negative
-space, not a second colour.
+The mark is a rounded field with a house cut out of the centre and four
+window squares inside the house. One fill, `currentColor` (the diagonal is
+white at low opacity over that fill — a lighter tone, not a second hue).
+Colour comes from the surface it sits on. The house is negative space, not a
+second colour. The source art arrived as blue gradients; in the app it is
+always recoloured to the green family below — never the source blue, never a
+gradient. Placement rule: on light surfaces the mark is **always `brand`**;
+on dark surfaces it is `highlight` (accent) or `canvas` (inverse).
+`brand-ink` is never the placed mark on light — it is a dark field colour.
 
-| Surface                    | Fill        | Use                                                |
-| -------------------------- | ----------- | -------------------------------------------------- |
-| `canvas`                   | `brand-ink` | Default. Headers, auth, wordmark.                  |
-| `surface`                  | `ink`       | On white cards, matching body text.                |
-| `canvas`                   | `brand`     | Active state. Same green as prices and nav.        |
-| `brand-deep` / `brand-ink` | `canvas`    | Inverse on dark attention cards. Cream, not white. |
-| `brand-deep` / `brand-ink` | `highlight` | App icon, splash. Lime never sits on cream.        |
-| `brand-soft`               | `brand-ink` | Quiet chip. Profile, settings header.              |
+| Surface                      | Fill        | Use                                                                              |
+| ---------------------------- | ----------- | -------------------------------------------------------------------------------- |
+| `canvas` / `surface` (light) | `brand`     | Default, always on light. Headers, auth, wordmark. Same green as prices and nav. |
+| `canvas`                     | `brand-ink` | Palette specimen only. Never place the mark in `brand-ink` on light.             |
+| `surface`                    | `ink`       | Palette specimen only — placed mark on light is always `brand`.                  |
+| `brand-deep` / `brand-ink`   | `canvas`    | Inverse on dark attention cards. Cream, not white.                               |
+| `brand-deep` / `brand-ink`   | `highlight` | App icon, splash. Lime never sits on cream.                                      |
+| `brand-soft`                 | `brand`     | Quiet chip. Profile, settings header.                                            |
 
 Never `urgent` or `danger` on the mark. Those colours mean a deadline or a
 destroy. Never rotate, outline, add a drop shadow, or sit it on a gradient.
@@ -570,11 +576,11 @@ destroy. Never rotate, outline, add a drop shadow, or sit it on a gradient.
 Source files live in `public/logo/`. In the app, use `Logo` from
 `components/shared/logo.tsx`. Switch colour with the `variant` prop:
 
-| `variant` | Mark        | Wordmark | Surface                         |
-| --------- | ----------- | -------- | ------------------------------- |
-| `default` | `brand-ink` | `ink`    | Light chrome, headers, auth     |
-| `inverse` | `canvas`    | `canvas` | Dark chrome, quiet              |
-| `accent`  | `highlight` | white    | Dark chrome, the one that leads |
+| `variant` | Mark        | Wordmark | Surface                                                    |
+| --------- | ----------- | -------- | ---------------------------------------------------------- |
+| `default` | `brand`     | `ink`    | Light chrome, headers, auth — always `brand` mark on light |
+| `inverse` | `canvas`    | `canvas` | Dark chrome, quiet                                         |
+| `accent`  | `highlight` | white    | Dark chrome, the one that leads                            |
 
 ```tsx
 <Logo />
@@ -582,8 +588,20 @@ Source files live in `public/logo/`. In the app, use `Logo` from
 <Logo variant="accent" />
 ```
 
-Minimum size 32px; below that the plus collapses. The product name is a
-placeholder and lives in `config/site.ts` only.
+Minimum size 32px; below that the windows merge into the house. The product
+name lives in `config/site.ts` only.
+
+Favicons follow the **browser's** colour scheme, not the app's, and carry no
+field of their own: a light browser gets the green mark
+(`favicon-on-light.svg`) and a dark browser the cream mark
+(`favicon-on-dark.svg`), both declared in `app/layout.tsx` with `media`. The
+mark sits on whatever the tab strip paints behind it, so the house stays
+negative space. Both files are the official mark at **full box size**: it fills
+the icon edge to edge, panes included; only the 22% diagonal is dropped, so the
+panes stay the single second tone. The full mark with the diagonal stays
+everywhere else. `public/favicon.ico` covers the legacy path and
+`ogently-apple-touch.png` the iOS one; iOS paints its own field, so the touch
+icon keeps a brand-deep square with the highlight mark.
 
 ### 4.10 Input
 
@@ -604,7 +622,7 @@ error/success/loading states that share one wiring instead of three.
 â”‚ ðŸ‘¤  Broker name          â—Œ   â”‚  loading â€” Tailspin in the end slot
 â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤
 â”‚    395                    âš   â”‚  error â€” danger border + ring
-â”‚ PIN code must be 6 digits    â”‚  message region, danger text
+â”‚ Enter a valid PIN code       â”‚  message region, danger text
 â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
@@ -1183,7 +1201,7 @@ bug, not a style preference.
 | Date                     | `dd/mm/yyyy`                  | `18/08/2026`      |
 | Date, conversational     | `18 Aug` or `Today, 9:30 AM`  |                   |
 | Phone                    | `+91 XXXXX XXXXX`             | `+91 98765 43210` |
-| PIN code                 | 6 digits, no space            | `400001`          |
+| PIN code                 | 3–10 letters / digits         | `400001`          |
 | Configuration            | `X BHK`, never `X bedroom`    | `3 BHK`           |
 
 One rupee helper formats all of these. It lives in `lib/format.ts` and no component

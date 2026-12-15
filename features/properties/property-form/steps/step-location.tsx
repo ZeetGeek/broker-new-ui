@@ -4,6 +4,7 @@ import { useFormContext } from "react-hook-form";
 
 import { MAX_PROPERTY_ADDRESS_LENGTH } from "@/lib/properties/form-limits";
 import type { PropertyDraftValues } from "@/lib/schemas/property";
+import { POSTAL_CODE_MAX_LENGTH } from "@/lib/validation/postal-code";
 import { useLocationOptions } from "@/hooks/use-locations";
 import { useMarket } from "@/hooks/use-market";
 
@@ -244,10 +245,9 @@ export function StepLocation() {
                         <TextField
                             name="location.pincode"
                             label="PIN code"
-                            inputMode="numeric"
-                            maxLength={6}
+                            autoComplete="postal-code"
+                            maxLength={POSTAL_CODE_MAX_LENGTH}
                             placeholder="e.g. 400001"
-                            hint="6 digits"
                             startIcon={Hash}
                         />
                         <TextField

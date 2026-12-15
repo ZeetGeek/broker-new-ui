@@ -23,7 +23,7 @@ function presentNotification(notice: BrowserNotice) {
     const title = notice.title?.trim() || "New notification";
     const notification = new Notification(title, {
         body: notice.body?.trim() || undefined,
-        icon: "/logo/yes-broker-logo.svg",
+        icon: "/logo/ogently-logo.svg",
         tag: notice.id || title,
         requireInteraction: false,
     });

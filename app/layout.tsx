@@ -7,6 +7,7 @@ import { TEST_LAB_AVAILABLE } from "@/lib/testing/test-lab";
 import { cn } from "@/lib/utils";
 
 import { TestLab } from "@/components/dev-tools/test-lab";
+import { DisabledHint } from "@/components/shared/disabled-hint";
 import { ThemeProvider } from "@/components/theme-provider";
 
 import { APP_NAME } from "@/config/index";
@@ -20,6 +21,29 @@ import "./common.scss";
 export const metadata: Metadata = {
     title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
     robots: NO_INDEX_ROBOTS,
+    // Two theme-matched marks: the browser's (not the app's) colour scheme
+    // decides which field is readable in its tab strip.
+    icons: {
+        icon: [
+            {
+                url: "/logo/favicon-on-light.svg",
+                type: "image/svg+xml",
+                media: "(prefers-color-scheme: light)",
+            },
+            {
+                url: "/logo/favicon-on-dark.svg",
+                type: "image/svg+xml",
+                media: "(prefers-color-scheme: dark)",
+            },
+        ],
+        apple: [
+            {
+                url: "/logo/ogently-apple-touch.png",
+                sizes: "180x180",
+                type: "image/png",
+            },
+        ],
+    },
 };
 
 export default function RootLayout({
@@ -39,6 +63,7 @@ export default function RootLayout({
                         <ThemeProvider>
                             <ProgressProvider>
                                 {children}
+                                <DisabledHint />
                                 {TEST_LAB_AVAILABLE && <TestLab />}
                             </ProgressProvider>
                         </ThemeProvider>

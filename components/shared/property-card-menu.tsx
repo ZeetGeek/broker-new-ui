@@ -3,8 +3,6 @@ import {
     type ComponentProps,
     type ReactNode,
     useCallback,
-    useEffect,
-    useMemo,
     useState,
     useSyncExternalStore,
 } from "react";
@@ -12,18 +10,9 @@ import {
 import { addCollection, Icon } from "@iconify/react/offline";
 
 import { formatPhoneIn, formatTelUrl } from "@/lib/format/phone";
-import {
-    buildEmailShareUrl,
-    buildFacebookShareUrl,
-    buildPropertyShareText,
-    buildPropertyShareUrl,
-    buildTelegramShareUrl,
-    buildWhatsAppShareUrl,
-    type PropertyShareInput,
-} from "@/lib/share/property";
+import type { PropertyShareInput } from "@/lib/share/property";
 import { cn } from "@/lib/utils";
 
-import toast from "@/components/shared/app-toast";
 import { DangerMenuItem } from "@/components/shared/danger-menu-item";
 import { IconButton } from "@/components/shared/icon-button";
 import { PropertyMenuIcon } from "@/components/shared/icons";
@@ -36,6 +25,10 @@ import {
     type PropertyDrawerAction,
 } from "@/components/shared/property-actions-drawer";
 import shareBrands from "@/components/shared/thesvg-color-share.json";
+import {
+    type PropertyShareChannel,
+    usePropertyShare,
+} from "@/components/shared/use-property-share";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -53,21 +46,9 @@ import { REPRESENTATION_REMINDER_LIMIT } from "@/config/constants";
 
 addCollection(shareBrands as Parameters<typeof addCollection>[0]);
 
-type ShareBrandIcon =
-    | "thesvg-color:whatsapp"
-    | "thesvg-color:facebook"
-    | "thesvg-color:telegram"
-    | "thesvg-color:instagram"
-    | "thesvg-color:gmail-2026";
-
-type ShareChannel = {
-    id: string;
-    label: string;
-    href?: string;
-    icon?: ShareBrandIcon;
-    iconSize?: number;
-    action?: "native-share" | "copy";
-};
+/** The square wordmarks read larger than the round ones at the same size. */
+const iconSizeFor = (channel: PropertyShareChannel) =>
+    channel.id === "instagram" || channel.id === "email" ? 16 : 18;
 
 export type PropertyCardMenuContact = {
     name: string;
@@ -117,26 +98,6 @@ export type PropertyCardMenuProps = {
     tone?: "overlay" | "plain";
     className?: string;
 };
-
-async function copyText(value: string): Promise<boolean> {
-    try {
-        await navigator.clipboard.writeText(value);
-        return true;
-    } catch {
-        let input: HTMLInputElement | null = null;
-        try {
-            input = document.createElement("input");
-            input.value = value;
-            document.body.appendChild(input);
-            input.select();
-            return document.execCommand("copy");
-        } catch {
-            return false;
-        } finally {
-            input?.remove();
-        }
-    }
-}
 
 const MENU_SURFACE_CLASS = `
   t-dropdown t-profile-menu animate-none! rounded-card border border-border-warm
@@ -220,96 +181,21 @@ export function PropertyCardMenu({
 }: PropertyCardMenuProps) {
     const [open, setOpen] = useState(false);
     const mobile = useSyncExternalStore(subscribeToMobileMenu, isMobileMenu, serverMobileMenu);
-    const [copiedAt, setCopiedAt] = useState<number | null>(null);
-    const copied = copiedAt !== null;
+    const { channels, copied, copyLink, resetCopied, runChannel } = usePropertyShare(listing);
 
-    const shareUrl = useMemo(() => buildPropertyShareUrl(listing.id), [listing.id]);
-    const shareText = useMemo(() => buildPropertyShareText(listing), [listing]);
+    const handleOpenChange = useCallback(
+        (nextOpen: boolean) => {
+            setOpen(nextOpen);
+            if (!nextOpen) resetCopied();
+        },
+        [resetCopied],
+    );
 
-    useEffect(() => {
-        if (copiedAt === null) return;
-        const timer = window.setTimeout(() => setCopiedAt(null), 1800);
-        return () => window.clearTimeout(timer);
-    }, [copiedAt]);
-
-    const handleOpenChange = useCallback((nextOpen: boolean) => {
-        setOpen(nextOpen);
-        if (!nextOpen) setCopiedAt(null);
-    }, []);
-
-    const handleCopyLink = useCallback(async () => {
-        const copied = await copyText(shareUrl);
-        if (!copied) {
-            toast.error("Couldn't copy the property link. Try again.", {
-                id: "property-link-copy-error",
-            });
-            return;
-        }
-        setCopiedAt(performance.now());
-        toast.message("copied", { id: "property-link-copied" });
-    }, [shareUrl]);
-
-    const handleNativeShare = useCallback(async () => {
-        if (typeof navigator === "undefined" || !navigator.share) {
-            await handleCopyLink();
-            return;
-        }
-        try {
-            await navigator.share({
-                title: listing.title,
-                text: shareText,
-                url: shareUrl,
-            });
-            setOpen(false);
-        } catch {
-            // Cancelled — leave menu open.
-        }
-    }, [handleCopyLink, listing.title, shareText, shareUrl]);
-
-    const channels: ShareChannel[] = useMemo(
-        () => [
-            {
-                id: "whatsapp",
-                label: "WhatsApp",
-                icon: "thesvg-color:whatsapp",
-                iconSize: 18,
-                href: buildWhatsAppShareUrl(shareUrl, shareText),
-            },
-            {
-                id: "facebook",
-                label: "Facebook",
-                icon: "thesvg-color:facebook",
-                iconSize: 18,
-                href: buildFacebookShareUrl(shareUrl),
-            },
-            {
-                id: "telegram",
-                label: "Telegram",
-                icon: "thesvg-color:telegram",
-                iconSize: 18,
-                href: buildTelegramShareUrl(shareUrl, shareText),
-            },
-            {
-                id: "instagram",
-                label: "Instagram",
-                icon: "thesvg-color:instagram",
-                iconSize: 16,
-                action: "copy",
-            },
-            {
-                id: "email",
-                label: "Email",
-                icon: "thesvg-color:gmail-2026",
-                iconSize: 16,
-                href: buildEmailShareUrl(shareUrl, shareText),
-            },
-            {
-                id: "native",
-                label: "Share via…",
-                action: "native-share",
-            },
-        ],
-        [shareText, shareUrl],
+    const handleChannel = useCallback(
+        async (channel: PropertyShareChannel) => {
+            if (await runChannel(channel)) setOpen(false);
+        },
+        [runChannel],
     );
 
     const hasPrimaryActions = Boolean(onEdit || onAddBuyer);
@@ -403,28 +289,21 @@ export function PropertyCardMenu({
             icon: channel.icon ? (
                 <Icon
                     icon={channel.icon}
-                    width={channel.iconSize ?? 18}
-                    height={channel.iconSize ?? 18}
+                    width={iconSizeFor(channel)}
+                    height={iconSizeFor(channel)}
                     aria-hidden
                 />
             ) : (
                 <PropertyMenuIcon name="share" aria-hidden className={ICON_CLASS} />
             ),
             keepOpen: Boolean(channel.action),
-            onSelect: () => {
-                if (channel.action === "copy") void handleCopyLink();
-                else if (channel.action === "native-share") void handleNativeShare();
-                else if (channel.href) {
-                    if (channel.id === "email") window.location.href = channel.href;
-                    else window.open(channel.href, "_blank", "noopener,noreferrer");
-                }
-            },
+            onSelect: () => void handleChannel(channel),
         }));
         shareActions.push(
             action(
                 copied ? "Link copied" : "Copy link",
                 copied ? "check" : "link",
-                () => void handleCopyLink(),
+                () => void copyLink(),
                 { keepOpen: true },
             ),
         );
@@ -645,85 +524,46 @@ export function PropertyCardMenu({
                             sideOffset={16}
                             alignOffset={-4}
                         >
-                            {channels.map((channel) => {
-                                const mark = channel.icon ? (
-                                    <span
-                                        className="
-                                      flex shrink-0 items-center justify-center block-4 inline-4
-                                    "
-                                        aria-hidden
-                                    >
-                                        <Icon
-                                            icon={channel.icon}
-                                            width={channel.iconSize ?? 18}
-                                            height={channel.iconSize ?? 18}
+                            {channels.map((channel) => (
+                                <DropdownMenuItem
+                                    key={channel.id}
+                                    // Code-run channels close the menu themselves
+                                    // once they succeed; a dismissed share sheet
+                                    // leaves it open.
+                                    closeOnClick={!channel.action}
+                                    className={ITEM_CLASS}
+                                    onClick={() => void handleChannel(channel)}
+                                >
+                                    {channel.icon ? (
+                                        <span
+                                            className="
+                                              flex shrink-0 items-center justify-center block-4
+                                              inline-4
+                                            "
+                                            aria-hidden
+                                        >
+                                            <Icon
+                                                icon={channel.icon}
+                                                width={iconSizeFor(channel)}
+                                                height={iconSizeFor(channel)}
+                                            />
+                                        </span>
+                                    ) : (
+                                        <PropertyMenuIcon
+                                            name="share"
+                                            aria-hidden
+                                            className={ICON_CLASS}
                                         />
-                                    </span>
-                                ) : (
-                                    <PropertyMenuIcon
-                                        name="share"
-                                        aria-hidden
-                                        className={ICON_CLASS}
-                                    />
-                                );
-
-                                if (channel.action === "native-share") {
-                                    return (
-                                        <DropdownMenuItem
-                                            key={channel.id}
-                                            closeOnClick={false}
-                                            className={ITEM_CLASS}
-                                            onClick={() => void handleNativeShare()}
-                                        >
-                                            {mark}
-                                            {channel.label}
-                                        </DropdownMenuItem>
-                                    );
-                                }
-
-                                if (channel.action === "copy") {
-                                    return (
-                                        <DropdownMenuItem
-                                            key={channel.id}
-                                            closeOnClick={false}
-                                            className={ITEM_CLASS}
-                                            onClick={() => void handleCopyLink()}
-                                        >
-                                            {mark}
-                                            {channel.label}
-                                        </DropdownMenuItem>
-                                    );
-                                }
-
-                                return (
-                                    <DropdownMenuItem
-                                        key={channel.id}
-                                        className={ITEM_CLASS}
-                                        onClick={() => {
-                                            if (!channel.href) return;
-                                            if (channel.id === "email") {
-                                                window.location.href = channel.href;
-                                            } else {
-                                                window.open(
-                                                    channel.href,
-                                                    "_blank",
-                                                    "noopener,noreferrer",
-                                                );
-                                            }
-                                            setOpen(false);
-                                        }}
-                                    >
-                                        {mark}
-                                        {channel.label}
-                                    </DropdownMenuItem>
-                                );
-                            })}
+                                    )}
+                                    {channel.label}
+                                </DropdownMenuItem>
+                            ))}
 
                             <DropdownMenuSeparator className={SEPARATOR_CLASS} />
                             <DropdownMenuItem
                                 closeOnClick={false}
                                 className={ITEM_CLASS}
-                                onClick={() => void handleCopyLink()}
+                                onClick={() => void copyLink()}
                             >
                                 {copied ? (
                                     <PropertyMenuIcon

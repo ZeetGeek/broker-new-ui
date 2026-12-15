@@ -30,6 +30,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
+// Header (search, tabs, count) + footer + viewport margin ≈ 22rem (30rem on a phone,
+// where the footer takes two rows); the list takes what is left so the modal never double-scrolls.
+const LIST_SCROLL_CLASS =
+    "max-block-[max(12rem,min(calc(100dvh-22rem),32rem))] max-sm:max-block-[max(10rem,calc(100dvh-30rem))] pbe-(--dialog-pad)";
 export type {
     PropertyPickerLookingFor,
     PropertyPickerProperty,
@@ -139,7 +143,6 @@ export function PropertyPicker(props: PropertyPickerProps) {
     const [lookingFilter, setLookingFilter] = useState<LookingFilter>("all");
     const [draftSingle, setDraftSingle] = useState<string | null>(null);
     const [draftMulti, setDraftMulti] = useState<string[]>([]);
-    const [listScrolled, setListScrolled] = useState(false);
 
     const commitOnSelect = !multiple && (props.commitOnSelect ?? true);
     const showLookingTabs = lookingFor === "both";
@@ -149,17 +152,12 @@ export function PropertyPicker(props: PropertyPickerProps) {
         const frame = window.requestAnimationFrame(() => {
             setQuery("");
             setLookingFilter("all");
-            setListScrolled(false);
             if (props.multiple) setDraftMulti([...props.value]);
             else setDraftSingle(props.value);
         });
         return () => window.cancelAnimationFrame(frame);
         // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional open-only sync
     }, [open]);
-
-    function onListScroll(event: { currentTarget: HTMLDivElement }) {
-        setListScrolled(event.currentTarget.scrollTop > 2);
-    }
 
     const scoped = useMemo(() => {
         if (lookingFor === "both") return properties;
@@ -256,6 +254,8 @@ export function PropertyPicker(props: PropertyPickerProps) {
         (multiple ? false : !allowClear && !draftSingle) ||
         (multiple && draftMulti.length === 0 && !allowClear);
 
+    const showList = !listBusy && !hasError && scoped.length > 0 && filtered.length > 0;
+
     return (
         <AppModal
             open={open}
@@ -270,13 +270,10 @@ export function PropertyPicker(props: PropertyPickerProps) {
                 inlineSize: "min(640px, calc(100vw - 1.5rem))",
                 maxInlineSize: "min(640px, calc(100vw - 1.5rem))",
             }}
-            bodyClassName="pbs-0!"
-            headerClassName={cn(
-                "pbs-2 pbe-2.5",
-                listScrolled
-                    ? "border-be border-(--dialog-divider)"
-                    : "border-be border-transparent",
-            )}
+            // The list scrolls itself; its bottom padding lives inside the scroller so
+            // rows run right up to the footer instead of stopping above a dead strip.
+            bodyClassName={showList ? "pbs-0! pbe-0!" : "pbs-0!"}
+            headerClassName="pbs-2 pbe-2.5"
             header={
                 <div className="flex flex-col gap-2">
                     <Input
@@ -321,6 +318,12 @@ export function PropertyPicker(props: PropertyPickerProps) {
             footer={
                 showFooter ? (
                     <AppModalFooter
+                        // Phone: clear + cancel share a row, confirm takes the full width below.
+                        className={
+                            allowClear
+                                ? "max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:[&>[data-slot=button]:last-child]:col-span-2 max-sm:[&>[data-slot=button]:last-child]:inline-full max-sm:[&>[data-slot=button]:nth-child(2)]:justify-self-end"
+                                : undefined
+                        }
                         primaryLabel={primaryLabel}
                         primaryIcon={<Check aria-hidden strokeWidth={1.75} />}
                         onPrimary={confirm}
@@ -407,7 +410,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
                             getKey={(property) => property.id}
                             estimateItemHeight={108}
                             ariaLabel="Properties available to select"
-                            onScroll={onListScroll}
+                            className={LIST_SCROLL_CLASS}
                             renderItem={(property) => {
                                 const selected = isSelected(property.id);
                                 return (
@@ -441,7 +444,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
                                 getKey={(property) => property.id}
                                 estimateItemHeight={108}
                                 ariaLabel="Properties available to select"
-                                onScroll={onListScroll}
+                                className={LIST_SCROLL_CLASS}
                                 renderItem={(property) => {
                                     const selected = isSelected(property.id);
                                     return (
@@ -627,7 +630,11 @@ export function PropertyPickerField(props: PropertyPickerFieldProps) {
                 )}
             >
                 {face ? (
-                    <PropertyCoverImage src={face.imageUrl} alt="" size={28} />
+                    <PropertyCoverImage
+                        src={face.imageUrl}
+                        alt=""
+                        size={triggerSize === "md" ? 24 : 28}
+                    />
                 ) : (
                     <Building2
                         className={cn(
@@ -642,6 +649,20 @@ export function PropertyPickerField(props: PropertyPickerFieldProps) {
                     {selectedProperties.length === 0 ? (
                         <span data-control-value className="truncate text-control text-ink-subtle">
                             {placeholder}
+                        </span>
+                    ) : selectedProperties.length === 1 && triggerSize === "md" ? (
+                        <span
+                            data-control-value
+                            className="flex items-baseline gap-1.5 min-inline-0"
+                        >
+                            <span className="shrink-0 truncate text-control font-medium text-ink max-inline-[70%]">
+                                {propertyInfoLine(face!)}
+                            </span>
+                            {place ? (
+                                <span className="truncate text-sm font-medium text-ink-subtle capitalize">
+                                    · {place}
+                                </span>
+                            ) : null}
                         </span>
                     ) : selectedProperties.length === 1 ? (
                         <span className="flex flex-col min-inline-0">

@@ -171,7 +171,7 @@ export function InputThemePage() {
                         <Swatch label="Error">
                             <Input
                                 defaultValue="395"
-                                errorText="PIN code must be 6 digits"
+                                errorText="Enter a valid PIN code, e.g. 400001"
                                 aria-invalid
                             />
                         </Swatch>

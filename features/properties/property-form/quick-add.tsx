@@ -9,6 +9,7 @@ import {
     OWNER_SALE_COMMISSION_MIN,
     type PropertyDraftValues,
 } from "@/lib/schemas/property";
+import { POSTAL_CODE_MAX_LENGTH } from "@/lib/validation/postal-code";
 import { useFieldRules } from "@/lib/visibility/use-field-rules";
 import { useLocationOptions } from "@/hooks/use-locations";
 import { useMarket } from "@/hooks/use-market";
@@ -177,8 +178,8 @@ export function QuickAdd({
                         <TextField
                             name="location.pincode"
                             label="PIN code"
-                            inputMode="numeric"
-                            maxLength={6}
+                            autoComplete="postal-code"
+                            maxLength={POSTAL_CODE_MAX_LENGTH}
                             placeholder="e.g. 400001"
                         />
                         <TextField

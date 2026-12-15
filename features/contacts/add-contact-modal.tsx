@@ -66,7 +66,7 @@ export function AddContactModal({
                     <div
                         inert={busy}
                         aria-disabled={busy || undefined}
-                        className="border-be border-border-warm pbe-(--dialog-pad)"
+                        className="pbe-(--dialog-pad)"
                     >
                         <SlidingTabs
                             stretch

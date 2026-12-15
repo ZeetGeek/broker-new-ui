@@ -285,7 +285,11 @@ function Input({
         }
         copyInputTypeMetrics(input, mirror, placeholderLayer);
         syncClearHasValue(field, hasValue);
-        mirror.textContent = hasValue ? String(currentValue ?? "").replace(/ /g, "\u00a0") : "";
+        // Never blank the mirror here: the clear dissolve empties the value on
+        // its first frame and still needs the old text for the fly-out.
+        if (hasValue) {
+            mirror.textContent = String(currentValue ?? "").replace(/ /g, "\u00a0");
+        }
     }, [clearable, currentValue, hasValue, size, startIcon, hasEndSlot]);
 
     function handleValueChange(

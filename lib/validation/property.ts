@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { type Currency, getActiveCurrency, usesIndianNumbering } from "@/lib/format/currency";
 import { formatPrice } from "@/lib/format/price";
+import { isValidPostalCode, POSTAL_CODE_MESSAGE } from "@/lib/validation/postal-code";
 
 export const propertyCategorySchema = z.enum([
     "residential",
@@ -177,8 +178,8 @@ export const propertyFormSchema = z
         pinCode: z
             .string()
             .trim()
-            .refine((value) => value === "" || /^\d{6}$/.test(value), {
-                message: "Enter a 6-digit PIN code",
+            .refine((value) => value === "" || isValidPostalCode(value), {
+                message: POSTAL_CODE_MESSAGE,
             }),
         saleAmountInr: z.number().nullable(),
         rentAmountInr: z.number().nullable(),

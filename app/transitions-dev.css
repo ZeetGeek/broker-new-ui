@@ -386,13 +386,15 @@
 .t-clear-mirror {
     opacity: 0;
 }
-.t-clear.has-value .t-clear-mirror,
+/* The mirror only owns the glyphs during the clear animation. While the
+   user types or selects, the real input text must render: a resting mirror
+   sits on top of it, and any selection repaints the input glyphs under it,
+   which shows as doubled, bold-looking text. */
 .t-clear.is-clearing .t-clear-mirror {
     opacity: 1;
 }
 /* Hide the input's own glyphs while the mirror owns them so
    the cleared text doesn't double-render with the fly-up. */
-.t-clear.has-value > input,
 .t-clear.is-clearing > input {
     -webkit-text-fill-color: transparent;
 }

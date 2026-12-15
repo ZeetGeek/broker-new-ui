@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildPropertyShareText } from "@/lib/share/property";
+import {
+    buildEmailShareUrl,
+    buildFacebookShareUrl,
+    buildPropertyShareText,
+    buildPropertyShareUrl,
+    buildTelegramShareUrl,
+    buildWhatsAppShareUrl,
+} from "@/lib/share/property";
 
 import { APP_NAME } from "@/config";
 import { toOwnedPropertyCardListing } from "@/features/properties/your-listings/to-owned-property-card";
@@ -47,4 +54,24 @@ test("owned card title never repeats or invents a broken place", () => {
     );
     assert.match(toOwnedPropertyCardListing(item("", "Baner", "Pune")).title, / in Baner, Pune$/);
     assert.doesNotMatch(toOwnedPropertyCardListing(item("", "", "")).title, / in |,/);
+});
+
+test("share URL points at the public property page and encodes the id", () => {
+    assert.match(buildPropertyShareUrl("own_001"), /\/property\/own_001$/);
+    assert.match(buildPropertyShareUrl("a b"), /\/property\/a%20b$/);
+});
+
+test("channel URLs carry the link and the text", () => {
+    const url = "https://example.com/property/1";
+    const text = "2 BHK · ₹50 L";
+    assert.equal(
+        buildWhatsAppShareUrl(url, text),
+        `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`,
+    );
+    assert.ok(buildFacebookShareUrl(url).endsWith(encodeURIComponent(url)));
+    const telegram = new URL(buildTelegramShareUrl(url, text));
+    assert.equal(telegram.searchParams.get("url"), url);
+    assert.equal(telegram.searchParams.get("text"), text);
+    assert.ok(buildEmailShareUrl(url, text).startsWith("mailto:?subject="));
+    assert.ok(decodeURIComponent(buildEmailShareUrl(url, text)).includes(url));
 });
