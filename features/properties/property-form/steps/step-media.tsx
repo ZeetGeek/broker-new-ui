@@ -1,6 +1,6 @@
 "use client";
 
-import { type MutableRefObject, type ReactNode, useMemo } from "react";
+import { type MutableRefObject, type ReactNode, useEffect, useMemo, useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 import { createClientId } from "@/lib/client-id";
@@ -91,6 +91,12 @@ export function StepMedia({
     const virtualTourUrl = watch("media.virtualTourUrl") ?? "";
     const videoEmbed = useMemo(() => parseVideoEmbed(videoUrl), [videoUrl]);
     const tourEmbed = useMemo(() => parseTourEmbed(virtualTourUrl), [virtualTourUrl]);
+    /** Photo error toasts belong to this form; they leave with it instead of lingering. */
+    const photoToastIds = useRef(new Set<string>());
+    useEffect(() => {
+        const ids = photoToastIds.current;
+        return () => ids.forEach((id) => toast.dismiss(id));
+    }, []);
     const coverPhoto = photos.find((photo) => photo.isCover) ?? null;
     const galleryPhotos = photos.filter((photo) => !photo.isCover);
     const usableGalleryCount = galleryPhotos.filter(isUsablePropertyPhoto).length;
@@ -126,6 +132,7 @@ export function StepMedia({
                 status: "error",
                 errorMessage: "Couldn't compress this photo on this device.",
             });
+            photoToastIds.current.add(`photo-error-${photoId}`);
             toast.message("upload-error", {
                 id: `photo-error-${photoId}`,
                 title: "Couldn't process photo",

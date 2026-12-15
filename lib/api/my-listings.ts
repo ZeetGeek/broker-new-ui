@@ -1,5 +1,9 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
-import { type AttachedClientRef, attachedClientsByProperty } from "@/lib/api/clients";
+import {
+    type AttachedClientRef,
+    attachedClientsByProperty,
+    attachedClientsForProperties,
+} from "@/lib/api/clients";
 import { exclusiveOwnerPhoneDigits } from "@/lib/api/exclusive-owners";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
 import {
@@ -216,24 +220,28 @@ export const myListingsApi = withTestNetwork({
         /** Owners have no buyer book, so skip the leads scan for them. */
         options: {
             withAttachedClients?: boolean;
-            attachedClients?: () => Promise<Map<string, AttachedClientRef[]>>;
+            /** Loads the clients of the listings on this page. */
+            attachedClients?: (
+                propertyIds: string[],
+                signal?: AbortSignal,
+            ) => Promise<Map<string, AttachedClientRef[]>>;
             /** Broker My listings: the caller's pins first (server-side). */
             pinnedFirst?: boolean;
         } = {},
     ): Promise<MyListingsResult> {
         const { withAttachedClients = true } = options;
         const merged: MyListingsFilters = { ...DEFAULT_MY_LISTINGS_FILTERS, ...filters };
-        const attachedPromise = (
-            withAttachedClients || merged.clientId
-                ? (options.attachedClients ?? attachedClientsByProperty)()
+        const loadAttached = (propertyIds: string[]) =>
+            (withAttachedClients || merged.clientId
+                ? (options.attachedClients ?? attachedClientsForProperties)(propertyIds, signal)
                 : Promise.resolve(new Map<string, AttachedClientRef[]>())
-        ).then(
-            (clients) => ({ clients, unavailable: false }),
-            (error: unknown) => {
-                if (merged.clientId || signal?.aborted) throw error;
-                return { clients: new Map<string, AttachedClientRef[]>(), unavailable: true };
-            },
-        );
+            ).then(
+                (clients) => ({ clients, unavailable: false }),
+                (error: unknown) => {
+                    if (merged.clientId || signal?.aborted) throw error;
+                    return { clients: new Map<string, AttachedClientRef[]>(), unavailable: true };
+                },
+            );
         const attach = (
             item: MyListingItem,
             attached: Map<string, AttachedClientRef[]>,
@@ -242,7 +250,7 @@ export const myListingsApi = withTestNetwork({
             attachedClients: (attached.get(item.id) ?? []).map((client) => ({ ...client })),
         });
         if (isMockMode()) {
-            const attached = await attachedPromise;
+            const attached = await loadAttached(mockMyListings.map((item) => item.id));
             const matched = filterMyListings(
                 merged,
                 mockMyListings.map((item) => ({
@@ -272,10 +280,9 @@ export const myListingsApi = withTestNetwork({
         // Search, every filter and pinned-first ordering run on the server,
         // one page at a time.
         const query = filtersToQuery(merged, options.pinnedFirst);
-        const [source, attached] = await Promise.all([
-            propertiesApi.list(query, signal),
-            attachedPromise,
-        ]);
+        // Clients are asked for only for the listings on this page.
+        const source = await propertiesApi.list(query, signal);
+        const attached = await loadAttached(source.items.map((item) => item.id));
         return {
             items: source.items
                 .map(mapPropertyListingToMyItem)

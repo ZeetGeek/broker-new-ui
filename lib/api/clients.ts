@@ -693,23 +693,23 @@ async function fetchLeadsForProperty(propertyId: string): Promise<ApiPropertyLea
     return items;
 }
 
-async function fetchAllLeads(signal?: AbortSignal): Promise<ApiPropertyLead[]> {
-    const items: ApiPropertyLead[] = [];
-    let page = 1;
-    let totalPages = 1;
-
-    while (page <= totalPages) {
-        const qs = new URLSearchParams({
-            page: String(page),
-            limit: "100",
-        });
-        const response = await apiFetch<LeadsListResponse>(`/clients/leads?${qs}`, { signal });
-        items.push(...(response.items ?? []));
-        totalPages = Math.max(1, response.totalPages ?? 1);
-        page += 1;
-    }
-
-    return items;
+async function fetchAllLeads(
+    signal?: AbortSignal,
+    filter: Record<string, string> = {},
+): Promise<ApiPropertyLead[]> {
+    const fetchPage = (page: number) =>
+        apiFetch<LeadsListResponse>(
+            `/clients/leads?${new URLSearchParams({ ...filter, page: String(page), limit: "100" })}`,
+            { signal },
+        );
+    const first = await fetchPage(1);
+    const totalPages = Math.max(1, first.totalPages ?? 1);
+    // The page count is known after page 1, so the rest load together instead
+    // of one round trip after another (a large book took seconds on mobile data).
+    const rest = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, index) => fetchPage(index + 2)),
+    );
+    return [first, ...rest].flatMap((response) => response.items ?? []);
 }
 
 function leadClientRef(lead: ApiPropertyLead): AttachedClientRef | null {
@@ -794,7 +794,41 @@ export async function attachedClientsByProperty(
         }
         return map;
     }
-    const leads = await fetchAllLeads(signal);
+    return groupActiveLeads(await fetchAllLeads(signal));
+}
+
+/** The API accepts up to this many property ids in one leads request. */
+const PROPERTY_IDS_PER_REQUEST = 100;
+
+/**
+ * Active clients of just these properties, grouped by property. A list page
+ * passes the cards it shows, so the request stays small however many clients
+ * the broker has — instead of downloading the whole book on every page.
+ */
+export async function attachedClientsForProperties(
+    propertyIds: readonly string[],
+    signal?: AbortSignal,
+): Promise<Map<string, AttachedClientRef[]>> {
+    const ids = [...new Set(propertyIds)];
+    if (ids.length === 0) return new Map();
+    if (isMockMode()) {
+        const all = await attachedClientsByProperty(signal);
+        return new Map(ids.flatMap((id) => (all.has(id) ? [[id, all.get(id)!]] : [])));
+    }
+    const batches: string[][] = [];
+    for (let start = 0; start < ids.length; start += PROPERTY_IDS_PER_REQUEST) {
+        batches.push(ids.slice(start, start + PROPERTY_IDS_PER_REQUEST));
+    }
+    const leads = await Promise.all(
+        batches.map((batch) =>
+            fetchAllLeads(signal, { propertyIds: batch.join(","), activeOnly: "true" }),
+        ),
+    );
+    return groupActiveLeads(leads.flat());
+}
+
+/** One entry per client per property; won and lost deals are left out. */
+function groupActiveLeads(leads: ApiPropertyLead[]): Map<string, AttachedClientRef[]> {
     const map = new Map<string, AttachedClientRef[]>();
 
     for (const lead of leads) {

@@ -679,6 +679,8 @@ test("Quick add validates its visible choices without demanding unrelated full-f
 test("Full details drafts allow incomplete data but reject malformed values", () => {
     const values = structuredClone(DEFAULT_PROPERTY_DRAFT);
     values.basics.description = "Work in progress";
+    values.location.state = "Maharashtra";
+    values.location.city = "Mumbai";
     assert.deepEqual(propertyDraftValidationIssues(values), []);
     values.details.propertyAge = 101;
     values.media.videoUrl = "not a link";

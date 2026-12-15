@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
 
 import { MAX_PROPERTY_ADDRESS_LENGTH } from "@/lib/properties/form-limits";
+import { buildFullAddress, normalizeAddress } from "@/lib/properties/full-address";
 import type { PropertyDraftValues } from "@/lib/schemas/property";
 import { POSTAL_CODE_MAX_LENGTH } from "@/lib/validation/postal-code";
 import { useLocationOptions } from "@/hooks/use-locations";
@@ -36,41 +37,6 @@ import {
     WizardSection,
 } from "@/features/properties/property-form/form-fields";
 import { NearbyPlacesField } from "@/features/properties/property-form/nearby-places-field";
-
-function normalizeAddress(value: string): string {
-    return value
-        .replace(/\s*\n\s*/g, ", ")
-        .replace(/,\s*,+/g, ",")
-        .replace(/\s+,/g, ",")
-        .replace(/,\s+/g, ", ")
-        .trim();
-}
-
-function buildFullAddress(location: PropertyDraftValues["location"]): string {
-    const unit = location.unitNumber.trim();
-    const project = location.projectOrSociety.trim();
-    const street = location.streetOrRoad.trim();
-    const locality = location.locality.trim();
-    const landmark = location.landmark.trim();
-    const city = location.city.trim();
-    const state = location.state.trim();
-    const pincode = location.pincode.trim();
-    const country = location.country.trim();
-
-    const line1 = [unit, project].filter(Boolean).join(", ");
-    const line2 = street;
-    const line3 = locality;
-    const line4 = landmark
-        ? landmark.toLowerCase().startsWith("near ")
-            ? landmark
-            : `Near ${landmark}`
-        : "";
-    const cityState = [city, state].filter(Boolean).join(", ");
-    const line5 = [cityState, pincode].filter(Boolean).join(" ");
-    const line6 = country;
-
-    return [line1, line2, line3, line4, line5, line6].filter(Boolean).join(", ");
-}
 
 export function StepLocation() {
     const { watch, setValue } = useFormContext<PropertyDraftValues>();

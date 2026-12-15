@@ -14,6 +14,7 @@ import {
 } from "react";
 import { type FieldPath, FormProvider, useForm, useWatch } from "react-hook-form";
 
+import { ApiError } from "@/lib/api/client";
 import { clientsApi } from "@/lib/api/clients";
 import { myListingsApi } from "@/lib/api/my-listings";
 import { getStoredUser } from "@/lib/auth/session";
@@ -35,6 +36,7 @@ import {
     QUICK_ADD_VALIDATION_FIELDS,
     quickAddValidationIssues,
 } from "@/lib/properties/form-validation";
+import { resolveFullAddress } from "@/lib/properties/full-address";
 import { scrollPropertyFormField } from "@/lib/properties/scroll-form-field";
 import { unsupportedPropertyClears } from "@/lib/properties/unsupported-property-clears";
 import { BROKER_YOUR_LISTINGS_HREF, brokerPropertyDetailHref } from "@/lib/routes/broker";
@@ -767,7 +769,10 @@ export function PropertyForm({
                     ? error.message
                     : "Couldn't save the listing. Your changes are still here. Try again.";
             setFormBanner(message);
-            showSaveFailure(message, intent);
+            // A refused save (4xx/5xx) is not a connection problem, so the toast
+            // repeats the reason instead of telling the user to check their internet.
+            const rejected = error instanceof ApiError && error.status > 0;
+            showSaveFailure(message, intent, false, rejected);
         } finally {
             if (saveToastState.current === "loading") {
                 toast.dismiss(saveToastId);
@@ -779,11 +784,17 @@ export function PropertyForm({
         }
     }
 
-    function showSaveFailure(message: string, intent: "draft" | "publish", attachments = false) {
+    function showSaveFailure(
+        message: string,
+        intent: "draft" | "publish",
+        attachments = false,
+        showReason = attachments,
+    ) {
         saveToastState.current = "error";
         toast.message(navigator.onLine === false ? "offline" : "save-error", {
             id: saveToastId,
-            ...(attachments ? { description: message } : {}),
+            // Attachment failures and server refusals carry their own reason.
+            ...(showReason ? { description: message } : {}),
             action: {
                 label: "Try again",
                 onClick: () => {
@@ -2192,6 +2203,7 @@ function draftToLegacyInput(
     const listingFor = values.basics.listingFor;
     const transactionType =
         listingFor === "sell" ? "sale" : listingFor === "both" ? "both" : "rent";
+    const fullAddress = resolveFullAddress(values.location);
     const generatedTitle =
         buildBasicsSuggestedTitle({
             bedrooms: values.details.bedrooms,
@@ -2220,14 +2232,14 @@ function draftToLegacyInput(
         locality: values.location.locality,
         city: values.location.city,
         state: values.location.state,
-        address: values.location.streetOrRoad || values.location.fullAddress,
+        address: values.location.streetOrRoad || fullAddress,
         pinCode: values.location.pincode,
         landmark: values.location.landmark,
         // stripHidden drops projectOrSociety for non-gated plots.
         society: values.location.projectOrSociety ?? "",
         unitNumber: values.location.unitNumber ?? "",
         streetOrRoad: values.location.streetOrRoad ?? "",
-        fullAddress: values.location.fullAddress ?? "",
+        fullAddress,
         carpetAreaSqft: values.area.carpetArea ?? null,
         propertyAge: values.details.propertyAge ?? null,
         propertyCondition: values.details.propertyCondition ?? "",

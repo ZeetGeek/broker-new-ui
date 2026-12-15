@@ -26,6 +26,34 @@ export function propertyPublishAttachmentIssues(
 
 /** Drafts can be incomplete, but values already entered must satisfy their constraints. */
 export function propertyDraftValidationIssues(values: PropertyDraftValues) {
+    return [...draftLocationIssues(values), ...draftFieldIssues(values)];
+}
+
+/**
+ * The API stores every listing, drafts included, against a city. Without one
+ * the save is refused, so a draft asks for it up front. City is picked after
+ * state, so an empty state is the field to point at.
+ */
+function draftLocationIssues(values: PropertyDraftValues) {
+    if (values.location.city?.trim()) return [];
+    if (!values.location.state?.trim())
+        return [
+            {
+                step: "basics" as const,
+                path: "location.state",
+                message: "Choose a state and city to save a draft",
+            },
+        ];
+    return [
+        {
+            step: "basics" as const,
+            path: "location.city",
+            message: "Choose a city to save a draft",
+        },
+    ];
+}
+
+function draftFieldIssues(values: PropertyDraftValues) {
     return (Object.keys(stepSchemas) as (keyof typeof stepSchemas)[]).flatMap((step) => {
         const parsed = stepSchemas[step].safeParse(values);
         if (parsed.success) return [];

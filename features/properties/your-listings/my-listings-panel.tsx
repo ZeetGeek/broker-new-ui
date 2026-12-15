@@ -2,12 +2,12 @@
 
 import { useCallback, useMemo, useState } from "react";
 
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type InfiniteData, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { attachedClientsByProperty } from "@/lib/api/clients";
 import { myListingsApi, type MyListingsSummary } from "@/lib/api/my-listings";
 import { representativeApi } from "@/lib/api/representative";
 import { summarizePropertyBrokers } from "@/lib/format/property-brokers";
+import { propertyDraftKey, removePropertyDraft } from "@/lib/properties/form-draft-storage";
 import { useInfiniteItems } from "@/hooks/use-infinite-items";
 
 import { EmptyStateAction } from "@/components/empty-state";
@@ -33,7 +33,7 @@ import {
     MyListingsIntro,
 } from "@/features/properties/your-listings/my-listings-intro";
 import { MyListingsResultsSkeleton } from "@/features/properties/your-listings/my-listings-skeleton";
-import type { MyListingItem } from "@/features/properties/your-listings/types";
+import type { MyListingItem, MyListingsResult } from "@/features/properties/your-listings/types";
 import { useMoveDevicePinsToServer } from "@/features/properties/your-listings/use-move-device-pins-to-server";
 import { useMyListingsFilters } from "@/features/properties/your-listings/use-my-listings-filters";
 import { useShortcut } from "@/features/shortcuts/use-shortcut";
@@ -112,15 +112,6 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
           ? "loading"
           : "ready";
 
-    const clientSummaryOptions = queryOptions({
-        queryKey: ["inventory-lead-summary", userId],
-        queryFn: ({ signal }) => attachedClientsByProperty(signal),
-        staleTime: 30_000,
-    });
-    const clientSummary = useQuery({
-        ...clientSummaryOptions,
-        enabled: scopeReady && !isOwnerPortal && !isDeletedView,
-    });
     const infiniteFilters = useMemo(() => ({ ...filters, page: 1 }), [filters]);
     const query = useInfiniteItems({
         queryKey: ["my-listings", portal, userId, infiniteFilters],
@@ -132,11 +123,10 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                 { ...infiniteFilters, page: cursor ? Number(cursor) : 1 },
                 signal,
                 {
-                    // Client details load independently. The API filters by client; the
-                    // summary still fills in each card's attached clients.
-                    withAttachedClients: false,
+                    // Each page brings the clients of its own listings. Owners have
+                    // no client book, and deleted listings show no clients.
+                    withAttachedClients: !isOwnerPortal && !isDeletedView,
                     pinnedFirst: pinsEnabled,
-                    attachedClients: () => queryClient.fetchQuery(clientSummaryOptions),
                 },
             );
             return {
@@ -150,12 +140,9 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
         () =>
             query.items.map((item) => ({
                 ...item,
-                ...(!isOwnerPortal && clientSummary.data
-                    ? { attachedClients: clientSummary.data.get(item.id) ?? [] }
-                    : null),
                 ...(item.id in pinOverrides ? { isPinned: pinOverrides[item.id] } : null),
             })),
-        [isOwnerPortal, clientSummary.data, query.items, pinOverrides],
+        [query.items, pinOverrides],
     );
     const summaryQuery = useQuery<MyListingsSummary>({
         queryKey: ["my-listings-summary", portal],
@@ -164,19 +151,52 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
     const summary = summaryQuery.data ?? null;
     const refreshListings = useCallback(() => {
         void queryClient.invalidateQueries({ queryKey: ["people-filter-options", "my-listings"] });
-        void queryClient.invalidateQueries({ queryKey: ["inventory-lead-summary"] });
         void queryClient.invalidateQueries({ queryKey: ["my-listings"] });
         void queryClient.invalidateQueries({ queryKey: ["my-listings-summary"] });
     }, [queryClient]);
 
     useShortcut("add_property", () => setAddOpen(true), { portal, enabled: isOwnerPortal });
 
+    /**
+     * Takes a deleted or restored listing out of the current view at once. The
+     * refetch that follows can take seconds on mobile data, and until then the
+     * card stayed clickable after the toast said it was gone.
+     */
+    const dropFromLoadedLists = useCallback(
+        (propertyId: string) => {
+            queryClient.setQueriesData<InfiniteData<MyListingsResult>>(
+                { queryKey: ["my-listings", portal] },
+                (data) => {
+                    if (!data?.pages.some((page) => page.items.some((i) => i.id === propertyId)))
+                        return data;
+                    return {
+                        ...data,
+                        pages: data.pages.map((page) => ({
+                            ...page,
+                            items: page.items.filter((item) => item.id !== propertyId),
+                            total: Math.max(0, page.total - 1),
+                        })),
+                    };
+                },
+            );
+        },
+        [queryClient, portal],
+    );
+
     const confirmDelete = useCallback(async () => {
         if (!deletingListing) return;
         setDeleteBusy(true);
         try {
-            if (isDeletedView) await myListingsApi.removePermanently(deletingListing.id);
-            else await myListingsApi.remove(deletingListing.id);
+            if (isDeletedView) {
+                await myListingsApi.removePermanently(deletingListing.id);
+                // Form fields the API does not store live on this device per
+                // listing; nothing can open them once the listing is gone.
+                if (userId)
+                    void removePropertyDraft(
+                        propertyDraftKey(userId, portal, deletingListing.id, "extra"),
+                    ).catch(() => undefined);
+            } else await myListingsApi.remove(deletingListing.id);
+            dropFromLoadedLists(deletingListing.id);
             setDeletingListing(null);
             if (isDeletedView) toast.success("Property deleted permanently");
             else showPropertyRemovedToast(deletingListing.id, refreshListings);
@@ -188,13 +208,14 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
         } finally {
             setDeleteBusy(false);
         }
-    }, [deletingListing, refreshListings, isDeletedView]);
+    }, [deletingListing, refreshListings, isDeletedView, dropFromLoadedLists, userId, portal]);
 
     const restoreListing = useCallback(
         async (listing: MyListingItem) => {
             setRestoringId(listing.id);
             try {
                 await myListingsApi.restore(listing.id);
+                dropFromLoadedLists(listing.id);
                 toast.message("property-restored");
                 refreshListings();
             } catch (error) {
@@ -207,16 +228,24 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                 setRestoringId(null);
             }
         },
-        [refreshListings],
+        [refreshListings, dropFromLoadedLists],
     );
 
     const loading = !scopeReady || query.isPending;
+    /** One outage fails the list, summary and client details together; retry all of them. */
+    const retryAfterError = () => {
+        void query.refetch();
+        if (summaryQuery.isError) void summaryQuery.refetch();
+    };
     // After a filter / search / status change the previous results stay on
     // screen (dimmed) until the new page arrives. Their count and their "no
     // listings" message belong to the old filters, so neither is shown then.
     const showingPreviousResults = query.isPlaceholderData;
-    const clientsUnavailable = !isOwnerPortal && !isDeletedView && clientSummary.isError;
-    const clientsLoading = !isOwnerPortal && clientSummary.isPending;
+    // A page still shows when its client details fail; say so once.
+    const clientsUnavailable =
+        !isOwnerPortal &&
+        !isDeletedView &&
+        (query.data?.pages.some((page) => page.clientsUnavailable) ?? false);
     // Sorting changes order, not whether properties match this view.
     const hasActiveFilters = hasActiveMyListingsFilters({ ...filters, sort: "newest" });
     const inventoryTotal = summary?.total ?? 0;
@@ -247,7 +276,9 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                     resultTotal={query.total}
                     status={filters.status}
                     hasActiveFilters={hasActiveFilters}
-                    isLoading={summaryQuery.isPending || showingPreviousResults}
+                    // Until the first page arrives its total is 0, which would read
+                    // as "No published listings yet".
+                    isLoading={summaryQuery.isPending || showingPreviousResults || loading}
                     hasError={query.isError}
                 />
             </PortalSectionNav>
@@ -276,8 +307,8 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                         <Button
                             variant="outline"
                             size="sm"
-                            disabled={clientSummary.isFetching}
-                            onClick={() => void clientSummary.refetch()}
+                            disabled={query.isFetching}
+                            onClick={() => void query.refetch()}
                         >
                             Try again
                         </Button>
@@ -296,7 +327,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                         <EmptyStateAction
                             label="Try again"
                             icon={RefreshCw}
-                            onClick={() => void query.refetch()}
+                            onClick={retryAfterError}
                         />
                     </EmptyState>
                 ) : query.items.length === 0 ? (
@@ -350,7 +381,6 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                                 portal={portal}
                                 leadPrice={filters.type === "rent" ? "rent" : undefined}
                                 clientsUnavailable={clientsUnavailable}
-                                clientsLoading={clientsLoading}
                                 onTogglePin={pinsEnabled ? togglePin : undefined}
                                 brokersByProperty={isOwnerPortal ? brokersByProperty : undefined}
                                 brokerSummaryState={isOwnerPortal ? brokerSummaryState : undefined}
