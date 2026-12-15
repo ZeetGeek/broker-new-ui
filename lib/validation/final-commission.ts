@@ -2,6 +2,12 @@ import { percentOfInr } from "@/lib/calc/percent-of";
 
 export type FinalCommissionType = "percent" | "amount";
 
+/**
+ * The commission the broker entered when marking a deal sold. The API locks
+ * it in place of the listing's commission, so Earnings counts what was agreed.
+ */
+export type FinalCommission = { percent: number } | { amountInr: number };
+
 export function resolveFinalCommission(
     type: FinalCommissionType,
     value: string | null,

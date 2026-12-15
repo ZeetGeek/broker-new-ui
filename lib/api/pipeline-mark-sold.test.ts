@@ -42,6 +42,29 @@ test("setStage to closed sends closedAs when given", { skip: USE_MOCK_DATA }, as
     assert.deepEqual(bodies, [{ status: "closed_won", closedAmount: 35_000, closedAs: "rent" }]);
 });
 
+test(
+    "setStage to closed sends the broker's final commission",
+    { skip: USE_MOCK_DATA },
+    async (t) => {
+        const bodies = captureBodies(t);
+        await pipelineApi.setStage("lead-1", "closed", {
+            closedAmountInr: 4_500_000,
+            finalCommission: { percent: 1.5 },
+        });
+        await pipelineApi.setStage("lead-1", "closed", {
+            closedAmountInr: 4_500_000,
+            finalCommission: { amountInr: 0 },
+        });
+        // Only a sale carries it.
+        await pipelineApi.setStage("lead-1", "negotiation", { finalCommission: { percent: 2 } });
+        assert.deepEqual(bodies, [
+            { status: "closed_won", closedAmount: 4_500_000, commissionPercent: 1.5 },
+            { status: "closed_won", closedAmount: 4_500_000, commissionInr: 0 },
+            { status: "negotiation" },
+        ]);
+    },
+);
+
 test("a Sale & Rent listing is marked on the deal", { skip: USE_MOCK_DATA }, async (t) => {
     const previous = api.defaults.adapter;
     t.after(() => {

@@ -8,6 +8,7 @@ import { clientsApi } from "@/lib/api/clients";
 import { amountFormatFor, formatAmountWithSymbol } from "@/lib/format/amount-input";
 import { getActiveCurrency } from "@/lib/format/currency";
 import {
+    type FinalCommission,
     type FinalCommissionType,
     resolveFinalCommission,
 } from "@/lib/validation/final-commission";
@@ -59,6 +60,8 @@ export type StageMoveDetails = {
     lostReason?: DealLostReason;
     /** How a Sale & Rent listing closed. */
     closedAs?: ClosedAs;
+    /** The commission the broker entered. Earnings counts it instead of the listing's. */
+    finalCommission?: FinalCommission;
 };
 
 const CLOSED_AS_REQUIRED = "Choose Sold or Rented.";
@@ -218,7 +221,9 @@ export function StageNoteModal({
         finalPrice?.amountInr ?? 0,
     );
     const currency = getActiveCurrency();
-    // Keep commission durable through the existing status-note and offer-notes API.
+    // Saved as its own field (Earnings counts it) and as a line in the stage
+    // note, so the history shows it too. An owner-confirmed sale goes as an
+    // offer, where the owner's commission stands, so there it is a note only.
     const commissionLine =
         asksFinalPrice && commission.amount != null && finalPrice?.amountInr != null
             ? `Final commission: ${commissionType === "percent" ? `${Number(commissionValue)}% (${formatAmountWithSymbol(commission.amount, currency, amountFormatFor(currency))})` : formatAmountWithSymbol(commission.amount, currency, amountFormatFor(currency))}`
@@ -249,9 +254,16 @@ export function StageNoteModal({
                 return;
             }
             setCommissionError(null);
+            const finalCommission: FinalCommission | null =
+                commission.amount == null || saleMode === "owner"
+                    ? null
+                    : commissionType === "percent"
+                      ? { percent: Number(commissionValue) }
+                      : { amountInr: commission.amount };
             onConfirm([commissionLine, note.trim()].filter(Boolean).join("\n\n"), {
                 closedAmountInr: result.amountInr,
                 ...(asksClosedAs && closedAs ? { closedAs } : {}),
+                ...(finalCommission ? { finalCommission } : {}),
             });
             return;
         }
