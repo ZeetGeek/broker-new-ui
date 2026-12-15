@@ -148,8 +148,7 @@
     text-underline-offset: 4px;
 }
 .textLink:focus-visible,
-.propertyLink:focus-visible,
-.updateLink:focus-visible {
+.propertyLink:focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 3px;
 }
@@ -594,7 +593,7 @@
 .updatesPanel .header[data-scrolled="true"] {
     border-block-end-color: var(--color-border-warm);
 }
-.updateLink {
+.updateItem {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
@@ -602,10 +601,6 @@
     border: 1px solid var(--color-border-warm);
     border-radius: var(--radius-card);
     background: var(--color-surface);
-    transition: border-color 160ms ease-out;
-}
-.updateLink:hover {
-    border-color: color-mix(in srgb, var(--color-ink) 14%, transparent);
 }
 .eventIcon {
     display: grid;
@@ -702,7 +697,7 @@
     .eventTime {
         font-size: 0.6875rem;
     }
-    .updateLink {
+    .updateItem {
         gap: 0.625rem;
     }
 

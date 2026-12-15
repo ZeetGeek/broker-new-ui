@@ -874,11 +874,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                         <ol className={styles.updates}>
                                             {updates.map((item) => (
                                                 <li key={item.id}>
-                                                    <Link
-                                                        data-linked-card
-                                                        href={item.href || "/broker/recent-updates"}
-                                                        className={styles.updateLink}
-                                                    >
+                                                    <div className={styles.updateItem}>
                                                         <span
                                                             className={cn(
                                                                 styles.eventIcon,
@@ -917,7 +913,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                                                 now,
                                                             )}
                                                         </time>
-                                                    </Link>
+                                                    </div>
                                                 </li>
                                             ))}
                                         </ol>
