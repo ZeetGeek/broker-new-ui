@@ -105,7 +105,12 @@ export function EarningsOpenDeals({
             }
             // Phone/tablet: fixed height, list scrolls. lg+: follows the pipeline
             // card beside it (block-0 + min-block-full), so more deals never stretch the row.
-            className={cn(deals.length > 0 && "block-120 lg:block-0 lg:min-block-full", className)}
+            // Below lg the card is capped, not fixed: a few deals keep it short,
+            // and a long list scrolls inside it.
+            className={cn(
+                deals.length > 0 && "max-block-120 lg:block-0 lg:max-block-none lg:min-block-full",
+                className,
+            )}
         >
             {deals.length === 0 ? (
                 <EmptyState
