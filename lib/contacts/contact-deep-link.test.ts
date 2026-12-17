@@ -1,10 +1,12 @@
+import { AxiosError } from "axios";
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { api } from "@/lib/api/client";
 import { contactsApi } from "@/lib/api/contacts";
 import { brokerContactHref } from "@/lib/routes/broker";
 
-import type { BuyerRow, OwnerRow } from "@/features/contacts/types";
+import type { BuyerRow } from "@/features/contacts/types";
 
 test("duplicate links preserve contact identity and select the correct tab", () => {
     for (const type of ["buyer", "owner"] as const) {
@@ -40,24 +42,37 @@ test("deep links fetch a client by id instead of walking list pages", async (t) 
 });
 
 test("owner lookup skips buyers and reports missing and network failures distinctly", async (t) => {
-    const previousOwners = contactsApi.listOwnersPage;
-    const previousBuyers = contactsApi.listBuyersPage;
+    const previous = api.defaults.adapter;
     t.after(() => {
-        contactsApi.listOwnersPage = previousOwners;
-        contactsApi.listBuyersPage = previousBuyers;
+        api.defaults.adapter = previous;
     });
-    contactsApi.listBuyersPage = async () => {
-        throw new Error("Buyer lookup should not run");
+    const respond = (status: number, data: unknown) => {
+        api.defaults.adapter = async (config) => {
+            assert.doesNotMatch(String(config.url), /clients/, "Buyer lookup should not run");
+            const isOwner = /exclusive-owners\//.test(String(config.url));
+            const response = {
+                data: isOwner ? data : { items: [], total: 0, page: 1, totalPages: 1 },
+                status: isOwner ? status : 200,
+                statusText: "",
+                headers: {},
+                config,
+            };
+            if (response.status < 400) return response;
+            throw new AxiosError("Refused", "ERR", config, null, response);
+        };
     };
-    contactsApi.listOwnersPage = async () => ({
-        items: [{ id: "owner-contact" } as OwnerRow],
-        total: 1,
-        nextCursor: null,
+    respond(200, {
+        id: "owner-contact",
+        fullName: "Meera",
+        phone: "+919876543210",
+        deletedAt: "2026-12-17T00:00:00Z",
     });
-    assert.equal((await contactsApi.findContact("owner-contact", "owner"))?.type, "owner");
+    const found = await contactsApi.findContact("owner-contact", "owner");
+    assert.equal(found?.type, "owner");
+    // A deleted owner is still found, so an old link can offer Restore.
+    assert.equal(found?.row.deletedAt, "2026-12-17T00:00:00Z");
+    respond(404, { message: "Owner not found" });
     assert.equal(await contactsApi.findContact("missing", "owner"), null);
-    contactsApi.listOwnersPage = async () => {
-        throw new Error("Offline");
-    };
-    await assert.rejects(contactsApi.findContact("owner-contact", "owner"), /Offline/);
+    respond(500, { message: "Broken" });
+    await assert.rejects(contactsApi.findContact("owner-contact", "owner"));
 });

@@ -29,10 +29,13 @@ export type BrokerVisit = {
     clientName: string;
     clientAvatarUrl?: string | null;
     clientPhone: string | null;
+    /** In Deleted: the visit's result can be marked, but nothing new is booked. */
+    isClientDeleted?: boolean;
     /** Keep the owner's identity for contact links; never resolve a live visit by name. */
     ownerId?: string | null;
     /** Property owner; null when the API did not send one. */
     ownerName: string | null;
+    isOwnerDeleted?: boolean;
     ownerAvatarUrl: string | null;
     propertyId: string;
     propertyTitle: string;
@@ -163,9 +166,11 @@ export function mapShowing(api: ApiShowing): BrokerVisit {
         clientId: api.client?.id ?? "",
         clientName: api.client?.name?.trim() || "Client",
         clientAvatarUrl: api.client?.avatarUrl || null,
-        clientPhone: api.client?.phone || null,
+        clientPhone: (!api.client?.deleted && api.client?.phone) || null,
+        isClientDeleted: Boolean(api.client?.deleted),
         ownerId: api.owner?.id || null,
         ownerName: api.owner?.fullName?.trim() || null,
+        isOwnerDeleted: Boolean(api.owner?.deleted),
         ownerAvatarUrl: api.owner?.avatarUrl || null,
         propertyId: api.propertyId,
         propertyTitle: api.property?.title?.trim() || "Property",

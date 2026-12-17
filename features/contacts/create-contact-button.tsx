@@ -57,8 +57,8 @@ export function CreateContactButton({
                 <AddOwnerModal
                     open={open}
                     onOpenChange={setOpen}
-                    onSaved={(name, _mode, id) => {
-                        toast.message("owner-added");
+                    onSaved={(name, mode, id) => {
+                        if (mode !== "restored") toast.message("owner-added");
                         created(name, id);
                     }}
                 />

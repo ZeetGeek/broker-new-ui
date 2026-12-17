@@ -25,6 +25,7 @@ import {
 import { CardLink } from "@/components/shared/card-link";
 import { ClientPipelineInfo } from "@/components/shared/client-pipeline-info";
 import { ContactName } from "@/components/shared/contact-name";
+import { DeletedTag } from "@/components/shared/deleted-tag";
 import { HoverScaleLayer, HoverScaleRoot } from "@/components/shared/hover-scale-media";
 import { IconButton } from "@/components/shared/icon-button";
 import {
@@ -424,6 +425,8 @@ export type OwnedPropertyCardListing = Omit<PropertyCardBase, "owner"> & {
     commissionAmount?: number | null;
     ownerId?: string | null;
     ownerName?: string | null;
+    /** The owner contact was deleted. Unsold listings then have no `ownerName`. */
+    isOwnerDeleted?: boolean;
     /** Owner's contact photo, when one was added. */
     ownerAvatarUrl?: string | null;
     /** Exclusive owner mobile — enables WhatsApp / Call on the card footer. */
@@ -1199,12 +1202,19 @@ function OwnedOverlayPropertyCard({
                         truncateHeadline
                     />
 
+                    {!hasOwner && listing.isOwnerDeleted ? (
+                        <p className="body-sm text-ink-muted">
+                            Deleted owner. Attach another owner, or restore them in Clients.
+                        </p>
+                    ) : null}
+
                     {ownerRowStyle === "linked" ? null : hasOwner ? (
                         <OverlayPersonLine
                             label="Owner"
                             name={ownerName}
                             avatarUrl={ownerAvatarUrl}
                             contactId={listing.ownerId}
+                            isDeleted={listing.isOwnerDeleted}
                             contactType={audience === "broker" ? "owner" : undefined}
                         />
                     ) : !isSold && onAttachOwner ? (
@@ -1250,6 +1260,7 @@ function OwnedOverlayPropertyCard({
                                             framed={false}
                                         />
                                         <span className={styles.personName}>{ownerName}</span>
+                                        {listing.isOwnerDeleted ? <DeletedTag /> : null}
                                     </span>
                                 </button>
                             ) : (
@@ -1501,6 +1512,7 @@ function DeletedOwnedPropertyCard({
                         name={ownerName}
                         avatarUrl={ownerAvatarUrl}
                         contactId={listing.ownerId}
+                        isDeleted={listing.isOwnerDeleted}
                         contactType={audience === "broker" ? "owner" : undefined}
                     />
                 ) : null}

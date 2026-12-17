@@ -361,10 +361,11 @@ export function mapPropertyListingToMyItem(listing: PropertyListing): MyListingI
         updatedAt: listing.updatedAt ?? listing.createdAt ?? new Date().toISOString(),
         exclusiveOwnerId: listing.exclusiveOwnerId ?? listing.exclusiveOwner?.id ?? null,
         ownerName: listing.exclusiveOwner?.fullName ?? listing.ownerName ?? null,
+        isOwnerDeleted: Boolean(listing.ownerDeleted),
         ownerAvatarUrl: listing.exclusiveOwner?.avatarUrl?.trim() || null,
         ownerPhoneDigits: (() => {
             const phone = listing.exclusiveOwner?.phone?.trim();
-            if (!phone) return null;
+            if (!phone || listing.ownerDeleted) return null;
             const digits = exclusiveOwnerPhoneDigits(phone);
             return digits.length === 10 ? digits : null;
         })(),

@@ -119,6 +119,7 @@ function ClientCard({
                         <h3 className="body-lg font-semibold wrap-anywhere text-ink min-inline-0">
                             <ContactName
                                 name={client.name}
+                                isDeleted={client.isDeleted}
                                 contactId={client.clientId}
                                 contactType={sample ? undefined : "buyer"}
                                 className="hover:text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

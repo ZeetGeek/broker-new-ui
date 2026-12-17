@@ -28,6 +28,8 @@ export type DealLostReason = "price" | "bought_elsewhere" | "not_responding" | "
 export type DealOwner = {
     id?: string;
     name: string;
+    /** The broker deleted this owner contact. */
+    isDeleted?: boolean;
     avatarUrl?: string;
     /**
      * Consent-gated, exactly as on `RequestItem`. The API only sends a number
@@ -95,6 +97,8 @@ export type DealProperty = {
 export type DealBuyer = {
     id: string;
     name: string;
+    /** In Deleted. Only their won and lost deals still show, and can't change. */
+    isDeleted?: boolean;
     avatarUrl?: string;
     phoneDigits: string;
     /** Raw API client type (`buyer` / `renter` / `both`), when sent. */

@@ -18,11 +18,17 @@ export function saleConfirmMode(input: {
     return input.ownerPortalOn && !input.isBrokerListing ? "owner" : "immediate";
 }
 
+/** The API refuses every change to a deal while its client is in Deleted. */
+export const DELETED_CLIENT_MESSAGE = "Restore this client to change the deal.";
+
+type MaybeDeletedBuyer = { buyer?: Pick<DealItem["buyer"], "isDeleted"> };
+
 /** Why "Mark as sold" can't open for this deal right now, or null when it can. */
 export function markSoldBlockedReason(
-    deal: Pick<DealItem, "offerStatus" | "property">,
+    deal: Pick<DealItem, "offerStatus" | "property"> & MaybeDeletedBuyer,
     mode: SaleConfirmMode,
 ): string | null {
+    if (deal.buyer?.isDeleted) return DELETED_CLIENT_MESSAGE;
     if (deal.property.isSold) return "This property is already sold.";
     // A draft was never on the market, so it can't be sold.
     if (deal.property.isDraft) return "Publish this property before marking it sold.";
@@ -60,7 +66,9 @@ export function findDealForMove(
  * the sold deal of the broker's own listing can (the sale fell through);
  * the API then makes the property available again.
  */
-export function canPutBackOnBoard(deal: Pick<DealItem, "status" | "property">): boolean {
+export function canPutBackOnBoard(
+    deal: Pick<DealItem, "status" | "property"> & MaybeDeletedBuyer,
+): boolean {
     return putBackBlockedReason(deal) == null;
 }
 
@@ -68,7 +76,10 @@ export function canPutBackOnBoard(deal: Pick<DealItem, "status" | "property">): 
  * Why a finished deal can't go back on the board, or null when it can. Shown
  * under the disabled action so a broker isn't left looking for a missing one.
  */
-export function putBackBlockedReason(deal: Pick<DealItem, "status" | "property">): string | null {
+export function putBackBlockedReason(
+    deal: Pick<DealItem, "status" | "property"> & MaybeDeletedBuyer,
+): string | null {
+    if (deal.buyer?.isDeleted) return DELETED_CLIENT_MESSAGE;
     if (!deal.property.isSold) return null;
     if (deal.status !== "closed") return "This property is sold.";
     return deal.property.isBrokerListing ? null : "A sale on an owner's listing can't be reopened.";

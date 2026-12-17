@@ -47,6 +47,8 @@ export type ExclusiveOwnerItem = {
     origin: "custom";
     createdAt: string | null;
     updatedAt: string | null;
+    /** When the broker moved them to Deleted. Unset for an active owner. */
+    deletedAt?: string | null;
 };
 
 export type ExclusiveOwnerListPage = {
@@ -67,6 +69,8 @@ export type ExclusiveOwnerListQuery = {
 export type NewExclusiveOwnerInput = ExclusiveOwnerFormValues & {
     /** Key from `contactPhotosApi.upload`; `null` removes the photo. */
     avatarKey?: string | null;
+    /** The number belongs to a deleted owner and this is a different person. */
+    releaseDeletedPhone?: boolean;
 };
 
 /**
@@ -120,6 +124,9 @@ const mockExclusiveOwners: ExclusiveOwnerItem[] = isTestSampleMode()
       }))
     : [];
 
+/** Sample owners in Deleted, newest first. */
+const mockDeletedOwners: ExclusiveOwnerItem[] = [];
+
 function digitsOnly(value: string): string {
     return value.replace(/\D/g, "");
 }
@@ -147,6 +154,7 @@ function toPayload(input: NewExclusiveOwnerInput, updating = false) {
         source: input.source || empty,
         notes: input.notes?.trim() || empty,
         avatarKey: input.avatarKey,
+        releaseDeletedPhone: input.releaseDeletedPhone,
     };
 }
 
@@ -225,6 +233,50 @@ export const exclusiveOwnersApi = withTestNetwork({
         });
     },
 
+    /** One owner contact, also from Deleted (`deletedAt` is set then). */
+    async get(ownerId: string, signal?: AbortSignal): Promise<ExclusiveOwnerItem | null> {
+        if (isMockMode()) {
+            const active = await exclusiveOwnersApi.list({ limit: Number.MAX_SAFE_INTEGER });
+            return (
+                [...active.items, ...mockDeletedOwners].find((item) => item.id === ownerId) ?? null
+            );
+        }
+        try {
+            return await apiFetch<ExclusiveOwnerItem>(
+                `/exclusive-owners/${encodeURIComponent(ownerId)}`,
+                { signal },
+            );
+        } catch (error) {
+            // A platform owner's id, or someone this broker can't see.
+            if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
+                return null;
+            }
+            throw error;
+        }
+    },
+
+    /** Owners in Deleted, newest first. Erased ones are gone from this list. */
+    async listDeleted(
+        query: Pick<ExclusiveOwnerListQuery, "search" | "page" | "limit"> = {},
+        signal?: AbortSignal,
+    ): Promise<ExclusiveOwnerListPage> {
+        const page = query.page ?? 1;
+        const limit = query.limit ?? 20;
+        if (isMockMode()) {
+            const all = mockDeletedOwners.filter((item) => matchesSearch(item, query.search));
+            return {
+                items: all.slice((page - 1) * limit, page * limit),
+                total: all.length,
+                page,
+                totalPages: Math.max(1, Math.ceil(all.length / limit)),
+                limit,
+            };
+        }
+        const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+        if (query.search?.trim()) params.set("search", query.search.trim());
+        return apiFetch<ExclusiveOwnerListPage>(`/exclusive-owners/deleted?${params}`, { signal });
+    },
+
     async create(input: NewExclusiveOwnerInput): Promise<ExclusiveOwnerItem> {
         if (isMockMode()) {
             const phoneDigits = normalizeExclusiveOwnerPhone(input.phone);
@@ -272,7 +324,7 @@ export const exclusiveOwnersApi = withTestNetwork({
         if (index < 0) throw new ApiError("Owner not found", 404);
         const payload = toPayload(input);
         const current = mockExclusiveOwners[index];
-        const { avatarKey, ...fields } = payload;
+        const { avatarKey, releaseDeletedPhone: _release, ...fields } = payload;
         const updated: ExclusiveOwnerItem = {
             ...current,
             ...fields,
@@ -316,13 +368,53 @@ export const exclusiveOwnersApi = withTestNetwork({
         });
     },
 
+    /** Move an owner to Deleted. Their listings stay in My listings. */
     async remove(ownerId: string): Promise<void> {
         if (isMockMode()) {
             const index = mockExclusiveOwners.findIndex((item) => item.id === ownerId);
-            if (index >= 0) mockExclusiveOwners.splice(index, 1);
+            if (index < 0) return;
+            const [owner] = mockExclusiveOwners.splice(index, 1);
+            mockDeletedOwners.unshift({ ...owner!, deletedAt: new Date().toISOString() });
             return;
         }
-        await apiFetch<void>(`/exclusive-owners/${ownerId}`, { method: "DELETE" });
+        await apiFetch<void>(`/exclusive-owners/${encodeURIComponent(ownerId)}`, {
+            method: "DELETE",
+        });
+    },
+
+    /**
+     * Bring an owner back on every listing still linked to them. `phoneDigits`
+     * replaces a number that another owner has now (409 `phone_in_use`).
+     */
+    async restore(ownerId: string, phoneDigits?: string): Promise<void> {
+        const phone = phoneDigits ? `+91${normalizeExclusiveOwnerPhone(phoneDigits)}` : undefined;
+        if (isMockMode()) {
+            const index = mockDeletedOwners.findIndex((item) => item.id === ownerId);
+            if (index < 0) return;
+            const [owner] = mockDeletedOwners.splice(index, 1);
+            mockExclusiveOwners.unshift({
+                ...owner!,
+                deletedAt: null,
+                ...(phone ? { phone } : {}),
+            });
+            return;
+        }
+        await apiFetch<ExclusiveOwnerItem>(
+            `/exclusive-owners/${encodeURIComponent(ownerId)}/restore`,
+            { method: "POST", body: JSON.stringify(phone ? { phone } : {}) },
+        );
+    },
+
+    /** Wipe a deleted owner's personal details for good. */
+    async erase(ownerId: string): Promise<void> {
+        if (isMockMode()) {
+            const index = mockDeletedOwners.findIndex((item) => item.id === ownerId);
+            if (index >= 0) mockDeletedOwners.splice(index, 1);
+            return;
+        }
+        await apiFetch<void>(`/exclusive-owners/${encodeURIComponent(ownerId)}/permanent`, {
+            method: "DELETE",
+        });
     },
 });
 

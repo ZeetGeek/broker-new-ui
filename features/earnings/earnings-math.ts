@@ -467,7 +467,7 @@ export type EarningsDeal = {
     status: DealStatus;
     resolvedAt: string | null;
     /** The id is known in mock mode; the API sends only the name. */
-    buyer: { id?: string; name: string };
+    buyer: { id?: string; name: string; isDeleted?: boolean };
     property: {
         title: string;
         isRent: boolean;
@@ -489,7 +489,11 @@ export function toEarningsDeal(deal: DealItem): EarningsDeal {
         id: deal.id,
         status: deal.status,
         resolvedAt: deal.resolvedAt ?? null,
-        buyer: { id: deal.buyer.id, name: deal.buyer.name },
+        buyer: {
+            id: deal.buyer.id,
+            name: deal.buyer.name,
+            ...(deal.buyer.isDeleted ? { isDeleted: true } : {}),
+        },
         property: {
             title: deal.property.title,
             isRent: deal.property.isRent,

@@ -22,7 +22,7 @@ export function DeleteOwnerDialog({
             onOpenChange={onOpenChange}
             size="sm"
             title={`Delete ${name}?`}
-            description="They will be removed from your owners."
+            description="They move to Deleted, and you can restore them later."
             footer={
                 <AppModalFooter
                     className="flex flex-row flex-wrap items-center justify-end gap-2 inline-full"
@@ -40,7 +40,7 @@ export function DeleteOwnerDialog({
             }
         >
             <p className="body text-ink-muted">
-                This can’t be undone. Their listings stay in My listings without an owner attached.
+                Their listings stay in My listings as “Deleted owner”.
             </p>
         </AppModal>
     );

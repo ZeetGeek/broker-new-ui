@@ -104,6 +104,15 @@ test("visits on an owner's listing cannot be rescheduled", () => {
     assert.deepEqual(getVisitActions({ ...visit, isExclusive: false }, before), ["cancelled"]);
 });
 
+test("a deleted client's started visit can be marked but not moved", () => {
+    const deleted = { ...visit, isClientDeleted: true };
+    assert.deepEqual(getVisitActions(deleted, Date.parse(START)), [
+        "completed",
+        "not_attended",
+        "cancelled",
+    ]);
+});
+
 test("a length chip must be chosen", () => {
     const errors = validateVisitDraft(
         {

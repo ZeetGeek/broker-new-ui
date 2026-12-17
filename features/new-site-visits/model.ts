@@ -135,7 +135,10 @@ export function getVisitActions(visit: BrokerVisit, now: number): VisitActionKin
         }
     })();
     // Owner-listed visits follow the owner's published times: cancel and rebook.
-    return visit.isExclusive ? actions : actions.filter((action) => action !== "reschedule");
+    // A deleted client can't be booked again until they are restored.
+    return visit.isExclusive && !visit.isClientDeleted
+        ? actions
+        : actions.filter((action) => action !== "reschedule");
 }
 
 export type VisitDraft = {

@@ -40,6 +40,7 @@ export type PropertyAnalyticsLead = {
     id: string;
     stage: LeadStageKey;
     buyerName: string | null;
+    buyerDeleted?: boolean;
     buyerPhone: string | null;
     buyerEmail: string | null;
     buyerAvatarUrl?: string | null;

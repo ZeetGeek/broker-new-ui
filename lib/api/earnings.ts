@@ -41,6 +41,7 @@ type ApiDeal = {
     status: EarningsDeal["status"];
     resolvedAt: string | null;
     buyerName: string;
+    buyerDeleted?: boolean;
     property: EarningsDeal["property"];
     commissionInr: number | null;
     daysToClose: number | null;
@@ -95,7 +96,7 @@ function toValued(deal: ApiDeal): ValuedDeal {
             id: deal.id,
             status: deal.status,
             resolvedAt: deal.resolvedAt,
-            buyer: { name: deal.buyerName },
+            buyer: { name: deal.buyerName, ...(deal.buyerDeleted ? { isDeleted: true } : {}) },
             property: deal.property,
             daysToClose: deal.daysToClose,
         },

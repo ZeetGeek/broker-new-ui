@@ -11,6 +11,7 @@ type Party = {
     id?: string;
     name: string;
     avatarUrl?: string;
+    isDeleted?: boolean;
 };
 
 /**
@@ -53,13 +54,16 @@ export function DealPartiesPanel({
                     <span className={styles.personAvatar}>
                         <UserAvatar name={person.name} imageUrl={person.avatarUrl} size="2xs" />
                     </span>
-                    <ContactName
-                        name={person.name}
-                        contactId={person.id}
-                        contactType={type}
-                        onOpen={onOpen}
-                        className={`${textClass} font-semibold text-brand-text ${styles.personName}`}
-                    />
+                    <span className={styles.personName}>
+                        <ContactName
+                            name={person.name}
+                            contactId={person.id}
+                            contactType={type}
+                            isDeleted={person.isDeleted}
+                            onOpen={onOpen}
+                            className={`${textClass} font-semibold text-brand-text ${styles.personName}`}
+                        />
+                    </span>
                 </div>
             ))}
 

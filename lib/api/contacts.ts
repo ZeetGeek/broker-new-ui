@@ -4,6 +4,7 @@ import {
     getClientWithLeadSummary,
     listClientsPageWithLeadSummary,
     listClientsWithLeadSummary,
+    listDeletedClientsPage,
     type NewBuyerInput,
 } from "@/lib/api/clients";
 import {
@@ -29,6 +30,7 @@ import type {
     BuyerRow,
     ContactsFilters,
     ContactsSummary,
+    DeletedContact,
     OwnerRow,
 } from "@/features/contacts/types";
 import { DEFAULT_CONTACTS_FILTERS } from "@/features/contacts/types";
@@ -319,6 +321,7 @@ function exclusiveOwnerToRow(item: ExclusiveOwnerItem): OwnerRow {
         liveDealCount: 0,
         origin: "custom",
         notes: item.notes ?? undefined,
+        deletedAt: item.deletedAt ?? null,
         details,
     };
 }
@@ -608,13 +611,19 @@ export const contactsApi = {
             if (row) return { type: "buyer", row };
         }
         if (type !== "buyer") {
-            for (const ownerOrigin of FEATURE_PLATFORM_OWNER
-                ? (["custom", "platform"] as const)
-                : (["custom"] as const)) {
+            // Also finds an owner in Deleted, so an old link can restore them.
+            const owner = await exclusiveOwnersApi.get(id, signal);
+            if (owner) {
+                const [row] = isMockMode()
+                    ? [exclusiveOwnerToRow(owner)]
+                    : await attachExclusiveOwnerListings([exclusiveOwnerToRow(owner)], signal);
+                return { type: "owner", row: row! };
+            }
+            if (FEATURE_PLATFORM_OWNER) {
                 let cursor: string | null = null;
                 do {
                     const page = await contactsApi.listOwnersPage(
-                        { ...filters, ownerOrigin },
+                        { ...filters, ownerOrigin: "platform" },
                         cursor,
                         signal,
                     );
@@ -625,6 +634,69 @@ export const contactsApi = {
             }
         }
         return null;
+    },
+    /** The Deleted view for clients or owners, newest first. */
+    async listDeletedPage(
+        type: DeletedContact["type"],
+        search: string,
+        cursor: string | null,
+        signal?: AbortSignal,
+    ): Promise<InfinitePage<DeletedContact>> {
+        const page = cursor ? Number(cursor) || 1 : 1;
+        const limit = 20;
+        const result =
+            type === "buyer"
+                ? await listDeletedClientsPage({ search, page, limit, signal })
+                : await exclusiveOwnersApi.listDeleted({ search, page, limit }, signal);
+        return {
+            items: result.items.map((item): DeletedContact => {
+                const shared = {
+                    id: item.id,
+                    name: item.name,
+                    avatarUrl: item.avatarUrl?.trim() || undefined,
+                    deletedAt: item.deletedAt ?? null,
+                };
+                return "leads" in item
+                    ? {
+                          ...shared,
+                          type: "buyer",
+                          phoneDigits: item.phoneDigits,
+                          wonDealCount: item.closedDealCount,
+                          lostDealCount: item.leads.filter(
+                              (lead) => lead.stage === "closed_lost" || lead.stage === "lost",
+                          ).length,
+                          propertyCount: 0,
+                      }
+                    : {
+                          ...shared,
+                          type: "owner",
+                          phoneDigits: exclusiveOwnerPhoneDigits(item.phone),
+                          wonDealCount: 0,
+                          lostDealCount: 0,
+                          propertyCount: item.propertyCount,
+                      };
+            }),
+            total: result.total,
+            nextCursor: result.page < result.totalPages ? String(result.page + 1) : null,
+        };
+    },
+    /** Move a client or owner to Deleted. */
+    async remove(type: DeletedContact["type"], id: string): Promise<void> {
+        if (type === "buyer") return clientsApi.remove(id);
+        if (isMockMode()) {
+            const index = mockCustomOwners.findIndex((item) => item.id === id);
+            if (index >= 0) mockCustomOwners.splice(index, 1);
+            mockPlatformOwnerTracking.delete(id);
+        }
+        return exclusiveOwnersApi.remove(id);
+    },
+    restore(type: DeletedContact["type"], id: string, phoneDigits?: string): Promise<void> {
+        return type === "buyer"
+            ? clientsApi.restore(id, phoneDigits)
+            : exclusiveOwnersApi.restore(id, phoneDigits);
+    },
+    erase(type: DeletedContact["type"], id: string): Promise<void> {
+        return type === "buyer" ? clientsApi.erase(id) : exclusiveOwnersApi.erase(id);
     },
     async listBuyersPage(
         filters: ContactsFilters,
@@ -853,18 +925,6 @@ export const contactsApi = {
         if (!owner) return;
         owner.linkedListingId = listingId;
         owner.linkedListingTitle = title;
-    },
-
-    /** Remove a broker-added exclusive owner from contacts. */
-    async removeOwner(ownerId: string): Promise<void> {
-        if (isMockMode()) {
-            const index = mockCustomOwners.findIndex((item) => item.id === ownerId);
-            if (index >= 0) mockCustomOwners.splice(index, 1);
-            mockPlatformOwnerTracking.delete(ownerId);
-            await exclusiveOwnersApi.remove(ownerId);
-            return;
-        }
-        await exclusiveOwnersApi.remove(ownerId);
     },
 };
 

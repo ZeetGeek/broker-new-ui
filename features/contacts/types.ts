@@ -87,6 +87,8 @@ export type OwnerRow = {
     totalValueInr: number;
     /** True when every property of theirs is a rental — drives the /mo suffix. */
     isAllRent: boolean;
+    /** When the broker moved them to Deleted. Unset for an active owner. */
+    deletedAt?: string | null;
     /** Live deals running on their properties. */
     liveDealCount: number;
     /** Platform owners come from an accepted representation; custom owners are broker-created. */
@@ -102,6 +104,21 @@ export type OwnerRow = {
     notes?: string;
     /** Complete custom-owner fields. Platform records may omit protected fields. */
     details?: OwnerContactForm;
+};
+
+/** A client or owner in Deleted. */
+export type DeletedContact = {
+    id: string;
+    type: "buyer" | "owner";
+    name: string;
+    avatarUrl?: string;
+    phoneDigits?: string;
+    deletedAt: string | null;
+    /** Clients: closed deals that still count in reports. */
+    wonDealCount: number;
+    lostDealCount: number;
+    /** Owners: listings still linked to them. */
+    propertyCount: number;
 };
 
 export type ContactsSort = "recent" | "name" | "most_active";

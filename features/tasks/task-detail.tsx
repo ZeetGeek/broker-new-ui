@@ -420,6 +420,10 @@ export function TaskDetail({
                                                 <strong>
                                                     <ContactName
                                                         name={client.name}
+                                                        isDeleted={
+                                                            task.client?.id === client.id &&
+                                                            task.client.deleted
+                                                        }
                                                         contactId={client.id}
                                                         contactType="buyer"
                                                     />
@@ -436,6 +440,10 @@ export function TaskDetail({
                                                 <strong>
                                                     <ContactName
                                                         name={owner.name}
+                                                        isDeleted={
+                                                            task.owner?.id === owner.id &&
+                                                            task.owner.deleted
+                                                        }
                                                         contactId={owner.id}
                                                         contactType="owner"
                                                     />

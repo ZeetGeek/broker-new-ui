@@ -31,6 +31,7 @@ import {
     Phone,
     Plus,
     RefreshCw,
+    RotateCcw,
     Tag,
     Trash2,
     UserRound,
@@ -52,6 +53,7 @@ import {
 import type { BuyerContactForm, OwnerContactForm } from "@/features/contacts/contact-form-model";
 import { contactLocationDefaults } from "@/features/contacts/contact-location-defaults";
 import { ContactNotes } from "@/features/contacts/contact-notes";
+import { useRestoreContact } from "@/features/contacts/restore-contact";
 import type { BuyerRow, OwnerRow } from "@/features/contacts/types";
 
 import styles from "./contacts-responsive.module.css";
@@ -815,6 +817,55 @@ function OwnerPanel({ owner, onEdit, onAttach, onQuickUpdate, propertiesRef }: O
     );
 }
 
+/** An old link to a deleted contact: say so, and offer to bring them back. */
+function DeletedContactPanel({
+    contact,
+    manageBrowserHistory,
+    onOpenChange,
+}: {
+    contact: { id: string; type: "buyer" | "owner"; name: string };
+    manageBrowserHistory: boolean;
+    onOpenChange: (open: boolean) => void;
+}) {
+    const { restore, restoringId, dialog } = useRestoreContact();
+    const name = formatPersonName(contact.name);
+    const kind = contact.type === "owner" ? "owner" : "client";
+    return (
+        <>
+            <AppModal
+                manageBrowserHistory={manageBrowserHistory}
+                open
+                onOpenChange={onOpenChange}
+                title={`${contact.type === "owner" ? "Owner" : "Client"} details`}
+                size="md"
+                padding="md"
+                nativeScroll
+                className={cn("contacts-detail-drawer", styles.drawer, styles.preview)}
+                headerClassName={styles.previewHeader}
+                bodyClassName="flex flex-col gap-0"
+            >
+                <EmptyState
+                    size="card"
+                    icon={UserRound}
+                    heading={`This ${kind} was deleted`}
+                    description={
+                        contact.type === "owner"
+                            ? `Restore ${name} to see their details and show them on their listings again.`
+                            : `Restore ${name} to see their details and bring back their open deals.`
+                    }
+                    action={{
+                        label: `Restore ${name}`,
+                        icon: RotateCcw,
+                        disabled: restoringId != null,
+                        onClick: () => void restore(contact),
+                    }}
+                />
+            </AppModal>
+            {dialog}
+        </>
+    );
+}
+
 export type ContactDetailPanelProps = {
     manageBrowserHistory?: boolean;
     contactType?: "buyer" | "owner";
@@ -908,6 +959,16 @@ export function ContactDetailPanel({
                     />
                 )}
             </AppModal>
+        );
+    }
+    if (contact.row.deletedAt) {
+        if (!open) return null;
+        return (
+            <DeletedContactPanel
+                contact={{ id: contact.row.id, type: contact.type, name: contact.row.name }}
+                manageBrowserHistory={manageBrowserHistory}
+                onOpenChange={onOpenChange}
+            />
         );
     }
     const row = contact.row;

@@ -222,8 +222,8 @@ export function AttachExclusiveOwnerModal({
             <AddOwnerModal
                 open={createOpen}
                 onOpenChange={setCreateOpen}
-                onSaved={(name, _mode, id) => {
-                    toast.message("owner-added");
+                onSaved={(name, mode, id) => {
+                    if (mode !== "restored") toast.message("owner-added");
                     for (const queryKey of [
                         ["contacts"],
                         ["exclusive-owner-picker"],

@@ -73,7 +73,9 @@ export function ContactDetailsOverlay({
                             ? query.error.message
                             : "Couldn’t load these details. Check your internet and try again."
                         : query.isSuccess && !contact
-                          ? "No saved client or owner has this name."
+                          ? target.id
+                              ? "Their details were erased, or they aren’t in your contacts."
+                              : "No saved client or owner has this name."
                           : undefined
                 }
                 onRetryLoad={query.isError ? () => void query.refetch() : undefined}

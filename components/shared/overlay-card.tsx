@@ -224,9 +224,11 @@ export function OverlayPersonLine({
     contactId,
     contactType,
     href,
+    isDeleted,
 }: {
     label: string;
     name: string;
+    isDeleted?: boolean;
     hint?: ReactNode;
     avatarUrl?: string;
     /** Optional control pinned to the reading end (e.g. Call). */
@@ -244,6 +246,7 @@ export function OverlayPersonLine({
                     name={name}
                     contactId={contactId}
                     contactType={contactType}
+                    isDeleted={isDeleted}
                     href={href}
                     className="truncate font-semibold text-ink"
                 />

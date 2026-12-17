@@ -28,8 +28,8 @@ export type TaskDto = {
     ownerId: string | null;
     ownerType: TaskOwnerTypeDto | null;
     propertyId: string | null;
-    client: { id: string; name: string } | null;
-    owner: { id: string; name: string } | null;
+    client: { id: string; name: string; deleted?: boolean } | null;
+    owner: { id: string; name: string; deleted?: boolean } | null;
     property: { id: string; title: string } | null;
     completedAt: string | null;
     deletedAt: string | null;

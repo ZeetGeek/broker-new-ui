@@ -40,6 +40,7 @@ function pipelineClients(clients: ClientRow[]) {
         id: client.id,
         contactId: client.clientId,
         name: client.name,
+        isDeleted: client.isDeleted,
         avatarUrl: client.avatarUrl,
         stage:
             client.status === "visit"

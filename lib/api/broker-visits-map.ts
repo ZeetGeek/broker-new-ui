@@ -58,6 +58,7 @@ export type ApiShowing = {
         avatarUrl?: string | null;
         phone?: string | null;
         isRepresentationActive?: boolean;
+        deleted?: boolean;
     } | null;
     lead?: { id: string; stage: string | null } | null;
     broker?: {
@@ -73,6 +74,7 @@ export type ApiShowing = {
         avatarUrl?: string | null;
         phone?: string;
         email?: string | null;
+        deleted?: boolean;
     } | null;
     visitSlot?: {
         id: string;

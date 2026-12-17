@@ -153,6 +153,8 @@ export type PropertyListing = PropertyBrowseListing & {
     maintenanceCharges?: string | number | null;
     updatedAt?: string | null;
     exclusiveOwnerId?: string | null;
+    /** The linked owner contact was deleted. Unsold listings send no owner then. */
+    ownerDeleted?: boolean;
     exclusiveOwner?: {
         id: string;
         fullName?: string | null;

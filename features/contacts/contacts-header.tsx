@@ -42,6 +42,8 @@ export function ContactsHeader({
     isLoading = false,
     onAdd,
     hideAdd = false,
+    isDeletedView = false,
+    onDeletedViewChange,
 }: {
     filters: ContactsFilters;
     onFiltersChange: (next: ContactsFilters) => void;
@@ -49,6 +51,9 @@ export function ContactsHeader({
     isLoading?: boolean;
     onAdd?: () => void;
     hideAdd?: boolean;
+    /** Showing the clients or owners in Deleted instead of the active ones. */
+    isDeletedView?: boolean;
+    onDeletedViewChange?: (isDeletedView: boolean) => void;
 }) {
     const isBuyers = filters.tab === "buyers";
     const supportsActivitySort =
@@ -77,7 +82,7 @@ export function ContactsHeader({
                             label="Show"
                             mobileDrawer
                             reserveCountSpace
-                            value={filters.tab}
+                            value={isDeletedView ? `deleted-${filters.tab}` : filters.tab}
                             options={[
                                 {
                                     value: "buyers",
@@ -91,10 +96,26 @@ export function ContactsHeader({
                                     count: summary?.ownerCount,
                                     dotClassName: PEOPLE_ROLE_DOT_CLASS.owner,
                                 },
+                                {
+                                    value: "deleted-buyers",
+                                    label: "Deleted clients",
+                                    // Not counted; 0 keeps it blank while the rest load.
+                                    count: 0,
+                                    dotClassName: "bg-red-400",
+                                },
+                                {
+                                    value: "deleted-owners",
+                                    label: "Deleted owners",
+                                    count: 0,
+                                    dotClassName: "bg-red-400",
+                                },
                             ]}
                             isLoading={isLoading}
                             onChange={(value) => {
-                                if (value === "buyers" || value === "owners") setTab(value);
+                                const tab = value.replace("deleted-", "");
+                                if (tab !== "buyers" && tab !== "owners") return;
+                                setTab(tab);
+                                onDeletedViewChange?.(tab !== value);
                             }}
                         >
                             <FilterChip
@@ -125,52 +146,61 @@ export function ContactsHeader({
                         <ListSearchField
                             fullWidth
                             searchHelp={isBuyers ? CRM_SEARCH_HELP.clients : CRM_SEARCH_HELP.owners}
-                            aria-label={isBuyers ? "Search clients" : "Search owners"}
+                            aria-label={
+                                isDeletedView
+                                    ? `Search deleted ${isBuyers ? "clients" : "owners"}`
+                                    : isBuyers
+                                      ? "Search clients"
+                                      : "Search owners"
+                            }
                             value={filters.q}
-                            // Clients are searched on the server, so wait for a pause in typing.
-                            debounceMs={isBuyers ? 500 : undefined}
+                            // Searched on the server, so wait for a pause in typing.
+                            debounceMs={isBuyers || isDeletedView ? 500 : undefined}
                             onChange={(q) => onFiltersChange({ ...filters, q })}
                         />
                     }
                     actions={
-                        <>
-                            <ListToolbarSelect
-                                mobileDrawer
-                                label={isBuyers ? "Sort clients" : "Sort owners"}
-                                value={
-                                    !supportsActivitySort && filters.sort === "most_active"
-                                        ? "recent"
-                                        : filters.sort
-                                }
-                                options={
-                                    supportsActivitySort
-                                        ? SORT_OPTIONS
-                                        : SORT_OPTIONS.filter(
-                                              (option) => option.value !== "most_active",
-                                          )
-                                }
-                                defaultValue="recent"
-                                mobileLabel="Sort"
-                                tooltip="Change the order of the list."
-                                onChange={(sort) => onFiltersChange({ ...filters, sort })}
-                            />
-
-                            {onAdd ? (
-                                <ListAddButton
-                                    label={addLabel}
-                                    shortcutId={isBuyers ? "add_contact" : "add_owner"}
-                                    onClick={onAdd}
-                                    className={
-                                        hideAdd
-                                            ? "invisible hidden md:inline-flex"
-                                            : "hidden md:inline-flex"
+                        // Deleted contacts are always newest first, and nothing is added here.
+                        isDeletedView ? null : (
+                            <>
+                                <ListToolbarSelect
+                                    mobileDrawer
+                                    label={isBuyers ? "Sort clients" : "Sort owners"}
+                                    value={
+                                        !supportsActivitySort && filters.sort === "most_active"
+                                            ? "recent"
+                                            : filters.sort
                                     }
+                                    options={
+                                        supportsActivitySort
+                                            ? SORT_OPTIONS
+                                            : SORT_OPTIONS.filter(
+                                                  (option) => option.value !== "most_active",
+                                              )
+                                    }
+                                    defaultValue="recent"
+                                    mobileLabel="Sort"
+                                    tooltip="Change the order of the list."
+                                    onChange={(sort) => onFiltersChange({ ...filters, sort })}
                                 />
-                            ) : null}
-                        </>
+
+                                {onAdd ? (
+                                    <ListAddButton
+                                        label={addLabel}
+                                        shortcutId={isBuyers ? "add_contact" : "add_owner"}
+                                        onClick={onAdd}
+                                        className={
+                                            hideAdd
+                                                ? "invisible hidden md:inline-flex"
+                                                : "hidden md:inline-flex"
+                                        }
+                                    />
+                                ) : null}
+                            </>
+                        )
                     }
                 >
-                    {!isBuyers && FEATURE_PLATFORM_OWNER ? (
+                    {!isBuyers && FEATURE_PLATFORM_OWNER && !isDeletedView ? (
                         <div className="mbs-3">
                             <OwnerListingsChipsCarousel>
                                 {(

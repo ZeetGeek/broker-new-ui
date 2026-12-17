@@ -106,6 +106,7 @@ function OfferRow({
                 <div className="flex flex-col gap-0.5 min-inline-0">
                     <ContactName
                         name={client.name}
+                        isDeleted={client.isDeleted}
                         contactId={client.clientId}
                         contactType={sample ? undefined : "buyer"}
                         className="body-sm truncate font-semibold text-ink hover:text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

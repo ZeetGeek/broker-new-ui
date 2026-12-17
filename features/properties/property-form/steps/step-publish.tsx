@@ -728,8 +728,8 @@ function ContactSearchPanel({
                 <AddOwnerModal
                     open={createOpen}
                     onOpenChange={setCreateOpen}
-                    onSaved={(name, _mode, id) => {
-                        toast.message("owner-added");
+                    onSaved={(name, mode, id) => {
+                        if (mode !== "restored") toast.message("owner-added");
                         invalidateContactQueries();
                         setQuery(name);
                         setCreateOpen(false);

@@ -5,8 +5,8 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { ApiError } from "@/lib/api/client";
 import { canEditExclusiveOwners, exclusiveOwnersApi } from "@/lib/api/exclusive-owners";
+import { type DeletedPhoneHolder, deletedPhoneHolderFrom } from "@/lib/contacts/contact-conflict";
 import {
     exclusiveOwnerFormSchema,
     type ExclusiveOwnerFormValues,
@@ -33,6 +33,8 @@ import {
 } from "@/features/contacts/contact-location-defaults";
 import { ContactLocationFields } from "@/features/contacts/contact-location-fields";
 import { ContactPhotoField } from "@/features/contacts/contact-photo-field";
+import { DeletedPhoneNotice } from "@/features/contacts/deleted-phone-notice";
+import { useRestoreContact } from "@/features/contacts/restore-contact";
 import type { OwnerRow } from "@/features/contacts/types";
 import { useContactPhotoKey } from "@/features/contacts/use-contact-photo-key";
 import {
@@ -99,6 +101,9 @@ function valuesFromOwner(
     };
 }
 
+/** `restored`: they typed a deleted owner's number and brought that owner back. */
+export type OwnerSavedMode = "created" | "updated" | "restored";
+
 export function AddOwnerModal({
     open,
     onOpenChange,
@@ -108,7 +113,7 @@ export function AddOwnerModal({
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onSaved: (name: string, mode: "created" | "updated", id?: string) => void;
+    onSaved: (name: string, mode: OwnerSavedMode, id?: string) => void;
     owner?: OwnerRow | null;
     embedded?: EmbeddedContactForm;
 }) {
@@ -128,6 +133,11 @@ export function AddOwnerModal({
     };
     const [initializedFor, setInitializedFor] = useState<OwnerRow | null | undefined>(undefined);
     const [submitError, setSubmitError] = useState("");
+    /** The number belongs to a deleted owner; the form asks what to do. */
+    const [deletedHolder, setDeletedHolder] = useState<
+        (DeletedPhoneHolder & { phone: string; another: boolean }) | null
+    >(null);
+    const { restore, restoringId, dialog: restoreDialog } = useRestoreContact();
 
     const form = useForm<ExclusiveOwnerFormValues>({
         resolver: zodResolver(exclusiveOwnerFormSchema),
@@ -158,6 +168,7 @@ export function AddOwnerModal({
             setPhotoRemoved(false);
             reset(next);
             setSubmitError("");
+            setDeletedHolder(null);
             setBusy(false);
             setInitializedFor(owner);
         }, 0);
@@ -177,288 +188,330 @@ export function AddOwnerModal({
         setSubmitError("Check the highlighted fields and try again.");
     };
 
-    const createOwner = async (parsed: ExclusiveOwnerFormValues) => {
+    const showSaveError = (error: unknown, phone: string, another: boolean) => {
+        const holder = deletedPhoneHolderFrom(error);
+        if (holder) {
+            setDeletedHolder({ ...holder, phone, another });
+            return;
+        }
+        setSubmitError(
+            error instanceof Error && error.message
+                ? error.message
+                : "Couldn’t save this owner. Try again.",
+        );
+    };
+
+    const createOwner = async (parsed: ExclusiveOwnerFormValues, releaseDeletedPhone: boolean) => {
         const avatarKey = await resolveAvatarKey();
         const saved = await exclusiveOwnersApi.create({
             ...parsed,
             phone: normalizeExclusiveOwnerPhone(parsed.phone),
             avatarKey,
+            ...(releaseDeletedPhone ? { releaseDeletedPhone } : {}),
         });
         onSaved(saved.fullName, "created", saved.id);
         return saved;
     };
 
-    const save = handleSubmit(async (parsed) => {
-        if (isEdit && !canEditExclusiveOwners()) {
-            setSubmitError("You can’t edit owners yet. Their details haven’t changed.");
-            return;
-        }
-        setBusy(true);
-        setSubmitError("");
-        try {
-            if (owner) {
-                const saved = await exclusiveOwnersApi.update(owner.id, {
-                    ...parsed,
-                    avatarKey: await resolveAvatarKey(),
-                });
-                onSaved(saved.fullName, "updated", saved.id);
-            } else {
-                await createOwner(parsed);
+    const saveOwner = (releaseDeletedPhone: boolean) =>
+        handleSubmit(async (parsed) => {
+            if (isEdit && !canEditExclusiveOwners()) {
+                setSubmitError("You can’t edit owners yet. Their details haven’t changed.");
+                return;
             }
-            setPhoto(null);
-            reset(emptyValues(locationDefaults));
-            onOpenChange(false);
-        } catch (error) {
-            const message =
-                error instanceof ApiError
-                    ? error.message
-                    : error instanceof Error
-                      ? error.message
-                      : "Couldn’t save this owner. Try again.";
-            setSubmitError(message);
-        } finally {
-            setBusy(false);
-        }
-    }, onInvalid);
+            setBusy(true);
+            setSubmitError("");
+            setDeletedHolder(null);
+            try {
+                if (owner) {
+                    const saved = await exclusiveOwnersApi.update(owner.id, {
+                        ...parsed,
+                        avatarKey: await resolveAvatarKey(),
+                        ...(releaseDeletedPhone ? { releaseDeletedPhone } : {}),
+                    });
+                    onSaved(saved.fullName, "updated", saved.id);
+                } else {
+                    await createOwner(parsed, releaseDeletedPhone);
+                }
+                setPhoto(null);
+                reset(emptyValues(locationDefaults));
+                onOpenChange(false);
+            } catch (error) {
+                showSaveError(error, parsed.phone, false);
+            } finally {
+                setBusy(false);
+            }
+        }, onInvalid);
 
-    const saveAnother = handleSubmit(async (parsed) => {
-        if (isEdit) return;
-        setBusy(true);
-        setSubmitError("");
-        try {
-            await createOwner(parsed);
-            setPhoto(null);
-            reset(emptyValues(locationDefaults));
-        } catch (error) {
-            const message =
-                error instanceof ApiError
-                    ? error.message
-                    : error instanceof Error
-                      ? error.message
-                      : "Couldn’t save this owner. Try again.";
-            setSubmitError(message);
-        } finally {
-            setBusy(false);
-        }
-    }, onInvalid);
+    const saveAndAddAnother = (releaseDeletedPhone: boolean) =>
+        handleSubmit(async (parsed) => {
+            if (isEdit) return;
+            setBusy(true);
+            setSubmitError("");
+            setDeletedHolder(null);
+            try {
+                await createOwner(parsed, releaseDeletedPhone);
+                setPhoto(null);
+                reset(emptyValues(locationDefaults));
+            } catch (error) {
+                showSaveError(error, parsed.phone, true);
+            } finally {
+                setBusy(false);
+            }
+        }, onInvalid);
 
     return (
-        <ContactFormDrawer
-            embedded={embedded}
-            loading={initializedFor !== owner}
-            skeletonVariant="owner"
-            open={open}
-            onOpenChange={onOpenChange}
-            title={isEdit ? "Edit owner" : "Add owner"}
-            description=""
-            isDirty={isDirty || photo !== null || photoRemoved}
-            busy={busy}
-            primaryLabel={isEdit ? "Save changes" : "Save owner"}
-            onPrimary={() => void save()}
-            onSaveAnother={isEdit ? undefined : () => void saveAnother()}
-            footerError={submitError || undefined}
-        >
-            <div className={FORM_SECTIONS_CLASS}>
-                <WizardSection
-                    title="Owner details"
-                    description="Add their name and the number you can reach them on."
-                >
-                    <ContactPhotoField
-                        name={values.fullName ?? ""}
-                        file={photo}
-                        onChange={setPhoto}
-                        existingUrl={existingPhotoUrl}
-                        onRemoveExisting={() => setPhotoRemoved(true)}
-                        disabled={busy}
-                    />
-                    <div className="grid grid-cols-1 gap-4 @min-[28rem]/contact-drawer:grid-cols-2">
-                        <TextField
-                            label="Full name"
-                            startIcon={UserRound}
-                            required
-                            value={values.fullName ?? ""}
-                            onValueChange={(fullName) =>
-                                setValue("fullName", fullName, {
-                                    shouldDirty: true,
-                                    shouldValidate: true,
-                                })
+        <>
+            <ContactFormDrawer
+                embedded={embedded}
+                loading={initializedFor !== owner}
+                skeletonVariant="owner"
+                open={open}
+                onOpenChange={onOpenChange}
+                title={isEdit ? "Edit owner" : "Add owner"}
+                description=""
+                isDirty={isDirty || photo !== null || photoRemoved}
+                busy={busy}
+                primaryLabel={isEdit ? "Save changes" : "Save owner"}
+                onPrimary={() => void saveOwner(false)()}
+                onSaveAnother={isEdit ? undefined : () => void saveAndAddAnother(false)()}
+                footerError={submitError || undefined}
+            >
+                <div className={FORM_SECTIONS_CLASS}>
+                    {deletedHolder && deletedHolder.phone === values.phone ? (
+                        <DeletedPhoneNotice
+                            type="owner"
+                            holder={deletedHolder}
+                            busy={busy || restoringId != null}
+                            isRestoring={restoringId != null}
+                            onDifferentPerson={() =>
+                                void (
+                                    deletedHolder.another
+                                        ? saveAndAddAnother(true)
+                                        : saveOwner(true)
+                                )()
                             }
-                            error={errors.fullName?.message}
-                            placeholder="e.g. Ramesh Patel"
-                        />
-                        <TextField
-                            label="Mobile"
-                            startIcon={CallIcon}
-                            required
-                            inputMode="numeric"
-                            maxLength={10}
-                            value={values.phone ?? ""}
-                            onValueChange={(phone) =>
-                                setValue("phone", phone.replace(/\D/g, "").slice(0, 10), {
-                                    shouldDirty: true,
-                                    shouldValidate: true,
-                                })
-                            }
-                            error={errors.phone?.message}
-                            placeholder="e.g. 98765 43210"
-                            hint="India (+91) mobile number"
-                        />
-                    </div>
-                </WizardSection>
-
-                <WizardSection
-                    title="What kind of owner?"
-                    description="Choose whether they’re an individual, builder, or company."
-                >
-                    <Controller
-                        control={control}
-                        name="ownerType"
-                        render={({ field }) => (
-                            <ComboboxField
-                                label="Owner type"
-                                startIcon={UserRound}
-                                required
-                                value={field.value}
-                                onChange={field.onChange}
-                                options={[...OWNER_TYPE_OPTIONS]}
-                                error={errors.ownerType?.message}
-                            />
-                        )}
-                    />
-                </WizardSection>
-
-                <WizardSection
-                    title="Where is the owner based?"
-                    description="Choose their city, then add their area."
-                >
-                    <div className="flex flex-col gap-4">
-                        <ContactLocationFields
-                            country={values.country ?? ""}
-                            state={values.state ?? ""}
-                            city={values.city ?? ""}
-                            countryError={errors.country?.message}
-                            stateError={errors.state?.message}
-                            cityError={errors.city?.message}
-                            onCountryChange={(country) =>
-                                setValue("country", country, {
-                                    shouldDirty: true,
-                                    shouldValidate: true,
-                                })
-                            }
-                            onStateChange={(state) =>
-                                setValue("state", state, {
-                                    shouldDirty: true,
-                                    shouldValidate: true,
-                                })
-                            }
-                            onCityChange={(city) => {
-                                const current = form.getValues("city");
-                                setValue("city", city, { shouldDirty: true, shouldValidate: true });
-                                if (city.trim().toLowerCase() === current.trim().toLowerCase())
-                                    return;
-                                setValue("area", "", { shouldDirty: true });
+                            onRestore={() => {
+                                const contact = deletedHolder.contact;
+                                if (!contact) return;
+                                void restore({ ...contact, type: "owner" }, () => {
+                                    onSaved(contact.name, "restored", contact.id);
+                                    setPhoto(null);
+                                    reset(emptyValues(locationDefaults));
+                                    onOpenChange(false);
+                                });
                             }}
                         />
-
-                        <FormField label="Area" htmlFor="owner-area">
-                            <LocalityCombobox
-                                id="owner-area"
-                                size="md"
-                                className="text-sm"
-                                cityId={selectedCity?.id}
-                                value={values.area ?? ""}
-                                placeholder="Search an area, e.g. Green Park"
-                                errorText={errors.area?.message}
-                                onValueChange={(area: string) =>
-                                    setValue("area", area, {
-                                        shouldDirty: true,
-                                        shouldValidate: true,
-                                    })
-                                }
-                            />
-                        </FormField>
-                    </div>
-                </WizardSection>
-
-                <WizardSection
-                    title="Additional details"
-                    description="Keep their email, address, source, and useful notes together."
-                >
-                    <div className="flex flex-col gap-4">
-                        <TextField
-                            label="Email"
-                            type="email"
-                            value={values.email ?? ""}
-                            onValueChange={(email) =>
-                                setValue("email", email, {
-                                    shouldDirty: true,
-                                    shouldValidate: true,
-                                })
-                            }
-                            error={errors.email?.message}
-                            placeholder="Optional"
+                    ) : null}
+                    <WizardSection
+                        title="Owner details"
+                        description="Add their name and the number you can reach them on."
+                    >
+                        <ContactPhotoField
+                            name={values.fullName ?? ""}
+                            file={photo}
+                            onChange={setPhoto}
+                            existingUrl={existingPhotoUrl}
+                            onRemoveExisting={() => setPhotoRemoved(true)}
+                            disabled={busy}
                         />
-
-                        <TextField
-                            label="Full address"
-                            value={values.fullAddress ?? ""}
-                            onValueChange={(fullAddress) =>
-                                setValue("fullAddress", fullAddress, {
-                                    shouldDirty: true,
-                                    shouldValidate: true,
-                                })
-                            }
-                            error={errors.fullAddress?.message}
-                            placeholder="e.g. Flat 302, Shanti Tower, near City Mall"
-                        />
-
-                        {/* RERA verification temporarily hidden; retain UI for later. */}
-                        {FEATURE_RERA_VERIFICATION && (
+                        <div className="grid grid-cols-1 gap-4 @min-[28rem]/contact-drawer:grid-cols-2">
                             <TextField
-                                label="RERA number"
-                                value={values.reraNumber ?? ""}
-                                onValueChange={(reraNumber) =>
-                                    setValue("reraNumber", reraNumber, {
+                                label="Full name"
+                                startIcon={UserRound}
+                                required
+                                value={values.fullName ?? ""}
+                                onValueChange={(fullName) =>
+                                    setValue("fullName", fullName, {
                                         shouldDirty: true,
                                         shouldValidate: true,
                                     })
                                 }
-                                error={errors.reraNumber?.message}
+                                error={errors.fullName?.message}
+                                placeholder="e.g. Ramesh Patel"
+                            />
+                            <TextField
+                                label="Mobile"
+                                startIcon={CallIcon}
+                                required
+                                inputMode="numeric"
+                                maxLength={10}
+                                value={values.phone ?? ""}
+                                onValueChange={(phone) =>
+                                    setValue("phone", phone.replace(/\D/g, "").slice(0, 10), {
+                                        shouldDirty: true,
+                                        shouldValidate: true,
+                                    })
+                                }
+                                error={errors.phone?.message}
+                                placeholder="e.g. 98765 43210"
+                                hint="India (+91) mobile number"
+                            />
+                        </div>
+                    </WizardSection>
+
+                    <WizardSection
+                        title="What kind of owner?"
+                        description="Choose whether they’re an individual, builder, or company."
+                    >
+                        <Controller
+                            control={control}
+                            name="ownerType"
+                            render={({ field }) => (
+                                <ComboboxField
+                                    label="Owner type"
+                                    startIcon={UserRound}
+                                    required
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    options={[...OWNER_TYPE_OPTIONS]}
+                                    error={errors.ownerType?.message}
+                                />
+                            )}
+                        />
+                    </WizardSection>
+
+                    <WizardSection
+                        title="Where is the owner based?"
+                        description="Choose their city, then add their area."
+                    >
+                        <div className="flex flex-col gap-4">
+                            <ContactLocationFields
+                                country={values.country ?? ""}
+                                state={values.state ?? ""}
+                                city={values.city ?? ""}
+                                countryError={errors.country?.message}
+                                stateError={errors.state?.message}
+                                cityError={errors.city?.message}
+                                onCountryChange={(country) =>
+                                    setValue("country", country, {
+                                        shouldDirty: true,
+                                        shouldValidate: true,
+                                    })
+                                }
+                                onStateChange={(state) =>
+                                    setValue("state", state, {
+                                        shouldDirty: true,
+                                        shouldValidate: true,
+                                    })
+                                }
+                                onCityChange={(city) => {
+                                    const current = form.getValues("city");
+                                    setValue("city", city, {
+                                        shouldDirty: true,
+                                        shouldValidate: true,
+                                    });
+                                    if (city.trim().toLowerCase() === current.trim().toLowerCase())
+                                        return;
+                                    setValue("area", "", { shouldDirty: true });
+                                }}
+                            />
+
+                            <FormField label="Area" htmlFor="owner-area">
+                                <LocalityCombobox
+                                    id="owner-area"
+                                    size="md"
+                                    className="text-sm"
+                                    cityId={selectedCity?.id}
+                                    value={values.area ?? ""}
+                                    placeholder="Search an area, e.g. Green Park"
+                                    errorText={errors.area?.message}
+                                    onValueChange={(area: string) =>
+                                        setValue("area", area, {
+                                            shouldDirty: true,
+                                            shouldValidate: true,
+                                        })
+                                    }
+                                />
+                            </FormField>
+                        </div>
+                    </WizardSection>
+
+                    <WizardSection
+                        title="Additional details"
+                        description="Keep their email, address, source, and useful notes together."
+                    >
+                        <div className="flex flex-col gap-4">
+                            <TextField
+                                label="Email"
+                                type="email"
+                                value={values.email ?? ""}
+                                onValueChange={(email) =>
+                                    setValue("email", email, {
+                                        shouldDirty: true,
+                                        shouldValidate: true,
+                                    })
+                                }
+                                error={errors.email?.message}
                                 placeholder="Optional"
                             />
-                        )}
 
-                        <ComboboxField
-                            label="Source"
-                            value={values.source ?? ""}
-                            placeholder="Choose a source"
-                            emptyText="No source matches"
-                            options={SOURCE_OPTIONS.map((option) => ({
-                                value: option.value,
-                                label: option.label,
-                            }))}
-                            error={errors.source?.message}
-                            onChange={(source) =>
-                                setValue("source", source as ExclusiveOwnerFormValues["source"], {
-                                    shouldDirty: true,
-                                    shouldValidate: true,
-                                })
-                            }
-                        />
+                            <TextField
+                                label="Full address"
+                                value={values.fullAddress ?? ""}
+                                onValueChange={(fullAddress) =>
+                                    setValue("fullAddress", fullAddress, {
+                                        shouldDirty: true,
+                                        shouldValidate: true,
+                                    })
+                                }
+                                error={errors.fullAddress?.message}
+                                placeholder="e.g. Flat 302, Shanti Tower, near City Mall"
+                            />
 
-                        <NotesField
-                            value={values.notes ?? ""}
-                            onChange={(notes) =>
-                                setValue("notes", notes, {
-                                    shouldDirty: true,
-                                    shouldValidate: true,
-                                })
-                            }
-                            error={errors.notes?.message}
-                        />
-                    </div>
-                </WizardSection>
-            </div>
-        </ContactFormDrawer>
+                            {/* RERA verification temporarily hidden; retain UI for later. */}
+                            {FEATURE_RERA_VERIFICATION && (
+                                <TextField
+                                    label="RERA number"
+                                    value={values.reraNumber ?? ""}
+                                    onValueChange={(reraNumber) =>
+                                        setValue("reraNumber", reraNumber, {
+                                            shouldDirty: true,
+                                            shouldValidate: true,
+                                        })
+                                    }
+                                    error={errors.reraNumber?.message}
+                                    placeholder="Optional"
+                                />
+                            )}
+
+                            <ComboboxField
+                                label="Source"
+                                value={values.source ?? ""}
+                                placeholder="Choose a source"
+                                emptyText="No source matches"
+                                options={SOURCE_OPTIONS.map((option) => ({
+                                    value: option.value,
+                                    label: option.label,
+                                }))}
+                                error={errors.source?.message}
+                                onChange={(source) =>
+                                    setValue(
+                                        "source",
+                                        source as ExclusiveOwnerFormValues["source"],
+                                        {
+                                            shouldDirty: true,
+                                            shouldValidate: true,
+                                        },
+                                    )
+                                }
+                            />
+
+                            <NotesField
+                                value={values.notes ?? ""}
+                                onChange={(notes) =>
+                                    setValue("notes", notes, {
+                                        shouldDirty: true,
+                                        shouldValidate: true,
+                                    })
+                                }
+                                error={errors.notes?.message}
+                            />
+                        </div>
+                    </WizardSection>
+                </div>
+            </ContactFormDrawer>
+            {restoreDialog}
+        </>
     );
 }

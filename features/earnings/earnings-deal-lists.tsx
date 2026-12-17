@@ -390,6 +390,7 @@ function RecentSoldRow({ row, isBest }: { row: ValuedDeal; isBest: boolean }) {
                                 name={deal.buyer.name}
                                 contactId={deal.buyer.id}
                                 contactType="buyer"
+                                isDeleted={deal.buyer.isDeleted}
                             />
                             <span aria-hidden>·</span>
                             <DealKind isRent={deal.property.isRent} />

@@ -209,6 +209,17 @@ test("canPutBackOnBoard: on a sold property only the sold deal of a broker listi
     assert.equal(canPutBackOnBoard(deal("d4", "lost", "p4")), true);
 });
 
+test("a deleted client's deal can't change until they are restored", () => {
+    const lost = deal("d1", "lost", "p1");
+    lost.buyer = { id: "c1", name: "Ramesh", phoneDigits: "", budgetMaxInr: null, isDeleted: true };
+    assert.equal(putBackBlockedReason(lost), "Restore this client to change the deal.");
+    assert.equal(canPutBackOnBoard(lost), false);
+    assert.equal(
+        markSoldBlockedReason({ ...lost, status: "negotiation" } as DealItem, "immediate"),
+        "Restore this client to change the deal.",
+    );
+});
+
 test("putBackBlockedReason says why a finished deal can't come back", () => {
     const soldOwn = { ...deal("d1", "closed", "p1", { isSold: true }) };
     soldOwn.property = { ...soldOwn.property, isBrokerListing: true };

@@ -8,7 +8,7 @@ import { Home, User } from "@/components/shared/icons";
 import { SlidingTabs } from "@/components/shared/sliding-tabs";
 
 import { AddBuyerModal } from "@/features/contacts/add-buyer-modal";
-import { AddOwnerModal } from "@/features/contacts/add-owner-modal";
+import { AddOwnerModal, type OwnerSavedMode } from "@/features/contacts/add-owner-modal";
 import { CONTACT_FORM_DRAWER_CLASS } from "@/features/contacts/contact-form-skeleton";
 
 type ContactType = "client" | "owner";
@@ -25,7 +25,7 @@ export function AddContactModal({
     initialType: ContactType;
     onOpenChange: (open: boolean) => void;
     onClientCreated: (name: string, id?: string) => void;
-    onOwnerSaved: (name: string, mode: "created" | "updated", id?: string) => void;
+    onOwnerSaved: (name: string, mode: OwnerSavedMode, id?: string) => void;
 }) {
     const id = useId();
     const [tab, setTab] = useState(initialType);

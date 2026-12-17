@@ -511,6 +511,7 @@ function VisitRow({
                                 {visit.ownerName ? (
                                     <ContactName
                                         name={visit.ownerName}
+                                        isDeleted={visit.isOwnerDeleted}
                                         contactId={visit.ownerId}
                                         contactType="owner"
                                     />
@@ -532,6 +533,7 @@ function VisitRow({
                             <strong>
                                 <ContactName
                                     name={visit.clientName}
+                                    isDeleted={visit.isClientDeleted}
                                     contactId={visit.clientId}
                                     contactType="buyer"
                                 />

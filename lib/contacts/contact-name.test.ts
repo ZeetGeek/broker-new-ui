@@ -49,3 +49,18 @@ test("a form preview has formatted text without a misleading clickable affordanc
     assert.match(preview, />Exclusive Owner<\/span>/);
     assert.doesNotMatch(preview, /<a|<button|data-person-link/);
 });
+
+test("a deleted contact is tagged and linked by id, never by name", () => {
+    const render = (props: { name: string; contactId?: string }) =>
+        renderToStaticMarkup(
+            createElement(ContactName, { contactType: "buyer", isDeleted: true, ...props }),
+        );
+    const withId = render({ name: "ramesh", contactId: "c1" });
+    assert.match(withId, /contact=c1/);
+    assert.match(withId, />Deleted</);
+    const withoutId = render({ name: "ramesh" });
+    assert.doesNotMatch(withoutId, /<a/);
+    assert.match(withoutId, />Deleted</);
+    const erased = render({ name: "Deleted client", contactId: "c1" });
+    assert.doesNotMatch(erased, /<a|>Deleted</);
+});

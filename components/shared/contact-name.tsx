@@ -8,6 +8,7 @@ import { formatPersonName } from "@/lib/format/person-name";
 import { brokerContactHref, brokerContactNameHref } from "@/lib/routes/broker";
 import { cn } from "@/lib/utils";
 
+import { DeletedTag } from "@/components/shared/deleted-tag";
 import { usePersonDetails } from "@/components/shared/person-details-context";
 
 type ContactNameProps = {
@@ -18,13 +19,38 @@ type ContactNameProps = {
     href?: string;
     /** Keep existing local panels when one is already available. */
     onOpen?: () => void;
+    /**
+     * The contact is in Deleted. Shows the tag, and links by id only: by name
+     * the link could open someone else.
+     */
+    isDeleted?: boolean;
     className?: string;
     "data-contact-id"?: string;
     "data-card-title"?: boolean;
 };
 
+/** What the API calls a contact once their details are erased. */
+const ERASED_NAMES = ["deleted client", "deleted owner"];
+
 /** One display spelling and one click affordance for person names throughout the app. */
-export function ContactName({
+export function ContactName({ isDeleted = false, ...props }: ContactNameProps) {
+    if (!isDeleted) return <PersonName {...props} />;
+    // Nothing is left to open, and the name already says it.
+    if (ERASED_NAMES.includes(props.name.trim().toLowerCase())) {
+        return <PersonName name={props.name} className={props.className} />;
+    }
+    return (
+        <>
+            <PersonName
+                {...props}
+                contactType={props.contactId || props.href ? props.contactType : undefined}
+            />{" "}
+            <DeletedTag />
+        </>
+    );
+}
+
+function PersonName({
     name,
     contactId,
     contactType,
@@ -32,7 +58,7 @@ export function ContactName({
     onOpen,
     className,
     ...attributes
-}: ContactNameProps) {
+}: Omit<ContactNameProps, "isDeleted">) {
     const openShared = usePersonDetails();
     const displayName = formatPersonName(name);
     const destination =

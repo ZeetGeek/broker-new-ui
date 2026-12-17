@@ -4,7 +4,12 @@ import { isActiveLeadStage } from "@/lib/properties/lead-stage";
 import { withTestNetwork } from "@/lib/testing/test-network";
 import type { BuyerPropertyKind, BuyerSource } from "@/lib/validation/buyer";
 
-import { MOCK_CLIENTS, MOCK_PROPERTY_CLIENTS } from "@/features/clients/mock-clients";
+import {
+    MOCK_CLIENTS,
+    MOCK_DELETED_CLIENTS,
+    MOCK_ERASED_CLIENT_IDS,
+    MOCK_PROPERTY_CLIENTS,
+} from "@/features/clients/mock-clients";
 import type { ClientItem, ClientLookingFor } from "@/features/clients/types";
 import type { BuyerDocument } from "@/features/contacts/document-rules";
 import { MOCK_DEALS } from "@/features/pipeline/mock-deals";
@@ -55,6 +60,11 @@ export type NewBuyerInput = {
      * is, `null` removes it.
      */
     avatarKey?: string | null;
+    /**
+     * The number belongs to a deleted client and this is a different person:
+     * take the number over. Their history stays with the deleted client.
+     */
+    releaseDeletedPhone?: boolean;
 };
 
 /** All requests have settled; callers can refresh successful links and retry only failures. */
@@ -120,6 +130,7 @@ type ApiClientContact = {
     source?: string | null;
     notes?: string | null;
     updatedAt?: string | null;
+    deletedAt?: string | null;
     leads?: ApiClientLead[];
 };
 
@@ -242,15 +253,17 @@ function mockLeadSummary(clientId: string): ClientLeadSummary {
     };
 }
 
-function mockClientsWithLeads(search?: string) {
+function mockClientsWithLeads(search?: string, clients = MOCK_CLIENTS) {
     const needle = search?.trim().toLowerCase() ?? "";
-    return MOCK_CLIENTS.filter((client) => {
-        if (!needle) return true;
-        return [client.name, client.phoneDigits, ...(client.preferredLocalities ?? [])]
-            .join(" ")
-            .toLowerCase()
-            .includes(needle);
-    }).map((client) => ({ ...client, ...mockLeadSummary(client.id) }));
+    return clients
+        .filter((client) => {
+            if (!needle) return true;
+            return [client.name, client.phoneDigits, ...(client.preferredLocalities ?? [])]
+                .join(" ")
+                .toLowerCase()
+                .includes(needle);
+        })
+        .map((client) => ({ ...client, ...mockLeadSummary(client.id) }));
 }
 
 export type ClientsListResponse = {
@@ -470,6 +483,7 @@ function mapContact(contact: ApiClientContact): ClientItem {
         source: asSource(contact.source),
         notes: contact.notes ?? null,
         lastContactedAt: contact.updatedAt ?? null,
+        deletedAt: contact.deletedAt ?? null,
         attachedPropertyCount: contact.leads?.length ?? 0,
         documents: [],
     };
@@ -617,16 +631,51 @@ export async function listClientsPageWithLeadSummary(options: {
     };
 }
 
+/** Clients in Deleted, newest first. Erased ones are gone from this list. */
+export async function listDeletedClientsPage(options: {
+    search?: string;
+    page: number;
+    limit: number;
+    signal?: AbortSignal;
+}): Promise<Omit<ClientListPageWithLeadSummary, "unlinkedTotal">> {
+    if (isMockMode()) {
+        return paginateItems(
+            mockClientsWithLeads(options.search, MOCK_DELETED_CLIENTS),
+            options.page,
+            options.limit,
+        );
+    }
+    const qs = new URLSearchParams({ page: String(options.page), limit: String(options.limit) });
+    if (options.search?.trim()) qs.set("search", options.search.trim());
+    const response = await apiFetch<ClientsListResponse>(`/clients/deleted?${qs}`, {
+        signal: options.signal,
+    });
+    return {
+        items: (response.items ?? []).map((contact) => ({
+            ...mapContact(contact),
+            ...summarizeClientLeads(contact.leads),
+        })),
+        total: response.total ?? 0,
+        page: response.page ?? options.page,
+        totalPages: Math.max(1, response.totalPages ?? 1),
+    };
+}
+
 /**
- * One client plus its lead summary (`GET /clients/:id`). Null when the client
- * is not in this broker's scope (deleted, or someone else's).
+ * One client plus its lead summary (`GET /clients/:id`). A deleted client is
+ * returned too, with `deletedAt`. Null when the client is not in this broker's
+ * scope: erased, or someone else's.
  */
 export async function getClientWithLeadSummary(
     clientId: string,
     signal?: AbortSignal,
 ): Promise<(ClientItem & ClientLeadSummary) | null> {
     if (isMockMode()) {
-        return mockClientsWithLeads().find((item) => item.id === clientId) ?? null;
+        return (
+            mockClientsWithLeads(undefined, [...MOCK_CLIENTS, ...MOCK_DELETED_CLIENTS]).find(
+                (item) => item.id === clientId,
+            ) ?? null
+        );
     }
     try {
         const contact = await apiFetch<ApiClientContact>(
@@ -974,14 +1023,52 @@ export const clientsApi = withTestNetwork({
         return mapContact(contact);
     },
 
-    /** Remove a buyer from the broker's book. */
+    /** Move a client to Deleted. Their won and lost deals keep counting. */
     async remove(clientId: string): Promise<void> {
         if (isMockMode()) {
             const index = MOCK_CLIENTS.findIndex((client) => client.id === clientId);
-            if (index >= 0) MOCK_CLIENTS.splice(index, 1);
+            if (index < 0) return;
+            const [client] = MOCK_CLIENTS.splice(index, 1);
+            MOCK_DELETED_CLIENTS.unshift({ ...client!, deletedAt: new Date().toISOString() });
             return;
         }
-        await apiFetch<void>(`/clients/${clientId}`, { method: "DELETE" });
+        await apiFetch<void>(`/clients/${encodeURIComponent(clientId)}`, { method: "DELETE" });
+    },
+
+    /**
+     * Bring a client back from Deleted, with their open deals. `phoneDigits`
+     * replaces a number that another client has now (409 `phone_in_use`).
+     */
+    async restore(clientId: string, phoneDigits?: string): Promise<void> {
+        if (isMockMode()) {
+            const index = MOCK_DELETED_CLIENTS.findIndex((client) => client.id === clientId);
+            if (index < 0) return;
+            const [client] = MOCK_DELETED_CLIENTS.splice(index, 1);
+            MOCK_CLIENTS.unshift({
+                ...client!,
+                deletedAt: null,
+                ...(phoneDigits ? { phoneDigits } : {}),
+            });
+            return;
+        }
+        await apiFetch<ApiClientContact>(`/clients/${encodeURIComponent(clientId)}/restore`, {
+            method: "POST",
+            body: JSON.stringify(phoneDigits ? { phone: toE164(phoneDigits) } : {}),
+        });
+    },
+
+    /** Wipe a deleted client's personal details for good. */
+    async erase(clientId: string): Promise<void> {
+        if (isMockMode()) {
+            const index = MOCK_DELETED_CLIENTS.findIndex((client) => client.id === clientId);
+            if (index < 0) return;
+            MOCK_DELETED_CLIENTS.splice(index, 1);
+            MOCK_ERASED_CLIENT_IDS.add(clientId);
+            return;
+        }
+        await apiFetch<void>(`/clients/${encodeURIComponent(clientId)}/permanent`, {
+            method: "DELETE",
+        });
     },
 
     /** Buyers plus who is already on this property, for the attach picker. */
@@ -1157,10 +1244,14 @@ function clearable(value: string | null | undefined, updating: boolean) {
     return value?.trim() || (updating ? null : undefined);
 }
 
+function toE164(phoneDigits: string): string {
+    return phoneDigits.startsWith("+") ? phoneDigits : `+91${phoneDigits}`;
+}
+
 function toClientPayload(input: NewBuyerInput, updating = false) {
     return {
         name: input.name,
-        phone: input.phoneDigits.startsWith("+") ? input.phoneDigits : `+91${input.phoneDigits}`,
+        phone: toE164(input.phoneDigits),
         email:
             input.email === undefined
                 ? undefined
@@ -1184,5 +1275,6 @@ function toClientPayload(input: NewBuyerInput, updating = false) {
                 ? undefined
                 : input.notes?.trim() || (updating ? null : undefined),
         avatarKey: input.avatarKey,
+        releaseDeletedPhone: input.releaseDeletedPhone,
     };
 }

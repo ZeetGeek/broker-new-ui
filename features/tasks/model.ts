@@ -84,8 +84,14 @@ export const taskSchema = z
         clientId: z.string().min(1).nullable(),
         ownerId: z.string().min(1).nullable().default(null),
         ownerType: z.enum(["platform", "exclusive"]).nullable().optional(),
-        client: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
-        owner: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
+        client: z
+            .object({ id: z.string(), name: z.string(), deleted: z.boolean().optional() })
+            .nullable()
+            .optional(),
+        owner: z
+            .object({ id: z.string(), name: z.string(), deleted: z.boolean().optional() })
+            .nullable()
+            .optional(),
         property: z.object({ id: z.string(), title: z.string() }).nullable().optional(),
         propertyId: z.string().min(1).nullable(),
         completedAt: z.iso.datetime().nullable(),

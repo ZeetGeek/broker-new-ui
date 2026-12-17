@@ -51,7 +51,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { FEATURE_PLATFORM_OWNER } from "@/config";
 import { DEAL_UNAVAILABLE_MESSAGE } from "@/features/pipeline/deal-load-error";
 import { PipelineDetailSkeleton } from "@/features/pipeline/pipeline-skeleton";
-import { markSoldBlockedReason, saleConfirmMode } from "@/features/pipeline/sale-mode";
+import {
+    DELETED_CLIENT_MESSAGE,
+    markSoldBlockedReason,
+    saleConfirmMode,
+} from "@/features/pipeline/sale-mode";
 import {
     describeStageHistory,
     type StageHistoryRow,
@@ -291,7 +295,7 @@ function DealPerson({
     phoneMessage,
 }: {
     role: "Client" | "Owner";
-    person: { id?: string; name: string; avatarUrl?: string };
+    person: { id?: string; name: string; avatarUrl?: string; isDeleted?: boolean };
     phone?: string;
     phoneMessage?: string;
 }) {
@@ -304,6 +308,7 @@ function DealPerson({
                     name={person.name}
                     contactId={person.id}
                     contactType={role === "Client" ? "buyer" : "owner"}
+                    isDeleted={person.isDeleted}
                     className="body-sm font-medium wrap-anywhere"
                 />
                 {phone ? (
@@ -390,8 +395,11 @@ export function DealDetailModal({
         if (dirtyNotes) setPendingAction(() => action);
         else action();
     }
+    const clientDeleted = Boolean(deal?.buyer.isDeleted);
     const next = deal && isLiveStage(deal.status) ? nextStage(deal.status) : null;
-    const target: DealStatus | null = next ?? (deal?.status === "negotiation" ? "closed" : null);
+    const target: DealStatus | null = clientDeleted
+        ? null
+        : (next ?? (deal?.status === "negotiation" ? "closed" : null));
     const actionLabel =
         target === "contacted"
             ? "Mark contacted"
@@ -450,7 +458,13 @@ export function DealDetailModal({
                         </AppModalFooter>
                     ) : deal ? (
                         <AppModalFooter className={styles.footer}>
-                            {onMakeOffer && isLiveStage(deal.status) && !deal.property.isSold ? (
+                            {clientDeleted ? (
+                                <p className="body-xs text-ink-muted">{DELETED_CLIENT_MESSAGE}</p>
+                            ) : null}
+                            {onMakeOffer &&
+                            !clientDeleted &&
+                            isLiveStage(deal.status) &&
+                            !deal.property.isSold ? (
                                 <Button
                                     size="default"
                                     variant="outline"
@@ -677,20 +691,27 @@ export function DealDetailModal({
                                 <DealPerson
                                     role="Client"
                                     person={deal.buyer}
-                                    phone={deal.buyer.phoneDigits}
+                                    phone={clientDeleted ? undefined : deal.buyer.phoneDigits}
+                                    phoneMessage={
+                                        clientDeleted
+                                            ? "Restore them to see their number"
+                                            : undefined
+                                    }
                                 />
                                 <DealPerson
                                     role="Owner"
                                     person={deal.owner}
                                     phone={
-                                        deal.owner.isRepresentationActive
+                                        deal.owner.isRepresentationActive && !deal.owner.isDeleted
                                             ? deal.owner.phoneDigits
                                             : undefined
                                     }
                                     phoneMessage={
-                                        deal.owner.isRepresentationActive
-                                            ? "Phone number not added"
-                                            : "Phone number not shared"
+                                        deal.owner.isDeleted
+                                            ? "Restore them to see their number"
+                                            : deal.owner.isRepresentationActive
+                                              ? "Phone number not added"
+                                              : "Phone number not shared"
                                     }
                                 />
                             </div>
@@ -699,7 +720,7 @@ export function DealDetailModal({
                             <DealNotes
                                 key={`notes-${deal.id}`}
                                 note={deal.note}
-                                onSave={onSaveNote}
+                                onSave={clientDeleted ? undefined : onSaveNote}
                                 isBusy={isBusy}
                                 onDirtyChange={setDirtyNotes}
                             />

@@ -508,7 +508,9 @@ function VisitCard({
                             <span className={s.personRole}>Client</span>
                             <ContactName
                                 name={visit.clientName}
+                                contactId={visit.clientId}
                                 contactType="buyer"
+                                isDeleted={visit.isClientDeleted}
                                 className={s.personName}
                             />
                         </p>
@@ -517,7 +519,9 @@ function VisitCard({
                                 <span className={s.personRole}>Owner</span>
                                 <ContactName
                                     name={visit.ownerName}
+                                    contactId={visit.ownerId}
                                     contactType="owner"
+                                    isDeleted={visit.isOwnerDeleted}
                                     className={s.personName}
                                 />
                             </p>

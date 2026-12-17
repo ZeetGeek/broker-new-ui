@@ -161,7 +161,8 @@ function DealCardMenu({
     /** Called before every menu action so the card can ignore the click-through. */
     onMenuAction?: () => void;
 }) {
-    const live = isLiveStage(deal.status);
+    // A deleted client's deal can only be viewed until they are restored.
+    const live = isLiveStage(deal.status) && !deal.buyer.isDeleted;
     // Same rule the page applies on tap; shown here so the action never just fails.
     const soldBlocked = live
         ? markSoldBlockedReason(
@@ -563,8 +564,11 @@ export function DealCard({
     const resolved = deal.resolvedAt ? new Date(deal.resolvedAt) : null;
     const hasResolvedDate = resolved != null && Number.isFinite(resolved.getTime());
     const stageMeta = live ? DEAL_STAGE_META[deal.status as DealStage] : null;
-    const canCall = Boolean(deal.buyer.phoneDigits);
-    const ownerPhone = deal.owner.isRepresentationActive ? deal.owner.phoneDigits : undefined;
+    const canCall = Boolean(deal.buyer.phoneDigits) && !deal.buyer.isDeleted;
+    const ownerPhone =
+        deal.owner.isRepresentationActive && !deal.owner.isDeleted
+            ? deal.owner.phoneDigits
+            : undefined;
     const ignoreCardClickUntilRef = useRef(0);
     const headline =
         formatPropertyCardName(deal.property.propertyTypeLabel, deal.property.areaSqft, {

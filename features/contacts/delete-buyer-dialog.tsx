@@ -22,7 +22,7 @@ export function DeleteBuyerDialog({
             onOpenChange={onOpenChange}
             size="sm"
             title={`Delete ${name}?`}
-            description="They will be removed from your clients."
+            description="They move to Deleted, and you can restore them later."
             footer={
                 <AppModalFooter
                     className="flex flex-row flex-wrap items-center justify-end gap-2 inline-full"
@@ -40,8 +40,8 @@ export function DeleteBuyerDialog({
             }
         >
             <p className="body text-ink-muted">
-                This can’t be undone. Their deals in Pipeline, site visits and notes are deleted
-                too. The properties stay in your listings.
+                Their open deals leave your Pipeline and upcoming visits are cancelled. Won and lost
+                deals stay in your reports.
             </p>
         </AppModal>
     );

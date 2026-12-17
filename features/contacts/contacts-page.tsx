@@ -9,6 +9,7 @@ import { clientsApi } from "@/lib/api/clients";
 import { contactsApi } from "@/lib/api/contacts";
 import { updateBuyerContact, updateOwnerContact } from "@/lib/contacts/contact-actions";
 import { AmbiguousContactNameError, findContactByName } from "@/lib/contacts/find-contact-by-name";
+import { refreshContactData } from "@/lib/contacts/refresh-contact-data";
 import { PREF_KEYS } from "@/lib/prefs/keys";
 import { cn } from "@/lib/utils";
 import { useInfiniteItems } from "@/hooks/use-infinite-items";
@@ -34,7 +35,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { FEATURE_PLATFORM_OWNER } from "@/config/index";
 import { AddBuyerModal } from "@/features/contacts/add-buyer-modal";
 import { AddContactModal } from "@/features/contacts/add-contact-modal";
-import { AddOwnerModal } from "@/features/contacts/add-owner-modal";
+import { AddOwnerModal, type OwnerSavedMode } from "@/features/contacts/add-owner-modal";
 import {
     AttachBuyerPropertiesModal,
     type AttachBuyerTarget,
@@ -47,11 +48,13 @@ import {
     type BuyerContactForm,
     type OwnerContactForm,
 } from "@/features/contacts/contact-form-model";
+import { showContactDeletedToast } from "@/features/contacts/contact-toast";
 import { ContactsHeader } from "@/features/contacts/contacts-header";
 import { ContactsIntro } from "@/features/contacts/contacts-intro";
 import { ContactsSkeleton } from "@/features/contacts/contacts-skeleton";
 import { DeleteBuyerDialog } from "@/features/contacts/delete-buyer-dialog";
 import { DeleteOwnerDialog } from "@/features/contacts/delete-owner-dialog";
+import { DeletedContactsList } from "@/features/contacts/deleted-contacts-list";
 import { OwnerCard } from "@/features/contacts/owner-card";
 import {
     type BuyerRow,
@@ -119,6 +122,8 @@ export function ContactsPage({
     const [deletingBuyer, setDeletingBuyer] = useState<BuyerRow | null>(null);
     const [deletingOwner, setDeletingOwner] = useState<OwnerRow | null>(null);
     const [deleteBusy, setDeleteBusy] = useState(false);
+    /** Not saved with the filters: the page always opens on active contacts. */
+    const [isDeletedView, setIsDeletedView] = useState(false);
     const [selectedContact, setSelectedContact] = useState<
         { type: "buyer"; row: BuyerRow } | { type: "owner"; row: OwnerRow } | null
     >(null);
@@ -270,13 +275,13 @@ export function ContactsPage({
         if (!deletingBuyer) return;
         setDeleteBusy(true);
         try {
-            await clientsApi.remove(deletingBuyer.id);
-            toast.success(`${deletingBuyer.name} removed from your clients`);
+            await contactsApi.remove("buyer", deletingBuyer.id);
+            showContactDeletedToast({ ...deletingBuyer, type: "buyer" }, queryClient);
             setDeletingBuyer(null);
             setSelectedContact((current) =>
                 current?.type === "buyer" && current.row.id === deletingBuyer.id ? null : current,
             );
-            refreshContacts();
+            refreshContactData(queryClient);
         } catch (error) {
             toast.error(
                 error instanceof ApiError
@@ -288,19 +293,19 @@ export function ContactsPage({
         } finally {
             setDeleteBusy(false);
         }
-    }, [deletingBuyer, refreshContacts]);
+    }, [deletingBuyer, queryClient]);
 
     const handleDeleteOwner = useCallback(async () => {
         if (!deletingOwner) return;
         setDeleteBusy(true);
         try {
-            await contactsApi.removeOwner(deletingOwner.id);
-            toast.success(`${deletingOwner.name} removed from your owners`);
+            await contactsApi.remove("owner", deletingOwner.id);
+            showContactDeletedToast({ ...deletingOwner, type: "owner" }, queryClient);
             setDeletingOwner(null);
             setSelectedContact((current) =>
                 current?.type === "owner" && current.row.id === deletingOwner.id ? null : current,
             );
-            refreshContacts();
+            refreshContactData(queryClient);
         } catch (error) {
             toast.error(
                 error instanceof ApiError
@@ -312,14 +317,14 @@ export function ContactsPage({
         } finally {
             setDeleteBusy(false);
         }
-    }, [deletingOwner, refreshContacts]);
+    }, [deletingOwner, queryClient]);
 
     const handleOwnerSaved = useCallback(
-        (name: string, mode: "created" | "updated") => {
+        (name: string, mode: OwnerSavedMode) => {
             refreshContacts();
             setEditingOwner(null);
             if (mode === "created") toast.message("owner-added", { detail: name });
-            else
+            else if (mode === "updated")
                 toast.success("Owner updated", {
                     detail: name,
                 });
@@ -522,9 +527,18 @@ export function ContactsPage({
                     isLoading={summaryQuery.isPending}
                     onAdd={openAdd}
                     hideAdd={isFirstRunEmpty}
+                    isDeletedView={isDeletedView}
+                    onDeletedViewChange={setIsDeletedView}
                 />
 
-                {activeQuery.isError && rows.length === 0 ? (
+                {isDeletedView ? (
+                    <DeletedContactsList
+                        key={filters.tab}
+                        type={isBuyers ? "buyer" : "owner"}
+                        search={filters.q}
+                        onClearSearch={() => setFilters((prev) => ({ ...prev, q: "" }))}
+                    />
+                ) : activeQuery.isError && rows.length === 0 ? (
                     <EmptyState
                         size="page"
                         variant="error"
@@ -542,7 +556,8 @@ export function ContactsPage({
                     </EmptyState>
                 ) : null}
 
-                {activeQuery.isError && rows.length === 0 ? null : resultsLoading ? (
+                {isDeletedView ||
+                (activeQuery.isError && rows.length === 0) ? null : resultsLoading ? (
                     <ContactsSkeleton variant={isBuyers ? "buyer" : "owner"} />
                 ) : rows.length === 0 ? (
                     hasActiveFilters ? (
@@ -653,10 +668,12 @@ export function ContactsPage({
                         }
                     }}
                     onClientCreated={() => {
+                        setIsDeletedView(false);
                         setFilters((previous) => ({ ...previous, tab: "buyers" }));
                         handleCreated();
                     }}
                     onOwnerSaved={(name, mode) => {
+                        setIsDeletedView(false);
                         setFilters((previous) => ({ ...previous, tab: "owners" }));
                         handleOwnerSaved(name, mode);
                     }}
@@ -746,7 +763,9 @@ export function ContactsPage({
                                 ? contactLookup.error.message
                                 : "Couldn’t load these details. Check your internet and try again."
                             : requestedContact && contactLookup.isSuccess && !contactLookup.data
-                              ? "No saved client or owner has this name."
+                              ? requestedContact.id
+                                  ? "Their details were erased, or they aren’t in your contacts."
+                                  : "No saved client or owner has this name."
                               : undefined
                     }
                     onRetryLoad={

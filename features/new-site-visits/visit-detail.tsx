@@ -109,6 +109,7 @@ export function AttendanceConfirmation({
                 <strong>
                     <ContactName
                         name={visit.clientName}
+                        isDeleted={visit.isClientDeleted}
                         contactId={visit.clientId}
                         contactType="buyer"
                     />
@@ -165,7 +166,8 @@ export function VisitDetail({
     const waitingForOwner = visit.status === "scheduled" && !visit.isExclusive;
     const followUpHref = `/broker/tasks?${new URLSearchParams({
         view: "create",
-        visitClient: visit.clientId,
+        // A task can't be linked to a deleted client.
+        ...(visit.isClientDeleted ? {} : { visitClient: visit.clientId }),
         visitProperty: visit.propertyId,
         visitTitle: `Follow up with ${visit.clientName} after ${visit.propertyTitle}`,
     })}`;
@@ -215,7 +217,7 @@ export function VisitDetail({
             trigger={menuTrigger}
         >
             <div className={mobileActionGroupClass}>
-                {visit.isExclusive && (
+                {visit.isExclusive && !visit.isClientDeleted && (
                     <button
                         type="button"
                         className={mobileActionClass}
@@ -275,7 +277,7 @@ export function VisitDetail({
         <DropdownMenu open={actionsOpen} onOpenChange={setActionsOpen}>
             <DropdownMenuTrigger disabled={busy} render={menuTrigger} />
             <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
-                {visit.isExclusive && (
+                {visit.isExclusive && !visit.isClientDeleted && (
                     <DropdownMenuItem className={MENU_ITEM_CLASS} onClick={onScheduleAnother}>
                         <CalendarPlus aria-hidden />
                         Schedule another visit
@@ -420,6 +422,7 @@ export function VisitDetail({
                                 <strong>
                                     <ContactName
                                         name={visit.clientName}
+                                        isDeleted={visit.isClientDeleted}
                                         contactId={visit.clientId}
                                         contactType="buyer"
                                     />

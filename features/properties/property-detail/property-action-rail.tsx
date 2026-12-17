@@ -196,7 +196,10 @@ export function PropertyActionRail({
                                         name={item.ownerName}
                                         contactId={item.ownerId}
                                         contactType="owner"
+                                        isDeleted={item.isOwnerDeleted}
                                     />
+                                ) : item.isOwnerDeleted ? (
+                                    "Deleted owner"
                                 ) : (
                                     "No owner linked yet"
                                 )}
@@ -204,9 +207,13 @@ export function PropertyActionRail({
                             <p>
                                 {phone
                                     ? formatPhoneIn(phone)
-                                    : item.ownerName
-                                      ? "Add owner details by editing this property."
-                                      : "Attach an existing owner or create one."}
+                                    : item.isOwnerDeleted
+                                      ? item.isSold
+                                          ? "Restore them in Clients to see their number."
+                                          : "Attach another owner, or restore them in Clients."
+                                      : item.ownerName
+                                        ? "Add owner details by editing this property."
+                                        : "Attach an existing owner or create one."}
                             </p>
                         </div>
                     </div>

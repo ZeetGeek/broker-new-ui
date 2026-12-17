@@ -11,6 +11,7 @@ import { matchesDealSearch } from "@/lib/search/crm-search";
 import { withTestNetwork } from "@/lib/testing/test-network";
 import type { FinalCommission } from "@/lib/validation/final-commission";
 
+import { MOCK_DELETED_CLIENTS, MOCK_ERASED_CLIENT_IDS } from "@/features/clients/mock-clients";
 import type { ClosedAs } from "@/features/pipeline/closed-as";
 import { MOCK_DEALS } from "@/features/pipeline/mock-deals";
 import {
@@ -101,6 +102,7 @@ type ApiLead = {
         area?: string | null;
         city?: string | null;
         origin?: "exclusive";
+        deleted?: boolean;
     } | null;
     client?: {
         id: string;
@@ -111,6 +113,7 @@ type ApiLead = {
         budgetMax?: string | null;
         rentBudgetMax?: string | null;
         avatarUrl?: string | null;
+        deleted?: boolean;
     } | null;
 };
 
@@ -342,6 +345,7 @@ function mapLeadToDeal(lead: ApiLead): DealItem | null {
         buyer: {
             id: client.id,
             name: client.name,
+            isDeleted: Boolean(client.deleted),
             avatarUrl: client.avatarUrl?.trim() || undefined,
             phoneDigits: normalizedPhone,
             clientType: client.clientType ?? null,
@@ -396,6 +400,7 @@ function mapLeadToDeal(lead: ApiLead): DealItem | null {
         owner: {
             id: lead.owner?.id ?? lead.exclusiveOwner?.id ?? property.exclusiveOwnerId ?? undefined,
             name: ownerName,
+            isDeleted: !lead.owner && Boolean(lead.exclusiveOwner?.deleted),
             avatarUrl: lead.owner?.avatarUrl ?? undefined,
             phoneDigits:
                 (lead.owner?.isRepresentationActive || ownerOrigin === "exclusive") && ownerPhone
@@ -660,14 +665,39 @@ function mockPushHistory(dealId: string, entry: Omit<DealHistoryEntry, "at" | "b
     store.history.set(dealId, list);
 }
 
+/** Same as the API: a deleted client's open deals are hidden, closed ones stay. */
+function mockVisibleDeals(): DealItem[] {
+    const deleted = new Set([
+        ...MOCK_DELETED_CLIENTS.map((client) => client.id),
+        ...MOCK_ERASED_CLIENT_IDS,
+    ]);
+    return getMockStore().deals.flatMap((deal) => {
+        if (!deleted.has(deal.buyer.id)) return [deal];
+        if (isLiveStage(deal.status)) return [];
+        return [{ ...deal, buyer: mockDeletedBuyer(deal.buyer) }];
+    });
+}
+
+function mockDeletedBuyer(buyer: DealItem["buyer"]): DealItem["buyer"] {
+    return MOCK_ERASED_CLIENT_IDS.has(buyer.id)
+        ? {
+              ...buyer,
+              name: "Deleted client",
+              phoneDigits: "",
+              avatarUrl: undefined,
+              isDeleted: true,
+          }
+        : { ...buyer, isDeleted: true };
+}
+
 function mockList(filters: DealsFilters): DealsResult {
     const criteria = normalizePropertyCriteria({
         ...filters.propertyFilters,
         type: filters.dealType || filters.propertyFilters?.type || "",
         where: filters.propertyFilters?.where || filters.locality,
     });
-    const all = getMockStore()
-        .deals.filter(
+    const all = mockVisibleDeals()
+        .filter(
             (deal) =>
                 matchesPeopleFilters(deal.owner.id, [deal.buyer], filters) &&
                 matchesQuery(deal, filters.q) &&
@@ -681,7 +711,9 @@ function mockList(filters: DealsFilters): DealsResult {
 }
 
 function mockDetail(dealId: string): DealDetail {
-    const deal = structuredClone(mockFind(dealId));
+    const deal = structuredClone(
+        mockVisibleDeals().find((item) => item.id === dealId) ?? mockFind(dealId),
+    );
     return {
         ...deal,
         apiStage: toApiStage(deal.status),
@@ -740,7 +772,7 @@ function mockCloseProperty(sold: DealItem) {
 export const pipelineApi = withTestNetwork({
     async peopleOptions(signal?: AbortSignal) {
         const deals = isMockMode()
-            ? getMockStore().deals
+            ? mockVisibleDeals()
             : (await fetchAllLeads(undefined, signal))
                   .map(mapLeadToDeal)
                   .filter((deal): deal is DealItem => deal != null);

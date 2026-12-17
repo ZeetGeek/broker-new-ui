@@ -241,7 +241,10 @@ export function PropertyWorkflow({
                                             name={listing.ownerName}
                                             contactId={listing.ownerId}
                                             contactType="owner"
+                                            isDeleted={listing.isOwnerDeleted}
                                         />
+                                    ) : listing.isOwnerDeleted ? (
+                                        "Deleted owner"
                                     ) : (
                                         "No owner linked"
                                     )}

@@ -39,6 +39,8 @@ export type ClientItem = {
     notes: string | null;
     /** ISO instant the broker last spoke to them. Null when never. */
     lastContactedAt: string | null;
+    /** When the broker moved them to Deleted. Unset for an active client. */
+    deletedAt?: string | null;
     /** How many properties this buyer is already attached to. */
     attachedPropertyCount: number;
     /**

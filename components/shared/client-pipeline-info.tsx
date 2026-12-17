@@ -41,6 +41,7 @@ type PipelineClient = {
     id: string;
     contactId?: string | null;
     name: string;
+    isDeleted?: boolean;
     avatarUrl?: string;
     stage?: string | null;
 };
@@ -78,6 +79,7 @@ function PipelineClientList({
                         name={client.name}
                         contactId={client.contactId === undefined ? client.id : client.contactId}
                         contactType="buyer"
+                        isDeleted={client.isDeleted}
                         className="body-sm flex-1 wrap-anywhere min-inline-0"
                     />
                     <PipelineStageBadge stage={client.stage} />

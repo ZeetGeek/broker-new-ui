@@ -118,6 +118,8 @@ export type MyListingItem = {
     ownerId?: string | null;
     ownerOrigin?: "platform" | "custom" | null;
     ownerName?: string | null;
+    /** The owner contact was deleted. Unsold listings then have no `ownerName`. */
+    isOwnerDeleted?: boolean;
     /** Exclusive owner's contact photo. */
     ownerAvatarUrl?: string | null;
     /** Exclusive owner mobile digits for Call / WhatsApp on inventory cards. */

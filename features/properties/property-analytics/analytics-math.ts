@@ -88,6 +88,7 @@ export type ClientRow = {
     id: string;
     clientId: string | null;
     name: string;
+    isDeleted?: boolean;
     avatarUrl?: string;
     phone: string | null;
     email: string | null;
@@ -250,6 +251,7 @@ function toClientRow(
         id: lead.id,
         clientId: lead.clientId,
         name: lead.buyerName?.trim() || "Unnamed client",
+        ...(lead.buyerDeleted ? { isDeleted: true } : {}),
         avatarUrl: lead.buyerAvatarUrl?.trim() || undefined,
         phone: lead.buyerPhone?.replace(/[^\d+]/g, "") || null,
         email: lead.buyerEmail?.trim() || null,

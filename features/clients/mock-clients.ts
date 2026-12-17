@@ -152,6 +152,12 @@ export const MOCK_CLIENTS: ClientItem[] = testData([
  * Which buyers are already on which property, keyed by property id. Mirrors
  * what the API would return alongside the request.
  */
+/** Sample clients the broker moved to Deleted, newest first. */
+export const MOCK_DELETED_CLIENTS: ClientItem[] = [];
+
+/** Sample clients whose details were erased. Their closed deals keep counting. */
+export const MOCK_ERASED_CLIENT_IDS = new Set<string>();
+
 export const MOCK_PROPERTY_CLIENTS: Record<string, string[]> = testRelationMap({
     pr_099: ["cl_002"],
     pr_088: ["cl_004", "cl_007"],
