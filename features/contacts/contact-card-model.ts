@@ -35,7 +35,7 @@ export type OwnerContactCardModel = {
     properties: ContactPropertyCardItem[];
 };
 
-function rangeLabel(
+export function rangeLabel(
     min: number | null | undefined,
     max: number | null | undefined,
     kind: "buy" | "rent",

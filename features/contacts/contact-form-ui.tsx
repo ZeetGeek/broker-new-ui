@@ -43,6 +43,9 @@ import { useShortcut } from "@/features/shortcuts/use-shortcut";
 import styles from "./contacts-responsive.module.css";
 
 /** Same control height and type as Add property fields (44px, text-sm). */
+/** Shown when a save is stopped by fields that need fixing; gone once they are. */
+export const CHECK_FIELDS_ERROR = "Check the highlighted fields and try again.";
+
 export const nativeControlClass = `
   rounded-control border-2 border-border-warm bg-surface px-4 text-sm text-ink outline-none
   block-control-lg inline-full
@@ -602,9 +605,7 @@ export function BudgetRangeField({
     const previewInr = Number(maxInr || minInr || 0);
     const preview =
         previewInr > 0
-            ? isRent
-                ? `Up to ${formatRent(previewInr)}`
-                : `Up to ${formatPrice(previewInr)}`
+            ? `${maxInr ? "Up to" : "From"} ${isRent ? formatRent(previewInr) : formatPrice(previewInr)}`
             : null;
 
     return (

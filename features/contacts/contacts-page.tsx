@@ -551,7 +551,10 @@ export function ContactsPage({
                         <EmptyStateAction
                             label="Try again"
                             icon={RefreshCw}
-                            onClick={() => void activeQuery.refetch()}
+                            onClick={() => {
+                                void activeQuery.refetch();
+                                if (summaryQuery.isError) void summaryQuery.refetch();
+                            }}
                         />
                     </EmptyState>
                 ) : null}

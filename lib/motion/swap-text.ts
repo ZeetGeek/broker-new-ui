@@ -3,15 +3,16 @@ import { readRootMs } from "@/lib/motion/css-var";
 const pendingByElement = new WeakMap<HTMLElement, number>();
 
 export function swapText(element: HTMLElement, next: string): void {
-    const current = element.textContent ?? "";
-    if (current === next) {
-        return;
-    }
-
     const pending = pendingByElement.get(element);
     if (pending !== undefined) {
         window.clearTimeout(pending);
         pendingByElement.delete(element);
+    }
+
+    const current = element.textContent ?? "";
+    if (current === next) {
+        element.classList.remove("is-exit");
+        return;
     }
 
     if (!current) {

@@ -5,7 +5,6 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { canEditExclusiveOwners } from "@/lib/api/exclusive-owners";
 import { formatPersonName } from "@/lib/format/person-name";
 import { formatPhoneIn, formatTelUrl, formatWhatsAppUrl } from "@/lib/format/phone";
-import { formatListingPrice } from "@/lib/format/price";
 import { brokerPropertyDetailHref } from "@/lib/routes/broker";
 import { cn } from "@/lib/utils";
 import { useMarketCurrency } from "@/hooks/use-market";
@@ -47,6 +46,7 @@ import { FEATURE_PLATFORM_OWNER } from "@/config/index";
 import { SOURCE_OPTIONS } from "@/features/contacts/buyer-options";
 import {
     type ContactPropertyCardItem,
+    rangeLabel,
     toBuyerContactCardModel,
     toOwnerContactCardModel,
 } from "@/features/contacts/contact-card-model";
@@ -485,14 +485,8 @@ function BuyerPanel({
     const [pendingDetach, setPendingDetach] = useState<ContactPropertyCardItem | null>(null);
     const [detachBusy, setDetachBusy] = useState(false);
 
-    const saleBudget = [buyer.budgetMinInr, buyer.budgetMaxInr]
-        .filter((value): value is number => value != null)
-        .map((value) => formatListingPrice(value, "buy"))
-        .join(" to ");
-    const rentBudget = [buyer.rentBudgetMinInr, buyer.rentBudgetMaxInr]
-        .filter((value): value is number => value != null)
-        .map((value) => formatListingPrice(value, "rent"))
-        .join(" to ");
+    const saleBudget = rangeLabel(buyer.budgetMinInr, buyer.budgetMaxInr, "buy");
+    const rentBudget = rangeLabel(buyer.rentBudgetMinInr, buyer.rentBudgetMaxInr, "rent");
 
     const areasLabel = model.localities.join(", ");
     const source = sourceLabel(buyer.details?.source || buyer.source);
@@ -605,7 +599,11 @@ function BuyerPanel({
                             if (!pendingDetach) return;
                             setDetachBusy(true);
                             void onDetachProperty(pendingDetach)
-                                .then(() => setPendingDetach(null))
+                                .then(
+                                    () => setPendingDetach(null),
+                                    // The reason is already in a toast; stay open to retry.
+                                    () => undefined,
+                                )
                                 .finally(() => setDetachBusy(false));
                         }}
                     />

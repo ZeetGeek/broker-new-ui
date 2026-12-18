@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +20,7 @@ import { LocalityCombobox } from "@/components/shared/locality-combobox";
 import { FEATURE_RERA_VERIFICATION } from "@/config/index";
 import { SOURCE_OPTIONS } from "@/features/contacts/buyer-options";
 import {
+    CHECK_FIELDS_ERROR,
     ComboboxField,
     ContactFormDrawer,
     type EmbeddedContactForm,
@@ -36,6 +37,7 @@ import { ContactPhotoField } from "@/features/contacts/contact-photo-field";
 import { DeletedPhoneNotice } from "@/features/contacts/deleted-phone-notice";
 import { useRestoreContact } from "@/features/contacts/restore-contact";
 import type { OwnerRow } from "@/features/contacts/types";
+import { useContactFormFill } from "@/features/contacts/use-contact-form-fill";
 import { useContactPhotoKey } from "@/features/contacts/use-contact-photo-key";
 import {
     FORM_SECTIONS_CLASS,
@@ -131,7 +133,6 @@ export function AddOwnerModal({
         if (photoRemoved && owner?.avatarUrl) return null;
         return undefined;
     };
-    const [initializedFor, setInitializedFor] = useState<OwnerRow | null | undefined>(undefined);
     const [submitError, setSubmitError] = useState("");
     /** The number belongs to a deleted owner; the form asks what to do. */
     const [deletedHolder, setDeletedHolder] = useState<
@@ -160,20 +161,21 @@ export function AddOwnerModal({
         cityName: values.city,
     });
 
-    useEffect(() => {
-        if (!open) return;
-        const timer = window.setTimeout(() => {
-            const next = valuesFromOwner(owner, locationDefaults);
+    const hasEdits = isDirty || photo !== null || photoRemoved;
+    const isFilled = useContactFormFill({
+        open,
+        contact: owner,
+        locationDefaults,
+        hasEdits,
+        fill: () => {
             setPhoto(null);
             setPhotoRemoved(false);
-            reset(next);
+            reset(valuesFromOwner(owner, locationDefaults));
             setSubmitError("");
             setDeletedHolder(null);
             setBusy(false);
-            setInitializedFor(owner);
-        }, 0);
-        return () => window.clearTimeout(timer);
-    }, [locationDefaults, open, owner, reset]);
+        },
+    });
 
     const onInvalid = () => {
         (
@@ -185,7 +187,7 @@ export function AddOwnerModal({
             .forEach((section) => {
                 section.open = true;
             });
-        setSubmitError("Check the highlighted fields and try again.");
+        setSubmitError(CHECK_FIELDS_ERROR);
     };
 
     const showSaveError = (error: unknown, phone: string, another: boolean) => {
@@ -264,18 +266,22 @@ export function AddOwnerModal({
         <>
             <ContactFormDrawer
                 embedded={embedded}
-                loading={initializedFor !== owner}
+                loading={!isFilled}
                 skeletonVariant="owner"
                 open={open}
                 onOpenChange={onOpenChange}
                 title={isEdit ? "Edit owner" : "Add owner"}
                 description=""
-                isDirty={isDirty || photo !== null || photoRemoved}
+                isDirty={hasEdits}
                 busy={busy}
                 primaryLabel={isEdit ? "Save changes" : "Save owner"}
                 onPrimary={() => void saveOwner(false)()}
                 onSaveAnother={isEdit ? undefined : () => void saveAndAddAnother(false)()}
-                footerError={submitError || undefined}
+                footerError={
+                    submitError === CHECK_FIELDS_ERROR && Object.keys(errors).length === 0
+                        ? undefined
+                        : submitError || undefined
+                }
             >
                 <div className={FORM_SECTIONS_CLASS}>
                     {deletedHolder && deletedHolder.phone === values.phone ? (

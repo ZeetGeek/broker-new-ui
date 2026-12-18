@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { SOURCE_OPTIONS } from "@/features/contacts/buyer-options";
 import {
     BudgetRangeField,
+    CHECK_FIELDS_ERROR,
     ComboboxField,
     ContactFormDrawer,
     type EmbeddedContactForm,
@@ -50,6 +51,7 @@ import { ContactPhotoField } from "@/features/contacts/contact-photo-field";
 import { DeletedPhoneNotice } from "@/features/contacts/deleted-phone-notice";
 import { useRestoreContact } from "@/features/contacts/restore-contact";
 import type { BuyerRow } from "@/features/contacts/types";
+import { useContactFormFill } from "@/features/contacts/use-contact-form-fill";
 import { useContactPhotoKey } from "@/features/contacts/use-contact-photo-key";
 import {
     FORM_SECTIONS_CLASS,
@@ -156,9 +158,12 @@ function DuplicateWarning({
                 >
                     Open existing
                 </Button>
-                <Button type="button" size="sm" variant="ghost" onClick={onContinue}>
-                    Continue anyway
-                </Button>
+                {/* Two clients can't share a number, so only an owner match can continue. */}
+                {match.type === "owner" ? (
+                    <Button type="button" size="sm" variant="ghost" onClick={onContinue}>
+                        Continue anyway
+                    </Button>
+                ) : null}
             </div>
         </div>
     );
@@ -209,12 +214,12 @@ export function AddBuyerModal({
         if (photoRemoved && buyer?.avatarUrl) return null;
         return undefined;
     };
-    const [initializedFor, setInitializedFor] = useState<BuyerRow | null | undefined>(undefined);
     const [formError, setFormError] = useState<string>();
-    const [duplicate, setDuplicate] = useState<{
+    const [phoneMatch, setPhoneMatch] = useState<{
         id: string;
         name: string;
         type: "buyer" | "owner";
+        phone: string;
     } | null>(null);
     const [ignoreDuplicate, setIgnoreDuplicate] = useState(false);
     /** The number belongs to a deleted client; the form asks what to do. */
@@ -224,6 +229,10 @@ export function AddBuyerModal({
     const { restore, restoringId, dialog: restoreDialog } = useRestoreContact();
 
     const isDirty = form.formState.isDirty;
+    const hasEdits = isDirty || photo !== null || photoRemoved;
+    // A match for a number typed earlier says nothing about this one.
+    const duplicate =
+        !isEdit && !ignoreDuplicate && phoneMatch?.phone === values.phone ? phoneMatch : null;
     const localityList = useMemo(
         () => parseBuyerLocalities(values.localities ?? ""),
         [values.localities],
@@ -234,41 +243,43 @@ export function AddBuyerModal({
         cityName: values.city,
     });
 
-    useEffect(() => {
-        if (!open) return;
-        const timer = window.setTimeout(() => {
+    const isFilled = useContactFormFill({
+        open,
+        contact: buyer,
+        locationDefaults,
+        hasEdits,
+        fill: () => {
             setPhoto(null);
             setPhotoRemoved(false);
             form.reset(valuesFromBuyer(buyer, locationDefaults));
             setBusy(false);
             setFormError(undefined);
-            setDuplicate(null);
+            setPhoneMatch(null);
             setIgnoreDuplicate(false);
             setDeletedHolder(null);
-            setInitializedFor(buyer);
-        }, 0);
-        return () => window.clearTimeout(timer);
-    }, [buyer, form, locationDefaults, open]);
+        },
+    });
 
     useEffect(() => {
         if (!open || isEdit || ignoreDuplicate) return;
-        const parsedPhone = parseClientMobile(values.phone ?? "", phoneCountry);
-        if (!parsedPhone || !phoneCountry) {
-            const timer = window.setTimeout(() => setDuplicate(null), 0);
-            return () => window.clearTimeout(timer);
-        }
+        const phone = values.phone ?? "";
+        if (!phoneCountry || !parseClientMobile(phone, phoneCountry)) return;
+        let cancelled = false;
         const timer = window.setTimeout(() => {
             void contactsApi
-                .checkDuplicate(
-                    clientPhoneForStorage(values.phone ?? "", phoneCountry),
-                    phoneCountry,
-                )
-                .then((match) => {
-                    setDuplicate(match);
-                })
-                .catch(() => setDuplicate(null));
+                .checkDuplicate(clientPhoneForStorage(phone, phoneCountry), phoneCountry)
+                .then(
+                    (match) => {
+                        if (!cancelled) setPhoneMatch(match && { ...match, phone });
+                    },
+                    // Saving still checks the number.
+                    () => undefined,
+                );
         }, 350);
-        return () => window.clearTimeout(timer);
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
     }, [ignoreDuplicate, isEdit, open, values.phone, phoneCountry]);
 
     const onInvalid = () => {
@@ -281,7 +292,7 @@ export function AddBuyerModal({
             .forEach((section) => {
                 section.open = true;
             });
-        setFormError("Check the highlighted fields and try again.");
+        setFormError(CHECK_FIELDS_ERROR);
     };
 
     const router = useRouter();
@@ -301,9 +312,9 @@ export function AddBuyerModal({
 
     const saveClient = (releaseDeletedPhone: boolean) =>
         form.handleSubmit(async (parsed) => {
-            if (duplicate && !ignoreDuplicate && !isEdit) {
+            if (duplicate) {
                 setFormError(
-                    "This mobile number is already saved. Open the existing client, or continue anyway.",
+                    "This mobile number is already saved. Open the existing contact, or use a different number.",
                 );
                 return;
             }
@@ -346,9 +357,9 @@ export function AddBuyerModal({
 
     const saveAndAddAnother = (releaseDeletedPhone: boolean) =>
         form.handleSubmit(async (parsed) => {
-            if (duplicate && !ignoreDuplicate) {
+            if (duplicate) {
                 setFormError(
-                    "This mobile number is already saved. Open the existing client, or continue anyway.",
+                    "This mobile number is already saved. Open the existing contact, or use a different number.",
                 );
                 return;
             }
@@ -374,7 +385,7 @@ export function AddBuyerModal({
                 });
                 setPhoto(null);
                 form.reset(emptyValues(locationDefaults));
-                setDuplicate(null);
+                setPhoneMatch(null);
                 setIgnoreDuplicate(false);
             } catch (error) {
                 showSaveError(error, parsed.phone, true);
@@ -387,22 +398,27 @@ export function AddBuyerModal({
         <>
             <ContactFormDrawer
                 embedded={embedded}
-                loading={initializedFor !== buyer}
+                loading={!isFilled}
                 skeletonVariant="buyer"
                 bothBudgets={values.lookingFor === "both"}
                 open={open}
                 onOpenChange={onOpenChange}
                 title={isEdit ? "Edit client" : "Add client"}
                 description=""
-                isDirty={isDirty || photo !== null || photoRemoved}
+                isDirty={hasEdits}
                 busy={busy}
                 primaryLabel={isEdit ? "Save changes" : "Save client"}
                 onPrimary={() => void saveClient(false)()}
                 onSaveAnother={isEdit ? undefined : () => void saveAndAddAnother(false)()}
-                footerError={formError}
+                footerError={
+                    formError === CHECK_FIELDS_ERROR &&
+                    Object.keys(form.formState.errors).length === 0
+                        ? undefined
+                        : formError
+                }
             >
                 <div className={FORM_SECTIONS_CLASS}>
-                    {duplicate && !ignoreDuplicate && !isEdit ? (
+                    {duplicate ? (
                         <DuplicateWarning
                             match={duplicate}
                             onContinue={() => setIgnoreDuplicate(true)}
