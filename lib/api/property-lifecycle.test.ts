@@ -6,6 +6,7 @@ import { myListingsApi } from "@/lib/api/my-listings";
 
 import {
     clearMyListingsFilters,
+    myListingsFiltersForStorage,
     normalizeMyListingsStoredFilters,
     parseMyListingsFilters,
     serializeMyListingsFilters,
@@ -98,25 +99,16 @@ test("failed deletion and restoration propagate errors without reporting success
     await assert.rejects(myListingsApi.removePermanently("property-1"));
 });
 
-test("inventory summary counts sold separately from published and drafts", async (t) => {
+test("inventory summary reads every count from one request", async (t) => {
     const previous = api.defaults.adapter;
     t.after(() => {
         api.defaults.adapter = previous;
     });
+    const paths: string[] = [];
     api.defaults.adapter = async (config) => {
-        const url = new URL(config.url!, "https://qa.local");
-        const q = url.searchParams;
-        const total =
-            q.get("status") === "sold"
-                ? 2
-                : q.get("publishStatus") === "published"
-                  ? 5
-                  : q.get("publishStatus") === "draft"
-                    ? 1
-                    : 0;
-        if (q.has("publishStatus")) assert.equal(q.get("excludeSold"), "true");
+        paths.push(new URL(config.url!, "https://qa.local").pathname);
         return {
-            data: { items: [], total, page: 1, limit: 1, totalPages: 1 },
+            data: { total: 8, published: 5, draft: 1, sold: 2, deleted: 3, sale: 4, rent: 2 },
             status: 200,
             statusText: "OK",
             headers: {},
@@ -124,21 +116,37 @@ test("inventory summary counts sold separately from published and drafts", async
         };
     };
     const summary = await myListingsApi.summary();
+    assert.deepEqual(paths, ["/properties/counts"]);
     assert.equal(summary.sold, 2);
     assert.equal(summary.published, 5);
     assert.equal(summary.draft, 1);
     assert.equal(summary.total, 8);
+    assert.equal(summary.deleted, 3);
 });
 
-test("sold selection survives storage normalization and URL serialization", () => {
+test("every tab round-trips through the URL and stays open on the page", () => {
     for (const status of ["published", "draft", "sold", "deleted"] as const) {
-        const filters = parseMyListingsFilters({ status, page: "3" });
-        const stored = normalizeMyListingsStoredFilters(filters);
-        assert.equal(stored.status, status);
-        assert.equal(stored.page, 1);
-        const query = serializeMyListingsFilters(stored);
+        // The hook writes the URL and hands the page these normalized filters;
+        // only the remembered preference may drop Sold or Deleted.
+        const shown = normalizeMyListingsStoredFilters(parseMyListingsFilters({ status }));
+        assert.equal(shown.status, status);
+        const query = serializeMyListingsFilters(shown);
         assert.equal(query.get("status"), status);
         assert.equal(parseMyListingsFilters(Object.fromEntries(query)).status, status);
+    }
+});
+
+test("the next visit reopens on Published or Draft, never Sold or Deleted", () => {
+    const expected = {
+        published: "published",
+        draft: "draft",
+        sold: "published",
+        deleted: "published",
+    };
+    for (const [status, reopens] of Object.entries(expected)) {
+        const stored = myListingsFiltersForStorage(parseMyListingsFilters({ status, page: "3" }));
+        assert.equal(stored.status, reopens);
+        assert.equal(stored.page, 1);
     }
 });
 

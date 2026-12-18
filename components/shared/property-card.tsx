@@ -12,10 +12,10 @@ import type { PropertyBrokersSummary } from "@/lib/format/property-brokers";
 import { formatPropertyCardName } from "@/lib/format/property-card-name";
 import { formatRepresentationExpiry, formatRepresentedSince } from "@/lib/format/representation";
 import { PROPERTY_PLACEHOLDER_SRC } from "@/lib/media/property-placeholder";
+import { ATTACH_OWNER_FIRST_MESSAGE } from "@/lib/properties/attach-rules";
 import { cn } from "@/lib/utils";
 
 import { AppImage } from "@/components/shared/app-image";
-import toast from "@/components/shared/app-toast";
 import { AttachedClientsSummary } from "@/components/shared/attached-clients-summary";
 import {
     AttachedBrokersRow,
@@ -623,7 +623,7 @@ function BrowseOverlayPropertyCard({
                     href={detailsHref}
                     price={<ListingAskPrices listing={listing} />}
                     headline={headline}
-                    locationLabel={`${listing.locality}, ${listing.city}`}
+                    locationLabel={[listing.locality, listing.city].filter(Boolean).join(", ")}
                 />
 
                 <OverlayPersonLine
@@ -1042,18 +1042,24 @@ function OwnedOverlayPropertyCard({
     const canManagePeople = !isSold && Boolean(onAttachOwner || onAddBuyer);
     const showContactBar = hasOwner && (canManagePeople || (isSold && hasOwnerPhone));
     const isAddBuyerBlocked = audience === "broker" && !hasOwner;
+    // Blocked controls render aria-disabled with ATTACH_OWNER_FIRST_MESSAGE as their
+    // hint; this guard only stops a stray call from opening the picker.
     const handleAddBuyer =
         !isSold && onAddBuyer
             ? () => {
-                  if (isAddBuyerBlocked) {
-                      toast.error("Attach an owner before attaching clients.", {
-                          id: "listing-owner-required",
-                      });
-                      return;
-                  }
+                  if (isAddBuyerBlocked) return;
                   onAddBuyer();
               }
             : undefined;
+    const addBuyerBlockedProps = isAddBuyerBlocked
+        ? ({
+              "aria-disabled": true,
+              "data-disabled-reason": ATTACH_OWNER_FIRST_MESSAGE,
+          } as const)
+        : {};
+    const addBuyerBlockedNote = isAddBuyerBlocked ? (
+        <span className="sr-only">. {ATTACH_OWNER_FIRST_MESSAGE}</span>
+    ) : null;
 
     return (
         <TooltipProvider>
@@ -1197,7 +1203,7 @@ function OwnedOverlayPropertyCard({
                             </div>
                         }
                         headline={headline}
-                        locationLabel={`${listing.locality}, ${listing.city}`}
+                        locationLabel={[listing.locality, listing.city].filter(Boolean).join(", ")}
                         wrapText
                         truncateHeadline
                     />
@@ -1230,6 +1236,7 @@ function OwnedOverlayPropertyCard({
                             buyers={buyers}
                             onAttach={handleAddBuyer}
                             isAttachBlocked={isAddBuyerBlocked}
+                            blockedReason={ATTACH_OWNER_FIRST_MESSAGE}
                         />
                     ) : null}
                 </div>
@@ -1306,7 +1313,12 @@ function OwnedOverlayPropertyCard({
                                     <button
                                         type="button"
                                         disabled={!handleAddBuyer}
-                                        aria-label="Manage attached clients"
+                                        {...addBuyerBlockedProps}
+                                        aria-label={
+                                            isAddBuyerBlocked
+                                                ? `Manage attached clients. ${ATTACH_OWNER_FIRST_MESSAGE}`
+                                                : "Manage attached clients"
+                                        }
                                         onClick={(event) => {
                                             event.stopPropagation();
                                             handleAddBuyer?.();
@@ -1336,14 +1348,16 @@ function OwnedOverlayPropertyCard({
                                     variant="outline"
                                     type="button"
                                     disabled={!handleAddBuyer}
+                                    {...addBuyerBlockedProps}
                                     onClick={(event) => {
                                         event.stopPropagation();
                                         handleAddBuyer?.();
                                     }}
-                                    className="gap-2 border-dashed border-brand/40 font-semibold text-brand-text inline-full min-block-11"
+                                    className="gap-2 border-dashed border-brand/40 font-semibold text-brand-text inline-full min-block-11 aria-disabled:opacity-50"
                                 >
                                     <UserPlus aria-hidden />
                                     Attach clients
+                                    {addBuyerBlockedNote}
                                 </Button>
                             )}
                         </div>

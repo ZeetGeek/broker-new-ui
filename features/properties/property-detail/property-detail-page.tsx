@@ -20,6 +20,7 @@ import { EmptyState, EmptyStateAction } from "@/components/empty-state";
 import toast from "@/components/shared/app-toast";
 import { AlertCircle, Building2, RefreshCw } from "@/components/shared/icons";
 import { SlidingTabs } from "@/components/shared/sliding-tabs";
+import { useWorkflowState } from "@/components/shared/workflow-context";
 import { WorkflowLink as Link } from "@/components/shared/workflow-link";
 import { Button } from "@/components/ui/button";
 
@@ -29,6 +30,7 @@ import { PropertyDeleteDialog } from "@/features/properties/property-detail/prop
 import { PropertyDetailLayout } from "@/features/properties/property-detail/property-detail-layout";
 import { PropertyDetailSkeleton } from "@/features/properties/property-detail/property-detail-skeleton";
 import { showPropertyRemovedToast } from "@/features/properties/property-toast";
+import { MarkAvailableDialog } from "@/features/properties/your-listings/mark-available-dialog";
 import type { MyListingItem, MyListingStatus } from "@/features/properties/your-listings/types";
 import { useAppSelector } from "@/store/hooks";
 
@@ -68,6 +70,7 @@ function OwnedPropertyDetail({
 }) {
     const router = useRouter();
     const queryClient = useQueryClient();
+    const takeNavigationEntry = useWorkflowState()?.takeNavigationEntry;
     const searchParams = useSearchParams();
     const isBrokerListing = portal === "broker";
     const activeTab =
@@ -75,6 +78,8 @@ function OwnedPropertyDetail({
     const [item, setItem] = useState(listing);
     const [busy, setBusy] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [isRelistOpen, setIsRelistOpen] = useState(false);
     const brokersQuery = useQuery({
         queryKey: ["owner-property-representations"],
         queryFn: () => representativeApi.ownerList(),
@@ -101,6 +106,12 @@ function OwnedPropertyDetail({
         window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
     };
 
+    const refreshListingLists = useCallback(() => {
+        void queryClient.invalidateQueries({ queryKey: ["my-listings"] });
+        void queryClient.invalidateQueries({ queryKey: ["my-listings-summary"] });
+        void queryClient.invalidateQueries({ queryKey: ["dashboard-listings"] });
+    }, [queryClient]);
+
     const togglePublish = useCallback(async () => {
         if (busy || item.isSold) return;
         setBusy(true);
@@ -110,6 +121,7 @@ function OwnedPropertyDetail({
             const updated = await myListingsApi.setStatus(item.id, nextStatus);
             if (!updated) throw new Error("Couldn't update the listing. Try again.");
             setItem(updated);
+            refreshListingLists();
             if (nextStatus === "published") {
                 toast.message("property-available", {
                     title: "Property published",
@@ -126,28 +138,35 @@ function OwnedPropertyDetail({
         } finally {
             setBusy(false);
         }
-    }, [busy, item, portal]);
+    }, [busy, item, portal, refreshListingLists]);
 
     const handleDelete = useCallback(async () => {
         setBusy(true);
+        setDeleteError(null);
         try {
             await myListingsApi.remove(item.id);
+            // The list still held this listing; without this it reappeared there.
+            refreshListingLists();
+            // The open dialog owns a same-URL Back stop. Closing it pops that
+            // entry with history.back(), which cancelled a plain push and left
+            // the deleted listing on screen. Take the entry over first.
+            const replacesDialogEntry = takeNavigationEntry?.() ?? false;
             setIsDeleteOpen(false);
             showPropertyRemovedToast(item.id, () => {
-                void queryClient.invalidateQueries({ queryKey: ["my-listings"] });
-                void queryClient.invalidateQueries({ queryKey: ["my-listings-summary"] });
-                void queryClient.invalidateQueries({ queryKey: ["dashboard-listings"] });
+                refreshListingLists();
                 router.refresh();
             });
-            router.push(listHref);
+            if (replacesDialogEntry) router.replace(listHref);
+            else router.push(listHref);
         } catch (error) {
-            toast.error(
+            // Kept in the open dialog: a toast vanishes before it is read.
+            setDeleteError(
                 error instanceof Error ? error.message : "Couldn't delete the property. Try again.",
             );
         } finally {
             setBusy(false);
         }
-    }, [item.id, listHref, router, queryClient]);
+    }, [item.id, listHref, router, refreshListingLists, takeNavigationEntry]);
 
     return (
         <>
@@ -198,6 +217,9 @@ function OwnedPropertyDetail({
                         busy={busy}
                         onTogglePublish={() => void togglePublish()}
                         onRequestDelete={() => setIsDeleteOpen(true)}
+                        onRequestRelist={
+                            portal === "broker" ? () => setIsRelistOpen(true) : undefined
+                        }
                         editHref={editHref}
                         requestsHref={portal === "owner" ? requestsHref : undefined}
                         brokers={brokerSummary?.brokers}
@@ -249,12 +271,28 @@ function OwnedPropertyDetail({
             <PropertyDeleteDialog
                 open={isDeleteOpen}
                 onOpenChange={(open) => {
-                    if (!open && !busy) setIsDeleteOpen(false);
+                    if (!open && !busy) {
+                        setIsDeleteOpen(false);
+                        setDeleteError(null);
+                    }
                 }}
                 title={item.title}
                 busy={busy}
+                error={deleteError}
                 onConfirm={() => void handleDelete()}
             />
+            {item.isSold ? (
+                <MarkAvailableDialog
+                    open={isRelistOpen}
+                    onOpenChange={setIsRelistOpen}
+                    propertyId={item.id}
+                    propertyTitle={item.title}
+                    onAvailable={(updated) => {
+                        setItem(updated);
+                        refreshListingLists();
+                    }}
+                />
+            ) : null}
         </>
     );
 }

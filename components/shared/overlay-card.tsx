@@ -274,13 +274,16 @@ export function OverlayPersonAttachLine({
     onAttach,
     icon: Icon = UserPlus,
     isBlocked = false,
+    blockedReason,
 }: {
     label: string;
     actionLabel: string;
     onAttach: () => void;
     icon?: AppIcon;
-    /** Keep clickable so the caller can explain the prerequisite. */
+    /** Rendered aria-disabled: focusable, but taps show `blockedReason` instead. */
     isBlocked?: boolean;
+    /** Why the action is blocked and what to do first. */
+    blockedReason?: string;
 }) {
     return (
         <div className={cn(PERSON_CLASS, "inline-full")}>
@@ -291,6 +294,7 @@ export function OverlayPersonAttachLine({
                 size="sm"
                 onClick={onAttach}
                 aria-disabled={isBlocked || undefined}
+                data-disabled-reason={isBlocked ? blockedReason : undefined}
                 className="
                   body-sm flex-1 justify-start gap-1.5 p-0 font-semibold text-brand
                   underline-offset-4 block-auto! min-block-0
@@ -301,6 +305,9 @@ export function OverlayPersonAttachLine({
             >
                 <Icon aria-hidden strokeWidth={1.75} className="block-3.5 inline-3.5" />
                 {actionLabel}
+                {isBlocked && blockedReason ? (
+                    <span className="sr-only">. {blockedReason}</span>
+                ) : null}
             </Button>
         </div>
     );

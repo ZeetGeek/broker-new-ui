@@ -94,7 +94,9 @@ export function listingFromCreateInput(
         floorNumber: input.floorNumber,
         totalFloors: input.totalFloors,
         facing: input.facing,
-        parking: input.parking,
+        parking: input.parking ?? "none",
+        // Left empty: nothing to show, rather than "None".
+        ...(input.parking == null ? { parkingSpaces: null } : {}),
         maintenanceInr: input.maintenanceInr,
         commissionPercent: input.commissionPercent ?? null,
         commissionAmount: input.commissionAmount ?? null,

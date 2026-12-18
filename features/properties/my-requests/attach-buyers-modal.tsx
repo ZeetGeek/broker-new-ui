@@ -54,6 +54,10 @@ function attachedChip(stage: string | null | undefined) {
     return { label: stageTitle(stage ?? ""), color: "stone" as const };
 }
 
+/** Shown when a broker taps a client whose deal can no longer be removed here. */
+export const LOCKED_DEAL_REASON =
+    "This deal has moved past New, so it stays on this property. Manage it from your Pipeline.";
+
 function savedTitle(added: number, removed: number): string {
     const part = (count: number, verb: string) =>
         `${count} ${count === 1 ? "client" : "clients"} ${verb}`;
@@ -141,6 +145,7 @@ export function AttachBuyersModal({
                 selectionLocked:
                     attachedIds.includes(client.id) &&
                     !canUnlinkLeadStage(attachedStages[client.id]),
+                lockedReason: LOCKED_DEAL_REASON,
                 statusChips: attachedIds.includes(client.id)
                     ? [attachedChip(attachedStages[client.id])]
                     : [],
@@ -176,9 +181,13 @@ export function AttachBuyersModal({
                 }
                 const removed = toDetach.length - failed.length;
                 if (toAttach.length || removed) {
-                    toast.message("client-attached", {
+                    // Only an add opens a deal to track; a pure removal says the client is kept.
+                    toast.message(toAttach.length ? "client-attached" : "client-detached", {
                         title: savedTitle(toAttach.length, removed),
                     });
+                    // Attaching opens deals: the pipeline, dashboard and other
+                    // tabs refresh like they do after any other deal save.
+                    notifyWorkflowSaved("deal");
                 }
                 onSaved();
                 setPendingIds(null);
@@ -239,7 +248,7 @@ export function AttachBuyersModal({
                 people={people}
                 value={selectedIds}
                 onConfirm={handleSave}
-                title="Add clients"
+                title={attachedIds.length ? "Manage clients" : "Add clients"}
                 description={`Tick clients to add them to ${request.title}. You can remove a client only while their deal is still New. Later deals stay in your Pipeline.`}
                 confirmLabel={isSaving ? "Saving…" : "Save clients"}
                 confirmDisabled={isLoading || isSaving || loadError}

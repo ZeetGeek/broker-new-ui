@@ -10,6 +10,8 @@ import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import toast from "@/components/shared/app-toast";
 import { Info } from "@/components/shared/icons";
 
+import type { MyListingItem } from "@/features/properties/your-listings/types";
+
 /**
  * Confirm putting a sold listing back on the market. Closed contacts stay
  * closed — this only clears sold availability.
@@ -25,35 +27,35 @@ export function MarkAvailableDialog({
     onOpenChange: (open: boolean) => void;
     propertyId: string;
     propertyTitle: string;
-    onAvailable?: () => void;
+    onAvailable?: (updated: MyListingItem) => void;
 }) {
     const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     function handleOpenChange(next: boolean) {
         if (busy) return;
+        if (!next) setError(null);
         onOpenChange(next);
     }
 
     async function confirm() {
         setBusy(true);
+        setError(null);
         try {
             const updated = await myListingsApi.markAvailable(propertyId);
-            if (!updated) {
-                throw new Error("Could not publish again. Try again.");
-            }
+            if (!updated) throw new Error("This listing is no longer available.");
             toast.message("property-available", {
                 detail: propertyTitle,
-                description: "The property is marked as available again.",
+                description: "It's back on the market.",
             });
             onOpenChange(false);
-            onAvailable?.();
-        } catch (error) {
-            toast.error(
-                error instanceof ApiError
-                    ? error.message
-                    : error instanceof Error
-                      ? error.message
-                      : "Could not publish again. Try again.",
+            onAvailable?.(updated);
+        } catch (caught) {
+            // Shown in the dialog, not a toast, so it can't be missed.
+            setError(
+                caught instanceof ApiError || caught instanceof Error
+                    ? caught.message
+                    : "Couldn't put it back on the market. Try again.",
             );
         } finally {
             setBusy(false);
@@ -65,7 +67,7 @@ export function MarkAvailableDialog({
             open={open}
             onOpenChange={handleOpenChange}
             size="sm"
-            title="Publish this property again?"
+            title="Put this property back on the market?"
             description={propertyTitle}
             footer={
                 <AppModalFooter
@@ -74,7 +76,7 @@ export function MarkAvailableDialog({
                     secondaryVariant="ghost"
                     secondaryDisabled={busy}
                     onSecondary={() => handleOpenChange(false)}
-                    primaryLabel="Publish again"
+                    primaryLabel="Put back on market"
                     primaryType="button"
                     primaryVariant="accent"
                     primaryDisabled={busy}
@@ -92,10 +94,15 @@ export function MarkAvailableDialog({
                 <div className="flex flex-col gap-1.5 min-inline-0">
                     <p className="body-sm font-semibold text-ink">Back on the market</p>
                     <p className="body-sm text-ink">
-                        It shows as available again. Contacts already marked lost stay as they are.
+                        It shows as available again. Deals already closed as lost stay closed.
                     </p>
                 </div>
             </div>
+            {error ? (
+                <p role="alert" className="body-sm mbs-3 text-danger">
+                    {error}
+                </p>
+            ) : null}
         </AppModal>
     );
 }

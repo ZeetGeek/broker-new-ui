@@ -362,6 +362,8 @@ export function MyListingsHeader({
                                 aria-label="Search your listings"
                                 // Searched on the server, so wait for a pause in typing.
                                 debounceMs={500}
+                                // The server refuses longer searches.
+                                maxLength={200}
                                 value={filters.q}
                                 onChange={(q) => onFiltersChange({ ...filters, q, page: 1 })}
                             />

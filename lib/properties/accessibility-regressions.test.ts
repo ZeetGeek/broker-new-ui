@@ -37,13 +37,24 @@ test("cited visit and notes fields have accessible names", () => {
     const reschedule = source("features/site-visits/broker/panels/reschedule-modal.tsx");
     assert.match(reschedule, /htmlFor=\{timeId\}/);
     assert.match(reschedule, /aria-describedby=/);
+    // The visit client picker searches through the shared inline select, whose
+    // search box carries its own name.
     assert.match(
         source("features/site-visits/broker/panels/buyer-picker.tsx"),
-        /aria-label="Search clients"/,
+        /<PeopleInlineSelect[\s\S]*?label="Client · one per visit"/,
+    );
+    assert.match(
+        source("components/shared/people-inline-select.tsx"),
+        /aria-label="Search people"/,
+    );
+    // Notes are a shared field named "<label> notes": "Client notes", "Owner notes".
+    assert.match(
+        source("features/contacts/contact-notes.tsx"),
+        /aria-label=\{`\$\{label\} notes`\}/,
     );
     const contact = source("features/contacts/contact-detail-panel.tsx");
-    assert.match(contact, /aria-label="Client notes"/);
-    assert.match(contact, /aria-label="Owner notes"/);
+    assert.match(contact, /<ContactNotes[\s\S]*?label="Client"/);
+    assert.match(contact, /<ContactNotes[\s\S]*?label="Owner"/);
 });
 
 test("phone fields and full-size actions reserve tap space by viewport width", () => {

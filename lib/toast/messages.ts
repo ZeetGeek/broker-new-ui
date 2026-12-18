@@ -121,6 +121,13 @@ export const APP_TOAST_MESSAGES = [
         title: "Client attached to property",
         description: "Track this deal in your pipeline.",
     },
+    {
+        id: "client-detached",
+        group: "Clients & deals",
+        variant: "success",
+        title: "Client removed from property",
+        description: "Their client record stays in Clients.",
+    },
     { id: "note-saved", group: "Clients & deals", variant: "success", title: "Note saved" },
     {
         id: "offer-saved",

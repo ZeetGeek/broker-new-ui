@@ -318,6 +318,20 @@ export function ListingAskPrices({
     const alsoSize: PriceWithCommissionSize =
         size === "lg" || size === "xl" || size === "2xl" ? "sm" : "xs";
 
+    // A draft saved before its price reads "Price not set", never "₹0".
+    if (!offersRent(listing) && !offersSale(listing)) {
+        return (
+            <p
+                className={cn(
+                    "font-semibold tracking-wide text-ink-subtle",
+                    alsoSize === "sm" ? "h5" : "body-xs",
+                )}
+            >
+                Price not set
+            </p>
+        );
+    }
+
     if (isRentOnly) {
         return (
             <PriceWithCommission

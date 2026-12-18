@@ -56,6 +56,8 @@ export type PeoplePickerPerson = {
     warning?: string | null;
     /** Existing links in an additive picker remain selected and cannot be removed. */
     selectionLocked?: boolean;
+    /** Why a locked row can't be changed. Shown on tap and read to screen readers. */
+    lockedReason?: string;
     /** Extra chips after type / looking-for (e.g. “Current”). */
     statusChips?: readonly { label: string; color: "emerald" | "amber" | "sky" | "stone" }[];
 };
@@ -267,6 +269,11 @@ function PeoplePickerRow({
  * Shared modal for picking a client, an owner, or either.
  * Pass data in — this component does not fetch. Wire create / retry from the caller.
  */
+/** "an owner", "a client": the picker's noun with the article it needs. */
+function withArticle(noun: string) {
+    return `${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}`;
+}
+
 export function PeoplePicker(props: PeoplePickerProps) {
     const {
         open,
@@ -577,8 +584,8 @@ export function PeoplePicker(props: PeoplePickerProps) {
                     description={
                         emptyDescription ??
                         (onCreate
-                            ? `Create a ${nounSingular} to get started.`
-                            : `Add a ${nounSingular} first, then come back here.`)
+                            ? `Create ${withArticle(nounSingular)} to get started.`
+                            : `Add ${withArticle(nounSingular)} first, then come back here.`)
                     }
                 >
                     {onCreate ? (
@@ -613,6 +620,9 @@ export function PeoplePicker(props: PeoplePickerProps) {
                                         type="button"
                                         aria-pressed={selected}
                                         aria-disabled={person.selectionLocked || undefined}
+                                        data-disabled-reason={
+                                            person.selectionLocked ? person.lockedReason : undefined
+                                        }
                                         onClick={() => toggleMulti(person.id)}
                                         onKeyDown={(event) => onRowKeyDown(event, person.id)}
                                         className="text-start inline-full"
@@ -623,6 +633,9 @@ export function PeoplePicker(props: PeoplePickerProps) {
                                             multiple
                                             showRole={showRoleBadge}
                                         />
+                                        {person.selectionLocked && person.lockedReason ? (
+                                            <span className="sr-only">{person.lockedReason}</span>
+                                        ) : null}
                                     </button>
                                 );
                             }}

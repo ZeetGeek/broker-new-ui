@@ -204,3 +204,36 @@ test("inventory category filters retain API categories for subtypes shared acros
         "industrial",
     );
 });
+
+test("a 1 RK is saved and read back as a 1 RK, not a 1 BHK", () => {
+    const create = myListingInputToCreatePayload(input({ bhk: 1, isOneRk: true }));
+    assert.equal(create.bhkConfig, "one_rk");
+    const update = myListingInputToUpdatePayload({
+        bhk: 1,
+        isOneRk: true,
+        propertyType: "apartment",
+    });
+    assert.equal(update.bhkConfig, "one_rk");
+    assert.equal(myListingInputToCreatePayload(input({ bhk: 1 })).bhkConfig, "one_bhk");
+
+    const item = mapPropertyListingToMyItem({
+        ...cityOnlyListing(),
+        bhkConfig: "one_rk",
+        bedrooms: 1,
+    });
+    assert.equal(item.isOneRk, true);
+    assert.equal(item.configLabel, "1 RK");
+});
+
+function cityOnlyListing(): PropertyListing {
+    return {
+        id: "11111111-1111-1111-1111-111111111111",
+        title: null,
+        city: "Surat",
+        propertyType: "residential",
+        subtype: "apartment",
+        transactionType: "sale",
+        publishStatus: "draft",
+        photos: [],
+    } as unknown as PropertyListing;
+}

@@ -54,6 +54,8 @@ export type MyListingItem = {
     subtype?: string | null;
     propertyTypeLabel: string;
     bhk: number;
+    /** Stored as a 1 RK (one room and kitchen), not a 1 BHK. */
+    isOneRk?: boolean;
     locality: string;
     city: string;
     country?: string | null;
@@ -219,6 +221,8 @@ export type CreateMyListingInput = {
     /** Exact API subtype; wins over the one derived from `propertyType`. */
     subtype?: string;
     bhk: number;
+    /** A 1 RK: saved as such instead of as a 1 BHK. */
+    isOneRk?: boolean;
     title: string;
     locality: string;
     city: string;
@@ -249,7 +253,8 @@ export type CreateMyListingInput = {
     floorNumber: number | null;
     totalFloors: number | null;
     facing: MyListingFacing | null;
-    parking: MyListingParking;
+    /** Null when the parking field was left empty: nothing is saved for it. */
+    parking: MyListingParking | null;
     maintenanceInr: number | null;
     commissionPercent: number | null;
     commissionAmount: number | null;

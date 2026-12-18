@@ -56,9 +56,17 @@ import {
     removeCoverPhoto,
     replaceCoverPhoto,
 } from "@/features/properties/property-form/cover-photo";
+import type { MyListingStatus } from "@/features/properties/your-listings/types";
 
 import styles from "./live-summary-panel.module.css";
 import cardStyles from "@/components/shared/property-card.module.css";
+
+const LISTING_STATUS_BADGE = {
+    draft: { label: "Draft", color: "stone" },
+    published: { label: "Published", color: "emerald" },
+    unpublished: { label: "Unpublished", color: "amber" },
+    sold: { label: "Sold", color: "stone" },
+} as const;
 
 function resolveDeposit(values: PropertyDraftValues): number {
     const rent = values.rent.monthlyRent ?? 0;
@@ -88,10 +96,13 @@ export function LiveSummaryPanel({
     onGoToMedia,
     photoFilesRef,
     view = "all",
+    listingStatus = "draft",
 }: {
     audience?: "owner" | "broker";
     values: PropertyDraftValues;
     stepIndex: number;
+    /** The saved listing's state; editing a live listing must not call it a draft. */
+    listingStatus?: MyListingStatus | "sold";
     compact?: boolean;
     onGoToMedia?: () => void;
     photoFilesRef?: MutableRefObject<Map<string, File>>;
@@ -441,7 +452,9 @@ export function LiveSummaryPanel({
                     <div className={cn("flex flex-col", cardStyles.panel)}>
                         <div className="flex items-center gap-2">
                             <span className="body-sm text-ink-muted">Status</span>
-                            <Badge color="stone">Draft</Badge>
+                            <Badge color={LISTING_STATUS_BADGE[listingStatus].color}>
+                                {LISTING_STATUS_BADGE[listingStatus].label}
+                            </Badge>
                         </div>
                         <div className="flex flex-col gap-2 min-inline-0">
                             {hasPreviewPrice ? (

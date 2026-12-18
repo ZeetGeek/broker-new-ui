@@ -10,6 +10,8 @@ export type PropertyDeleteDialogProps = {
     title: string;
     busy: boolean;
     onConfirm: () => void;
+    /** Why the last attempt failed, shown in the dialog rather than a toast. */
+    error?: string | null;
 };
 
 /**
@@ -22,6 +24,7 @@ export function PropertyDeleteDialog({
     title,
     busy,
     onConfirm,
+    error,
 }: PropertyDeleteDialogProps) {
     return (
         <AppModal
@@ -57,6 +60,11 @@ export function PropertyDeleteDialog({
                     ? "You can't undo this. The property, its photos, visits and client links will be deleted. Your clients stay."
                     : "It comes off the market right away. Brokers can't find it, pending broker requests are declined and open visit times close. You can restore it as a draft from Deleted."}
             </p>
+            {error ? (
+                <p role="alert" className="body-sm mbs-3 text-danger">
+                    {error}
+                </p>
+            ) : null}
         </AppModal>
     );
 }

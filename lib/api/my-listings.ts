@@ -1,4 +1,4 @@
-import { ApiError, apiFetch } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/client";
 import {
     type AttachedClientRef,
     attachedClientsByProperty,
@@ -26,8 +26,6 @@ import {
 import { matchesListingSearch } from "@/lib/search/crm-search";
 import { withTestNetwork } from "@/lib/testing/test-network";
 
-import type { OwnerContactForm } from "@/features/contacts/contact-form-model";
-import { moneyToRupees } from "@/features/contacts/contact-form-model";
 import {
     bhkValuesToApiConfig,
     mapPropertyListingToMyItem,
@@ -139,8 +137,8 @@ function mockMyListingsSummary(): MyListingsSummary {
         unpublished: live.filter((item) => item.status === "unpublished").length,
         sold: live.filter((item) => item.isSold).length,
         deleted: mockMyListings.length - live.length,
-        sale: live.filter((item) => item.transactionType !== "rent").length,
-        rent: live.filter((item) => item.transactionType !== "sale").length,
+        sale: live.filter((item) => !item.isSold && item.transactionType !== "rent").length,
+        rent: live.filter((item) => !item.isSold && item.transactionType !== "sale").length,
     };
 }
 
@@ -194,23 +192,18 @@ export const myListingsApi = withTestNetwork({
         if (isMockMode()) {
             return mockMyListingsSummary();
         }
-        const [published, draft, sold, deleted, salePage, rentPage] = await Promise.all([
-            propertiesApi.list({ publishStatus: "published", excludeSold: true, limit: 1 }),
-            propertiesApi.list({ publishStatus: "draft", excludeSold: true, limit: 1 }),
-            propertiesApi.list({ status: "sold", limit: 1 }),
-            propertiesApi.list({ deleted: "only", limit: 1 }),
-            propertiesApi.list({ transactionType: "sale", limit: 1 }),
-            propertiesApi.list({ transactionType: "rent", limit: 1 }),
-        ]);
+        // One request: this used to be six list calls (plus six preflights)
+        // on every My listings load and refresh.
+        const counts = await propertiesApi.inventoryCounts();
         return {
-            total: published.total + draft.total + sold.total,
-            published: published.total,
-            draft: draft.total,
+            total: counts.total,
+            published: counts.published,
+            draft: counts.draft,
             unpublished: 0,
-            sold: sold.total,
-            deleted: deleted.total,
-            sale: salePage.total,
-            rent: rentPage.total,
+            sold: counts.sold,
+            deleted: counts.deleted,
+            sale: counts.sale,
+            rent: counts.rent,
         };
     },
 
@@ -388,7 +381,9 @@ export const myListingsApi = withTestNetwork({
                 floorNumber: input.floorNumber,
                 totalFloors: input.totalFloors,
                 facing: input.facing,
-                parking: input.parking,
+                parking: input.parking ?? "none",
+                // Left empty: nothing to show, rather than "None".
+                ...(input.parking == null ? { parkingSpaces: null } : {}),
                 maintenanceInr: input.maintenanceInr,
                 commissionPercent: input.commissionPercent ?? null,
                 commissionAmount: input.commissionAmount ?? null,
@@ -426,133 +421,6 @@ export const myListingsApi = withTestNetwork({
         return mapPropertyListingToMyItem(created);
     },
 
-    async createPrivateFromOwner(
-        owner: OwnerContactForm,
-        ownerId: string,
-        ownerName: string,
-    ): Promise<MyListingItem> {
-        const rawType = owner.propertyType.toLowerCase();
-        const propertyType =
-            rawType === "row house" || rawType === "bungalow"
-                ? "independent_house"
-                : rawType === "apartment" ||
-                    rawType === "villa" ||
-                    rawType === "plot" ||
-                    rawType === "office" ||
-                    rawType === "shop" ||
-                    rawType === "showroom" ||
-                    rawType === "warehouse"
-                  ? rawType
-                  : "apartment";
-        const category =
-            propertyType === "plot"
-                ? "land"
-                : ["office", "shop", "showroom"].includes(propertyType)
-                  ? "commercial"
-                  : propertyType === "warehouse"
-                    ? "industrial"
-                    : "residential";
-        const input: CreateMyListingInput = {
-            transactionType: owner.intent === "sell" ? "sale" : "rent",
-            category,
-            propertyType,
-            bhk: Number(owner.configuration.match(/\d+/)?.[0] ?? 0),
-            title: owner.societyName,
-            locality: owner.locality,
-            city: owner.city || "",
-            address: owner.fullAddress,
-            pinCode: owner.pincode,
-            landmark: "",
-            society: owner.societyName || "",
-            saleAmountInr:
-                owner.intent === "sell"
-                    ? moneyToRupees(owner.expectedPrice, owner.priceUnit)
-                    : null,
-            rentAmountInr: owner.intent !== "sell" ? moneyToRupees(owner.expectedRent) : null,
-            areaSqft: Number(owner.carpetArea) || 0,
-            furnishing:
-                owner.furnishing === "Fully furnished"
-                    ? "furnished"
-                    : owner.furnishing === "Semi-furnished"
-                      ? "semi"
-                      : "unfurnished",
-            imageSrcs: owner.photos.map((file) => URL.createObjectURL(file)),
-            photoFiles: owner.photos,
-            bathrooms: Number(owner.bathrooms) || null,
-            balconies: Number(owner.balconies) || null,
-            floorNumber: Number(owner.floorNumber) || null,
-            totalFloors: Number(owner.totalFloors) || null,
-            facing: null,
-            parking:
-                owner.parkingType === "none"
-                    ? "none"
-                    : Number(owner.parkingCount) >= 3
-                      ? "3plus"
-                      : owner.parkingCount === "2"
-                        ? "2"
-                        : "1",
-            maintenanceInr: moneyToRupees(owner.maintenance) || null,
-            availableFrom: owner.availableFrom || null,
-            description: owner.notes,
-            amenities: owner.amenities,
-            nearbyPlaces: [],
-            suitableFor: [],
-            cabins: null,
-            meetingRooms: null,
-            workstations: null,
-            ceilingHeightFt: null,
-            videoUrl: "",
-            virtualTourUrl: "",
-            securityDeposit: moneyToRupees(owner.deposit) || null,
-            securityDepositMode: moneyToRupees(owner.deposit) ? "amount" : null,
-            commissionPercent: null,
-            commissionAmount: null,
-            publish: false,
-        };
-
-        if (isMockMode()) {
-            const created = await this.create(input);
-            const linked: MyListingItem = {
-                ...created,
-                ownerId,
-                ownerOrigin: "custom",
-                ownerName,
-                visibility: "private",
-                interestedBuyerIds: [],
-            };
-            const index = mockMyListings.findIndex((item) => item.id === created.id);
-            if (index >= 0) mockMyListings[index] = linked;
-            return linked;
-        }
-
-        const form = new FormData();
-        form.set(
-            "payload",
-            JSON.stringify({
-                ...input,
-                photoFiles: undefined,
-                imageSrcs: undefined,
-                ownerId,
-                ownerOrigin: "custom",
-                visibility: "private",
-                interestedBuyerIds: [],
-            }),
-        );
-        owner.photos.forEach((file) => form.append("photos", file));
-        const listing = await apiFetch<PropertyListing>("/listings/private", {
-            method: "POST",
-            body: form,
-        });
-        return {
-            ...mapPropertyListingToMyItem(listing),
-            ownerId,
-            ownerOrigin: "custom",
-            ownerName,
-            visibility: "private",
-            interestedBuyerIds: [],
-        };
-    },
-
     async update(propertyId: string, input: UpdateMyListingInput): Promise<MyListingItem | null> {
         if (isMockMode()) {
             const index = mockMyListings.findIndex((item) => item.id === propertyId);
@@ -562,7 +430,16 @@ export const myListingsApi = withTestNetwork({
             return next;
         }
 
-        const existing = await propertiesApi.get(propertyId);
+        // The photo diff needs the stored listing. When it is gone (deleted in
+        // another tab or device), report "no listing" like `get` does, so the
+        // form can say so instead of showing the read's bare "not found".
+        let existing: PropertyListing;
+        try {
+            existing = await propertiesApi.get(propertyId);
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 404) return null;
+            throw error;
+        }
         const existingPhotos = (existing.photos ?? []).filter(Boolean);
         const nextPhotos = input.imageSrcs;
 
@@ -598,13 +475,11 @@ export const myListingsApi = withTestNetwork({
         if (isMockMode()) {
             return this.update(propertyId, { status });
         }
-        try {
-            const publishStatus = status === "published" ? "published" : "draft";
-            const updated = await propertiesApi.setPublication(propertyId, publishStatus);
-            return mapPropertyListingToMyItem(updated);
-        } catch {
-            return null;
-        }
+        // Errors go to the caller: the server says why (deleted, not allowed to
+        // publish, …), where a bare null only ever read as "try again".
+        const publishStatus = status === "published" ? "published" : "draft";
+        const updated = await propertiesApi.setPublication(propertyId, publishStatus);
+        return mapPropertyListingToMyItem(updated);
     },
 
     /** Clear sold availability so the listing can show again. */
@@ -627,12 +502,9 @@ export const myListingsApi = withTestNetwork({
             ];
             return next;
         }
-        try {
-            const updated = await propertiesApi.markAvailable(propertyId);
-            return mapPropertyListingToMyItem(updated);
-        } catch {
-            return null;
-        }
+        // As setStatus: the caller shows the server's reason.
+        const updated = await propertiesApi.markAvailable(propertyId);
+        return mapPropertyListingToMyItem(updated);
     },
 
     async restore(propertyId: string): Promise<void> {

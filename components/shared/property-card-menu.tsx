@@ -10,6 +10,7 @@ import {
 import { addCollection, Icon } from "@iconify/react/offline";
 
 import { formatPhoneIn, formatTelUrl } from "@/lib/format/phone";
+import { ATTACH_OWNER_FIRST_MESSAGE } from "@/lib/properties/attach-rules";
 import type { PropertyShareInput } from "@/lib/share/property";
 import { cn } from "@/lib/utils";
 
@@ -238,9 +239,7 @@ export function PropertyCardMenu({
             manage.push(
                 action("Attach client", "client", onAddBuyer, {
                     disabled: isAddBuyerBlocked,
-                    hint: isAddBuyerBlocked
-                        ? "Attach an owner before attaching clients"
-                        : undefined,
+                    hint: isAddBuyerBlocked ? ATTACH_OWNER_FIRST_MESSAGE : undefined,
                 }),
             );
         if (contact?.phoneDigits)
@@ -390,10 +389,8 @@ export function PropertyCardMenu({
                                 isAddBuyerBlocked && "cursor-not-allowed opacity-50",
                             )}
                             aria-disabled={isAddBuyerBlocked || undefined}
-                            title={
-                                isAddBuyerBlocked
-                                    ? "Attach an owner before attaching clients"
-                                    : undefined
+                            data-disabled-reason={
+                                isAddBuyerBlocked ? ATTACH_OWNER_FIRST_MESSAGE : undefined
                             }
                             onClick={() => {
                                 onAddBuyer();

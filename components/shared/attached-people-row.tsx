@@ -185,12 +185,15 @@ export function AttachedBuyersRow({
     buyers,
     onAttach,
     isAttachBlocked = false,
+    blockedReason,
     emptyLabel,
 }: {
     buyers: AttachedPerson[];
     /** Opens the buyer picker when the row is empty. */
     onAttach?: () => void;
     isAttachBlocked?: boolean;
+    /** Why attaching is blocked. Shown on tap and read to screen readers. */
+    blockedReason?: string;
     emptyLabel?: string;
 }) {
     if (buyers.length === 0) {
@@ -207,6 +210,7 @@ export function AttachedBuyersRow({
                 actionLabel="Attach clients"
                 onAttach={onAttach}
                 isBlocked={isAttachBlocked}
+                blockedReason={blockedReason}
                 icon={UserPlus}
             />
         );

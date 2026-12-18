@@ -213,7 +213,9 @@ export function PropertyDetailLayout({
                         {headerMetadata ?? (
                             <span className={styles.listed}>
                                 <Clock size={15} strokeWidth={1.75} aria-hidden />
-                                Listed {listedAgoLabel(item.listedDaysAgo).toLowerCase()}
+                                {/* A draft that was never published was not listed yet. */}
+                                {item.publishedAt ? "Listed" : "Added"}{" "}
+                                {listedAgoLabel(item.listedDaysAgo).toLowerCase()}
                             </span>
                         )}
                     </div>

@@ -7,7 +7,7 @@
         "dev": "next dev",
         "build": "next build",
         "start": "next start",
-        "test": "tsx --test \"lib/**/*.test.ts\"",
+        "test": "tsx --import ./scripts/test-node-hooks.mjs --test \"lib/**/*.test.ts\"",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",

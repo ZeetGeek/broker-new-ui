@@ -14,6 +14,7 @@ import {
     Inbox,
     Lock,
     Pencil,
+    RotateCcw,
     Trash2,
     WhatsAppIcon,
 } from "@/components/shared/icons";
@@ -35,6 +36,8 @@ export type PropertyActionRailProps = {
     busy: boolean;
     onTogglePublish: () => void;
     onRequestDelete: () => void;
+    /** Sold listings only: opens the confirm to put it back on the market. */
+    onRequestRelist?: () => void;
     editHref: string;
     requestsHref?: string;
     brokers?: PropertyBroker[];
@@ -49,6 +52,7 @@ export function PropertyActionRail({
     busy,
     onTogglePublish,
     onRequestDelete,
+    onRequestRelist,
     editHref,
     requestsHref,
     brokers = [],
@@ -148,6 +152,19 @@ export function PropertyActionRail({
                                 >
                                     <Pencil size={18} aria-hidden />
                                     Edit property
+                                </Button>
+                            ) : onRequestRelist ? (
+                                // A sale that fell through: the only way back to
+                                // the market for an exclusive listing.
+                                <Button
+                                    type="button"
+                                    variant="accent"
+                                    size="lg"
+                                    disabled={busy}
+                                    onClick={onRequestRelist}
+                                >
+                                    <RotateCcw size={18} aria-hidden />
+                                    Put back on market
                                 </Button>
                             ) : null}
                         </div>

@@ -112,7 +112,9 @@ export function PropertyPriceBlock({
                     )}
                     {!both ? (
                         <span className="body-sm font-semibold text-ink-muted">
-                            {offersRent(item) && !offersSale(item) ? "for rent" : "for sale"}
+                            {/* Same rule as the price shown, so an unpriced rental
+                                never reads "for sale". */}
+                            {showsSale ? "for sale" : "for rent"}
                         </span>
                     ) : null}
                 </div>

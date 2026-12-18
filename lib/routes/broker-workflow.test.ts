@@ -30,13 +30,14 @@ test("broker workflow links use implemented Contacts and Visits query parameters
 });
 
 test("pipeline actions and old new URL reach the buyer-linking flow rather than the gated marketplace", () => {
+    // The empty pipeline offers the add-deal flow. Columns no longer carry an
+    // add action (pipeline redesign), but neither may link to the marketplace.
+    assert.match(source("features/pipeline/pipeline-empty.tsx"), /BROKER_ADD_DEAL_HREF/);
     for (const path of [
         "features/pipeline/pipeline-empty.tsx",
         "features/pipeline/pipeline-column.tsx",
     ]) {
-        const text = source(path);
-        assert.match(text, /BROKER_ADD_DEAL_HREF/);
-        assert.doesNotMatch(text, /BROKER_MY_DEALS_HREF/);
+        assert.doesNotMatch(source(path), /BROKER_MY_DEALS_HREF/);
     }
     const route = source("app/(role)/broker/pipeline/[id]/page.tsx");
     assert.match(route, /id === "new"/);

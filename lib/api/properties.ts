@@ -227,6 +227,19 @@ export type PropertyBrowseCitiesResponse = {
     };
 };
 
+/** `GET /properties/counts`. Draft, published, sale and rent leave sold out. */
+export type PropertyInventoryCounts = {
+    total: number;
+    draft: number;
+    published: number;
+    sold: number;
+    /** In the Deleted bin; not part of total. */
+    deleted: number;
+    /** Offered for sale (a "both" listing counts here and in rent). */
+    sale: number;
+    rent: number;
+};
+
 export type PropertyListingOptions = {
     counts: {
         total: number;
@@ -743,6 +756,11 @@ export const propertiesApi = withTestNetwork({
             };
         }
         return apiFetch<PropertyListingOptions>("/properties/options");
+    },
+
+    /** My listings tab and headline counts in one request (server-side scope). */
+    inventoryCounts() {
+        return apiFetch<PropertyInventoryCounts>("/properties/counts");
     },
 
     async get(id: string, signal?: AbortSignal) {

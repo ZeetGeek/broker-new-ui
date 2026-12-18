@@ -8,6 +8,7 @@ import { useUrlSyncedPrefs } from "@/hooks/use-url-synced-prefs";
 import {
     clearMyListingsFilters,
     hasActiveMyListingsFilters,
+    myListingsFiltersForStorage,
     normalizeMyListingsStoredFilters,
     parseMyListingsFilters,
     serializeMyListingsFilters,
@@ -65,7 +66,7 @@ export function useMyListingsFilters(peopleEnabled = false) {
         preserveUrlKeys: ["tab"],
         parse,
         serialize,
-        forStorage: normalizeMyListingsStoredFilters,
+        forStorage: myListingsFiltersForStorage,
         isValid: isMyListingsFilters,
         shallow: true,
     });

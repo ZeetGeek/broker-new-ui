@@ -93,6 +93,7 @@ import type {
     CreateMyListingInput,
     MyListingItem,
     MyListingPropertyType,
+    MyListingStatus,
 } from "@/features/properties/your-listings/types";
 
 import { propertyFormModalLayout } from "./property-form-modal-layout";
@@ -212,6 +213,12 @@ export function PropertyForm({
     // Only a new listing keeps a draft on this device. An edit starts from the
     // saved listing every time, and its changes are kept only by saving.
     const keepsLocalDraft = mode === "create";
+    const savedListingStatus: MyListingStatus | "sold" =
+        mode === "edit" && initialListing
+            ? initialListing.isSold
+                ? "sold"
+                : initialListing.status
+            : "draft";
 
     const defaultValues = useMemo(
         () => (initialListing ? listingToDraft(initialListing, portal) : cloneDefaultDraft(portal)),
@@ -224,6 +231,11 @@ export function PropertyForm({
     });
     const { isDirty } = methods.formState;
     const values = useWatch({ control: methods.control }) as PropertyDraftValues;
+    // "Some details need changes" stayed up after every field was fixed.
+    const hasFieldErrors = Object.keys(methods.formState.errors).length > 0;
+    useEffect(() => {
+        if (!hasFieldErrors) toast.dismiss(`${saveToastId}-validation`);
+    }, [hasFieldErrors, saveToastId]);
 
     const draftUiState = useMemo(
         () => ({
@@ -751,11 +763,11 @@ export function PropertyForm({
                     status: forceDraft || publishAfterAttachments ? "draft" : "published",
                 });
                 if (!updated) {
-                    setFormBanner("Couldn't find this listing. It may have been deleted.");
-                    showSaveFailure(
-                        "Couldn't find this listing. It may have been deleted.",
-                        intent,
-                    );
+                    const gone =
+                        "This listing was deleted, so your changes weren't saved. Restore it from Deleted in My listings, then save again. Your changes are still here.";
+                    setFormBanner(gone);
+                    // The server refused it; this is not a connection problem.
+                    showSaveFailure(gone, intent, false, true);
                     return;
                 }
                 await attachBuyersAndFinish(updated, current, forceDraft);
@@ -939,6 +951,11 @@ export function PropertyForm({
             setEntryMode("full");
             setSavedAt(null);
             setFormBanner(null);
+            // Release the photo previews too; clearing the map alone kept every
+            // published photo's memory until the tab closed.
+            for (const url of photoFilesRef.current.keys()) {
+                if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+            }
             photoFilesRef.current.clear();
         }
         saveToastState.current = null;
@@ -1133,6 +1150,7 @@ export function PropertyForm({
                                     values={values}
                                     stepIndex={entryMode === "quick" ? 2 : stepIndex}
                                     photoFilesRef={photoFilesRef}
+                                    listingStatus={savedListingStatus}
                                     open={mobileSummaryOpen}
                                     onOpenChange={(next) => {
                                         setMobileSummaryOpen(next);
@@ -1256,6 +1274,7 @@ export function PropertyForm({
                                                 audience={portal}
                                                 values={values}
                                                 stepIndex={stepIndex}
+                                                listingStatus={savedListingStatus}
                                                 photoFilesRef={photoFilesRef}
                                                 onGoToMedia={() => {
                                                     changeStep("media");
@@ -1323,6 +1342,7 @@ export function PropertyForm({
                                             audience={portal}
                                             values={values}
                                             stepIndex={2}
+                                            listingStatus={savedListingStatus}
                                             photoFilesRef={photoFilesRef}
                                         />
                                     </div>
@@ -1911,10 +1931,12 @@ function MobileDealSummary({
     values,
     stepIndex,
     photoFilesRef,
+    listingStatus,
     open,
     onOpenChange,
 }: {
     audience: "owner" | "broker";
+    listingStatus: MyListingStatus | "sold";
     values: PropertyDraftValues;
     stepIndex: number;
     photoFilesRef: MutableRefObject<Map<string, File>>;
@@ -1961,6 +1983,7 @@ function MobileDealSummary({
                     stepIndex={stepIndex}
                     photoFilesRef={photoFilesRef}
                     view={view}
+                    listingStatus={listingStatus}
                 />
             </AppModal>
         </div>
@@ -2067,11 +2090,13 @@ function listingToDraft(
     draft.location.unitNumber = listing.unitNumber || "";
     draft.location.streetOrRoad = listing.streetOrRoad || "";
     draft.location.fullAddress = listing.fullAddress || "";
-    draft.location.landmark = listing.landmark || listing.address || listing.locality;
+    // A missing landmark stays empty; filling it with the locality made a
+    // required field look answered with the wrong place.
+    draft.location.landmark = listing.landmark || "";
     draft.location.pincode = listing.pinCode;
     draft.location.projectOrSociety = listing.society || "";
     // Only residential listings carry a BHK; never invent one for a shop or plot.
-    draft.details.bedrooms = listing.bhk ? String(listing.bhk) : "";
+    draft.details.bedrooms = listing.isOneRk ? "1rk" : listing.bhk ? String(listing.bhk) : "";
     draft.details.bathrooms = listing.bathrooms;
     draft.details.balconies = listing.balconies;
     draft.details.floorNumber = listing.floorNumber ?? null;
@@ -2079,8 +2104,15 @@ function listingToDraft(
     draft.details.propertyAge = listing.propertyAge == null ? null : Number(listing.propertyAge);
     draft.details.propertyCondition = listing.propertyCondition || "";
     draft.details.facing = listing.facing ?? "";
+    // A count that was never saved reopens empty rather than as "none".
     draft.details.coveredParking =
-        listing.parking === "none" ? 0 : listing.parking === "3plus" ? 3 : Number(listing.parking);
+        listing.parkingSpaces === null
+            ? null
+            : listing.parking === "none"
+              ? 0
+              : listing.parking === "3plus"
+                ? 3
+                : Number(listing.parking);
     draft.area.carpetArea = listing.carpetAreaSqft ?? null;
     draft.area.plotArea = listing.areaSqft || null;
     draft.area.areaSqft = listing.areaSqft;
@@ -2194,7 +2226,14 @@ function draftToLegacyInput(
     photoFilesRef: MutableRefObject<Map<string, File>>,
 ): CreateMyListingInput {
     const propertyType = draftPropertyTypeToLegacy(values);
-    const bhk = values.details.bedrooms === "1rk" ? 1 : Number(values.details.bedrooms) || 0;
+    // "10+" (Quick add) parsed as NaN and saved as no BHK at all; keep it as
+    // the lowest true count. Titles already read "5+ BHK" from 5 up.
+    const bhk =
+        values.details.bedrooms === "1rk"
+            ? 1
+            : values.details.bedrooms === "10_plus"
+              ? 10
+              : Number(values.details.bedrooms) || 0;
     const usablePhotos = values.media.photos.filter(isUsablePropertyPhoto);
     const imageSrcs = usablePhotos.map((photo) => photo.url);
     const photoFiles = usablePhotos
@@ -2221,13 +2260,16 @@ function draftToLegacyInput(
             .filter(Boolean)
             .join(" ");
     const amenities = Object.values(values.amenities).flat();
-    const parking = values.details.coveredParking ?? 0;
+    // Left empty is not "no parking": saving 0 showed "Parking: None" on
+    // listings where nobody answered.
+    const parking = values.details.coveredParking;
     return {
         transactionType,
         category: values.basics.category,
         propertyType,
         subtype: draftTypeToApiSubtype(values.basics.propertyType),
         bhk,
+        isOneRk: values.details.bedrooms === "1rk",
         title: values.basics.title.trim() || generatedTitle,
         locality: values.location.locality,
         city: values.location.city,
@@ -2267,7 +2309,16 @@ function draftToLegacyInput(
         floorNumber: values.details.floorNumber,
         totalFloors: values.details.totalFloors,
         facing: (values.details.facing || null) as CreateMyListingInput["facing"],
-        parking: parking <= 0 ? "none" : parking === 1 ? "1" : parking === 2 ? "2" : "3plus",
+        parking:
+            parking == null
+                ? null
+                : parking <= 0
+                  ? "none"
+                  : parking === 1
+                    ? "1"
+                    : parking === 2
+                      ? "2"
+                      : "3plus",
         maintenanceInr: values.sale.maintenanceCharge ?? values.rent.maintenanceAmount ?? null,
         availableFrom:
             transactionType === "rent" || transactionType === "both"

@@ -58,7 +58,8 @@ export function parseMyListingsFilters(
     const page = Math.max(1, Number(first(params.page) || "1") || 1);
 
     return {
-        q: first(params.q),
+        // A longer search (e.g. a pasted link) is refused by the server.
+        q: first(params.q).slice(0, 200),
         ownerId: first(params.ownerId),
         clientId: first(params.clientId),
         propertyFilters: parsePropertyCriteria(first(params.propertyFilters)),
@@ -155,7 +156,7 @@ export function stripHiddenMyListingsFilters(filters: MyListingsFilters): MyList
     return { ...filters, propertyFilters, bhk };
 }
 
-/** Persist tab selection while resetting pagination for the next visit. */
+/** Normalize the tab and people filters while resetting pagination. */
 export function normalizeMyListingsStoredFilters(filters: MyListingsFilters): MyListingsFilters {
     return {
         ...stripHiddenMyListingsFilters(filters),
@@ -167,4 +168,16 @@ export function normalizeMyListingsStoredFilters(filters: MyListingsFilters): My
                 : "published",
         page: 1,
     };
+}
+
+/**
+ * What is remembered for the next visit. Drafts are; Sold and Deleted are not,
+ * because reopening on them made a broker's live inventory look empty. The
+ * URL and the open page still show any tab, so a link or a tap reaches them.
+ */
+export function myListingsFiltersForStorage(filters: MyListingsFilters): MyListingsFilters {
+    const normalized = normalizeMyListingsStoredFilters(filters);
+    return normalized.status === "sold" || normalized.status === "deleted"
+        ? { ...normalized, status: "published" }
+        : normalized;
 }

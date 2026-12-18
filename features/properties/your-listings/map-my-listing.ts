@@ -146,10 +146,11 @@ function mapBhk(listing: PropertyListing): number {
     return fromConfig ?? 0;
 }
 
-function configLabel(bhk: number, propertyType: MyListingPropertyType): string {
+function configLabel(bhk: number, propertyType: MyListingPropertyType, isOneRk = false): string {
     if (!needsBhk(propertyType as PropertyType) || bhk <= 0) {
         return PROPERTY_TYPE_LABELS[propertyType as PropertyType] ?? propertyType;
     }
+    if (isOneRk) return "1 RK";
     return bhk >= 5 ? "5+ BHK" : `${bhk} BHK`;
 }
 
@@ -184,7 +185,7 @@ function mapParking(spaces: number | null | undefined): MyListingParking {
     return "3plus";
 }
 
-function parkingToSpaces(parking: MyListingParking | undefined): number | undefined {
+function parkingToSpaces(parking: MyListingParking | null | undefined): number | undefined {
     if (parking == null) return undefined;
     if (parking === "none") return 0;
     if (parking === "1") return 1;
@@ -255,10 +256,14 @@ export function mapPropertyListingToMyItem(listing: PropertyListing): MyListingI
         propertyCategorySchema.safeParse(listing.propertyType?.trim().toLowerCase()).data ??
         categoryForPropertyType(propertyType as PropertyType);
     const bhk = mapBhk(listing);
+    const isOneRk = listing.bhkConfig === "one_rk";
     const { saleAmountInr, rentAmountInr } = mapPricing(listing);
     const furnishing = mapFurnishing(listing.furnishingStatus);
     const photos = listingPhotoUrls(listing.photos);
-    const locality = listing.address?.trim() || listing.city?.trim() || "";
+    // `address` holds the locality. Never fall back to the city: the card then
+    // read "Surat, Surat", and Edit prefilled Locality (and Landmark) with the
+    // city name, which a save wrote back to the listing.
+    const locality = listing.address?.trim() || "";
     const city = listing.city?.trim() || "";
     const listedAt = listing.publishedAt ?? listing.createdAt;
     const title =
@@ -274,11 +279,12 @@ export function mapPropertyListingToMyItem(listing: PropertyListing): MyListingI
         deletedAt: listing.deletedAt,
         id: listing.id,
         title,
-        configLabel: configLabel(bhk, propertyType),
+        configLabel: configLabel(bhk, propertyType, isOneRk),
         category,
         categoryProvided: Boolean(listing.propertyType?.trim() || listing.subtype?.trim()),
         propertyType,
         subtype: listing.subtype?.trim() || null,
+        isOneRk,
         propertyTypeLabel:
             PROPERTY_TYPE_LABELS[listing.subtype?.trim() as PropertyType] ??
             PROPERTY_TYPE_LABELS[propertyType as PropertyType] ??
@@ -385,11 +391,17 @@ export function mapPropertyListingToMyItem(listing: PropertyListing): MyListingI
     };
 }
 
+/** The stored BHK bucket; a 1 RK keeps its own instead of reading as a 1 BHK. */
+function bhkConfigFor(bhk: number, isOneRk?: boolean): string | undefined {
+    if (isOneRk) return "one_rk";
+    return NUMBER_TO_BHK_CONFIG[bhk] ?? (bhk >= 5 ? "five_plus_bhk" : undefined);
+}
+
 export function myListingInputToCreatePayload(input: CreateMyListingInput) {
     const subtype = input.subtype || UI_TO_SUBTYPE[input.propertyType];
     const bhkConfig =
         needsBhk(input.propertyType as PropertyType) && input.bhk > 0
-            ? (NUMBER_TO_BHK_CONFIG[input.bhk] ?? (input.bhk >= 5 ? "five_plus_bhk" : undefined))
+            ? bhkConfigFor(input.bhk, input.isOneRk)
             : undefined;
 
     const title =
@@ -476,8 +488,7 @@ export function myListingInputToUpdatePayload(input: UpdateMyListingInput) {
     if (input.bhk != null && input.propertyType != null) {
         if (needsBhk(input.propertyType as PropertyType)) {
             payload.bedrooms = input.bhk;
-            payload.bhkConfig =
-                NUMBER_TO_BHK_CONFIG[input.bhk] ?? (input.bhk >= 5 ? "five_plus_bhk" : undefined);
+            payload.bhkConfig = bhkConfigFor(input.bhk, input.isOneRk);
         }
     }
     if (input.title != null) payload.title = input.title.trim();

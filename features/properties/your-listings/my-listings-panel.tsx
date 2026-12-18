@@ -85,6 +85,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
     const [editingListing, setEditingListing] = useState<MyListingItem | null>(null);
     const [deletingListing, setDeletingListing] = useState<MyListingItem | null>(null);
     const [deleteBusy, setDeleteBusy] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
     const [restoringId, setRestoringId] = useState<string | null>(null);
     const isDeletedView = filters.status === "deleted";
     /** Kept after close so the modal can animate out with its listing intact. */
@@ -186,6 +187,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
     const confirmDelete = useCallback(async () => {
         if (!deletingListing) return;
         setDeleteBusy(true);
+        setDeleteError(null);
         try {
             if (isDeletedView) {
                 await myListingsApi.removePermanently(deletingListing.id);
@@ -202,7 +204,8 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
             else showPropertyRemovedToast(deletingListing.id, refreshListings);
             refreshListings();
         } catch (error) {
-            toast.error(
+            // Kept in the open dialog: a toast vanishes before it is read.
+            setDeleteError(
                 error instanceof Error ? error.message : "Couldn't delete property. Try again.",
             );
         } finally {
@@ -279,7 +282,9 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                     // Until the first page arrives its total is 0, which would read
                     // as "No published listings yet".
                     isLoading={summaryQuery.isPending || showingPreviousResults || loading}
-                    hasError={query.isError}
+                    // The results area reports a list failure with its own retry;
+                    // this line is about the counts, which used to fail silently.
+                    hasError={summaryQuery.isError}
                 />
             </PortalSectionNav>
 
@@ -475,10 +480,14 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
             <PropertyDeleteDialog
                 open={deletingListing != null}
                 onOpenChange={(next) => {
-                    if (!next && !deleteBusy) setDeletingListing(null);
+                    if (!next && !deleteBusy) {
+                        setDeletingListing(null);
+                        setDeleteError(null);
+                    }
                 }}
                 title={deletingListing?.title ?? "Property"}
                 busy={deleteBusy}
+                error={deleteError}
                 permanent={isDeletedView}
                 onConfirm={() => void confirmDelete()}
             />

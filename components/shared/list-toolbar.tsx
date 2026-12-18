@@ -89,7 +89,11 @@ export function ListSearchField({
 
     if (value !== previousValue) {
         setPreviousValue(value);
-        setDraft(value);
+        // The URL keeps a trimmed copy of what was typed. Adopting it would
+        // drop a space typed just before a pause ("2 " + "bhk" → "2bhk"), so
+        // only take outside changes that mean something else (clear filters,
+        // back button, a shared link).
+        if (value.trim() !== draft.trim()) setDraft(value);
     }
 
     // Spaces at either end never change the results, so they never search.
