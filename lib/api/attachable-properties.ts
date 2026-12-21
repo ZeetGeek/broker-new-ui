@@ -13,6 +13,8 @@ export type AttachableProperty = {
     commissionPercent: number | null;
     commissionAmount: number | null;
     isDraft?: boolean;
+    /** Cover photo (first listing photo), when the property has one. */
+    imageUrl?: string;
 };
 
 function toNumber(value: string | number | null | undefined): number {
@@ -38,6 +40,7 @@ function mapListing(item: PropertyListing): AttachableProperty {
         commissionPercent: toNumber(item.commissionPercent) || null,
         commissionAmount: toNumber(item.commissionAmount) || null,
         isDraft: item.isDraft === true || item.publishStatus === "draft",
+        imageUrl: item.photos?.find((photo) => photo?.trim()) || undefined,
     };
 }
 
@@ -52,6 +55,7 @@ function mapRepresentation(item: RepresentationItem): AttachableProperty {
         monthlyRent: item.propertyMonthlyRent,
         commissionPercent: item.propertyCommissionPercent,
         commissionAmount: item.propertyCommissionAmount,
+        photos: item.propertyPhotos,
     });
 }
 
