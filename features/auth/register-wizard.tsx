@@ -123,6 +123,7 @@ export function RegisterWizard({
     initialStep = "role",
     initialReferralCode = "",
     initialCountryIso2 = "",
+    geoCountryIso2 = "",
 }: {
     /** Set when the address already names a role (`?portal=` or `?role=`). */
     initialPortal?: Portal;
@@ -131,14 +132,17 @@ export function RegisterWizard({
     initialReferralCode?: string;
     /** From `/register?country=IN` — kept across the two steps. */
     initialCountryIso2?: string;
+    /** The visitor's country from their IP (edge header); a suggestion only. */
+    geoCountryIso2?: string;
 }) {
     const router = useRouter();
     const [portal, setPortal] = React.useState<Portal>(signupPortal(initialPortal));
     const [step, setStep] = React.useState<Step>(initialStep);
     const [isRedirecting, setIsRedirecting] = React.useState(false);
     // The market the account will work in: listings, brokers and prices.
-    // Until the user picks one, the browser's region is offered.
-    const suggestedCountryIso2 = useSuggestedCountryIso2();
+    // Until the user picks one, the visitor's location is offered:
+    // IP country from the server, else the device timezone / language.
+    const suggestedCountryIso2 = useSuggestedCountryIso2(geoCountryIso2);
     // `null` until the user touches the picker, so clearing it stays cleared.
     const [pickedCountryIso2, setCountryIso2] = React.useState<string | null>(
         initialCountryIso2 ? initialCountryIso2.toUpperCase() : null,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { signupPortal } from "@/lib/auth/launch-policy";
+import { getRequestCountryIso2 } from "@/lib/geo/request-country";
 
 import { readPortal } from "@/features/auth/portal";
 import { RegisterWizard } from "@/features/auth/register-wizard";
@@ -22,7 +23,10 @@ export default async function Page({
         country?: string;
     }>;
 }) {
-    const { portal, role, ref, step, country } = await searchParams;
+    const [{ portal, role, ref, step, country }, geoCountryIso2] = await Promise.all([
+        searchParams,
+        getRequestCountryIso2(),
+    ]);
     const chosenPortal = signupPortal(readPortal(portal) ?? readPortal(role));
 
     return (
@@ -31,6 +35,7 @@ export default async function Page({
             initialStep={chosenPortal && step === "account" ? "account" : "role"}
             initialReferralCode={normalizeReferralCode(ref)}
             initialCountryIso2={/^[A-Za-z]{2}$/.test(country ?? "") ? country : undefined}
+            geoCountryIso2={geoCountryIso2}
         />
     );
 }
