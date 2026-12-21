@@ -178,6 +178,12 @@
         0 4px 8px -4px oklch(0.153 0.02 155 / 0.06), 0 16px 32px -8px oklch(0.153 0.02 155 / 0.1);
     --shadow-xl:
         0 8px 16px -6px oklch(0.153 0.02 155 / 0.08), 0 28px 56px -12px oklch(0.153 0.02 155 / 0.14);
+    /* Brand green surface — dashboard next-visit card, landing dark cards and sections. */
+    --gradient-brand: linear-gradient(to bottom right, #1b7a5a, #16664d);
+    /* Deep lift for marketing surfaces floating over photo/video (home hero showcase). */
+    --shadow-float:
+        0 2px 4px -1px oklch(0.153 0.02 155 / 0.1), 0 12px 24px -6px oklch(0.153 0.02 155 / 0.2),
+        0 40px 80px -20px oklch(0.153 0.02 155 / 0.5);
     /* Upward shadow on a pinned card footer while the list above still scrolls. */
     --shadow-scroll-edge: 0 -10px 18px -12px rgb(25 28 26 / 28%);
     /* Brand-green lift + glow: mobile action fan (+) and Button variant="accent". */
@@ -333,6 +339,7 @@
     --shadow-md: var(--shadow-md);
     --shadow-lg: var(--shadow-lg);
     --shadow-xl: var(--shadow-xl);
+    --shadow-float: var(--shadow-float);
     --shadow-scroll-edge: var(--shadow-scroll-edge);
     --shadow-brand-glow: var(--shadow-brand-glow);
     --shadow-brand-glow-soft: var(--shadow-brand-glow-soft);
@@ -362,6 +369,18 @@
    only read the --spacing scale, not named --size- tokens, so the
    size-control steps (app/globals.css :root) need explicit @utility rules
    to become classes. See docs/DESIGN.md §3.1a. */
+@utility bg-brand-gradient {
+    background-image: var(--gradient-brand);
+}
+
+/* Hide the scrollbar on sideways-scrolling rows that stay swipeable (tab strips on phones). */
+@utility scrollbar-none {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 @utility block-control-* {
     block-size: --value(--size-control-*);
 }
@@ -488,6 +507,16 @@
 
 @utility animate-accordion-up {
     animation: accordion-up 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Landing "Where deals slip": autoplay progress bar on the active row. */
+@keyframes slip-progress {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
 }
 
 /* base-ui exposes the measured panel height as --accordion-panel-height. */

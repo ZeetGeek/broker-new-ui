@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 
 import { ChevronDown, Link2 } from "@/components/shared/icons";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 import { CLIENT_AREAS, EARN_AREAS, EARN_MONTHS, PIPELINE, VISIT_TIMES } from "./tour-data";
 import { Arrow, Badge, Btn, ContactRow, Field, Photo, Pill } from "./tour-parts";
@@ -78,17 +79,7 @@ export function ClientsScene() {
             <div className="lp-trc lp-trcol" style={{ width: 290 }}>
                 <Badge n={1} />
                 <div className="flex items-center gap-2.5">
-                    <span
-                        className="inline-flex items-center justify-center rounded-full font-bold"
-                        style={{
-                            width: 44,
-                            height: 44,
-                            background: "var(--tr-mint)",
-                            color: "var(--tr-green)",
-                        }}
-                    >
-                        RS
-                    </span>
+                    <UserAvatar name="Rahul S." size="md" framed={false} />
                     <div className="flex-1">
                         <div className="lp-trh" style={{ fontSize: 17 }}>
                             Rahul S.

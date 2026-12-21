@@ -1,6 +1,8 @@
-/* eslint-disable @next/next/no-img-element */
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
+import { cn } from "@/lib/utils";
+
+import { AppImage } from "@/components/shared/app-image";
 import {
     CallIcon,
     Check,
@@ -10,6 +12,8 @@ import {
     TrendingUp,
     WhatsAppIcon,
 } from "@/components/shared/icons";
+import { UserAvatar } from "@/components/shared/user-avatar";
+import { buttonVariants } from "@/components/ui/button";
 
 /*
  * Small illustrations for the "Where deals slip" section. Each pair shows the slip (the "bad"
@@ -17,101 +21,57 @@ import {
  * the parent); the real copy lives in slips.tsx. Names and figures are sample data.
  */
 
-const HEADING = "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif";
-const WARN = "#B8452B";
+const CARD = "rounded-card border border-border bg-surface p-4 body-sm text-ink";
 
-const CARD: CSSProperties = {
-    background: "#fff",
-    border: "1px solid #E4DED2",
-    borderRadius: "16px",
-    padding: "16px",
-    boxShadow: "0 18px 34px -22px rgba(11,31,23,.45)",
-    fontSize: "14px",
-    lineHeight: 1.35,
-    color: "var(--color-ink)",
-};
-
-const ROW: CSSProperties = { display: "flex", alignItems: "center", gap: "10px" };
-const MUTED: CSSProperties = { color: "#61645A" };
-
-function Pill({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+function Pill({ children, className }: { children: ReactNode; className?: string }) {
     return (
         <span
-            style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "4px",
-                borderRadius: "999px",
-                padding: "2px 10px",
-                fontSize: "12px",
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                ...style,
-            }}
+            className={cn(
+                `
+                  body-xs inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold
+                  whitespace-nowrap
+                `,
+                className,
+            )}
         >
             {children}
         </span>
     );
 }
 
+const FAKE_BUTTON = "pointer-events-none font-semibold";
+
 /* 1. Client numbers --------------------------------------------------------------------- */
 
 const CHATS = [
-    ["Broker group", "Anyone has a 3 BHK in Baner?"],
+    ["Broker group", "Anyone has a 3-bed flat in Lakeside?"],
     ["Owner Sharma", "Photos sent"],
     ["Rahul S.", "Call me after 5"],
     ["Plot 14 owner", "Is it still available?"],
-    ["Priya K.", "Thanks, will revert"],
 ];
 
-export function ChatPileMock() {
+export function ChatPileMock({ className }: { className?: string }) {
     return (
-        <div style={CARD}>
-            <div
-                style={{
-                    ...ROW,
-                    background: "#EFECE4",
-                    borderRadius: "999px",
-                    padding: "6px 12px",
-                    marginBottom: "10px",
-                }}
-            >
-                <Search size={14} aria-hidden="true" />
-                <span style={{ flex: 1, ...MUTED }}>Rahul number…</span>
-                <Pill style={{ background: "#fff", color: WARN }}>98 chats</Pill>
+        <div className={cn(CARD, "flex flex-col gap-1", className)}>
+            <div className="mbe-2 flex items-center gap-2 rounded-full bg-surface-muted px-3 py-1.5">
+                <Search className="text-ink-subtle block-4 inline-4" aria-hidden="true" />
+                <span className="flex-1 text-ink-subtle">Rahul number…</span>
+                <Pill className="bg-danger-soft text-danger">98 chats</Pill>
             </div>
             {CHATS.map(([name, text], i) => (
                 <div
                     key={name}
-                    style={{
-                        ...ROW,
-                        padding: "6px 0",
-                        opacity: 1 - i * 0.14,
-                        borderTop: i ? "1px solid #EFECE4" : "none",
-                    }}
+                    className={cn(
+                        "flex items-center gap-3 py-2",
+                        i > 0 && "border-bs border-surface-muted",
+                        i === 2 && "opacity-70",
+                        i === 3 && "opacity-40",
+                    )}
                 >
-                    <span
-                        style={{
-                            flex: "none",
-                            width: "28px",
-                            height: "28px",
-                            borderRadius: "999px",
-                            background: "#E4DED2",
-                        }}
-                    />
-                    <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 600 }}>{name}</div>
-                        <div
-                            style={{
-                                ...MUTED,
-                                fontSize: "12px",
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                            }}
-                        >
-                            {text}
-                        </div>
+                    <span className="shrink-0 rounded-full bg-border block-8 inline-8" />
+                    <div className="min-inline-0">
+                        <p className="font-semibold">{name}</p>
+                        <p className="body-xs truncate text-ink-subtle">{text}</p>
                     </div>
                 </div>
             ))}
@@ -119,68 +79,34 @@ export function ChatPileMock() {
     );
 }
 
-export function ClientCardMock() {
+export function ClientCardMock({ className }: { className?: string }) {
     return (
-        <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: "12px" }}>
-            <div style={ROW}>
-                <span
-                    style={{
-                        flex: "none",
-                        display: "grid",
-                        placeItems: "center",
-                        width: "44px",
-                        height: "44px",
-                        borderRadius: "999px",
-                        background: "#E3F2EA",
-                        color: "#1B7A5A",
-                        fontWeight: 700,
-                    }}
-                >
-                    RS
-                </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: HEADING, fontWeight: 600, fontSize: "16px" }}>
-                        Rahul S.
-                    </div>
-                    <div style={MUTED}>₹4 Cr to ₹5 Cr</div>
+        <div className={cn(CARD, "flex flex-col gap-4", className)}>
+            <div className="flex items-center gap-3">
+                <UserAvatar name="Rahul S." size="md" framed={false} />
+                <div className="flex-1 min-inline-0">
+                    <p className="h6 text-ink">Rahul S.</p>
+                    <p className="text-ink-subtle">₹4 Cr to ₹5 Cr</p>
                 </div>
-                <Pill style={{ background: "#E3F2EA", color: "#0F3D2E" }}>Buyer</Pill>
+                <Pill className="bg-brand-soft text-brand-text">Buyer</Pill>
             </div>
-            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                {["Baner", "Wakad", "Hinjewadi"].map((a) => (
-                    <Pill key={a} style={{ background: "#EFECE4", color: "#52564B" }}>
-                        {a}
+            <div className="flex flex-wrap gap-1.5">
+                {["Lakeside", "Hillside", "Old Town"].map((area) => (
+                    <Pill key={area} className="bg-surface-muted text-ink-muted">
+                        {area}
                     </Pill>
                 ))}
             </div>
-            <div style={{ display: "flex", gap: "8px" }}>
+            <div className="grid grid-cols-2 gap-2">
                 <span
-                    style={{
-                        ...ROW,
-                        flex: 1,
-                        justifyContent: "center",
-                        borderRadius: "12px",
-                        padding: "10px",
-                        background: "#1B7A5A",
-                        color: "#fff",
-                        fontWeight: 600,
-                    }}
+                    className={cn(buttonVariants({ size: "md", variant: "outline" }), FAKE_BUTTON)}
                 >
-                    <WhatsAppIcon size={16} aria-hidden="true" /> WhatsApp
+                    <CallIcon aria-hidden="true" /> Call
                 </span>
                 <span
-                    style={{
-                        ...ROW,
-                        flex: 1,
-                        justifyContent: "center",
-                        borderRadius: "12px",
-                        padding: "10px",
-                        background: "var(--color-ink)",
-                        color: "#EFEAE0",
-                        fontWeight: 600,
-                    }}
+                    className={cn(buttonVariants({ size: "md", variant: "accent" }), FAKE_BUTTON)}
                 >
-                    <CallIcon size={16} aria-hidden="true" /> Call
+                    <WhatsAppIcon aria-hidden="true" /> WhatsApp
                 </span>
             </div>
         </div>
@@ -189,116 +115,79 @@ export function ClientCardMock() {
 
 /* 2. Double-booked visits --------------------------------------------------------------- */
 
-export function ClashMock() {
-    const hours = ["4 PM", "5 PM", "6 PM"];
+export function ClashMock({ className }: { className?: string }) {
     return (
-        <div style={{ ...CARD, position: "relative", height: "216px", padding: "14px 16px" }}>
-            {hours.map((h, i) => (
-                <div
-                    key={h}
-                    style={{
-                        position: "absolute",
-                        left: "16px",
-                        right: "16px",
-                        top: `${18 + i * 64}px`,
-                        borderTop: "1px dashed #E4DED2",
-                        fontSize: "12px",
-                        ...MUTED,
-                    }}
-                >
-                    <span style={{ position: "absolute", top: "-9px", background: "#fff" }}>
-                        {h}
-                    </span>
-                </div>
-            ))}
-            <div
-                style={{
-                    position: "absolute",
-                    left: "64px",
-                    top: "84px",
-                    width: "58%",
-                    height: "70px",
-                    borderRadius: "12px",
-                    background: "#E3F2EA",
-                    border: "1px solid #1B7A5A",
-                    padding: "8px 10px",
-                    fontWeight: 600,
-                }}
-            >
-                Villa with a pool
-                <div style={{ ...MUTED, fontWeight: 400, fontSize: "12px" }}>
-                    5:00 PM · Rahul S.
-                </div>
+        <div className={cn(CARD, "flex flex-col gap-3", className)}>
+            <div className="flex items-center justify-between">
+                <p className="h6 text-ink">Today</p>
+                <Pill className="bg-danger text-surface">2 visits at 5 PM</Pill>
             </div>
-            <div
-                style={{
-                    position: "absolute",
-                    left: "104px",
-                    top: "114px",
-                    width: "58%",
-                    height: "70px",
-                    borderRadius: "12px",
-                    background: "#FBE6DF",
-                    border: `1px solid ${WARN}`,
-                    padding: "8px 10px",
-                    fontWeight: 600,
-                    transform: "rotate(2deg)",
-                }}
-            >
-                Bungalow
-                <div style={{ ...MUTED, fontWeight: 400, fontSize: "12px" }}>
-                    5:00 PM · Priya K.
-                </div>
+            <div className="flex flex-col">
+                <TimeRow label="4 PM" />
+                <TimeRow label="5 PM">
+                    <div className="flex flex-col">
+                        <div className="rounded-inner border border-brand/40 bg-brand-soft px-3 pbs-2 pbe-5">
+                            <p className="font-semibold">Villa with a pool</p>
+                            <p className="body-xs text-ink-subtle">5:00 PM · Rahul S.</p>
+                        </div>
+                        <div
+                            className={`
+                              relative ms-6 -mbs-3 rotate-2 rounded-inner border border-danger/50
+                              bg-danger-soft px-3 py-2 shadow-md
+                            `}
+                        >
+                            <p className="font-semibold">Bungalow</p>
+                            <p className="body-xs text-ink-subtle">5:00 PM · Priya K.</p>
+                        </div>
+                    </div>
+                </TimeRow>
+                <TimeRow label="6 PM" />
             </div>
-            <Pill
-                style={{
-                    position: "absolute",
-                    right: "12px",
-                    top: "8px",
-                    background: WARN,
-                    color: "#fff",
-                }}
-            >
-                Clash
-            </Pill>
         </div>
     );
 }
 
-export function SlotsMock() {
-    const slots = ["4:30 PM", "5:30 PM", "6:00 PM", "6:30 PM"];
+function TimeRow({ label, children }: { label: string; children?: ReactNode }) {
     return (
-        <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: "12px" }}>
-            <div style={{ ...ROW, justifyContent: "space-between" }}>
-                <span style={{ fontFamily: HEADING, fontWeight: 600, fontSize: "16px" }}>
-                    Pick a time
-                </span>
-                <Pill style={{ background: "#EFECE4", color: "#52564B" }}>30 min</Pill>
+        <div className="flex gap-3 border-bs border-dashed border-border py-2">
+            <span className="body-xs shrink-0 text-ink-subtle inline-10">{label}</span>
+            <div className="flex-1 min-inline-0">{children}</div>
+        </div>
+    );
+}
+
+const SLOTS = ["4:30 PM", "5:30 PM", "6:00 PM", "6:30 PM"];
+
+export function SlotsMock({ className }: { className?: string }) {
+    return (
+        <div className={cn(CARD, "flex flex-col gap-4", className)}>
+            <div className="flex items-center justify-between">
+                <p className="h6 text-ink">Pick a time</p>
+                <Pill className="bg-surface-muted text-ink-muted">30 min</Pill>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
-                {slots.map((s) => {
-                    const on = s === "5:30 PM";
+            <div className="grid grid-cols-2 gap-2">
+                {SLOTS.map((slot) => {
+                    const on = slot === "5:30 PM";
                     return (
                         <span
-                            key={s}
-                            style={{
-                                ...ROW,
-                                justifyContent: "center",
-                                borderRadius: "12px",
-                                padding: "10px",
-                                fontWeight: 600,
-                                background: on ? "#C9F24D" : "#fff",
-                                color: on ? "#0B1F17" : "var(--color-ink)",
-                                border: `1px solid ${on ? "#C9F24D" : "#E4DED2"}`,
-                            }}
+                            key={slot}
+                            className={cn(
+                                `
+                                  flex items-center justify-center gap-1.5 rounded-control border
+                                  py-2.5 font-semibold
+                                `,
+                                on
+                                    ? "border-brand bg-brand text-surface"
+                                    : "border-border bg-surface text-ink",
+                            )}
                         >
-                            {on && <Check size={14} aria-hidden="true" />}
-                            {s}
+                            {on && <Check className="block-4 inline-4" aria-hidden="true" />}
+                            {slot}
                         </span>
                     );
                 })}
             </div>
-            <div style={{ ...MUTED, fontSize: "12px" }}>Times you have booked are not shown.</div>
+            <p className="body-xs text-ink-subtle">Times you have already booked are hidden.</p>
         </div>
     );
 }
@@ -307,88 +196,70 @@ export function SlotsMock() {
 
 function ListingHead() {
     return (
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            <img
-                src="/properties/1.jpg"
-                alt=""
-                width={320}
-                height={96}
-                style={{
-                    width: "100%",
-                    height: "96px",
-                    borderRadius: "12px",
-                    objectFit: "cover",
-                }}
-            />
-            <div>
-                <div style={{ fontFamily: HEADING, fontWeight: 600, fontSize: "16px" }}>
-                    Villa with a pool
-                </div>
-                <div style={MUTED}>4 BHK · 3,200 sq ft · For sale</div>
+        <div className="flex items-center gap-3">
+            <div className="relative shrink-0 overflow-hidden rounded-inner block-16 inline-20">
+                <AppImage
+                    src="/properties/1.jpg"
+                    alt=""
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                />
+            </div>
+            <div className="min-inline-0">
+                <p className="h6 text-ink">Villa with a pool</p>
+                <p className="truncate text-ink-subtle">4-bed · 3,200 sq ft</p>
             </div>
         </div>
     );
 }
 
-export function LeakyShareMock() {
-    const rows = [
-        ["Address", "Plot 14, Sector 21, Pune"],
-        ["Owner", "Mr. Sharma · 98•••• 21045"],
-        ["Lowest price", "₹4.2 Cr"],
-        ["Your commission", "2%"],
-    ];
+const LEAKS = [
+    ["Address", "Plot 14, Sector 21"],
+    ["Owner", "Mr. Sharma · 98•••"],
+    ["Lowest price", "₹4.2 Cr"],
+    ["Your commission", "2%"],
+];
+
+export function LeakyShareMock({ className }: { className?: string }) {
     return (
-        <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: "10px" }}>
+        <div className={cn(CARD, "flex flex-col gap-3", className)}>
             <ListingHead />
-            {rows.map(([k, v]) => (
-                <div key={k} style={{ ...ROW, justifyContent: "space-between", gap: "8px" }}>
-                    <span style={MUTED}>{k}</span>
-                    <span style={{ fontWeight: 600, color: WARN, textAlign: "right" }}>{v}</span>
-                </div>
-            ))}
+            <dl className="flex flex-col gap-2">
+                {LEAKS.map(([label, value]) => (
+                    <div key={label} className="flex items-center justify-between gap-3">
+                        <dt className="text-ink-subtle">{label}</dt>
+                        <dd className="text-end font-semibold text-danger">{value}</dd>
+                    </div>
+                ))}
+            </dl>
         </div>
     );
 }
 
-export function SafeShareMock() {
-    const hidden = ["Address", "Lowest price", "Commission"];
+const HIDDEN = ["Address", "Lowest price", "Commission"];
+
+export function SafeShareMock({ className }: { className?: string }) {
     return (
-        <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: "10px" }}>
+        <div className={cn(CARD, "flex flex-col gap-3", className)}>
             <ListingHead />
-            <div style={{ ...ROW, justifyContent: "space-between" }}>
-                <span style={MUTED}>Asking price</span>
-                <span style={{ fontFamily: HEADING, fontWeight: 700, fontSize: "18px" }}>
-                    ₹4.8 Cr
-                </span>
-            </div>
-            {hidden.map((k) => (
-                <div key={k} style={{ ...ROW, justifyContent: "space-between" }}>
-                    <span style={MUTED}>{k}</span>
-                    <span style={{ ...ROW, gap: "6px", color: "#1B7A5A", fontWeight: 600 }}>
-                        <span
-                            style={{
-                                width: "72px",
-                                height: "10px",
-                                borderRadius: "999px",
-                                background: "#E4DED2",
-                            }}
-                        />
-                        <Lock size={14} aria-hidden="true" />
-                    </span>
+            <dl className="flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                    <dt className="text-ink-subtle">Asking price</dt>
+                    <dd className="h5 text-brand tabular-nums">₹4.8 Cr</dd>
                 </div>
-            ))}
-            <span
-                style={{
-                    ...ROW,
-                    justifyContent: "center",
-                    borderRadius: "12px",
-                    padding: "10px",
-                    background: "var(--color-ink)",
-                    color: "#EFEAE0",
-                    fontWeight: 600,
-                }}
-            >
-                <EyeOff size={16} aria-hidden="true" /> Reply to your broker
+                {HIDDEN.map((label) => (
+                    <div key={label} className="flex items-center justify-between">
+                        <dt className="text-ink-subtle">{label}</dt>
+                        <dd className="flex items-center gap-2 text-brand">
+                            <span className="rounded-full bg-surface-muted block-2.5 inline-16" />
+                            <Lock className="block-4 inline-4" aria-hidden="true" />
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+            <span className={cn(buttonVariants({ size: "md", variant: "accent" }), FAKE_BUTTON)}>
+                <EyeOff aria-hidden="true" /> Ask your broker
             </span>
         </div>
     );
@@ -396,60 +267,58 @@ export function SafeShareMock() {
 
 /* 4. Owner updates ---------------------------------------------------------------------- */
 
-export function MissedCallsMock() {
-    const bubbles = ["Any update on my flat?", "Hello?", "Please call me back"];
+const BUBBLES = ["Any update on my flat?", "Hello?", "Please call me back"];
+
+export function MissedCallsMock({ className }: { className?: string }) {
     return (
-        <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: "8px" }}>
-            <div style={{ ...ROW, justifyContent: "space-between" }}>
-                <span style={{ fontWeight: 600 }}>Owner Sharma</span>
-                <Pill style={{ background: WARN, color: "#fff" }}>3 missed calls</Pill>
+        <div className={cn(CARD, "flex flex-col gap-2", className)}>
+            <div className="mbe-1 flex items-center justify-between gap-2">
+                <div className="flex min-inline-0 items-center gap-2">
+                    <UserAvatar name="Owner Sharma" size="xs" framed={false} />
+                    <p className="truncate font-semibold">Owner Sharma</p>
+                </div>
+                <Pill className="bg-danger text-surface">
+                    <CallIcon className="block-3 inline-3" aria-hidden="true" /> 3 missed
+                </Pill>
             </div>
-            {bubbles.map((b, i) => (
+            {BUBBLES.map((text, i) => (
                 <span
-                    key={b}
-                    style={{
-                        alignSelf: i % 2 ? "flex-end" : "flex-start",
-                        background: i % 2 ? "#FBE6DF" : "#EFECE4",
-                        borderRadius: "14px",
-                        padding: "8px 12px",
-                    }}
+                    key={text}
+                    className={cn(
+                        "rounded-2xl px-3 py-2",
+                        i % 2 ? "self-end bg-danger-soft" : "self-start bg-surface-muted",
+                    )}
                 >
-                    {b}
+                    {text}
                 </span>
             ))}
         </div>
     );
 }
 
-export function ProgressMock() {
-    const stats: [string, string, number][] = [
-        ["Clients attached", "4", 40],
-        ["Site visits done", "6", 60],
-        ["Highest offer", "₹4.6 Cr", 96],
-    ];
+const PROGRESS = [
+    { label: "Clients attached", value: "4", bar: "inline-2/5" },
+    { label: "Site visits done", value: "6", bar: "inline-3/5" },
+    { label: "Highest offer", value: "₹4.6 Cr", bar: "inline-full" },
+];
+
+export function ProgressMock({ className }: { className?: string }) {
     return (
-        <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: "12px" }}>
-            <div style={{ ...ROW, justifyContent: "space-between" }}>
-                <span style={{ fontFamily: HEADING, fontWeight: 600, fontSize: "16px" }}>
-                    Villa with a pool
-                </span>
-                <TrendingUp size={18} color="#1B7A5A" aria-hidden="true" />
+        <div className={cn(CARD, "flex flex-col gap-4", className)}>
+            <div className="flex items-center justify-between">
+                <p className="h6 text-ink">Villa with a pool</p>
+                <Pill className="bg-brand-soft text-brand-text">
+                    <TrendingUp className="block-3 inline-3" aria-hidden="true" /> Active
+                </Pill>
             </div>
-            {stats.map(([k, v, w]) => (
-                <div key={k}>
-                    <div style={{ ...ROW, justifyContent: "space-between", marginBottom: "6px" }}>
-                        <span style={MUTED}>{k}</span>
-                        <span style={{ fontWeight: 700 }}>{v}</span>
+            {PROGRESS.map(({ label, value, bar }) => (
+                <div key={label} className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                        <span className="text-ink-subtle">{label}</span>
+                        <span className="font-semibold tabular-nums">{value}</span>
                     </div>
-                    <div style={{ height: "6px", borderRadius: "999px", background: "#EFECE4" }}>
-                        <div
-                            style={{
-                                width: `${w}%`,
-                                height: "100%",
-                                borderRadius: "999px",
-                                background: "#1B7A5A",
-                            }}
-                        />
+                    <div className="rounded-full bg-surface-muted block-1.5">
+                        <div className={cn("rounded-full bg-brand block-full", bar)} />
                     </div>
                 </div>
             ))}

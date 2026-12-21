@@ -14,7 +14,7 @@ export function LandingRegister() {
                 style={{
                     position: "relative",
                     overflow: "clip",
-                    background: "#0B1F17",
+                    background: "var(--color-brand-deep)",
                     color: "#EFEAE0",
                     padding: "96px 0",
                 }}

@@ -56,8 +56,8 @@ const buttonVariants = cva(
                 accent: `bg-brand text-surface shadow-brand-glow-soft hover:bg-brand/85 disabled:shadow-none`,
                 highlight: `bg-highlight text-highlight-ink hover:bg-highlight/85`,
                 "highlight-outline": `
-                  border-highlight bg-transparent text-highlight
-                  hover:bg-highlight/5
+                  border-highlight bg-brand-ink/30 text-highlight backdrop-blur-md
+                  hover:bg-highlight/10
                 `,
                 "outline-dark": `border-ink-muted bg-transparent text-ink hover:bg-canvas/40`,
             },
@@ -74,8 +74,8 @@ const buttonVariants = cva(
                   [&_svg:not([class*='size-'])]:block-3 [&_svg:not([class*='size-'])]:inline-3
                 `,
                 sm: `
-                  gap-1 px-3 block-control-sm inline-auto min-inline-control-sm
-                  [--control-font-size:calc(0.8125rem/var(--layout-font-scale))]
+                  gap-1 px-3 [--control-font-size:calc(0.8125rem/var(--layout-font-scale))] block-control-sm inline-auto
+                  min-inline-control-sm
                   has-data-[icon=inline-end]:pe-2
                   has-data-[icon=inline-start]:ps-2
                 `,

@@ -2,9 +2,11 @@
 
 import { useEffect, useRef } from "react";
 
+import { cn } from "@/lib/utils";
+
 const BROKER_FEATURES = ["property listings.", "client records.", "site visits.", "ongoing deals."];
 
-export function RotatingBrokerHeadline() {
+export function RotatingBrokerHeadline({ className }: { className?: string }) {
     const containerRef = useRef<HTMLSpanElement>(null);
     const indexRef = useRef(0);
 
@@ -58,7 +60,12 @@ export function RotatingBrokerHeadline() {
     }, []);
 
     return (
-        <h1 className="display-2 relative text-canvas [text-shadow:0_2px_24px_var(--color-brand-ink)]">
+        <h1
+            className={cn(
+                "display-2 relative text-canvas [text-shadow:0_2px_24px_var(--color-brand-ink)]",
+                className,
+            )}
+        >
             <span className="sr-only">
                 One place for your property listings, client records, site visits and ongoing deals.
             </span>

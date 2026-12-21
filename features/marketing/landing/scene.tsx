@@ -1,3 +1,5 @@
+import { UserAvatar } from "@/components/shared/user-avatar";
+
 import { SceneSmall } from "./scene-small";
 
 /* eslint-disable @next/next/no-img-element */
@@ -6,7 +8,7 @@ export function LandingScene() {
     return (
         <>
             <SceneSmall />
-            <section className="lp-lt lp-sec" style={{ padding: "0 0 96px" }}>
+            <section className="lp-lt lp-sec" style={{ padding: "96px 0" }}>
                 <div
                     className="lp-c"
                     style={{
@@ -26,7 +28,7 @@ export function LandingScene() {
                             borderRadius: "28px",
                             color: "#EFEAE0",
                             background:
-                                "radial-gradient(600px 360px at 88% 0%,rgba(201,242,77,.14),transparent 70%),linear-gradient(135deg,#0F3D2E,#0B1F17)",
+                                "radial-gradient(600px 360px at 88% 0%,rgba(201,242,77,.14),transparent 70%),var(--gradient-brand)",
                         }}
                     >
                         <div
@@ -869,22 +871,7 @@ export function LandingScene() {
                                             gap: "12px",
                                         }}
                                     >
-                                        <span
-                                            style={{
-                                                flex: "0 0 44px",
-                                                height: "44px",
-                                                borderRadius: "50%",
-                                                background: "#E3F2EA",
-                                                color: "var(--color-brand-deep)",
-                                                display: "inline-flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                fontSize: "14px",
-                                                fontWeight: "700",
-                                            }}
-                                        >
-                                            RS
-                                        </span>
+                                        <UserAvatar name="Rahul S." size="md" framed={false} />
                                         <span
                                             style={{
                                                 fontSize: "16px",
