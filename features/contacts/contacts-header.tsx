@@ -41,7 +41,6 @@ export function ContactsHeader({
     summary,
     isLoading = false,
     onAdd,
-    hideAdd = false,
     isDeletedView = false,
     onDeletedViewChange,
 }: {
@@ -50,7 +49,6 @@ export function ContactsHeader({
     summary: ContactsSummary | null;
     isLoading?: boolean;
     onAdd?: () => void;
-    hideAdd?: boolean;
     /** Showing the clients or owners in Deleted instead of the active ones. */
     isDeletedView?: boolean;
     onDeletedViewChange?: (isDeletedView: boolean) => void;
@@ -189,11 +187,7 @@ export function ContactsHeader({
                                         label={addLabel}
                                         shortcutId={isBuyers ? "add_contact" : "add_owner"}
                                         onClick={onAdd}
-                                        className={
-                                            hideAdd
-                                                ? "invisible hidden md:inline-flex"
-                                                : "hidden md:inline-flex"
-                                        }
+                                        className="hidden md:inline-flex"
                                     />
                                 ) : null}
                             </>

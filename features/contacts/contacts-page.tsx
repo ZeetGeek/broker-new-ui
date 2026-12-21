@@ -343,8 +343,6 @@ export function ContactsPage({
     const rows = isBuyers ? buyers : ownersQuery.items;
     const activeQuery = isBuyers ? buyersQuery : ownersQuery;
     const resultsLoading = activeQuery.isPending;
-    const isFirstRunEmpty =
-        !activeQuery.isPending && !activeQuery.isError && rows.length === 0 && !hasActiveFilters;
     const openAdd = useCallback(() => {
         if (isBuyers) setIsAddOpen(true);
         else setIsOwnerAddOpen(true);
@@ -526,7 +524,6 @@ export function ContactsPage({
                     summary={summary}
                     isLoading={summaryQuery.isPending}
                     onAdd={openAdd}
-                    hideAdd={isFirstRunEmpty}
                     isDeletedView={isDeletedView}
                     onDeletedViewChange={setIsDeletedView}
                 />
