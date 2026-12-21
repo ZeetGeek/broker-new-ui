@@ -148,7 +148,12 @@ export function MyListingsGrid({
                                 ? () => router.push(brokerPropertyAnalyticsHref(item.id))
                                 : undefined
                         }
-                        onDelete={onDeleteListing ? () => onDeleteListing(item) : undefined}
+                        onDelete={
+                            // A sold property is a record of a closed sale: it stays.
+                            onDeleteListing && !item.isSold
+                                ? () => onDeleteListing(item)
+                                : undefined
+                        }
                         onInviteBroker={
                             portal === "owner" && onInviteBroker && !item.isSold
                                 ? () => onInviteBroker(item)

@@ -312,16 +312,19 @@ function ListingRow({
                     >
                         <Pencil aria-hidden />
                     </IconButton>
-                    <IconButton
-                        tone="danger"
-                        size="sm"
-                        onClick={() => onDelete(listing)}
-                        aria-label={`Delete ${listing.title}`}
-                        title="Delete listing"
-                        className=""
-                    >
-                        <Trash2 aria-hidden />
-                    </IconButton>
+                    {/* A sold property is a record of a closed sale: it can't be deleted. */}
+                    {!listing.isSold ? (
+                        <IconButton
+                            tone="danger"
+                            size="sm"
+                            onClick={() => onDelete(listing)}
+                            aria-label={`Delete ${listing.title}`}
+                            title="Delete listing"
+                            className=""
+                        >
+                            <Trash2 aria-hidden />
+                        </IconButton>
+                    ) : null}
                 </div>
             </td>
         </tr>

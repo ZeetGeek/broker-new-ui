@@ -298,19 +298,22 @@ export function PropertyActionRail({
                         </Button>
                     </div>
                 ) : null}
-                <div className={styles.deleteArea}>
-                    <Button
-                        type="button"
-                        variant="destructive"
-                        size="lg"
-                        className="inline-full"
-                        disabled={busy}
-                        onClick={onRequestDelete}
-                    >
-                        <Trash2 size={18} strokeWidth={1.75} aria-hidden />
-                        Delete property
-                    </Button>
-                </div>
+                {/* A sold property is a record of a closed sale: it can't be deleted. */}
+                {!item.isSold ? (
+                    <div className={styles.deleteArea}>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            size="lg"
+                            className="inline-full"
+                            disabled={busy}
+                            onClick={onRequestDelete}
+                        >
+                            <Trash2 size={18} strokeWidth={1.75} aria-hidden />
+                            Delete property
+                        </Button>
+                    </div>
+                ) : null}
             </section>
         </>
     );
