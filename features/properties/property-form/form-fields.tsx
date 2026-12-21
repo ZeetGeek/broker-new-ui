@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, useCallback, useId, useRef, useState } from "react";
 import { Controller, type FieldPath, useFormContext } from "react-hook-form";
 
 import type { PropertyDraftValues } from "@/lib/schemas/property";
@@ -8,6 +8,7 @@ import { rankOptionsByQuery } from "@/lib/search/rank-options";
 import { cn } from "@/lib/utils";
 import { type FieldVisibility, visibilityForField } from "@/lib/visibility/property";
 import { useFieldRules } from "@/lib/visibility/use-field-rules";
+import { useCloseOnOutsideScroll } from "@/hooks/use-close-on-outside-scroll";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
 import { ConditionalField } from "@/components/property/fields/conditional-field";
@@ -409,6 +410,10 @@ export function SelectField({
     } = useFormContext<PropertyDraftValues>();
     const error = errorAt(errors, name);
     const [query, setQuery] = useState("");
+    const [isOpen, setIsOpen] = useState(false);
+    const popupRef = useRef<HTMLDivElement>(null);
+    const close = useCallback(() => setIsOpen(false), []);
+    useCloseOnOutsideScroll(isOpen, close, popupRef);
     const mobile = useMobileMenu();
     const labelFor = (value: string) =>
         options.find((option) => option.value === value)?.label ?? value;
@@ -463,7 +468,9 @@ export function SelectField({
                                 field.onChange(next);
                                 onValueChange?.(next);
                             }}
+                            open={isOpen}
                             onOpenChange={(open) => {
+                                setIsOpen(open);
                                 if (!open) {
                                     field.onBlur();
                                     onInputBlur?.();
@@ -485,7 +492,7 @@ export function SelectField({
                                 loading={loading}
                                 disabled={disabled}
                             />
-                            <ComboboxContent>
+                            <ComboboxContent ref={popupRef}>
                                 <ComboboxEmpty>{emptyText}</ComboboxEmpty>
                                 <ComboboxList>
                                     {(item: string) => (

@@ -1,10 +1,11 @@
 "use client";
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { formatPrice, formatRent } from "@/lib/format/price";
 import { cn } from "@/lib/utils";
 import { MAX_CHARS } from "@/lib/validation/text-limits";
+import { useCloseOnOutsideScroll } from "@/hooks/use-close-on-outside-scroll";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
 import { AppModal } from "@/components/shared/app-modal";
@@ -212,6 +213,10 @@ export function ComboboxField({
     loading?: boolean;
 }) {
     const mobile = useMobileMenu();
+    const [isOpen, setIsOpen] = useState(false);
+    const popupRef = useRef<HTMLDivElement>(null);
+    const close = useCallback(() => setIsOpen(false), []);
+    useCloseOnOutsideScroll(isOpen, close, popupRef);
     const id = `combobox-${label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
     const flat = groups?.flatMap((group) => group.options) ?? options ?? [];
     const itemValues = flat.map((option) => option.value);
@@ -250,6 +255,8 @@ export function ComboboxField({
                 <Combobox
                     value={value || null}
                     onValueChange={(next) => onChange(next ?? "")}
+                    open={isOpen}
+                    onOpenChange={setIsOpen}
                     items={itemValues}
                     itemToStringLabel={labelFor}
                     disabled={disabled}
@@ -264,7 +271,7 @@ export function ComboboxField({
                         errorText={error}
                         showClear={Boolean(value) && !required && !disabled}
                     />
-                    <ComboboxContent>
+                    <ComboboxContent ref={popupRef}>
                         <ComboboxEmpty>{emptyText}</ComboboxEmpty>
                         {groups ? (
                             <ComboboxList>
