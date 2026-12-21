@@ -9,15 +9,21 @@ export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL?.replace(/\/$/, "")
  */
 export const USE_MOCK_DATA = process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true";
 
-/** Broker-only sample analytics in development; set to false to review live figures. */
+/**
+ * Broker-only sample analytics, development only. Off by default so the
+ * property analytics tab shows live figures; set to `true` to design with samples.
+ */
 export const PREVIEW_PROPERTY_ANALYTICS =
     process.env.NODE_ENV !== "production" &&
-    process.env.NEXT_PUBLIC_PREVIEW_PROPERTY_ANALYTICS !== "false";
+    process.env.NEXT_PUBLIC_PREVIEW_PROPERTY_ANALYTICS === "true";
 
-/** Broker attention-card samples only; the rest of analytics keeps its normal data. */
+/**
+ * Broker attention-card samples only, development only. Off by default; set to
+ * `true` to preview the card with samples while the rest of analytics stays live.
+ */
 export const PREVIEW_PROPERTY_ATTENTION =
     process.env.NODE_ENV !== "production" &&
-    process.env.NEXT_PUBLIC_PREVIEW_PROPERTY_ATTENTION !== "false";
+    process.env.NEXT_PUBLIC_PREVIEW_PROPERTY_ATTENTION === "true";
 
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Ogently";
 
