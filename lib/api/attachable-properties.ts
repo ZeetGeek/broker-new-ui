@@ -59,10 +59,18 @@ function mapRepresentation(item: RepresentationItem): AttachableProperty {
     });
 }
 
+/** The listing has an owner the broker can call (not removed, not in Deleted). */
+function hasOwner(item: PropertyListing): boolean {
+    if (item.ownerDeleted) return false;
+    return Boolean(item.exclusiveOwnerId ?? item.exclusiveOwner?.id);
+}
+
 /**
  * Properties a client can be linked to from the client side: published,
- * not sold, not unavailable. Drafts are linked from the property form
- * (attach clients before publishing), not from here.
+ * not sold, not unavailable, and with an owner to call. A listing whose owner
+ * was removed (or is in Deleted) has no owner until one is attached again, so
+ * it is left out. Drafts are linked from the property form (attach clients
+ * before publishing), not from here.
  */
 export async function listAttachableProperties(
     signal?: AbortSignal,
@@ -78,7 +86,13 @@ export async function listAttachableProperties(
         ownerEnabled ? representativeApi.brokerList("accepted") : Promise.resolve([]),
     ]);
     const own = inventory
-        .filter((item) => item.id && item.status !== "sold" && item.status !== "unavailable")
+        .filter(
+            (item) =>
+                item.id &&
+                item.status !== "sold" &&
+                item.status !== "unavailable" &&
+                hasOwner(item),
+        )
         .map(mapListing)
         .filter((item) => !item.isDraft);
     const represented = representations.filter((item) => item.propertyId).map(mapRepresentation);

@@ -368,13 +368,27 @@ export const exclusiveOwnersApi = withTestNetwork({
         });
     },
 
-    /** Move an owner to Deleted. Their listings stay in My listings. */
+    /**
+     * Move an owner to Deleted. Their listings stay in My listings; published,
+     * unsold ones move to drafts (a listing needs an owner to call to be live).
+     */
     async remove(ownerId: string): Promise<void> {
         if (isMockMode()) {
             const index = mockExclusiveOwners.findIndex((item) => item.id === ownerId);
             if (index < 0) return;
             const [owner] = mockExclusiveOwners.splice(index, 1);
             mockDeletedOwners.unshift({ ...owner!, deletedAt: new Date().toISOString() });
+            // Same as the API: a live listing with no owner to call goes back to a draft.
+            const { getMockMyListings } = await import("@/lib/api/my-listings");
+            for (const listing of getMockMyListings()) {
+                if (
+                    listing.exclusiveOwnerId === ownerId &&
+                    !listing.isSold &&
+                    listing.status === "published"
+                ) {
+                    listing.status = "draft";
+                }
+            }
             return;
         }
         await apiFetch<void>(`/exclusive-owners/${encodeURIComponent(ownerId)}`, {

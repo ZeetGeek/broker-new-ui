@@ -114,6 +114,7 @@ test("buyer picker loads all own published inventory pages, skips drafts, and ke
                                   title: "Office",
                                   status: "available",
                                   publishStatus: "published",
+                                  exclusiveOwnerId: "owner-1",
                                   transactionType: "sale",
                                   salePrice: "7500000",
                                   commissionPercent: "1",
@@ -126,6 +127,7 @@ test("buyer picker loads all own published inventory pages, skips drafts, and ke
                                   title: "Rented flat",
                                   status: "available",
                                   publishStatus: "published",
+                                  exclusiveOwner: { id: "owner-2" },
                                   transactionType: "rent",
                                   monthlyRent: "20000",
                                   commissionAmount: "10000",
@@ -139,6 +141,19 @@ test("buyer picker loads all own published inventory pages, skips drafts, and ke
                               },
                               { id: "flagged-draft", status: "available", isDraft: true },
                               { id: "unavailable", status: "unavailable" },
+                              // No owner to call: removed, or moved to Deleted.
+                              {
+                                  id: "no-owner",
+                                  status: "available",
+                                  publishStatus: "published",
+                              },
+                              {
+                                  id: "owner-deleted",
+                                  status: "available",
+                                  publishStatus: "published",
+                                  exclusiveOwnerId: null,
+                                  ownerDeleted: true,
+                              },
                               { id: "own-published", title: "Office", status: "available" },
                           ],
             };

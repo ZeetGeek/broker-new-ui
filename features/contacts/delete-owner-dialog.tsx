@@ -40,7 +40,8 @@ export function DeleteOwnerDialog({
             }
         >
             <p className="body text-ink-muted">
-                Their listings stay in My listings as “Deleted owner”.
+                Their listings stay in My listings. Unsold ones move to Drafts until you attach an
+                owner and publish them again.
             </p>
         </AppModal>
     );
