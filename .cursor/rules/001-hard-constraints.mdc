@@ -13,10 +13,10 @@ These are expensive to get wrong even in planning. Full detail lives in
 1. **Two roles only:** Owner and Broker. No admin / agency / team-member role.
 2. **Core loop:** list → browse → request to represent → approve → auto pipeline.
    No manual re-entry of property data for brokers.
-3. **Frontend-only repo.** Backend is `yesbroker-api` (separate). Data via HTTP.
+3. **Frontend-only repo.** Backend is `broker-backend` (separate). Data via HTTP.
 4. **Deferred:** WhatsApp automation, payments, in-app chat, ratings, team UI,
    AI features, buyer accounts — flag, do not build.
-5. **"YesBroker" is a placeholder name.** One config constant; do not scatter it.
+5. **The product name is "Ogently", from `APP_NAME` in `config/index.ts`.** One config constant; do not scatter it.
 
 ## Market & UX
 

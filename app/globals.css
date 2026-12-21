@@ -102,7 +102,7 @@
     --sidebar-border: oklch(0.93 0.007 106.5);
     --sidebar-ring: oklch(0.737 0.021 106.9);
 
-    /* YesBroker product palette — see docs/DESIGN.md §1 */
+    /* Ogently product palette — see docs/DESIGN.md §1 */
     --color-canvas: #efeae0;
     --color-surface: #ffffff;
     --color-surface-muted: #efece4;

@@ -97,7 +97,7 @@ show users. "Request to represent" reads better to an owner as something like
 
 This repository is the **frontend only**.
 
-The backend is a **completely separate repository** (`yesbroker-api`,
+The backend is a **completely separate repository** (`broker-backend`,
 NestJS + Prisma + PostgreSQL). It is **not** a monorepo.
 
 Never assume backend files, schema files, migrations, or server code exist in

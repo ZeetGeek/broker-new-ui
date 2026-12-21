@@ -43,7 +43,7 @@ const eslintConfig = defineConfig([
     ]),
 
     {
-        name: "yesbroker/imports",
+        name: "ogently/imports",
         files: ["**/*.{js,jsx,ts,tsx}"],
         plugins: {
             "simple-import-sort": simpleImportSort,
@@ -81,7 +81,7 @@ const eslintConfig = defineConfig([
         },
     },
     {
-        name: "yesbroker/shared-modals",
+        name: "ogently/shared-modals",
         files: ["app/**/*.{ts,tsx}", "features/**/*.{ts,tsx}", "components/shared/**/*.{ts,tsx}"],
         ignores: [
             "components/shared/app-modal.tsx",
@@ -123,7 +123,7 @@ const eslintConfig = defineConfig([
         },
     },
     {
-        name: "yesbroker/tailwind",
+        name: "ogently/tailwind",
         files: ["**/*.{js,jsx,ts,tsx}"],
         plugins: {
             "better-tailwindcss": betterTailwind,

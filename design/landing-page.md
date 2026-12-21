@@ -36,7 +36,7 @@ Do not put any of these on the page until the product team decides:
 - Testimonials, user counts, ratings, reviews, awards or customer logos. None exist.
 - WhatsApp automation, in-app chat, payments, AI features, team management. All deferred.
 - Pipeline stage names or the stage count. Open decision.
-- A final product name. Use `APP_NAME` everywhere. Never hard-code "YesBroker".
+- A final product name. Use `APP_NAME` everywhere. Never hard-code "Ogently".
 
 Copy rules: plain words, short sentences, sentence case, no exclamation marks, no
 "simply / just / easy", no first person. Use "Client", not "Customer" or "Lead". Do not

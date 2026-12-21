@@ -125,7 +125,7 @@ Brokers also have property create/edit flows, deal detail, saved properties
 
 ## What this repository is
 
-| This repo (`broker-new-ui`) | Separate repo (`yesbroker-api`)  |
+| This repo (`broker-new-ui`) | Separate repo (`broker-backend`) |
 | --------------------------- | -------------------------------- |
 | Next.js **frontend only**   | NestJS + Prisma + PostgreSQL API |
 | Talks to the API over HTTP  | Owns data, auth policy, schema   |

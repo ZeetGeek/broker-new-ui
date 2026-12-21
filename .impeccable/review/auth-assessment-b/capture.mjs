@@ -46,7 +46,7 @@ try {
     scriptOk,
   };
   await page.evaluate(() => {
-    document.title = "YesBroker";
+    document.title = "Ogently";
     document.getElementById("impeccable-mutation-probe")?.remove();
   });
 } catch (e) {

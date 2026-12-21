@@ -2,7 +2,7 @@
 
 The frontend now separates inventory lifecycle (Published, Draft, Recently
 deleted) from deal outcomes in Pipeline. The following is a **proposed contract**;
-these endpoints have not been verified against the separate `yesbroker-api` repo.
+these endpoints have not been verified against the separate `broker-backend` repo.
 Do not consider recoverable deletion production-ready until these are implemented
 and integration-tested.
 

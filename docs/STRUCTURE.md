@@ -3,7 +3,7 @@
 Single source of truth for where code lives. `.claude/rules/` and
 `.cursor/rules/` only point here.
 
-Frontend repo only. The backend (`yesbroker-api`) has its own structure and
+Frontend repo only. The backend (`broker-backend`) has its own structure and
 none of this applies there.
 
 ---
