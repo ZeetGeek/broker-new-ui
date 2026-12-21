@@ -1,4 +1,5 @@
 import { Link2 } from "@/components/shared/icons";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 import { CLIENT_AREAS, EARN_AREAS, EARN_MONTHS, PIPELINE, VISIT_TIMES } from "./tour-data";
 import { Arrow, Badge, Btn, ContactRow, Field, Photo, Pill } from "./tour-parts";
@@ -72,17 +73,7 @@ export function ClientsSceneM() {
             <div className="lp-trc flex flex-col gap-2.5">
                 <Badge n={1} pos="mr" />
                 <div className="flex items-center gap-2.5">
-                    <span
-                        className="inline-flex items-center justify-center rounded-full font-bold"
-                        style={{
-                            width: 40,
-                            height: 40,
-                            background: "var(--tr-mint)",
-                            color: "var(--tr-green)",
-                        }}
-                    >
-                        RS
-                    </span>
+                    <UserAvatar name="Rahul S." size="md" framed={false} />
                     <div className="flex-1">
                         <div className="lp-trh" style={{ fontSize: 17 }}>
                             Rahul S.

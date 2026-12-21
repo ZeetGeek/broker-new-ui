@@ -4,7 +4,7 @@
     padding: var(--card-inset);
     border: 1px solid color-mix(in srgb, var(--color-brand-ink) 18%, transparent);
     border-radius: var(--radius-card);
-    background: linear-gradient(to bottom right, #1b7a5a, #16664d);
+    background: var(--gradient-brand);
     color: var(--color-surface);
     box-shadow: 0 4px 12px rgb(16 59 45 / 12%);
     container: next-visit / inline-size;

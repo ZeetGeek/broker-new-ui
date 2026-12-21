@@ -34,7 +34,7 @@ export function LandingFooter() {
         <footer
             className="lp"
             style={{
-                background: "#0B1F17",
+                background: "var(--gradient-brand)",
                 color: "#EFEAE0",
                 fontFamily: "var(--font-sans), 'DM Sans', system-ui, sans-serif",
                 lineHeight: 1.55,

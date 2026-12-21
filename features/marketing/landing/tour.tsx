@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Bell, ChevronLeft, ChevronRight, Home, Pause, Play } from "@/components/shared/icons";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 import { APP_NAME } from "@/config/index";
 
@@ -112,7 +113,7 @@ export function LandingTour() {
                                         <span className="lp-trbell">
                                             <Bell size={16} strokeWidth={2} />
                                         </span>
-                                        <span className="lp-trav">AB</span>
+                                        <UserAvatar name="Arjun B." size="xs" />
                                     </span>
                                 </div>
                                 <div className="lp-trpg">
@@ -199,8 +200,8 @@ export function LandingTour() {
                                 <Home size={24} strokeWidth={2} aria-hidden="true" />
                                 {APP_NAME}
                             </span>
-                            <span className="lp-trav" aria-hidden="true">
-                                AB
+                            <span aria-hidden="true">
+                                <UserAvatar name="Arjun B." size="xs" />
                             </span>
                         </div>
                         <div className="lp-trpg">

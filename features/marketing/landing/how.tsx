@@ -16,7 +16,7 @@ export function LandingHow() {
                 style={{
                     position: "relative",
                     overflow: "clip",
-                    background: "#0F3D2E",
+                    background: "var(--gradient-brand)",
                     color: "#EFEAE0",
                     padding: "96px 0",
                 }}

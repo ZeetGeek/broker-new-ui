@@ -30,7 +30,7 @@ const FAQS = [
 export function LandingFaq() {
     return (
         <>
-            <section className="lp-sec" id="faq" style={{ padding: "96px 0" }}>
+            <section className="lp-sec bg-surface" id="faq" style={{ padding: "96px 0" }}>
                 <FaqMotion />
                 <div
                     className="lp-c lp-faqrow"
