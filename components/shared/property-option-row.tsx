@@ -56,29 +56,31 @@ export function PropertyOptionRow({
                 <span data-control-value className="truncate text-control font-medium text-ink">
                     {info}
                 </span>
-                {place ? (
-                    <span className="body-xs flex items-center gap-1 text-ink-muted min-inline-0">
-                        <MapPin
-                            aria-hidden
-                            className="shrink-0 block-3.5 inline-3.5"
-                            strokeWidth={1.75}
-                        />
-                        <span className="truncate capitalize">{place}</span>
+                {place || property.statusChips?.length ? (
+                    // Status chips sit on the location line so a linked row
+                    // keeps the same height as the rest.
+                    <span className="body-xs flex items-center gap-x-2 gap-y-1 text-ink-muted min-inline-0">
+                        {place ? (
+                            <span className="flex items-center gap-1 min-inline-0">
+                                <MapPin
+                                    aria-hidden
+                                    className="shrink-0 block-3.5 inline-3.5"
+                                    strokeWidth={1.75}
+                                />
+                                <span className="truncate capitalize">{place}</span>
+                            </span>
+                        ) : null}
+                        {property.statusChips?.map((chip) => (
+                            <Badge key={chip.label} color={chip.color} className="shrink-0">
+                                {chip.label}
+                            </Badge>
+                        ))}
                     </span>
                 ) : null}
                 {property.warning ? (
                     <Badge color="amber" className="self-start">
                         {property.warning}
                     </Badge>
-                ) : null}
-                {property.statusChips?.length ? (
-                    <span className="flex flex-wrap gap-1">
-                        {property.statusChips.map((chip) => (
-                            <Badge key={chip.label} color={chip.color}>
-                                {chip.label}
-                            </Badge>
-                        ))}
-                    </span>
                 ) : null}
             </span>
             {lookingBadges.length > 0 ? (

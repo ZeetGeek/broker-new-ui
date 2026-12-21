@@ -29,6 +29,10 @@ export type PropertyPickerProperty = {
     commissionAmountInr?: number | null;
     warning?: string | null;
     statusChips?: readonly { label: string; color: "emerald" | "amber" | "sky" | "stone" }[];
+    /** Multiple mode: the row stays ticked and cannot be unticked. */
+    selectionLocked?: boolean;
+    /** Why a locked row cannot change, announced and shown on tap. */
+    lockedReason?: string;
 };
 
 export const PROPERTY_LOOKING_FOR_BADGE: Record<

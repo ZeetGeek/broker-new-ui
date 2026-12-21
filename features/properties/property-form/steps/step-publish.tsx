@@ -256,8 +256,8 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                         </div>
                         <p className="text-xs/5 text-ink-muted">
                             {existingBuyers.some((buyer) => canUnlinkLeadStage(buyer.stage))
-                                ? "Tap a New client to detach them, or add more below. Clients past New stay, with their deal in your Pipeline."
-                                : "Clients past New stay, with their deal in your Pipeline. Add more below."}
+                                ? "Tap a client at New or Contacted to detach them, or add more below. Clients at site visit or later stay, with their deal in your Pipeline."
+                                : "Clients at site visit or later stay, with their deal in your Pipeline. Add more below."}
                         </p>
                     </div>
                 ) : null}
@@ -371,8 +371,8 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
             >
                 <p className="text-sm/6 text-ink-muted">
                     Detach <span className="font-semibold text-ink">{buyerToDetach?.name}</span>{" "}
-                    from this property? Their deal is still New, so this deletes it immediately.
-                    Their client record and other property links stay in your CRM.
+                    from this property? Their deal hasn’t reached a site visit yet, so this deletes
+                    it immediately. Their client record and other property links stay in your CRM.
                 </p>
             </AppModal>
         </div>

@@ -17,13 +17,17 @@ export function isActiveLeadStage(stage: string | null | undefined): boolean {
     return !stage || !FINISHED_STAGES.has(stage);
 }
 
+/** Stages at which a client's deal can still be unlinked from its property. */
+const UNLINKABLE_STAGES = new Set(["new", "contacted"]);
+
 /**
- * Only a deal still at New can be unlinked from its property — unlinking
- * deletes it. Anything further along is history and stays. A missing stage
- * means nothing is on record yet, so it can be unlinked too.
+ * A deal at New or Contacted can be unlinked from its property — unlinking
+ * deletes it. From site visit on (site visit, negotiation, offer made, won,
+ * lost) it is pipeline history and stays. A missing stage means nothing is on
+ * record yet, so it can be unlinked too. The backend enforces the same rule.
  */
 export function canUnlinkLeadStage(stage: string | null | undefined): boolean {
-    return !stage || stage === "new";
+    return !stage || UNLINKABLE_STAGES.has(stage);
 }
 
 export function isLostLeadStage(stage: string | null | undefined): boolean {

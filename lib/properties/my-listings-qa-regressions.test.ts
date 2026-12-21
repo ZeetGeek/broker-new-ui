@@ -139,7 +139,7 @@ test("attach clients on a listing with no owner is blocked with a reason, not an
     );
 });
 
-test("a client past New explains why it can't be removed, and removal toasts don't say track this deal", () => {
+test("a client at site visit or later explains why it can't be removed, and removal toasts don't say track this deal", () => {
     const modal = readFileSync(
         new URL("../../features/properties/my-requests/attach-buyers-modal.tsx", import.meta.url),
         "utf8",

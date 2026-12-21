@@ -3,14 +3,15 @@ import { test } from "node:test";
 
 import { canUnlinkLeadStage, isActiveLeadStage } from "./lead-stage";
 
-test("only a deal still at New can be unlinked", () => {
+test("a deal at New or Contacted can be unlinked; site visit and later cannot", () => {
     assert.equal(canUnlinkLeadStage("new"), true);
+    assert.equal(canUnlinkLeadStage("contacted"), true);
     assert.equal(canUnlinkLeadStage(null), true);
     for (const stage of [
-        "contacted",
         "site_visit",
         "visit",
         "negotiation",
+        "offer_made",
         "closed_won",
         "closed_lost",
         "lost",

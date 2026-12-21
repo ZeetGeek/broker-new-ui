@@ -44,7 +44,7 @@ function mismatchReason(client: ClientItem, request: BuyerProperty): string | nu
 }
 
 /**
- * Chip for a client already on this property. Only a deal still at New can be
+ * Chip for a client already on this property. Only a deal at New or Contacted can be
  * unlinked; anything further along is history and stays ticked.
  */
 function attachedChip(stage: string | null | undefined) {
@@ -56,7 +56,7 @@ function attachedChip(stage: string | null | undefined) {
 
 /** Shown when a broker taps a client whose deal can no longer be removed here. */
 export const LOCKED_DEAL_REASON =
-    "This deal has moved past New, so it stays on this property. Manage it from your Pipeline.";
+    "This deal has reached site visit or later, so it stays on this property. Manage it from your Pipeline.";
 
 function savedTitle(added: number, removed: number): string {
     const part = (count: number, verb: string) =>
@@ -249,7 +249,7 @@ export function AttachBuyersModal({
                 value={selectedIds}
                 onConfirm={handleSave}
                 title={attachedIds.length ? "Manage clients" : "Add clients"}
-                description={`Tick clients to add them to ${request.title}. You can remove a client only while their deal is still New. Later deals stay in your Pipeline.`}
+                description={`Tick clients to add them to ${request.title}. You can remove a client while their deal is New or Contacted. From site visit on, deals stay in your Pipeline.`}
                 confirmLabel={isSaving ? "Saving…" : "Save clients"}
                 confirmDisabled={isLoading || isSaving || loadError}
                 closeOnConfirm={false}
@@ -335,10 +335,10 @@ export function AttachBuyersModal({
                 <div className="flex flex-col gap-4">
                     <p className="text-sm/6 text-ink-muted">
                         {removing.length === 1 ? "Their deal" : "Their deals"} for {request.title}{" "}
-                        {removing.length === 1 ? "is" : "are"} still New, so removing deletes{" "}
-                        {removing.length === 1 ? "it" : "them"}, with any site visits. This
-                        can&apos;t be undone. Their client record and other properties stay in your
-                        CRM.
+                        {removing.length === 1 ? "is" : "are"} still at New or Contacted, so
+                        removing deletes {removing.length === 1 ? "it" : "them"}, with any site
+                        visits. This can&apos;t be undone. Their client record and other properties
+                        stay in your CRM.
                     </p>
                     <ul className="flex flex-col gap-3" aria-label="Clients to remove">
                         {removing.map((client) => (

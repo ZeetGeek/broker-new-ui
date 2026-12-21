@@ -145,6 +145,15 @@ export function PropertyPicker(props: PropertyPickerProps) {
     const [draftMulti, setDraftMulti] = useState<string[]>([]);
 
     const commitOnSelect = !multiple && (props.commitOnSelect ?? true);
+    const lockedIds = useMemo(
+        () =>
+            new Set(
+                properties
+                    .filter((property) => property.selectionLocked)
+                    .map((property) => property.id),
+            ),
+        [properties],
+    );
     const showLookingTabs = lookingFor === "both";
 
     useEffect(() => {
@@ -191,11 +200,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
     const selectedCount = multiple ? draftMulti.length : draftSingle ? 1 : 0;
     const resolvedTitle = title ?? defaultTitle(multiple);
 
-    const countLabel = (() => {
-        if (showLookingTabs && lookingFilter === "sale") return `Sale · ${saleCount}`;
-        if (showLookingTabs && lookingFilter === "rent") return `Rent · ${rentCount}`;
-        return `Properties · ${scoped.length}`;
-    })();
+    const countLabel = `Properties · ${scoped.length}`;
 
     function isSelected(id: string): boolean {
         return multiple ? draftMulti.includes(id) : draftSingle === id;
@@ -211,7 +216,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
     }
 
     function toggleMulti(id: string) {
-        if (loading || confirmDisabled || hasError) return;
+        if (loading || confirmDisabled || hasError || lockedIds.has(id)) return;
         setDraftMulti((current) =>
             current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
         );
@@ -219,7 +224,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
 
     function confirm() {
         if (primaryDisabled) return;
-        if (props.multiple) props.onConfirm(draftMulti);
+        if (props.multiple) props.onConfirm([...new Set([...draftMulti, ...lockedIds])]);
         else props.onConfirm(draftSingle);
         if (closeOnConfirm) onOpenChange(false);
     }
@@ -252,7 +257,9 @@ export function PropertyPicker(props: PropertyPickerProps) {
         hasError ||
         confirmDisabled ||
         (multiple ? false : !allowClear && !draftSingle) ||
-        (multiple && draftMulti.length === 0 && !allowClear);
+        // An empty pick is a real answer when something was ticked on open:
+        // it means "remove them all".
+        (props.multiple && draftMulti.length === 0 && !allowClear && props.value.length === 0);
 
     const showList = !listBusy && !hasError && scoped.length > 0 && filtered.length > 0;
 
@@ -300,18 +307,25 @@ export function PropertyPicker(props: PropertyPickerProps) {
                             ]}
                         />
                     ) : null}
-                    <div className="mbs-1.5 flex items-center justify-between gap-3">
-                        <p className="body-sm font-medium text-ink-muted">{countLabel}</p>
-                        {onCreate ? (
-                            <ListAddButton
-                                label={createLabel}
-                                icon={Plus}
-                                variant="outline"
-                                onClick={onCreate}
-                                className="shrink-0"
-                            />
-                        ) : null}
-                    </div>
+                    {/* The All / Sale / Rent tabs already show counts. */}
+                    {!showLookingTabs || onCreate ? (
+                        <div className="mbs-1.5 flex items-center justify-between gap-3">
+                            {showLookingTabs ? (
+                                <span />
+                            ) : (
+                                <p className="body-sm font-medium text-ink-muted">{countLabel}</p>
+                            )}
+                            {onCreate ? (
+                                <ListAddButton
+                                    label={createLabel}
+                                    icon={Plus}
+                                    variant="outline"
+                                    onClick={onCreate}
+                                    className="shrink-0"
+                                />
+                            ) : null}
+                        </div>
+                    ) : null}
                     {headerExtra}
                 </div>
             }
@@ -421,8 +435,20 @@ export function PropertyPicker(props: PropertyPickerProps) {
                                         tabIndex={0}
                                         onClick={() => toggleMulti(property.id)}
                                         onKeyDown={(event) => onRowKeyDown(event, property.id)}
-                                        aria-disabled={confirmDisabled || undefined}
-                                        className="cursor-pointer rounded-card text-start outline-none inline-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                        aria-disabled={
+                                            confirmDisabled || property.selectionLocked || undefined
+                                        }
+                                        data-disabled-reason={
+                                            property.selectionLocked
+                                                ? property.lockedReason
+                                                : undefined
+                                        }
+                                        className={cn(
+                                            "rounded-card text-start outline-none inline-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                                            property.selectionLocked
+                                                ? "cursor-default"
+                                                : "cursor-pointer",
+                                        )}
                                     >
                                         <PropertyPickerChrome selected={selected} multiple>
                                             <PropertyOptionRow
@@ -430,6 +456,9 @@ export function PropertyPicker(props: PropertyPickerProps) {
                                                 audience={audience}
                                             />
                                         </PropertyPickerChrome>
+                                        {property.selectionLocked && property.lockedReason ? (
+                                            <span className="sr-only">{property.lockedReason}</span>
+                                        ) : null}
                                     </div>
                                 );
                             }}
