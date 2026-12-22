@@ -182,3 +182,12 @@ function encodeQuery(params: Record<string, string>): string {
         .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
         .join("&");
 }
+
+/** Microsoft 365 work and school accounts live on a different host from Outlook.com. */
+export function buildOutlookWorkComposeHref(email: string, subject: string, body: string): string {
+    return `https://outlook.office.com/mail/deeplink/compose?${encodeQuery({ to: email, subject, body })}`;
+}
+
+export function buildYahooComposeHref(email: string, subject: string, body: string): string {
+    return `https://compose.mail.yahoo.com/?${encodeQuery({ to: email, subject, body })}`;
+}

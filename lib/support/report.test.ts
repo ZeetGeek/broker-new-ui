@@ -4,9 +4,11 @@ import test from "node:test";
 import {
     buildGmailComposeHref,
     buildOutlookComposeHref,
+    buildOutlookWorkComposeHref,
     buildSupportBody,
     buildSupportMailto,
     buildSupportSubject,
+    buildYahooComposeHref,
     describeUserAgent,
 } from "./report";
 
@@ -87,4 +89,13 @@ test("web compose links encode spaces as %20, never +", () => {
     const href = buildOutlookComposeHref("s@x.co", "Card won't move", "a b");
     assert.doesNotMatch(href, /\+/);
     assert.match(href, /subject=Card%20won/);
+});
+
+test("work Outlook and Yahoo links use their own hosts", () => {
+    const work = new URL(buildOutlookWorkComposeHref("s@x.co", "Hi", "Body"));
+    assert.equal(work.hostname, "outlook.office.com");
+    assert.equal(work.searchParams.get("to"), "s@x.co");
+    const yahoo = new URL(buildYahooComposeHref("s@x.co", "Hi", "Body"));
+    assert.equal(yahoo.hostname, "compose.mail.yahoo.com");
+    assert.equal(yahoo.searchParams.get("subject"), "Hi");
 });

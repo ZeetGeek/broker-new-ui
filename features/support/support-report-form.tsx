@@ -4,8 +4,6 @@ import { type ReactNode, useId, useState } from "react";
 
 import { copyText } from "@/lib/clipboard";
 import {
-    buildGmailComposeHref,
-    buildOutlookComposeHref,
     buildSupportBody,
     buildSupportMailto,
     buildSupportSubject,
@@ -18,7 +16,7 @@ import {
 
 import toast from "@/components/shared/app-toast";
 import { CharacterCount } from "@/components/shared/character-count";
-import { Check, CircleCheck, Copy, ExternalLink, Send } from "@/components/shared/icons";
+import { Check, CircleCheck, Copy, RotateCcw, Send } from "@/components/shared/icons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -27,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { APP_NAME } from "@/config";
 import { useAppSelector } from "@/store/hooks";
 
+import { SendOptionsDialog } from "./send-options-dialog";
 import { SupportTopicTabs } from "./support-topic-tabs";
 
 const DETAILS_MIN = 10;
@@ -88,15 +87,19 @@ export function SupportReportForm({ email }: { email: string }) {
     /**
      * "checking": mailto fired, waiting to see if the page lost focus.
      * "opened": a mail app took over. "no-app": nothing opened (no default
-     * mail app on this device), so web compose links are offered instead.
+     * mail app on this device), so the send-options dialog opens.
      */
     const [sendState, setSendState] = useState<"idle" | "checking" | "opened" | "no-app">("idle");
     const [trimmed, setTrimmed] = useState(false);
-    const [webLinks, setWebLinks] = useState<{ gmail: string; outlook: string } | null>(null);
+    /** The report as it was when sent, so the dialog links match what was submitted. */
+    const [sentReport, setSentReport] = useState<{ subject: string; body: string } | null>(null);
+    const [optionsOpen, setOptionsOpen] = useState(false);
     const [copied, setCopied] = useState(false);
     const [copyFailed, setCopyFailed] = useState(false);
 
     const isBug = topic === "bug";
+    const hasMessage = details.trim().length > 0;
+    const hasInput = hasMessage || subject.trim().length > 0 || topic !== "bug" || !shareDevice;
     const detailsTooShort = details.trim().length < DETAILS_MIN;
     const detailsError =
         detailsTouched && detailsTooShort
@@ -123,13 +126,13 @@ export function SupportReportForm({ email }: { email: string }) {
             document.getElementById(`${formId}-details`)?.focus();
             return;
         }
-        const report = buildReport();
+        openMailApp(buildReport());
+    }
+
+    function openMailApp(report: { subject: string; body: string }) {
         const mailto = buildSupportMailto(email, report.subject, report.body);
         setTrimmed(mailto.trimmed);
-        setWebLinks({
-            gmail: buildGmailComposeHref(email, report.subject, report.body),
-            outlook: buildOutlookComposeHref(email, report.subject, report.body),
-        });
+        setSentReport(report);
         setSendState("checking");
 
         // A mail app taking over blurs or hides the page. No blur within the
@@ -144,9 +147,23 @@ export function SupportReportForm({ email }: { email: string }) {
             window.removeEventListener("blur", markLeft);
             document.removeEventListener("visibilitychange", markLeft);
             setSendState(left ? "opened" : "no-app");
+            if (!left) setOptionsOpen(true);
         }, MAIL_APP_WAIT_MS);
 
         window.location.href = mailto.href;
+    }
+
+    function handleReset() {
+        setTopic("bug");
+        setSubject("");
+        setDetails("");
+        setShareDevice(true);
+        setDetailsTouched(false);
+        setSendState("idle");
+        setTrimmed(false);
+        setSentReport(null);
+        setCopied(false);
+        setCopyFailed(false);
     }
 
     async function handleCopy() {
@@ -255,58 +272,6 @@ export function SupportReportForm({ email }: { email: string }) {
                     </div>
                 ) : null}
 
-                {sendState === "no-app" && webLinks ? (
-                    <div
-                        role="status"
-                        className="flex flex-col gap-3 rounded-inner border border-border-warm bg-surface-muted p-4"
-                    >
-                        <div className="flex flex-col gap-0.5">
-                            <p className="text-sm font-semibold text-ink">
-                                No email app opened on this device
-                            </p>
-                            <p className="body-sm text-ink-muted">
-                                Send it from your browser instead — the message is already filled
-                                in.
-                            </p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                            <Button
-                                variant="outline"
-                                size="default"
-                                nativeButton={false}
-                                render={
-                                    <a
-                                        href={webLinks.gmail}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    />
-                                }
-                            >
-                                Open in Gmail
-                                <ExternalLink aria-hidden data-icon="inline-end" />
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="default"
-                                nativeButton={false}
-                                render={
-                                    <a
-                                        href={webLinks.outlook}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    />
-                                }
-                            >
-                                Open in Outlook
-                                <ExternalLink aria-hidden data-icon="inline-end" />
-                            </Button>
-                        </div>
-                        <p className="body-xs text-ink-subtle">
-                            Use another email? Tap Copy message and send it to {email}.
-                        </p>
-                    </div>
-                ) : null}
-
                 {copyFailed ? (
                     <p role="alert" className="body-sm text-danger">
                         Couldn&apos;t copy on this phone. Use Open email app instead.
@@ -316,33 +281,61 @@ export function SupportReportForm({ email }: { email: string }) {
                 <div
                     className="
                       flex flex-col-reverse gap-2.5 border-bs border-border-warm pbs-5
-                      sm:flex-row sm:items-center sm:justify-end
+                      sm:flex-row sm:items-center
                     "
                 >
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="lg"
-                        onClick={() => void handleCopy()}
-                    >
-                        {copied ? (
-                            <Check aria-hidden data-icon="inline-start" />
-                        ) : (
-                            <Copy aria-hidden data-icon="inline-start" />
-                        )}
-                        {copied ? "Copied" : "Copy message"}
-                    </Button>
-                    <Button
-                        type="submit"
-                        variant="accent"
-                        size="lg"
-                        loading={sendState === "checking"}
-                    >
-                        <Send aria-hidden data-icon="inline-start" />
-                        {sendState === "checking" ? "Opening…" : "Open email app"}
-                    </Button>
+                    {hasInput ? (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="lg"
+                            onClick={handleReset}
+                            className="text-ink-muted hover:text-ink sm:me-auto"
+                        >
+                            <RotateCcw aria-hidden data-icon="inline-start" />
+                            Reset
+                        </Button>
+                    ) : null}
+                    <div className="flex flex-col-reverse gap-2.5 sm:ms-auto sm:flex-row sm:items-center">
+                        {hasMessage ? (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="lg"
+                                onClick={() => void handleCopy()}
+                            >
+                                {copied ? (
+                                    <Check aria-hidden data-icon="inline-start" />
+                                ) : (
+                                    <Copy aria-hidden data-icon="inline-start" />
+                                )}
+                                {copied ? "Copied" : "Copy message"}
+                            </Button>
+                        ) : null}
+                        <Button
+                            type="submit"
+                            variant="accent"
+                            size="lg"
+                            loading={sendState === "checking"}
+                        >
+                            <Send aria-hidden data-icon="inline-start" />
+                            {sendState === "checking" ? "Opening…" : "Open email app"}
+                        </Button>
+                    </div>
                 </div>
             </form>
+
+            {sentReport ? (
+                <SendOptionsDialog
+                    open={optionsOpen}
+                    onOpenChange={setOptionsOpen}
+                    email={email}
+                    subject={sentReport.subject}
+                    body={sentReport.body}
+                    onCopy={() => void handleCopy()}
+                    onRetryApp={() => openMailApp(sentReport)}
+                />
+            ) : null}
         </section>
     );
 }
