@@ -6,6 +6,7 @@ import { addCollection, Icon } from "@iconify/react/offline";
 
 import { formatAreaSqft } from "@/lib/format/area";
 import { offersRent, offersSale } from "@/lib/format/listing-availability";
+import { formatPersonName } from "@/lib/format/person-name";
 import { formatWhatsAppUrl } from "@/lib/format/phone";
 import { formatPrice, formatRent } from "@/lib/format/price";
 import type { PropertyBrokersSummary } from "@/lib/format/property-brokers";
@@ -438,6 +439,12 @@ export type OwnedPropertyCardListing = Omit<PropertyCardBase, "owner"> & {
         name: string;
         avatarUrl?: string;
         stage?: string | null;
+    }>;
+    /** Sold listings: who it was sold to. Shown view-only, never managed here. */
+    soldToClients?: Array<{
+        id: string;
+        name: string;
+        avatarUrl?: string;
     }>;
 };
 
@@ -1031,6 +1038,7 @@ function OwnedOverlayPropertyCard({
             bathrooms: listing.bathrooms,
         }) || listing.title;
     const buyers = listing.attachedClients ?? [];
+    const soldTo = isSold ? (listing.soldToClients ?? []) : [];
     const ownerName = listing.ownerName?.trim() ?? "";
     const ownerAvatarUrl = listing.ownerAvatarUrl?.trim() || undefined;
     const ownerPhoneDigits = listing.ownerPhoneDigits?.replace(/\D/g, "") ?? "";
@@ -1286,7 +1294,39 @@ function OwnedOverlayPropertyCard({
                             )}
                         </div>
                     ) : null}
-                    {ownerRowStyle === "linked" && audience === "broker" ? (
+                    {ownerRowStyle === "linked" && audience === "broker" && isSold ? (
+                        // Sold: who bought it, view-only. A closed sale has no
+                        // clients to attach or remove.
+                        soldTo.length > 0 ? (
+                            <div
+                                className={cn(
+                                    "body-sm rounded-control border border-border-warm bg-surface-muted/50 inline-full",
+                                    styles.ownerRow,
+                                )}
+                            >
+                                <span className="shrink-0 text-ink-muted">Sold to</span>
+                                <span className={styles.person}>
+                                    <UserAvatar
+                                        name={soldTo[0].name}
+                                        imageUrl={soldTo[0].avatarUrl}
+                                        size="2xs"
+                                        framed={false}
+                                    />
+                                    {/* Name only: a closed sale has nothing to open or edit. */}
+                                    <span
+                                        className={cn("font-semibold text-ink", styles.personName)}
+                                    >
+                                        {formatPersonName(soldTo[0].name)}
+                                    </span>
+                                    {soldTo.length > 1 ? (
+                                        <span className="shrink-0 text-ink-muted">
+                                            +{soldTo.length - 1}
+                                        </span>
+                                    ) : null}
+                                </span>
+                            </div>
+                        ) : null
+                    ) : ownerRowStyle === "linked" && audience === "broker" ? (
                         <div className="inline-full min-inline-0">
                             {clientsLoading ? (
                                 <p

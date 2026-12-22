@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { api } from "@/lib/api/client";
-import { type AttachedClientRef, attachedClientsForProperties } from "@/lib/api/clients";
+import {
+    type AttachedClientRef,
+    attachedClientsForProperties,
+    soldToClientsForProperties,
+} from "@/lib/api/clients";
 import { myListingsApi } from "@/lib/api/my-listings";
 import { pipelineApi } from "@/lib/api/pipeline";
 import { propertiesApi, type PropertyListing, type PropertyListQuery } from "@/lib/api/properties";
@@ -140,6 +144,56 @@ test("listing cards ask the API for active leads on their properties, 100 ids at
     // No request at all when there is nothing on screen.
     assert.equal((await attachedClientsForProperties([])).size, 0);
     assert.equal(queries.length, 2);
+});
+
+test("sold listing cards ask only for the won deal, to show who it was sold to", async (t) => {
+    const previousAdapter = api.defaults.adapter;
+    t.after(() => {
+        api.defaults.adapter = previousAdapter;
+    });
+    const queries: URLSearchParams[] = [];
+    api.defaults.adapter = async (config) => {
+        const params = new URL(`${config.url}`, "https://api.test").searchParams;
+        queries.push(params);
+        return {
+            data: {
+                items: [
+                    {
+                        id: "won",
+                        propertyId: "sold-1",
+                        clientId: "buyer",
+                        client: { id: "buyer", name: "Suresh Raina" },
+                        stage: "closed_won",
+                    },
+                    // A stray lost deal never reads as the buyer.
+                    {
+                        id: "lost",
+                        propertyId: "sold-1",
+                        clientId: "other",
+                        client: { id: "other", name: "Other" },
+                        stage: "closed_lost",
+                    },
+                ],
+                totalPages: 1,
+            },
+            status: 200,
+            statusText: "OK",
+            headers: {},
+            config,
+        };
+    };
+    const soldTo = await soldToClientsForProperties(["sold-1", "sold-2"]);
+
+    assert.equal(queries.length, 1);
+    assert.equal(queries[0].get("stage"), "closed_won");
+    assert.equal(queries[0].get("propertyIds"), "sold-1,sold-2");
+    assert.deepEqual(
+        soldTo.get("sold-1")?.map((client) => client.name),
+        ["Suresh Raina"],
+    );
+    assert.equal(soldTo.has("sold-2"), false);
+    assert.equal((await soldToClientsForProperties([])).size, 0);
+    assert.equal(queries.length, 1);
 });
 
 test("cancelled Pipeline searches stop before reading later lead pages", async (t) => {

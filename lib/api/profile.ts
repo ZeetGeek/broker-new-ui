@@ -44,6 +44,8 @@ export type UserProfile = {
     authProvider?: string | null;
     memberSince?: string | null;
     isEmailVerified?: boolean;
+    /** Pending account deletion: the account is deleted for good at this instant. */
+    deletionScheduledAt?: string | null;
     notifications?: NotificationPreferences;
     profileType?: "owner" | "broker";
     accountLabel?: string;
@@ -136,7 +138,43 @@ export type UpdateNotificationsInput = {
     notifyEmail?: boolean;
 };
 
+export type AccountDeletionState = {
+    /** When the account will be deleted for good. Null when nothing is pending. */
+    deletionScheduledAt: string | null;
+};
+
+const ACCOUNT_DELETION_GRACE_MS = 24 * 60 * 60 * 1000;
+
 export const profileApi = {
+    /**
+     * Ask to delete the account. It is deleted for good 24 hours later, and
+     * every session is signed out now; signing in again within the 24 hours is
+     * how the broker keeps it.
+     */
+    async requestAccountDeletion() {
+        await simulateTestRequest();
+        if (isMockMode() || isTestSampleMode()) {
+            return {
+                deletionScheduledAt: new Date(Date.now() + ACCOUNT_DELETION_GRACE_MS).toISOString(),
+            } satisfies AccountDeletionState;
+        }
+        return apiFetch<AccountDeletionState>("/profile/account-deletion", {
+            method: "POST",
+            body: JSON.stringify({}),
+        });
+    },
+
+    /** Keep the account: cancel a pending deletion within its 24 hours. */
+    async cancelAccountDeletion() {
+        await simulateTestRequest();
+        if (isMockMode() || isTestSampleMode()) {
+            return { deletionScheduledAt: null } satisfies AccountDeletionState;
+        }
+        return apiFetch<AccountDeletionState>("/profile/account-deletion", {
+            method: "DELETE",
+        });
+    },
+
     get(signal?: AbortSignal) {
         if (isMockMode()) {
             return Promise.resolve(MOCK_PROFILE);

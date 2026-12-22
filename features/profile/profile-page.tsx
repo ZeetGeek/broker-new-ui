@@ -53,6 +53,7 @@ import {
     FEATURE_PUBLIC_PROFILE_URL,
     FEATURE_RERA_VERIFICATION,
 } from "@/config/index";
+import { DeleteAccountSection } from "@/features/profile/delete-account-section";
 import { NotificationPreferences } from "@/features/profile/notification-preferences";
 import { ProfilePhotoField } from "@/features/profile/profile-photo-field";
 import { ProfileSkeleton } from "@/features/profile/profile-skeleton";
@@ -1090,6 +1091,8 @@ export function ProfilePage() {
                                 onSaved={handleProfileReplaced}
                             />
                         ) : null}
+
+                        <DeleteAccountSection />
                     </div>
                 </div>
 

@@ -755,6 +755,50 @@ export async function attachedClientsForProperties(
     return groupActiveLeads(leads.flat());
 }
 
+/**
+ * Who each sold listing was sold to: the clients of its won deal, grouped by
+ * property. A sold listing has no active clients left, so this is the only
+ * way the card can still say who bought it. Read-only history.
+ */
+export async function soldToClientsForProperties(
+    propertyIds: readonly string[],
+    signal?: AbortSignal,
+): Promise<Map<string, AttachedClientRef[]>> {
+    const ids = [...new Set(propertyIds)];
+    const map = new Map<string, AttachedClientRef[]>();
+    if (ids.length === 0) return map;
+    if (isMockMode()) {
+        for (const deal of MOCK_DEALS) {
+            // Mock deals record a won sale as `closed`.
+            if (!ids.includes(deal.property.id) || deal.status !== "closed") continue;
+            const list = map.get(deal.property.id) ?? [];
+            if (!list.some((item) => item.id === deal.buyer.id)) {
+                list.push({ id: deal.buyer.id, name: deal.buyer.name, stage: "closed_won" });
+            }
+            map.set(deal.property.id, list);
+        }
+        return map;
+    }
+    const batches: string[][] = [];
+    for (let start = 0; start < ids.length; start += PROPERTY_IDS_PER_REQUEST) {
+        batches.push(ids.slice(start, start + PROPERTY_IDS_PER_REQUEST));
+    }
+    const leads = await Promise.all(
+        batches.map((batch) =>
+            fetchAllLeads(signal, { propertyIds: batch.join(","), stage: "closed_won" }),
+        ),
+    );
+    for (const lead of leads.flat()) {
+        if (lead.stage !== "closed_won") continue;
+        const ref = leadClientRef(lead);
+        if (!ref) continue;
+        const list = map.get(lead.propertyId) ?? [];
+        if (!list.some((item) => item.id === ref.id)) list.push(ref);
+        map.set(lead.propertyId, list);
+    }
+    return map;
+}
+
 /** One entry per client per property; won and lost deals are left out. */
 function groupActiveLeads(leads: ApiPropertyLead[]): Map<string, AttachedClientRef[]> {
     const map = new Map<string, AttachedClientRef[]>();

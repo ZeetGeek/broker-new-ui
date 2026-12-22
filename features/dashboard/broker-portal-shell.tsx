@@ -34,6 +34,7 @@ import { BROKER_MOBILE_PRIMARY_HREFS, BROKER_NAV_ITEMS } from "@/config/nav";
 import { mapBrokerProfileMenuBroker } from "@/features/broker/map-profile-menu";
 import { BrokerProfileMenu } from "@/features/broker/profile-menu";
 import { ChatProvider } from "@/features/chat/chat-provider";
+import { AccountDeletionBanner } from "@/features/profile/account-deletion-banner";
 import { ShortcutsCheatsheet } from "@/features/shortcuts/shortcuts-cheatsheet";
 import { useGlobalShortcuts } from "@/features/shortcuts/use-global-shortcuts";
 import { TaskReminderListener } from "@/features/tasks/task-reminder-listener";
@@ -182,6 +183,12 @@ function BrokerPortalShellInner({ children }: { children: ReactNode }) {
                         />
                     }
                 >
+                    {/* The profile page shows the same choice in its Delete account section. */}
+                    {pathname !== "/broker/profile" ? (
+                        <div className="mbe-3 sm:mbe-4">
+                            <AccountDeletionBanner />
+                        </div>
+                    ) : null}
                     {children}
                 </PortalHeader>
                 <ShortcutsCheatsheet

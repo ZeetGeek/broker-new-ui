@@ -29,6 +29,8 @@ export type AuthUser = {
     authProvider?: string | null;
     isEmailVerified: boolean | null;
     createdAt?: string | null;
+    /** Pending account deletion: the account is deleted for good at this instant. */
+    deletionScheduledAt?: string | null;
     /**
      * `null` — a Google signup that has not picked a country yet.
      * `undefined` — a session stored before country scoping; refresh it.

@@ -3,6 +3,7 @@ import {
     type AttachedClientRef,
     attachedClientsByProperty,
     attachedClientsForProperties,
+    soldToClientsForProperties,
 } from "@/lib/api/clients";
 import { exclusiveOwnerPhoneDigits } from "@/lib/api/exclusive-owners";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
@@ -235,19 +236,36 @@ export const myListingsApi = withTestNetwork({
                     return { clients: new Map<string, AttachedClientRef[]>(), unavailable: true };
                 },
             );
+        // Sold listings: who it was sold to. Shown, never required — a failure
+        // just leaves the line off the card.
+        const loadSoldTo = (items: readonly MyListingItem[]) => {
+            const soldIds = items.filter((item) => item.isSold).map((item) => item.id);
+            if (!withAttachedClients || soldIds.length === 0) {
+                return Promise.resolve(new Map<string, AttachedClientRef[]>());
+            }
+            return soldToClientsForProperties(soldIds, signal).catch((error: unknown) => {
+                if (signal?.aborted) throw error;
+                return new Map<string, AttachedClientRef[]>();
+            });
+        };
         const attach = (
             item: MyListingItem,
             attached: Map<string, AttachedClientRef[]>,
+            soldTo: Map<string, AttachedClientRef[]> = new Map(),
         ): MyListingItem => ({
             ...item,
             attachedClients: (attached.get(item.id) ?? []).map((client) => ({ ...client })),
+            soldToClients: (soldTo.get(item.id) ?? []).map((client) => ({ ...client })),
         });
         if (isMockMode()) {
-            const attached = await loadAttached(mockMyListings.map((item) => item.id));
+            const [attached, soldTo] = await Promise.all([
+                loadAttached(mockMyListings.map((item) => item.id)),
+                loadSoldTo(mockMyListings),
+            ]);
             const matched = filterMyListings(
                 merged,
                 mockMyListings.map((item) => ({
-                    ...attach(item, attached.clients),
+                    ...attach(item, attached.clients, soldTo),
                     isPinned: isMockPinned(item.id),
                 })),
             );
@@ -275,11 +293,13 @@ export const myListingsApi = withTestNetwork({
         const query = filtersToQuery(merged, options.pinnedFirst);
         // Clients are asked for only for the listings on this page.
         const source = await propertiesApi.list(query, signal);
-        const attached = await loadAttached(source.items.map((item) => item.id));
+        const mapped = source.items.map(mapPropertyListingToMyItem);
+        const [attached, soldTo] = await Promise.all([
+            loadAttached(mapped.map((item) => item.id)),
+            loadSoldTo(mapped),
+        ]);
         return {
-            items: source.items
-                .map(mapPropertyListingToMyItem)
-                .map((item) => attach(item, attached.clients)),
+            items: mapped.map((item) => attach(item, attached.clients, soldTo)),
             total: source.total,
             page: source.page,
             totalPages: Math.max(1, source.totalPages),

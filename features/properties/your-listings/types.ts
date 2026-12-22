@@ -138,6 +138,12 @@ export type MyListingItem = {
         avatarUrl?: string;
         stage?: string | null;
     }>;
+    /** Sold listings: the client(s) of the won deal. Read-only history. */
+    soldToClients?: Array<{
+        id: string;
+        name: string;
+        avatarUrl?: string;
+    }>;
     /**
      * Set only on browse (owner listing) responses. Undefined on the caller's
      * own listing, which cannot be bookmarked — the detail page hides Save then.

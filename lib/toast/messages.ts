@@ -313,6 +313,20 @@ export const APP_TOAST_MESSAGES = [
     },
     { id: "signed-out", group: "System feedback", variant: "success", title: "Signed out" },
     {
+        id: "account-deletion-scheduled",
+        group: "System feedback",
+        variant: "success",
+        title: "Account deletion scheduled",
+        description: "It will be deleted in 24 hours. Sign in before then to keep it.",
+    },
+    {
+        id: "account-kept",
+        group: "System feedback",
+        variant: "success",
+        title: "Your account is safe",
+        description: "We won't delete it.",
+    },
+    {
         id: "verification-sent",
         group: "System feedback",
         variant: "success",

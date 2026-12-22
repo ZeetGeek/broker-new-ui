@@ -57,5 +57,6 @@ export function toOwnedPropertyCardListing(
         ownerPhoneDigits: item.ownerPhoneDigits,
         visibility: item.visibility,
         attachedClients: item.attachedClients ?? [],
+        soldToClients: item.soldToClients ?? [],
     };
 }
