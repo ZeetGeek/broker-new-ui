@@ -158,3 +158,50 @@ test("navigation remains available and broker quick actions do not enter the own
             assert.equal(bindings[keys], undefined);
     });
 });
+
+test("a quick action pressed inside an open menu closes that menu before opening the form", () => {
+    withShortcutDom(() => {
+        const steps: string[] = [];
+        const menuItem = {
+            closest: (selector: string) => (selector === '[role="menu"]' ? menuItem : null),
+            dispatchEvent: (event: { key: string }) => {
+                steps.push(`menu:${event.key}`);
+                return true;
+            },
+        };
+        Object.assign(globalThis.document, { activeElement: menuItem });
+        const previousKeyboardEvent = Object.getOwnPropertyDescriptor(globalThis, "KeyboardEvent");
+        Object.defineProperty(globalThis, "KeyboardEvent", {
+            configurable: true,
+            value: class {
+                constructor(
+                    readonly type: string,
+                    init: { key: string },
+                ) {
+                    Object.assign(this, init);
+                }
+            },
+        });
+        try {
+            const handler = createKeybindingsHandler(
+                buildGlobalShortcutBindings({
+                    routes: {},
+                    onNavigate: () => assert.fail("unexpected navigation"),
+                    onWorkflowOpen: (href) => {
+                        steps.push(`open:${href}`);
+                        return true;
+                    },
+                    onShortcutsOpen: () => assert.fail("unexpected help dialog"),
+                }),
+            );
+            handler(keyEvent("a"));
+            handler(keyEvent("c"));
+            assert.equal(steps[0], "menu:Escape");
+            assert.match(steps[1] ?? "", /^open:/);
+        } finally {
+            if (previousKeyboardEvent)
+                Object.defineProperty(globalThis, "KeyboardEvent", previousKeyboardEvent);
+            else Reflect.deleteProperty(globalThis, "KeyboardEvent");
+        }
+    });
+});
