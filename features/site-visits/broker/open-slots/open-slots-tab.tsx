@@ -217,7 +217,7 @@ export function OpenSlotsTab({
                       key: "lead",
                       label: (() => {
                           const lead = leadOptions.find((option) => option.id === leadId);
-                          return lead ? leadOptionLabel(lead) : "Selected lead";
+                          return lead ? leadOptionLabel(lead) : "Selected deal";
                       })(),
                       clear: () => onLeadChange?.(undefined),
                   },

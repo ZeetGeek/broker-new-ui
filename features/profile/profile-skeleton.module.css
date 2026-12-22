@@ -23,7 +23,8 @@
 }
 
 .contentReveal {
-    animation: profile-content-reveal 220ms ease-out both;
+    /* backwards, not both: a kept `filter` would trap the fixed Save bar inside the form. */
+    animation: profile-content-reveal 220ms ease-out backwards;
 }
 
 @keyframes profile-skeleton-sweep {

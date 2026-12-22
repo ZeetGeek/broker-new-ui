@@ -161,7 +161,7 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                         </span>
                     </>
                 }
-                description="Required to publish. Choose the owner from your contacts."
+                description="Required to publish. Choose an owner from your list, or add one."
                 tone="private"
             >
                 <ContactSearchPanel

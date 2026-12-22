@@ -242,6 +242,21 @@ export const profileApi = {
         return { avatarUrl: result.avatarUrl };
     },
 
+    /**
+     * Back to the default avatar (initials). The API has no delete route, so
+     * this clears `avatarUrl` through the profile PATCH, which accepts it.
+     */
+    async removeAvatar(): Promise<UserProfile> {
+        await simulateTestRequest();
+        if (isMockMode() || isTestSampleMode()) {
+            return { ...MOCK_PROFILE, avatarUrl: null };
+        }
+        return apiFetch<UserProfile>("/profile", {
+            method: "PATCH",
+            body: JSON.stringify({ avatarUrl: "" }),
+        });
+    },
+
     updateNotifications(input: UpdateNotificationsInput) {
         return apiFetch<{ message: string }>("/profile/notification-preference", {
             method: "POST",

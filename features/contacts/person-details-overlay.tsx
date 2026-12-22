@@ -103,7 +103,8 @@ function ProfileOverlay({
                 <EmptyState
                     size="card"
                     icon={AlertCircle}
-                    heading="Couldn’t load this profile. Check your internet and try again."
+                    heading="Couldn’t load this profile"
+                    description="Check your internet and try again."
                     variant="error"
                 >
                     <EmptyStateAction

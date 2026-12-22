@@ -39,7 +39,7 @@ export function VisitReminderPicker({
             presets={VISIT_REMINDERS}
             subjectLabel="visit"
             scheduleLabel="visit date and time"
-            hint="We’ll notify you before the visit."
+            hint="We’ll remind you at the times you choose."
             now={now}
             onChange={onChange}
             disabled={disabled}

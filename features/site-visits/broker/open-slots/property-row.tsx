@@ -310,7 +310,7 @@ export const PropertyRow = memo(function PropertyRow({
                                 />
                                 {expanded
                                     ? "Show fewer dates"
-                                    : `Show ${dates.length - 5} more dates`}
+                                    : `Show ${dates.length - 5} more ${dates.length - 5 === 1 ? "date" : "dates"}`}
                             </Button>
                         ) : null}
                     </>

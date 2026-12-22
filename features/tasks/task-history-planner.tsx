@@ -124,7 +124,7 @@ export function TaskHistoryPlanner({
                         type="button"
                         className={`${styles.navButton} ${styles.pageStepButton}`}
                         disabled={!previous}
-                        aria-label={`Previous ${columns} dates with tasks`}
+                        aria-label={`Previous ${columns === 1 ? "date" : `${columns} dates`} with tasks`}
                         onClick={() => shift(-columns)}
                     >
                         <ChevronsLeft aria-hidden size={16} />
@@ -154,7 +154,7 @@ export function TaskHistoryPlanner({
                         type="button"
                         className={`${styles.navButton} ${styles.pageStepButton}`}
                         disabled={!next}
-                        aria-label={`Next ${columns} dates with tasks`}
+                        aria-label={`Next ${columns === 1 ? "date" : `${columns} dates`} with tasks`}
                         onClick={() => shift(columns)}
                     >
                         <ChevronsRight aria-hidden size={16} />
@@ -190,7 +190,7 @@ export function TaskHistoryPlanner({
                         data-today={day.date === taskDateKey(now) || undefined}
                     >
                         <header className={styles.dayHeading}>
-                            <time dateTime={day.date}>{dateText(day.date, "MMM d, yyyy")}</time>
+                            <time dateTime={day.date}>{dateText(day.date, "d MMM yyyy")}</time>
                             <h2 className="h5">{dateText(day.date, "EEEE")}</h2>
                         </header>
                         <ul className={styles.ruledList}>

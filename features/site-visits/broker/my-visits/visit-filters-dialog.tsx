@@ -42,7 +42,7 @@ export function VisitFiltersDialog({
             size="lg"
             className="gap-0 overflow-hidden p-0 max-inline-3xl sm:max-inline-3xl"
             description={
-                <>Pick a client or owner to narrow the leads, then pick a lead to see its visits.</>
+                <>Pick a client or owner to narrow the deals, then pick a deal to see its visits.</>
             }
             footer={
                 <AppModalFooter

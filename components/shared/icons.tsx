@@ -311,6 +311,7 @@ import {
     IconRefresh,
     IconRepeat,
     IconRepeatOnce,
+    IconRestore,
     IconRocket,
     IconRosetteDiscount,
     IconRosetteDiscountCheck,
@@ -444,6 +445,7 @@ export const Contact = IconAddressBook;
 export const Copy = IconCopy;
 export const CreditCardOff = IconCreditCardOff;
 export const CropIcon = IconCrop;
+export const RestoreIcon = IconRestore;
 export const Crosshair = IconCrosshair;
 export const DoorClosed = IconDoor;
 export const DoorOpen = IconDoorEnter;

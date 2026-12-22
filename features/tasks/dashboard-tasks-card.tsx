@@ -401,7 +401,7 @@ export function DashboardTasksCard() {
                                 <header className={cn(planner.dayHeading, styles.dayNav)}>
                                     <div className={styles.dayNavLabel}>
                                         <time dateTime={selectedDay}>
-                                            {dayLabel(selectedDay, "MMM d, yyyy")}
+                                            {dayLabel(selectedDay, "d MMM yyyy")}
                                         </time>
                                         <h3 className="h5">{dayLabel(selectedDay, "EEEE")}</h3>
                                     </div>

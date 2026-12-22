@@ -315,7 +315,7 @@ export function LoginForm() {
 
                 <p className="body text-center text-ink-muted">
                     Don&apos;t have an account?{" "}
-                    <AuthTextLink href="/register" className="body underline">
+                    <AuthTextLink href="/register" className="body">
                         Sign up
                     </AuthTextLink>
                 </p>

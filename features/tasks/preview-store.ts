@@ -270,7 +270,7 @@ export function placeholderTasks(now = Date.now()): Task[] {
     const personal = [
         "Organise this week’s paperwork",
         "Review pending owner follow-ups",
-        "Prepare next week’s property shortlist",
+        "Prepare a property shortlist for the client",
         "Update notes from recent Client calls",
         "Plan the weekend property visits",
         "File the signed representation documents",
@@ -449,7 +449,7 @@ function readSaved(accountId: string): Task[] | null {
         });
         return writeTasks(accountId, tasks);
     } catch {
-        throw new Error("Your tasks couldn’t be loaded. Reset the task list to try again.");
+        throw new Error("Couldn’t open your tasks. Reset the task list to try again.");
     }
 }
 

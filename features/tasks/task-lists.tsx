@@ -345,7 +345,7 @@ export function TaskLists({
                 <section
                     id="task-someday"
                     role="tabpanel"
-                    aria-label={`${activeNotebookTab?.name ?? "My lists"} lists`}
+                    aria-label={activeNotebookTab?.name ?? "My lists"}
                     className={styles.somedayGrid}
                     style={{ "--planner-list-columns": listColumns } as CSSProperties}
                 >

@@ -141,7 +141,11 @@ export function HistoryPage({
                     summaryPlaceholder={
                         readStatus ? "Loading your notifications…" : "Loading recent updates…"
                     }
-                    summaryError={error ? "Couldn’t refresh your history. Try again." : undefined}
+                    summaryError={
+                        error
+                            ? `Couldn't refresh your ${readStatus ? "notifications" : "updates"}. Try again.`
+                            : undefined
+                    }
                 />
             </PortalSectionNav>
             {loading ? (
@@ -233,7 +237,7 @@ export function HistoryPage({
                 <EmptyState
                     icon={Activity}
                     variant="error"
-                    heading="Couldn't load history"
+                    heading={readStatus ? "Couldn't load notifications" : "Couldn't load updates"}
                     description="Check your internet and try again."
                 >
                     <EmptyStateAction label="Try again" icon={RefreshCw} onClick={onRefresh} />
@@ -310,21 +314,6 @@ export function HistoryPage({
                                                 ) : null}
                                             </div>
                                         </div>
-                                        <div className={styles.when}>
-                                            {item.createdAt &&
-                                            Number.isFinite(Date.parse(item.createdAt)) ? (
-                                                <time dateTime={item.createdAt}>
-                                                    <span>
-                                                        {formatDateIn(new Date(item.createdAt))}
-                                                    </span>
-                                                    <span className={styles.time}>
-                                                        {formatTimeIn(new Date(item.createdAt))}
-                                                    </span>
-                                                </time>
-                                            ) : (
-                                                <span>Date unavailable</span>
-                                            )}
-                                        </div>
                                         <div className={styles.badge}>
                                             <Badge variant={item.unread ? "brand" : "neutral"}>
                                                 {item.unread === undefined
@@ -333,6 +322,19 @@ export function HistoryPage({
                                                       ? "Unread"
                                                       : "Read"}
                                             </Badge>
+                                        </div>
+                                        <div className={styles.when}>
+                                            {item.createdAt &&
+                                            Number.isFinite(Date.parse(item.createdAt)) ? (
+                                                <time
+                                                    dateTime={item.createdAt}
+                                                    title={formatDateIn(new Date(item.createdAt))}
+                                                >
+                                                    {formatTimeIn(new Date(item.createdAt))}
+                                                </time>
+                                            ) : (
+                                                <span>Date unavailable</span>
+                                            )}
                                         </div>
                                         <div className={styles.actions}>
                                             {item.action}
@@ -359,8 +361,18 @@ export function HistoryPage({
                     icon={Activity}
                     size="page"
                     variant={filtered ? "filtered" : "default"}
-                    heading={filtered ? "No updates match these filters" : "You're up to date"}
-                    description={filtered ? "Try a different search or type." : emptyDescription}
+                    heading={
+                        filtered
+                            ? `No ${readStatus ? "notifications" : "updates"} match these filters`
+                            : "You're up to date"
+                    }
+                    description={
+                        filtered
+                            ? readStatus
+                                ? "Try a different search, type or read status."
+                                : "Try a different search or type."
+                            : emptyDescription
+                    }
                 >
                     {filtered ? (
                         <EmptyStateAction label="Clear filters" icon={Search} onClick={clear} />

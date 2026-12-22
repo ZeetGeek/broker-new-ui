@@ -135,7 +135,7 @@ export function CountDelta({
                 {Math.abs(diff)}
             </span>
             <span className="sr-only">
-                {Math.abs(diff)} {diff > 0 ? "more" : "fewer"} than before
+                {Math.abs(diff)} {diff > 0 ? "more" : "fewer"} than the period before
             </span>
         </span>
     );

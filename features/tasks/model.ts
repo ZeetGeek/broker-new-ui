@@ -420,6 +420,12 @@ export function taskDateLabel(date: string, now = Date.now()): string {
         : "No due date";
 }
 
+/** `taskDateLabel` for use after a word: "Due today", not "Due Today". */
+export function taskDatePhrase(date: string, now = Date.now()): string {
+    const label = taskDateLabel(date, now);
+    return label === "Today" || label === "Tomorrow" ? label.toLowerCase() : label;
+}
+
 export function taskTimeLabel(time: string): string {
     if (!isTaskTime(time)) return "Any time";
     return formatInTimeZone(inputValueToUtc(`2026-01-01T${time}`), TASK_TIME_ZONE, "h:mm a");
@@ -452,7 +458,7 @@ export function taskDueLabel(task: Task, now = Date.now()): string {
         return `Completed ${formatInTimeZone(task.completedAt, TASK_TIME_ZONE, "d MMM, h:mm a")}`;
     if (!task.dueDate) {
         if (!task.startDate) return "No due date";
-        const day = taskDateLabel(task.startDate, now);
+        const day = taskDatePhrase(task.startDate, now);
         return taskGroup(task, now) === "overdue" ? `Overdue · Started ${day}` : `Starts ${day}`;
     }
     const day = taskDateLabel(task.dueDate, now);

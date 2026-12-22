@@ -79,6 +79,9 @@ const POPULAR_COMMERCIAL = [
 
 const MAX_AMENITIES = 40;
 
+/** Chips shown before "Show N more" — same count as Nearby places. */
+const SUGGESTED_COUNT = 12;
+
 const AMENITY_BUCKETS = [
     "society",
     "recreation",
@@ -213,7 +216,14 @@ export function StepFurnishing() {
     const popularSet = useMemo(() => {
         const preferred = isCommercial ? POPULAR_COMMERCIAL : POPULAR_RESIDENTIAL;
         const available = new Set(catalog.map((option) => option.value));
-        return new Set<string>(preferred.filter((value) => available.has(value)));
+        const picks = new Set<string>(preferred.filter((value) => available.has(value)));
+        // Some property types hide most buckets (e.g. no society amenities), so
+        // the popular list can shrink to one chip. Top it up from the catalog.
+        for (const option of catalog) {
+            if (picks.size >= SUGGESTED_COUNT) break;
+            picks.add(option.value);
+        }
+        return picks;
     }, [catalog, isCommercial]);
 
     const selected = useMemo(
@@ -249,6 +259,13 @@ export function StepFurnishing() {
         () => catalog.filter((option) => !popularSet.has(option.value)),
         [catalog, popularSet],
     );
+
+    // Only unselected options are offered, so headings and the browse toggle
+    // follow what is left — never an empty "All amenities" with a toggle under it.
+    const offered = (browseAll ? catalog : suggested).filter(
+        (option) => !selectedSet.has(option.value),
+    );
+    const hiddenCount = moreAmenities.filter((option) => !selectedSet.has(option.value)).length;
 
     const exactInCatalog = catalog.some(
         (option) =>
@@ -493,7 +510,7 @@ export function StepFurnishing() {
                         ) : null}
                     </AnimatePresence>
 
-                    {!trimmedQuery ? (
+                    {!trimmedQuery && offered.length ? (
                         <div className="space-y-2">
                             <p className="text-xs font-medium text-ink-muted">
                                 {browseAll ? "All amenities" : "Suggested amenities"}
@@ -503,15 +520,13 @@ export function StepFurnishing() {
                                 role="group"
                                 aria-label="Suggested amenities"
                             >
-                                {(browseAll ? catalog : suggested)
-                                    .filter((option) => !selectedSet.has(option.value))
-                                    .map((option) => (
-                                        <ChipButton
-                                            key={option.value}
-                                            option={option}
-                                            active={selectedSet.has(option.value)}
-                                        />
-                                    ))}
+                                {offered.map((option) => (
+                                    <ChipButton
+                                        key={option.value}
+                                        option={option}
+                                        active={selectedSet.has(option.value)}
+                                    />
+                                ))}
                             </div>
                         </div>
                     ) : null}
@@ -543,7 +558,7 @@ export function StepFurnishing() {
                         </p>
                     ) : null}
 
-                    {!trimmedQuery && moreAmenities.length ? (
+                    {!trimmedQuery && hiddenCount ? (
                         <div>
                             <Button
                                 type="button"
@@ -553,9 +568,7 @@ export function StepFurnishing() {
                                 onClick={() => setBrowseAll((open) => !open)}
                                 className="shrink-0 gap-1.5 px-0 text-brand"
                             >
-                                {browseAll
-                                    ? "Show fewer"
-                                    : `Browse all ${catalog.length} amenities`}
+                                {browseAll ? "Show fewer" : `Show ${hiddenCount} more`}
                                 <ChevronDown
                                     aria-hidden
                                     className={cn("block-4 inline-4", browseAll && "rotate-180")}

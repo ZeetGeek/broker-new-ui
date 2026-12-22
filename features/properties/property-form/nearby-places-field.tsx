@@ -119,6 +119,13 @@ export function NearbyPlacesField() {
         [popularSet],
     );
 
+    // Only unselected options are offered, so headings and the browse toggle
+    // follow what is left — never an empty "All places" with a toggle under it.
+    const offered = (browseAll ? catalog : suggested).filter(
+        (option) => !selectedSet.has(option.value),
+    );
+    const hiddenCount = morePlaces.filter((option) => !selectedSet.has(option.value)).length;
+
     const exactInCatalog = catalog.some(
         (option) =>
             option.value === queryValue ||
@@ -325,7 +332,7 @@ export function NearbyPlacesField() {
                 ) : null}
             </AnimatePresence>
 
-            {!trimmedQuery ? (
+            {!trimmedQuery && offered.length ? (
                 <div className="space-y-2">
                     <p className="text-xs font-medium text-ink-muted">
                         {browseAll ? "All places" : "Suggested places"}
@@ -335,15 +342,13 @@ export function NearbyPlacesField() {
                         role="group"
                         aria-label="Suggested nearby places"
                     >
-                        {(browseAll ? catalog : suggested)
-                            .filter((option) => !selectedSet.has(option.value))
-                            .map((option) => (
-                                <ChipButton
-                                    key={option.value}
-                                    option={option}
-                                    active={selectedSet.has(option.value)}
-                                />
-                            ))}
+                        {offered.map((option) => (
+                            <ChipButton
+                                key={option.value}
+                                option={option}
+                                active={selectedSet.has(option.value)}
+                            />
+                        ))}
                     </div>
                 </div>
             ) : null}
@@ -371,7 +376,7 @@ export function NearbyPlacesField() {
                 <p className="text-sm text-ink-muted">Not in the list. Tap Add to add it.</p>
             ) : null}
 
-            {!trimmedQuery && morePlaces.length ? (
+            {!trimmedQuery && hiddenCount ? (
                 <div>
                     <Button
                         type="button"
@@ -381,7 +386,7 @@ export function NearbyPlacesField() {
                         onClick={() => setBrowseAll((open) => !open)}
                         className="shrink-0 gap-1.5 px-0 text-brand"
                     >
-                        {browseAll ? "Show fewer" : `Browse all ${catalog.length} places`}
+                        {browseAll ? "Show fewer" : `Show ${hiddenCount} more`}
                         <ChevronDown
                             aria-hidden
                             className={cn("block-4 inline-4", browseAll && "rotate-180")}

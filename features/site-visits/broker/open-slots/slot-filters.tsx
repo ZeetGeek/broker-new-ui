@@ -174,12 +174,12 @@ export function SlotFilters({
 
     const leadEmptyLabel =
         buyerId && ownerId
-            ? "This client has no leads with this owner"
+            ? "This client has no deals with this owner"
             : buyerId
-              ? "This client has no leads yet"
+              ? "This client has no deals yet"
               : ownerId
-                ? "No leads on this owner's properties"
-                : "No leads yet";
+                ? "No deals on this owner's properties"
+                : "No deals yet";
 
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -222,10 +222,10 @@ export function SlotFilters({
                 />
             ) : null}
             <FilterSelect
-                label="Lead"
+                label="Deal"
                 icon={Building2}
                 value={leadId}
-                placeholder="All leads"
+                placeholder="All deals"
                 options={shownLeads.map((option) => ({
                     value: option.id,
                     label: leadOptionLabel(option),

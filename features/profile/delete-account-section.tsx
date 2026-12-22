@@ -3,15 +3,15 @@
 import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { Trash2 } from "@/components/shared/icons";
+import { AlertTriangle, Trash2 } from "@/components/shared/icons";
 import { Button } from "@/components/ui/button";
 
+import { ProfileCard } from "@/features/profile/profile-card";
 import {
     canDeleteAccount,
     formatDeletionWhen,
     useAccountDeletion,
 } from "@/features/profile/use-account-deletion";
-import { WizardSection } from "@/features/properties/property-form/form-fields";
 
 /**
  * The last section of a broker's profile: delete the account, or keep it
@@ -26,9 +26,9 @@ export function DeleteAccountSection() {
 
     if (scheduledAt) {
         return (
-            <WizardSection title="Delete account">
+            <ProfileCard title="Deletion scheduled" tone="quiet">
                 <div className="flex flex-col gap-3 min-inline-0">
-                    <p className="body text-ink">
+                    <p className="body-sm text-ink">
                         Your account will be deleted{" "}
                         <time dateTime={scheduledAt.toISOString()} className="font-semibold">
                             {formatDeletionWhen(scheduledAt, new Date())}
@@ -51,27 +51,33 @@ export function DeleteAccountSection() {
                         {busy ? "Keeping your account…" : "Keep my account"}
                     </Button>
                 </div>
-            </WizardSection>
+            </ProfileCard>
         );
     }
 
     return (
-        <WizardSection title="Delete account">
-            <div className="flex flex-col gap-3 min-inline-0">
-                <p className="body text-ink-muted">
-                    Your account is deleted 24 hours after you ask. Until then you can sign in and
-                    keep it. After that your clients, owners and listings are removed for good.
+        <ProfileCard title="Delete account" tone="quiet">
+            <div className="flex flex-col gap-4 min-inline-0 sm:gap-5">
+                <p
+                    className="
+                      body-sm flex items-start gap-2 rounded-control border border-danger/20
+                      bg-danger-soft px-3 py-2.5 font-medium text-pretty text-danger
+                    "
+                >
+                    <AlertTriangle aria-hidden className="mbs-0.5 shrink-0 block-4 inline-4" />
+                    <span>All your data is removed for good 24 hours after you ask.</span>
                 </p>
                 <Button
                     type="button"
                     variant="destructive"
-                    className="self-start"
+                    size="lg"
+                    className="inline-full"
                     onClick={() => {
                         setError(null);
                         setConfirmOpen(true);
                     }}
                 >
-                    <Trash2 aria-hidden />
+                    <Trash2 size={18} strokeWidth={1.75} aria-hidden />
                     Delete account
                 </Button>
             </div>
@@ -101,6 +107,6 @@ export function DeleteAccountSection() {
                     ) : null}
                 </div>
             </ConfirmDialog>
-        </WizardSection>
+        </ProfileCard>
     );
 }

@@ -27,7 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-import { FEATURE_PLATFORM_OWNER } from "@/config";
+import { FEATURE_PLATFORM_OWNER, FEATURE_REFERRALS } from "@/config";
 
 import { AuthFormFrame } from "./auth-back-link";
 import { AuthHeading } from "./auth-heading";
@@ -69,7 +69,7 @@ function RegisterLoginHint() {
     return (
         <p className="body text-center text-ink-muted">
             Already have an account?{" "}
-            <AuthTextLink href="/login" className="body underline">
+            <AuthTextLink href="/login" className="body">
                 Log in
             </AuthTextLink>
         </p>
@@ -155,7 +155,8 @@ export function RegisterWizard({
     const slideRef = React.useRef<HTMLDivElement>(null);
     const pageId = step === "role" ? "1" : "2";
     const selected = PORTAL_OPTIONS.find((option) => option.value === portal) ?? PORTAL_OPTIONS[0];
-    const resolvedReferralCode = normalizeReferralCode(referralCode);
+    // Hidden field must not send an invite-link code the user cannot see.
+    const resolvedReferralCode = FEATURE_REFERRALS ? normalizeReferralCode(referralCode) : "";
 
     const {
         control,
@@ -366,31 +367,17 @@ export function RegisterWizard({
                         data-page-id="2"
                     >
                         <div className="flex flex-col items-center gap-4">
-                            <button
-                                type="button"
-                                onClick={goToRole}
-                                aria-label={
-                                    FEATURE_PLATFORM_OWNER
-                                        ? `Signed up as ${selected.label}. Change role`
-                                        : "Change country"
-                                }
-                                className="
-                                  rounded-card
-                                  focus-visible:ring-3 focus-visible:ring-ring/30
-                                  focus-visible:outline-none
-                                "
-                            >
-                                <AppImage
-                                    src={selected.avatarSrc}
-                                    alt=""
-                                    width={120}
-                                    height={120}
-                                    unoptimized
-                                    loading="eager"
-                                    draggable={false}
-                                    className="pointer-events-none rounded-card block-30 inline-30"
-                                />
-                            </button>
+                            {/* Decorative only — no click; it used to jump back a step by surprise. */}
+                            <AppImage
+                                src={selected.avatarSrc}
+                                alt=""
+                                width={120}
+                                height={120}
+                                unoptimized
+                                loading="eager"
+                                draggable={false}
+                                className="pointer-events-none rounded-card block-30 inline-30"
+                            />
                             <AuthHeading
                                 title="Sign up"
                                 description="Enter your details to continue."
@@ -534,33 +521,39 @@ export function RegisterWizard({
                                 )}
                             />
 
-                            <div className="flex flex-col gap-2">
-                                <label
-                                    htmlFor="register-referral-code"
-                                    className="body font-medium text-ink"
-                                >
-                                    Referral code{" "}
-                                    <span className="font-normal text-ink-subtle">(optional)</span>
-                                </label>
-                                <Input
-                                    id="register-referral-code"
-                                    size="lg"
-                                    type="text"
-                                    autoComplete="off"
-                                    placeholder="e.g. YB-NIVEDITA"
-                                    startIcon={Gift}
-                                    value={referralCode}
-                                    onValueChange={(value) =>
-                                        setReferralCode(normalizeReferralCode(value))
-                                    }
-                                    maxLength={40}
-                                />
-                                {initialReferralCode ? (
-                                    <p className="body-xs text-ink-subtle">
-                                        Filled from your invite link. You can change it if needed.
-                                    </p>
-                                ) : null}
-                            </div>
+                            {/* Referral code hidden until the referral module ships. */}
+                            {FEATURE_REFERRALS ? (
+                                <div className="flex flex-col gap-2">
+                                    <label
+                                        htmlFor="register-referral-code"
+                                        className="body font-medium text-ink"
+                                    >
+                                        Referral code{" "}
+                                        <span className="font-normal text-ink-subtle">
+                                            (optional)
+                                        </span>
+                                    </label>
+                                    <Input
+                                        id="register-referral-code"
+                                        size="lg"
+                                        type="text"
+                                        autoComplete="off"
+                                        placeholder="e.g. YB-NIVEDITA"
+                                        startIcon={Gift}
+                                        value={referralCode}
+                                        onValueChange={(value) =>
+                                            setReferralCode(normalizeReferralCode(value))
+                                        }
+                                        maxLength={40}
+                                    />
+                                    {initialReferralCode ? (
+                                        <p className="body-xs text-ink-subtle">
+                                            Filled from your invite link. You can change it if
+                                            needed.
+                                        </p>
+                                    ) : null}
+                                </div>
+                            ) : null}
 
                             {submitError ? (
                                 <p role="alert" className="body-sm text-danger">

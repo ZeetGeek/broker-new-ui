@@ -940,7 +940,9 @@ export function PropertyForm({
                 new Map(),
             );
         } catch {
-            toast.error("Listing saved, but this device couldn't keep its device-only details.");
+            toast.error(
+                "Listing saved, but some details kept only on this phone couldn't be saved.",
+            );
         }
         await removePropertyDraft(localStorageKey).catch(() => {});
         if (mode === "create") {
@@ -1021,7 +1023,7 @@ export function PropertyForm({
         if (saving || persistInFlightRef.current || confirmation) return;
         closeDraftSaved.current = false;
         if (attachmentRetry) {
-            toast.error("Try attaching clients again before you close this form.");
+            toast.error("Couldn't attach clients. Try again before you close this form.");
             return;
         }
         let locallySaved = false;

@@ -698,7 +698,7 @@ export function DealCard({
                             className={styles.askPrice}
                             showEmptyTip
                         />
-                        <h3 className="body-sm font-semibold text-ink capitalize min-inline-0">
+                        <h3 className="body-sm font-semibold text-ink min-inline-0">
                             <Link
                                 data-card-title
                                 href={`/broker/pipeline/${encodeURIComponent(deal.id)}`}

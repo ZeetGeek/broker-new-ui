@@ -36,7 +36,7 @@ function activityStatus(property: RepresentedPropertyItem): {
     if (property.isStale) {
         const visitPart =
             property.visitCount === 0
-                ? "0 visits"
+                ? "no visits"
                 : property.visitCount === 1
                   ? "1 visit"
                   : `${property.visitCount} visits`;
@@ -48,7 +48,11 @@ function activityStatus(property: RepresentedPropertyItem): {
     }
 
     const visitsDone =
-        property.visitCount === 1 ? "1 visit done" : `${property.visitCount} visits done`;
+        property.visitCount === 0
+            ? "No visits yet"
+            : property.visitCount === 1
+              ? "1 visit done"
+              : `${property.visitCount} visits done`;
 
     if (property.stageLabel && property.negotiationClientName) {
         return {
@@ -224,7 +228,7 @@ export function YouRepresentCard({ data, className }: YouRepresentCardProps) {
             ) : (
                 <div
                     className="
-                      mbs-4 flex-1 scrollbar-none overflow-y-auto overscroll-contain
+                      mbs-4 scrollbar-none flex-1 overflow-y-auto overscroll-contain
                       [-ms-overflow-style:none] min-block-0
                       [&::-webkit-scrollbar]:hidden
                     "

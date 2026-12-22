@@ -166,7 +166,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
                 <p className="body text-center text-ink-muted">
                     Remember your password?{" "}
-                    <AuthTextLink href="/login" className="body underline">
+                    <AuthTextLink href="/login" className="body">
                         Log in
                     </AuthTextLink>
                 </p>

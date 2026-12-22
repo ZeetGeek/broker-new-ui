@@ -236,7 +236,7 @@ export function EmptyState({
         "no-exclusive-slots": {
             icon: SlidersHorizontal,
             title: "No open times in this range.",
-            detail: "Without filters, only listings with an open client lead show. Booked times stay hidden. Pick a property in Filters or try another week.",
+            detail: "Without filters, only listings with an active deal show. Booked times stay hidden. Pick a property in Filters or try another week.",
             primary: "Clear filters",
         },
         "no-property-slots": {

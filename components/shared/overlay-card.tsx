@@ -35,7 +35,7 @@ const PANEL_CLASS = `
   [&_a]:pointer-events-auto [&_button]:pointer-events-auto
 `;
 const PRICE_CLASS = "h5 font-semibold tracking-wide tabular-nums text-brand";
-const HEADLINE_CLASS = "body font-semibold tracking-wide text-ink capitalize hover:text-ink";
+const HEADLINE_CLASS = "body font-semibold tracking-wide text-ink hover:text-ink";
 const META_LINE_CLASS =
     "body-sm flex items-center gap-1.5 tracking-wide text-ink-muted min-inline-0";
 /** Owner/broker credit — no hairline; space comes from panel rhythm. */

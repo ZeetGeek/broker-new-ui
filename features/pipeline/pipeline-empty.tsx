@@ -45,7 +45,7 @@ export function PipelineDoneEmpty() {
         <EmptyStateCard
             icon={CircleSlash}
             heading="No active deals"
-            description="Link a client to a property to start a deal. Finished and lost deals have their own tabs."
+            description="Link a client to a property to start a deal. Completed and lost deals have their own tabs."
         />
     );
 }

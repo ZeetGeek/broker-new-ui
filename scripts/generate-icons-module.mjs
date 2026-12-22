@@ -75,6 +75,7 @@ const MAP = {
     Copy: "IconCopy",
     CreditCardOff: "IconCreditCardOff",
     CropIcon: "IconCrop",
+    RestoreIcon: "IconRestore",
     Crosshair: "IconCrosshair",
     DoorClosed: "IconDoor",
     DoorOpen: "IconDoorEnter",

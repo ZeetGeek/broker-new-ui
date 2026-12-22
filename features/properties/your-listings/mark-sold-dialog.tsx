@@ -132,8 +132,8 @@ export function MarkSoldDialog({
                         maxChars={REASON_MAX}
                         hint={
                             isOwner
-                                ? "Shared with your brokers and saved on those contacts."
-                                : "Saved on those contacts."
+                                ? "Shared with your brokers and saved on those clients."
+                                : "Saved on those clients."
                         }
                     />
                 </div>

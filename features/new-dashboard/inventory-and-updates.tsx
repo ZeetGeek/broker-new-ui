@@ -183,7 +183,7 @@ function ListingClients({ listing }: { listing: MyListingItem }) {
                         <button
                             type="button"
                             className={styles.moreClients}
-                            aria-label={`View ${remaining.length} more clients`}
+                            aria-label={`View ${remaining.length} more ${remaining.length === 1 ? "client" : "clients"}`}
                         >
                             +{remaining.length} {remaining.length === 1 ? "client" : "clients"}
                         </button>
@@ -199,7 +199,7 @@ function ListingClients({ listing }: { listing: MyListingItem }) {
                 <Popover>
                     <PopoverTrigger
                         className={styles.moreClients}
-                        aria-label={`View ${remaining.length} more clients`}
+                        aria-label={`View ${remaining.length} more ${remaining.length === 1 ? "client" : "clients"}`}
                     >
                         +{remaining.length} {remaining.length === 1 ? "client" : "clients"}
                     </PopoverTrigger>
@@ -614,7 +614,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
         : [...activity.items]
               .filter((item) => Number.isFinite(new Date(item.occurredAt).getTime()))
               .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))
-              .slice(0, 4)
+              .slice(0, 6)
               .map((item) => ({ ...item, icon: activityIcon(item.category) }));
 
     const inventoryEmpty =

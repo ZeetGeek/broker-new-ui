@@ -164,7 +164,10 @@ function deal(
 
 test("markSoldBlockedReason explains a pending offer only in owner mode", () => {
     const pending = deal("d1", "negotiation", "p1", { offerStatus: "pending" });
-    assert.equal(markSoldBlockedReason(pending, "owner"), "Waiting for the owner on your offer.");
+    assert.equal(
+        markSoldBlockedReason(pending, "owner"),
+        "Waiting for the owner to reply to your offer.",
+    );
     assert.equal(markSoldBlockedReason(pending, "immediate"), null);
 });
 

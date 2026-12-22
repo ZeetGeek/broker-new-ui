@@ -23,7 +23,7 @@ export function WorkflowLink({ onNavigate, ...props }: ComponentProps<typeof Lin
                     (href) =>
                         openPerson?.(
                             href,
-                            typeof props.children === "string" ? props.children : "Contact",
+                            typeof props.children === "string" ? props.children : "Profile",
                         ) ?? false,
                 )
             }

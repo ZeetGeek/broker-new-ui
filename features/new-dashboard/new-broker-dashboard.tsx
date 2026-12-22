@@ -108,7 +108,7 @@ function WorkingAreas({ areas }: { areas: string[] }) {
                 <Popover>
                     <PopoverTrigger
                         className="body-xs touch-target shrink-0 cursor-pointer rounded-sm p-1 font-semibold text-brand-text underline decoration-brand/35 underline-offset-4 outline-none hover:decoration-brand focus-visible:ring-2 focus-visible:ring-ring/30"
-                        aria-label={`View ${uniqueAreas.length - 3} more working areas`}
+                        aria-label={`View ${uniqueAreas.length - 3} more working ${uniqueAreas.length - 3 === 1 ? "area" : "areas"}`}
                     >
                         +{uniqueAreas.length - 3} more
                     </PopoverTrigger>
@@ -157,6 +157,17 @@ function WorkingAreas({ areas }: { areas: string[] }) {
             ) : null}
         </div>
     );
+}
+
+/** "2 upcoming · 1 needs an outcome", skipping any part that is zero. */
+function visitDetail(upcoming: number, needsUpdate: number): string {
+    const parts = [
+        upcoming > 0 ? `${upcoming} upcoming` : null,
+        needsUpdate > 0
+            ? `${needsUpdate} ${needsUpdate === 1 ? "needs" : "need"} an outcome`
+            : null,
+    ].filter(Boolean);
+    return parts.length ? parts.join(" · ") : "No visits left today";
 }
 
 export function NewBrokerDashboard() {
@@ -275,7 +286,10 @@ export function NewBrokerDashboard() {
                         : "Loading today's visits…"
                     : visitTotal === 0
                       ? "No visits scheduled today"
-                      : `${counts?.upcoming ?? upcoming} upcoming · ${counts?.needs_update ?? needsUpdate} ${(counts?.needs_update ?? needsUpdate) === 1 ? "needs" : "need"} an outcome`,
+                      : visitDetail(
+                            counts?.upcoming ?? upcoming,
+                            counts?.needs_update ?? needsUpdate,
+                        ),
             href: "/broker/visits?range=today&tab=upcoming",
         },
         {
@@ -302,7 +316,9 @@ export function NewBrokerDashboard() {
             detail:
                 activeDeals === null && earnings.isError
                     ? "Couldn't load deals · open to retry"
-                    : "In your pipeline",
+                    : activeDeals === 0
+                      ? "No active deals yet"
+                      : "In your pipeline",
             href: "/broker/pipeline?view=active",
         },
         {
@@ -314,7 +330,9 @@ export function NewBrokerDashboard() {
             detail: listings.isError
                 ? "Couldn't load listings · open to retry"
                 : listings.data
-                  ? "Published in your inventory"
+                  ? listings.data.published === 0
+                      ? "No published listings yet"
+                      : "Published in your inventory"
                   : "Loading listings…",
             href: "/broker/my-listings?status=published",
         },
@@ -451,7 +469,7 @@ export function NewBrokerDashboard() {
                                     <DashboardStatSkeleton />
                                 ) : stat.value === null ? (
                                     <span aria-label="Count unavailable">—</span>
-                                ) : (
+                                ) : stat.value === 0 ? null : (
                                     stat.value.toLocaleString("en-IN")
                                 )}
                             </span>

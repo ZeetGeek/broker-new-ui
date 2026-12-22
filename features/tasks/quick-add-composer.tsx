@@ -780,8 +780,8 @@ export function QuickAddComposer({
                     )}
                 </div>
                 <p id={helpId} className="sr-only">
-                    Type the task name in plain words. Open Tips for date, time, priority, property,
-                    Client, reminder and repeat tips. Ctrl+Z undoes a change.
+                    Type the task name in plain words. Open Tips to learn how to add a date, time,
+                    priority, property, client, reminder or repeat. Ctrl+Z undoes a change.
                 </p>
             </div>
             <div data-quick-add-meta className={styles.meta} hidden={!active}>

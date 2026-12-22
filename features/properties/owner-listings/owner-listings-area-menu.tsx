@@ -209,7 +209,7 @@ export function OwnerListingsAreaMenu({
                 >
                     <div className="flex flex-col gap-5 bg-surface p-5">
                         <OwnerListingsBandMenuHeader
-                            description="Built-up size in sqft"
+                            description="Built-up size in sq ft"
                             showReset={isActive}
                             onClear={() => {
                                 onAreaChange({ minAreaSqft: "", maxAreaSqft: "" });

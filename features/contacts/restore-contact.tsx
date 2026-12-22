@@ -127,7 +127,7 @@ function NewPhoneDialog({
             }}
             size="sm"
             title={`Enter a new number for ${name}`}
-            description="Someone else in your contacts uses their old number now."
+            description="Another client or owner now uses their old number."
             footer={
                 <AppModalFooter
                     className="flex flex-row flex-wrap items-center justify-end gap-2 inline-full"

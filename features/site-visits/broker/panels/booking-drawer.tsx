@@ -129,7 +129,7 @@ export function BookingDrawer({
     const selectedBuyers = allBuyers.filter((buyer) => buyerIds.includes(buyer.id));
     const buyerListMessage = bookableQuery.isError
         ? "Couldn’t load clients for this property. Close and try again."
-        : "No clients have a lead on this property yet. Add a new client, or link one from Clients.";
+        : "No clients are linked to this property yet. Add a new client, or link one from Clients.";
     const localConflict = useMemo<ConflictResult>(
         () =>
             slot && item

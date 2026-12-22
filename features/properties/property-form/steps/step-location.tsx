@@ -251,7 +251,7 @@ export function StepLocation() {
                                 <CharacterCount
                                     value={fullAddress}
                                     maxChars={MAX_PROPERTY_ADDRESS_LENGTH}
-                                    hint="Built from the fields above. Tap Edit to change it, or Reset to rebuild it."
+                                    hint="Built from the fields above. Tap edit to change it, or restore to rebuild it."
                                 />
                             }
                             visibility="private"

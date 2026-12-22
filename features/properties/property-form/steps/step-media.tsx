@@ -496,7 +496,9 @@ export function StepMedia({
                                 ) : null}
                                 {usableGalleryCount >= 3
                                     ? `Done · ${usableGalleryCount} added`
-                                    : `${usableGalleryCount} added · ${3 - usableGalleryCount} more needed`}
+                                    : usableGalleryCount === 0
+                                      ? "Add at least 3 photos"
+                                      : `${usableGalleryCount} added · ${3 - usableGalleryCount} more needed`}
                             </p>
                         </div>
                         <div

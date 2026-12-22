@@ -164,7 +164,7 @@ export function FollowUpsCard({ data, className }: FollowUpsCardProps) {
                     <Badge
                         variant="urgent"
                         className="border-0"
-                        aria-label={`${overdueCount} overdue follow-ups`}
+                        aria-label={`${overdueCount} overdue ${overdueCount === 1 ? "follow-up" : "follow-ups"}`}
                     >
                         {overdueCount} overdue
                     </Badge>

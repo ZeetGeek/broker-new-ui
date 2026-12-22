@@ -365,21 +365,30 @@ export function PropertyDetailContent({
     const publicLocation = [item.locality, item.city, item.state, item.country]
         .filter(Boolean)
         .join(", ");
+    // A saved address often already ends with the locality or city
+    // ("12 Green Avenue, Andheri West"), so dedupe comma-separated parts —
+    // never "Andheri West, Andheri West".
+    const seenAddressParts = new Set<string>();
     const address = revealAddress
         ? [
-              ...new Set(
-                  [
-                      item.unitNumber,
-                      item.society,
-                      item.streetOrRoad,
-                      item.address !== item.locality ? item.address : null,
-                      item.locality,
-                      item.city,
-                      item.state,
-                      item.country,
-                  ].filter(Boolean),
-              ),
-          ].join(", ")
+              item.unitNumber,
+              item.society,
+              item.streetOrRoad,
+              item.address,
+              item.locality,
+              item.city,
+              item.state,
+              item.country,
+          ]
+              .flatMap((part) => (part ? part.split(",") : []))
+              .map((part) => part.trim())
+              .filter((part) => {
+                  const key = part.toLowerCase();
+                  if (!part || seenAddressParts.has(key)) return false;
+                  seenAddressParts.add(key);
+                  return true;
+              })
+              .join(", ")
         : publicLocation;
     // A project or society name pinpoints the building, so it is part of the
     // exact address: hidden until the address itself may be revealed.
