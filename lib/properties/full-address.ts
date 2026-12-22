@@ -14,15 +14,19 @@ export function normalizeAddress(value: string): string {
 
 /** The address the form builds from the location fields, broadest part last. */
 export function buildFullAddress(location: DraftLocation): string {
-    const unit = location.unitNumber.trim();
-    const project = location.projectOrSociety.trim();
-    const street = location.streetOrRoad.trim();
-    const locality = location.locality.trim();
-    const landmark = location.landmark.trim();
-    const city = location.city.trim();
-    const state = location.state.trim();
-    const pincode = location.pincode.trim();
-    const country = location.country.trim();
+    // Saving runs on `stripHidden` values, which drop fields the property type
+    // hides (Project or society on a plot outside a gated society), so any part
+    // can be missing.
+    const part = (value: string | null | undefined) => value?.trim() ?? "";
+    const unit = part(location.unitNumber);
+    const project = part(location.projectOrSociety);
+    const street = part(location.streetOrRoad);
+    const locality = part(location.locality);
+    const landmark = part(location.landmark);
+    const city = part(location.city);
+    const state = part(location.state);
+    const pincode = part(location.pincode);
+    const country = part(location.country);
 
     const line1 = [unit, project].filter(Boolean).join(", ");
     const line2 = street;
