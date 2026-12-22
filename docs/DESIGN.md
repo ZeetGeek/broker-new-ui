@@ -456,8 +456,9 @@ tap-target floor, so use it on primary mobile actions. Minimum horizontal
 padding 20px. Label is sentence case, verb first, one to three words, no
 terminal punctuation.
 
-On phone layouts (under 48rem), standard `Button` sizes and form controls reserve
-44px. Use `lg` for primary actions and `lg` or `xl` for full-size `IconButton`
+On phone layouts (under 48rem), form controls reserve 44px. Standard `Button` and
+`IconButton` sizes keep their face size and get an invisible 44px tap area
+(`.touch-target::after` in `app/globals.css`), so buttons do not grow at the breakpoint. Use `lg` for primary actions and `lg` or `xl` for full-size `IconButton`
 actions. The `sm` and `xs` sizes suit secondary toolbar actions and embedded
 controls. Reserve enough space for each action to have its own tap area.
 

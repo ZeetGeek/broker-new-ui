@@ -36,10 +36,14 @@ test("an absent support setting never falls back to a placeholder", () => {
         },
     );
     assert.equal(JSON.parse(output.trim()), null);
-    for (const path of [
-        "features/broker/profile-menu.tsx",
-        "features/dashboard/owner-profile-menu.tsx",
-    ]) {
-        assert.match(readFileSync(path, "utf8"), /SUPPORT_WHATSAPP_URL\s*\?/);
-    }
+    assert.match(
+        readFileSync("features/dashboard/owner-profile-menu.tsx", "utf8"),
+        /SUPPORT_WHATSAPP_URL\s*\?/,
+    );
+});
+
+test("the broker menu always links to the email support page", () => {
+    const menu = readFileSync("features/broker/profile-menu.tsx", "utf8");
+    assert.match(menu, /"\/broker\/support"/);
+    assert.doesNotMatch(menu, /SUPPORT_WHATSAPP_URL/);
 });

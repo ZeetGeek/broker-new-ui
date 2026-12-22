@@ -24,6 +24,7 @@ export type ShortcutId =
     | "recent_updates"
     | "saved_properties"
     | "profile"
+    | "support"
     | "settings"
     | "add_property"
     | "add_contact"
@@ -169,6 +170,15 @@ const BROKER_SHORTCUT_DEFINITIONS: readonly ShortcutDef[] = [
         keys: "KeyG KeyU",
         displayKeys: ["G", "U"],
         label: "My profile",
+        group: "Go to",
+        scope: "global",
+        showInProfileMenu: true,
+    },
+    {
+        id: "support",
+        keys: "KeyG KeyB",
+        displayKeys: ["G", "B"],
+        label: "Help & support",
         group: "Go to",
         scope: "global",
         showInProfileMenu: true,

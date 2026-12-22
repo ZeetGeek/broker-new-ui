@@ -269,6 +269,7 @@ import {
     IconLifebuoy,
     IconLink,
     IconList,
+    IconListCheck,
     IconLock,
     IconLogout,
     IconMail,
@@ -497,6 +498,7 @@ export const Library = IconBooks;
 export const LifeBuoy = IconLifebuoy;
 export const Link2 = IconLink;
 export const List = IconList;
+export const ListChecks = IconListCheck;
 export const Lock = IconLock;
 export const LockKeyhole = IconLock;
 export const LogOut = IconLogout;

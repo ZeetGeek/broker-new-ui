@@ -733,9 +733,8 @@
     color: var(--color-ink);
 }
 
-/* Phone layouts reserve space for form fields and full-size actions in both input modes. */
+/* Phone layouts reserve space for form fields in both input modes. */
 @media (width < 48rem) {
-    .touch-target,
     [data-slot="input"],
     [data-slot="select-trigger"],
     [data-slot="combobox-chips"],
@@ -743,6 +742,21 @@
     [data-slot="combobox-trigger"] {
         min-block-size: var(--touch-target-min);
         min-inline-size: var(--touch-target-min);
+    }
+}
+
+/* Buttons keep the same face size at every width; on phones an invisible
+   ::after grows the tap area to the 44px minimum instead of the button.
+   :where() keeps position at zero specificity so absolute/fixed classes win. */
+@media (width < 48rem) {
+    :where(.touch-target) {
+        position: relative;
+    }
+    .touch-target::after {
+        content: "";
+        position: absolute;
+        inset-block: min(0px, calc((100% - var(--touch-target-min)) / 2));
+        inset-inline: min(0px, calc((100% - var(--touch-target-min)) / 2));
     }
 }
 

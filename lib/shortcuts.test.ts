@@ -23,6 +23,7 @@ test("broker navigation shortcuts cover every top-level module with mnemonic key
         notifications: "KeyG KeyN",
         recent_updates: "KeyG KeyH",
         profile: "KeyG KeyU",
+        support: "KeyG KeyB",
         referrals: "KeyG KeyF",
     } as const;
 
@@ -32,7 +33,7 @@ test("broker navigation shortcuts cover every top-level module with mnemonic key
 });
 
 test("history shortcuts have profile hints and unique navigation bindings", () => {
-    for (const id of ["notifications", "recent_updates"] as const) {
+    for (const id of ["notifications", "recent_updates", "support"] as const) {
         assert.equal(getShortcut(id)?.showInProfileMenu, true);
     }
     const keys = BROKER_SHORTCUTS.filter((shortcut) => shortcut.scope === "global").map(

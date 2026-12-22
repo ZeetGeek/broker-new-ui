@@ -26,6 +26,7 @@ import {
     Keyboard,
     KeyRound,
     LayoutDashboard,
+    LifeBuoy,
     Plus,
     Send,
     Settings,
@@ -67,6 +68,7 @@ const SHORTCUT_ICONS: Partial<Record<ShortcutId, ComponentType<IconProps>>> = {
     recent_updates: Activity,
     saved_properties: Bookmark,
     profile: UserRound,
+    support: LifeBuoy,
     settings: Settings,
     add_property: Plus,
     add_contact: UserPlus,
@@ -78,8 +80,8 @@ const SHORTCUT_ICONS: Partial<Record<ShortcutId, ComponentType<IconProps>>> = {
 };
 
 const KBD_CLASS = `
-  justify-center border-border-warm px-1.5 text-xs tracking-normal text-ink
-  block-6 min-inline-6
+  justify-center border-border-warm px-1.5 text-xs font-semibold tracking-normal text-ink
+  shadow-xs block-6 min-inline-6
 `;
 
 type ShortcutGroup = {
@@ -147,16 +149,24 @@ function ShortcutRow({ shortcut, prefix }: { shortcut: ShortcutDef; prefix: stri
     const spoken = displayKeys.join(sequence ? " then " : " + ");
 
     return (
-        <li className="flex items-center gap-3 rounded-inner px-2 block-10 sm:block-9">
-            <Icon
-                aria-hidden
+        <li
+            className="
+              flex items-center gap-3 px-3 transition-colors duration-160 block-12
+              hover:bg-surface-muted/60
+              sm:block-10
+            "
+        >
+            <span
                 className={cn(
-                    "shrink-0 block-4 inline-4",
-                    isPageAction ? "text-brand-text" : "text-ink-subtle",
+                    "flex shrink-0 items-center justify-center rounded-md block-7 inline-7",
+                    isPageAction ? "bg-brand-soft text-brand" : "bg-surface-muted text-ink-muted",
                 )}
-                strokeWidth={1.75}
-            />
-            <span className="body-sm flex-1 truncate text-ink min-inline-0">{shortcut.label}</span>
+            >
+                <Icon aria-hidden className="block-4 inline-4" strokeWidth={1.75} />
+            </span>
+            <span className="body-sm flex-1 truncate font-medium text-ink min-inline-0">
+                {shortcut.label}
+            </span>
             <span className="sr-only">{`Shortcut: ${spoken}`}</span>
             <KbdGroup aria-hidden className="shrink-0 gap-1">
                 {visibleKeys.map((key, index) => (
@@ -177,13 +187,22 @@ function ShortcutRow({ shortcut, prefix }: { shortcut: ShortcutDef; prefix: stri
 function ShortcutSection({ group }: { group: ShortcutGroup }) {
     const headingId = `shortcut-group-${group.name.toLowerCase().replace(/\s+/g, "-")}`;
     return (
-        <section aria-labelledby={headingId} style={{ order: group.order }}>
-            <div className="flex items-center justify-between gap-3 px-2 pbe-1 block-7">
+        <section
+            aria-labelledby={headingId}
+            className="flex flex-col gap-2"
+            style={{ order: group.order }}
+        >
+            <div className="flex items-center justify-between gap-3 px-1 block-7">
                 <h3 id={headingId} className="eyebrow">
                     {group.name}
                 </h3>
                 {group.prefix ? (
-                    <p className="body-xs flex items-center gap-1.5 text-ink-subtle">
+                    <p
+                        className="
+                          body-xs flex items-center gap-1.5 rounded-full bg-surface-muted py-0.5
+                          ps-1 pe-2.5 text-ink-muted
+                        "
+                    >
                         <span className="sr-only">Press</span>
                         <Kbd variant="surface" className={KBD_CLASS}>
                             {group.prefix}
@@ -192,7 +211,12 @@ function ShortcutSection({ group }: { group: ShortcutGroup }) {
                     </p>
                 ) : null}
             </div>
-            <ul className="flex flex-col">
+            <ul
+                className="
+                  flex flex-col divide-y divide-border-warm overflow-hidden rounded-inner border
+                  border-border-warm bg-surface
+                "
+            >
                 {group.shortcuts.map((shortcut) => (
                     <ShortcutRow key={shortcut.id} shortcut={shortcut} prefix={group.prefix} />
                 ))}
@@ -251,7 +275,7 @@ export function ShortcutsCheatsheet({
                     aria-label="Find a shortcut"
                 />
             }
-            bodyClassName="px-3 py-4"
+            bodyClassName="px-4 py-5 sm:px-6"
             footerClassName="py-3"
             footer={
                 <p className="body-xs flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-ink-subtle">
@@ -281,7 +305,7 @@ export function ShortcutsCheatsheet({
                 <div
                     className={cn(
                         "flex flex-col gap-6",
-                        rest.length > 0 && "sm:grid sm:grid-cols-2 sm:gap-x-6",
+                        rest.length > 0 && "sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-5",
                     )}
                 >
                     {lead ? (
