@@ -34,10 +34,11 @@ function toOptions(items: readonly { name: string }[]): PropertyOption[] {
     return items.map((item) => ({ value: item.name, label: item.name }));
 }
 
-export function useCountries() {
+export function useCountries(options: { enabled?: boolean } = {}) {
     return useQuery({
         queryKey: ["locations", "countries"],
         queryFn: () => locationsApi.countries(),
+        enabled: options.enabled ?? true,
         staleTime: LOCATION_STALE_TIME,
         refetchOnWindowFocus: false,
     });

@@ -1,6 +1,7 @@
 import { Link2 } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
+import { SampleAmount, SampleRange } from "./landing-currency";
 import { CLIENT_AREAS, EARN_AREAS, EARN_MONTHS, PIPELINE, VISIT_TIMES } from "./tour-data";
 import { Arrow, Badge, Btn, ContactRow, Field, Photo, Pill } from "./tour-parts";
 
@@ -27,7 +28,9 @@ export function ListingSceneM() {
                     <Pill>For rent</Pill>
                 </div>
                 <div className="flex gap-2">
-                    <div className="lp-tri lp-tri-b flex-1">₹4.8 Cr</div>
+                    <div className="lp-tri lp-tri-b flex-1">
+                        <SampleAmount inr={48_000_000} />
+                    </div>
                     <div className="lp-tri" style={{ flex: 1.4 }}>
                         4 BHK · 3,200 sq ft
                     </div>
@@ -56,7 +59,7 @@ export function ListingSceneM() {
                         Villa with a pool
                     </div>
                     <div className="lp-trh" style={{ fontSize: 18, color: "var(--tr-green)" }}>
-                        ₹4.8 Cr
+                        <SampleAmount inr={48_000_000} />
                     </div>
                     <div className="lp-trmute mbs-0.5">
                         4 BHK · 3,200 sq ft · <b style={{ color: "var(--tr-green)" }}>Saved</b>
@@ -78,7 +81,9 @@ export function ClientsSceneM() {
                         <div className="lp-trh" style={{ fontSize: 17 }}>
                             Rahul S.
                         </div>
-                        <div className="lp-trmute">₹4 Cr to ₹5 Cr</div>
+                        <div className="lp-trmute">
+                            <SampleRange fromInr={40_000_000} toInr={50_000_000} />
+                        </div>
                     </div>
                     <Pill tone="mint">Buyer</Pill>
                 </div>
@@ -100,7 +105,7 @@ export function ClientsSceneM() {
                         Villa with a pool
                     </div>
                     <div className="font-bold" style={{ color: "var(--tr-green)" }}>
-                        ₹4.8 Cr
+                        <SampleAmount inr={48_000_000} />
                     </div>
                     <Pill tone="lime" style={{ marginTop: 4 }}>
                         Deal started
@@ -184,7 +189,7 @@ export function PipelineSceneM() {
                             <div className="min-inline-0">
                                 <div className="font-semibold">{d.name}</div>
                                 <div className="lp-trmute" style={{ fontSize: 13 }}>
-                                    {d.who}
+                                    {d.client} · <SampleAmount inr={d.amountInr} />
                                 </div>
                             </div>
                         </div>
@@ -346,7 +351,7 @@ export function EarningsSceneM() {
                             marginTop: 2,
                         }}
                     >
-                        ₹3.22 lakh
+                        <SampleAmount inr={322_000} />
                     </div>
                     <div className="opacity-85">7 deals completed</div>
                 </div>
@@ -380,7 +385,9 @@ export function EarningsSceneM() {
                     <div key={a.area}>
                         <div className="mbe-1 flex justify-between">
                             <span>{a.area}</span>
-                            <b>{a.amount}</b>
+                            <b>
+                                <SampleAmount inr={a.amountInr} />
+                            </b>
                         </div>
                         <div className="lp-trbar-track">
                             <div className="lp-trbar-fill" style={{ width: `${a.pct}%` }} />

@@ -91,7 +91,9 @@ export const TOUR_STEPS: TourStep[] = [
 export type PipelineDeal = {
     photo: PhotoName;
     name: string;
-    who: string;
+    client: string;
+    /** Sample price in rupees; shown in the visitor's currency. */
+    amountInr: number;
     hot?: boolean;
     done?: boolean;
 };
@@ -101,27 +103,44 @@ export const PIPELINE: { name: string; dot: string; deals: PipelineDeal[] }[] = 
         name: "New",
         dot: "#3B7DD8",
         deals: [
-            { photo: "house", name: "House in Baner", who: "Neha P. · ₹95 L" },
-            { photo: "row-house", name: "Row house in Wakad", who: "Amit K. · ₹60 L" },
+            { photo: "house", name: "House in Baner", client: "Neha P.", amountInr: 9_500_000 },
+            {
+                photo: "row-house",
+                name: "Row house in Wakad",
+                client: "Amit K.",
+                amountInr: 6_000_000,
+            },
         ],
     },
     {
         name: "Site visit",
         dot: "#D98A1F",
-        deals: [{ photo: "bungalow", name: "Bungalow", who: "Sana M. · ₹3.2 Cr" }],
+        deals: [{ photo: "bungalow", name: "Bungalow", client: "Sana M.", amountInr: 32_000_000 }],
     },
     {
         name: "Negotiation",
         dot: "#1B7A5A",
         deals: [
-            { photo: "villa", name: "Villa with a pool", who: "Rahul S. · ₹4.8 Cr", hot: true },
+            {
+                photo: "villa",
+                name: "Villa with a pool",
+                client: "Rahul S.",
+                amountInr: 48_000_000,
+                hot: true,
+            },
         ],
     },
     {
         name: "Closed",
         dot: "#0B1F17",
         deals: [
-            { photo: "cottage", name: "Cottage in Hinjewadi", who: "Kiran D. · ₹85 L", done: true },
+            {
+                photo: "cottage",
+                name: "Cottage in Hinjewadi",
+                client: "Kiran D.",
+                amountInr: 8_500_000,
+                done: true,
+            },
         ],
     },
 ];
@@ -137,7 +156,8 @@ export const EARN_MONTHS: { m: string; h: number; tone: "dim" | "mid" | "hi" | "
     { m: "Dec", h: 92, tone: "now" },
 ];
 export const EARN_AREAS = [
-    { area: "Baner", amount: "₹1.50L", pct: 100 },
-    { area: "Wakad", amount: "₹1.26L", pct: 84 },
-    { area: "Hinjewadi", amount: "₹46k", pct: 31 },
+    // Sample earnings in rupees; shown in the visitor's currency.
+    { area: "Baner", amountInr: 150_000, pct: 100 },
+    { area: "Wakad", amountInr: 126_000, pct: 84 },
+    { area: "Hinjewadi", amountInr: 46_000, pct: 31 },
 ];

@@ -1,5 +1,6 @@
 import { UserAvatar } from "@/components/shared/user-avatar";
 
+import { SampleAmount, SampleRange } from "./landing-currency";
 import { SceneSmall } from "./scene-small";
 
 /* eslint-disable @next/next/no-img-element */
@@ -496,7 +497,7 @@ export function LandingScene() {
                                                             fontVariantNumeric: "tabular-nums",
                                                         }}
                                                     >
-                                                        ₹4.8 Cr
+                                                        <SampleAmount inr={48_000_000} />
                                                     </span>
                                                 </div>
                                                 <div
@@ -588,7 +589,7 @@ export function LandingScene() {
                                                             fontVariantNumeric: "tabular-nums",
                                                         }}
                                                     >
-                                                        ₹1.9 Cr
+                                                        <SampleAmount inr={19_000_000} />
                                                     </span>
                                                 </div>
                                                 <div
@@ -681,7 +682,7 @@ export function LandingScene() {
                                                             fontVariantNumeric: "tabular-nums",
                                                         }}
                                                     >
-                                                        ₹2.6 Cr
+                                                        <SampleAmount inr={26_000_000} />
                                                     </span>
                                                 </div>
                                                 <div
@@ -888,7 +889,11 @@ export function LandingScene() {
                                                     fontSize: "13px",
                                                 }}
                                             >
-                                                Buyer · ₹4 Cr to ₹5 Cr
+                                                Buyer ·{" "}
+                                                <SampleRange
+                                                    fromInr={40_000_000}
+                                                    toInr={50_000_000}
+                                                />
                                             </span>
                                         </span>
                                     </div>
@@ -1194,7 +1199,7 @@ export function LandingScene() {
                                                     fontSize: "13px",
                                                 }}
                                             >
-                                                Offer ₹4.6 Cr
+                                                Offer <SampleAmount inr={46_000_000} />
                                             </span>
                                         </span>
                                         <span

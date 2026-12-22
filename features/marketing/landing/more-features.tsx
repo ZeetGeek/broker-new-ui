@@ -1,3 +1,5 @@
+import { ShortAmountsCopy } from "./landing-currency";
+
 export function LandingMoreFeatures() {
     return (
         <>
@@ -280,8 +282,7 @@ export function LandingMoreFeatures() {
                                     Prices the way you say them.
                                 </h3>
                                 <p style={{ margin: "0", fontSize: "16px", color: "#52564B" }}>
-                                    Amounts show in lakh and crore, such as ₹35 L or ₹4.8 Cr, so
-                                    nobody has to count zeros.
+                                    <ShortAmountsCopy />
                                 </p>
                             </div>
                         </div>

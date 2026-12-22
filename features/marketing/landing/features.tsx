@@ -8,6 +8,8 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 
+import { SampleRange } from "./landing-currency";
+
 /**
  * "What you get" — a bento of the broker's core tools. Each tile pairs one
  * plain sentence with a small, illustrative slice of the app (sample data).
@@ -328,15 +330,15 @@ function ContactPreview() {
         <div className="flex flex-col gap-3">
             <div
                 className={`
-                  flex max-inline-xs flex-col gap-1 self-end rounded-2xl rounded-be-sm bg-surface/70
-                  px-3.5 py-2.5 text-ink shadow-sm backdrop-blur-sm
+                  rounded-be-sm flex flex-col gap-1 self-end rounded-2xl bg-surface/70 px-3.5
+                  py-2.5 text-ink shadow-sm backdrop-blur-sm max-inline-xs
                 `}
             >
                 <span className="body-sm">
                     Hi Priya, the 3-bed in Lakeside is free to view on Saturday at 11. Shall I book
                     it?
                 </span>
-                <span className="flex items-center justify-end gap-1 body-xs text-ink-subtle">
+                <span className="body-xs flex items-center justify-end gap-1 text-ink-subtle">
                     10:42 <CheckCheck className="text-brand block-3.5 inline-3.5" />
                 </span>
             </div>
@@ -353,7 +355,9 @@ function ContactPreview() {
                 <dl className="grid grid-cols-2 gap-3 rounded-inner bg-surface-muted p-3">
                     <div className="flex flex-col gap-0.5">
                         <dt className="body-xs text-ink-subtle">Budget</dt>
-                        <dd className="body-sm font-semibold">₹1.2 Cr to ₹1.5 Cr</dd>
+                        <dd className="body-sm font-semibold">
+                            <SampleRange fromInr={12_000_000} toInr={15_000_000} />
+                        </dd>
                     </div>
                     <div className="flex flex-col gap-0.5">
                         <dt className="body-xs text-ink-subtle">Areas</dt>

@@ -566,6 +566,13 @@ Logic in `lib/`, presentation in the component. The function is unit-testable
 with no DOM; pages never call `formatPriceInr` / `formatRentInr` in JSX for a
 listing ask.
 
+**Landing-page sample amounts** (mockups, illustrations — not real listings)
+never hard-code `₹`. Write the amount in rupees and render it with
+`<SampleAmount inr={…} />` / `<SampleRange fromInr={…} toInr={…} />` from
+`features/marketing/landing/landing-currency.tsx`. They show in the visitor's
+currency from their location, keeping the scale (`₹4.8 Cr` → `$4.8M`), via
+`lib/format/sample-amount.ts`.
+
 ---
 
 ## Layer 5 — Variants with CVA

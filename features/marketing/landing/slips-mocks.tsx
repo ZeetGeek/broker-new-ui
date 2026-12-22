@@ -15,6 +15,8 @@ import {
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { buttonVariants } from "@/components/ui/button";
 
+import { SampleAmount, SampleRange } from "./landing-currency";
+
 /*
  * Small illustrations for the "Where deals slip" section. Each pair shows the slip (the "bad"
  * half) and what the app shows instead (the "good" half). They are decorative (aria-hidden by
@@ -86,7 +88,9 @@ export function ClientCardMock({ className }: { className?: string }) {
                 <UserAvatar name="Rahul S." size="md" framed={false} />
                 <div className="flex-1 min-inline-0">
                     <p className="h6 text-ink">Rahul S.</p>
-                    <p className="text-ink-subtle">₹4 Cr to ₹5 Cr</p>
+                    <p className="text-ink-subtle">
+                        <SampleRange fromInr={40_000_000} toInr={50_000_000} />
+                    </p>
                 </div>
                 <Pill className="bg-brand-soft text-brand-text">Buyer</Pill>
             </div>
@@ -214,10 +218,10 @@ function ListingHead() {
     );
 }
 
-const LEAKS = [
+const LEAKS: [label: string, value: ReactNode][] = [
     ["Address", "Plot 14, Sector 21"],
     ["Owner", "Mr. Sharma · 98•••"],
-    ["Lowest price", "₹4.2 Cr"],
+    ["Lowest price", <SampleAmount key="lowest-price" inr={42_000_000} />],
     ["Your commission", "2%"],
 ];
 
@@ -246,7 +250,9 @@ export function SafeShareMock({ className }: { className?: string }) {
             <dl className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
                     <dt className="text-ink-subtle">Asking price</dt>
-                    <dd className="h5 text-brand tabular-nums">₹4.8 Cr</dd>
+                    <dd className="h5 text-brand tabular-nums">
+                        <SampleAmount inr={48_000_000} />
+                    </dd>
                 </div>
                 {HIDDEN.map((label) => (
                     <div key={label} className="flex items-center justify-between">
@@ -273,7 +279,7 @@ export function MissedCallsMock({ className }: { className?: string }) {
     return (
         <div className={cn(CARD, "flex flex-col gap-2", className)}>
             <div className="mbe-1 flex items-center justify-between gap-2">
-                <div className="flex min-inline-0 items-center gap-2">
+                <div className="flex items-center gap-2 min-inline-0">
                     <UserAvatar name="Owner Sharma" size="xs" framed={false} />
                     <p className="truncate font-semibold">Owner Sharma</p>
                 </div>
@@ -299,7 +305,11 @@ export function MissedCallsMock({ className }: { className?: string }) {
 const PROGRESS = [
     { label: "Clients attached", value: "4", bar: "inline-2/5" },
     { label: "Site visits done", value: "6", bar: "inline-3/5" },
-    { label: "Highest offer", value: "₹4.6 Cr", bar: "inline-full" },
+    {
+        label: "Highest offer",
+        value: <SampleAmount key="highest-offer" inr={46_000_000} />,
+        bar: "inline-full",
+    },
 ];
 
 export function ProgressMock({ className }: { className?: string }) {
