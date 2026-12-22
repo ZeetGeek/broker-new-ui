@@ -4,7 +4,11 @@ import { formatCharacterCount } from "@/lib/format/character-count";
 import { cn } from "@/lib/utils";
 
 type CharacterCountProps = {
-    /** Text being counted. Same UTF-16 length the textarea's `maxLength` uses. */
+    /**
+     * Text being counted. Leading/trailing spaces and line breaks are left out,
+     * the same way validation trims before checking a minimum — otherwise the
+     * counter can read "50" while the error says "Write at least 50".
+     */
     value: string | null | undefined;
     maxChars: number;
     /** Helper copy on the left of the same row. */
@@ -22,7 +26,7 @@ type CharacterCountProps = {
  * Renders spans only, so it can sit inside a `<p>` hint slot.
  */
 export function CharacterCount({ value, maxChars, hint, id, className }: CharacterCountProps) {
-    const length = value?.length ?? 0;
+    const length = value?.trim().length ?? 0;
     return (
         <span
             className={cn(

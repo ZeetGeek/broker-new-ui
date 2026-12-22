@@ -57,7 +57,9 @@ export function FilterChipCount({
     className,
     reserveSpace = false,
 }: FilterChipCountProps) {
-    if (reserveSpace) {
+    const hasCount = count != null && (count > 0 || (showZero && count === 0));
+    // Reserve the slot only while a count is loading or shown — never an empty gap.
+    if (reserveSpace && (isLoading || hasCount)) {
         return (
             <span
                 className="inline-flex shrink-0 items-center justify-center block-5 inline-8"
@@ -65,7 +67,7 @@ export function FilterChipCount({
             >
                 {isLoading ? (
                     <Skeleton className="block-4 inline-7" />
-                ) : count != null && (count > 0 || (showZero && count === 0)) ? (
+                ) : hasCount ? (
                     <span
                         className={cn(
                             `

@@ -111,6 +111,7 @@ function UnreadBadge({ count }: { count: number }) {
     );
 }
 
+/** Round category icon with the unread dot on its corner — same as the Notifications page. */
 function NotificationTile({ item }: { item: NotificationItem }) {
     const { iconName } = getNotificationVisual(item);
     const { iconClassName } = NOTIFICATION_CATEGORY_STYLE[getNotificationTab(item)];
@@ -118,11 +119,14 @@ function NotificationTile({ item }: { item: NotificationItem }) {
         <span
             aria-hidden
             className={cn(
-                "flex shrink-0 items-center justify-center rounded-inner border border-current/25 block-8 inline-8",
+                "relative flex shrink-0 items-center justify-center rounded-full block-10 inline-10",
                 iconClassName,
             )}
         >
-            <NotificationIcon name={iconName} className="block-4! inline-4!" />
+            <NotificationIcon name={iconName} className="block-5! inline-5!" />
+            {!item.isRead ? (
+                <span className="absolute -inset-e-px -inset-bs-px rounded-full bg-brand ring-2 ring-surface block-2.5 inline-2.5" />
+            ) : null}
         </span>
     );
 }
@@ -284,7 +288,7 @@ function NotificationsSkeleton() {
             <span className="sr-only">Loading notifications…</span>
             {[0, 1, 2].map((key) => (
                 <div key={key} aria-hidden className="flex items-start gap-3 p-3">
-                    <span className="shrink-0 animate-pulse rounded-inner bg-surface-muted block-8 inline-8" />
+                    <span className="shrink-0 animate-pulse rounded-full bg-surface-muted block-10 inline-10" />
                     <span className="flex flex-1 flex-col gap-2 pbs-1">
                         <span className="animate-pulse rounded-full bg-surface-muted block-3 inline-3/4" />
                         <span className="animate-pulse rounded-full bg-surface-muted block-3 inline-1/2" />
@@ -383,9 +387,9 @@ function NotificationRowContent({
     const propertyLabel = getPropertyLabel(item);
     const showActions = isActionableRequest(item, userRole);
     const decisionLabel = getRepresentationDecisionLabel(item);
-    // Reminders drop the generic "Task / Visit reminder" title: the icon and tab
-    // already say what it is, so the task or visit itself leads the row.
-    const headline = reminder?.line || title;
+    // Same shape as the Notifications page: the type leads ("Task reminder"),
+    // and the task or visit plus its timing sit on the line below.
+    const detail = reminder ? [reminder.line, reminder.detail].filter(Boolean).join(" · ") : body;
 
     return (
         <>
@@ -401,8 +405,7 @@ function NotificationRowContent({
                         )}
                     >
                         {!item.isRead ? <span className="sr-only">Unread: </span> : null}
-                        {reminder?.line ? <span className="sr-only">{title}: </span> : null}
-                        {headline}
+                        {title}
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5 pbs-0.5">
                         {occurredAt ? (
@@ -414,22 +417,15 @@ function NotificationRowContent({
                                 {formatCompactRelative(occurredAt, now)}
                             </time>
                         ) : null}
-                        {!item.isRead ? (
-                            <span aria-hidden className="rounded-full bg-brand block-2 inline-2" />
-                        ) : null}
                     </span>
                 </div>
 
-                {reminder ? (
-                    reminder.detail ? (
-                        <p className="tabular body-xs text-ink-muted!">{reminder.detail}</p>
-                    ) : null
-                ) : body ? (
+                {detail ? (
                     <p
                         data-notification-body
-                        className="body-sm line-clamp-2 wrap-anywhere text-ink-muted!"
+                        className="body-xs line-clamp-2 wrap-anywhere text-ink-muted!"
                     >
-                        {body}
+                        {detail}
                     </p>
                 ) : null}
 
@@ -746,7 +742,7 @@ export function PortalNotificationsMenu({
                 data-scroll-shadow={hasMoreBelow}
                 className={cn(
                     `
-                      sticky bottom-0 z-1 shrink-0 border-bs bg-surface p-3
+                      sticky inset-be-0 z-1 shrink-0 border-bs bg-surface p-3
                       transition-shadow duration-160
                       data-[scroll-shadow=true]:shadow-[0_-10px_18px_-12px_rgb(25_28_26/28%)]
                     `,
@@ -797,7 +793,7 @@ export function PortalNotificationsMenu({
                                 onMarkAllRead={handleMarkAllRead}
                                 onClearAll={handleClearAll}
                             />
-                            <span aria-hidden className="block-6 inline-px bg-border-warm" />
+                            <span aria-hidden className="bg-border-warm block-6 inline-px" />
                         </>
                     ) : null
                 }

@@ -17,16 +17,15 @@ import { EmptyStateAction } from "@/components/empty-state";
 import { PortalSectionNav } from "@/components/layout/portal-section-nav";
 import { CardLink } from "@/components/shared/card-link";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Activity, type AppIcon, ArrowRight, RefreshCw, Search } from "@/components/shared/icons";
+import { Activity, type AppIcon, ChevronRight, RefreshCw, Search } from "@/components/shared/icons";
 import { ListSearchField, ListToolbarSelect } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import {
     ListStatusSelect,
     ResponsiveListToolbar,
 } from "@/components/shared/responsive-list-toolbar";
-import { WorkflowLink as Link } from "@/components/shared/workflow-link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 import { HistoryResultsSkeleton, HistoryToolbarSkeleton } from "./history-skeleton";
 
@@ -276,6 +275,7 @@ export function HistoryPage({
                                         key={item.id}
                                         className={styles.row}
                                         data-unread={item.unread || undefined}
+                                        data-read={item.unread === false || undefined}
                                         data-linked-card={item.href ? "" : undefined}
                                     >
                                         {item.href ? (
@@ -291,6 +291,11 @@ export function HistoryPage({
                                                     size={20}
                                                     strokeWidth={1.8}
                                                 />
+                                                {item.unread ? (
+                                                    <span className={styles.unreadDot}>
+                                                        <span className="sr-only">Unread</span>
+                                                    </span>
+                                                ) : null}
                                             </span>
                                             <div className={styles.copy}>
                                                 <p
@@ -314,15 +319,11 @@ export function HistoryPage({
                                                 ) : null}
                                             </div>
                                         </div>
-                                        <div className={styles.badge}>
-                                            <Badge variant={item.unread ? "brand" : "neutral"}>
-                                                {item.unread === undefined
-                                                    ? item.category
-                                                    : item.unread
-                                                      ? "Unread"
-                                                      : "Read"}
-                                            </Badge>
-                                        </div>
+                                        {item.unread === undefined ? (
+                                            <div className={styles.badge}>
+                                                <Badge variant="neutral">{item.category}</Badge>
+                                            </div>
+                                        ) : null}
                                         <div className={styles.when}>
                                             {item.createdAt &&
                                             Number.isFinite(Date.parse(item.createdAt)) ? (
@@ -338,16 +339,20 @@ export function HistoryPage({
                                         </div>
                                         <div className={styles.actions}>
                                             {item.action}
+                                            {/* The whole row is the link (CardLink); this only signals it. */}
                                             {item.href ? (
-                                                <Button
-                                                    variant="surface"
-                                                    size="sm"
-                                                    nativeButton={false}
-                                                    render={<Link href={item.href} />}
+                                                <span
+                                                    aria-hidden
+                                                    className={cn(
+                                                        buttonVariants({
+                                                            variant: "outline",
+                                                            size: "icon-sm",
+                                                        }),
+                                                        styles.chevron,
+                                                    )}
                                                 >
-                                                    Open
-                                                    <ArrowRight aria-hidden />
-                                                </Button>
+                                                    <ChevronRight />
+                                                </span>
                                             ) : null}
                                         </div>
                                     </li>

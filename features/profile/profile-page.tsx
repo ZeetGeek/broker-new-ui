@@ -23,7 +23,10 @@ import {
     type ProfileFormValues,
 } from "@/lib/validation/profile";
 import { useLocationOptions } from "@/hooks/use-locations";
+import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 
+import { AppModal } from "@/components/shared/app-modal";
+import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import toast from "@/components/shared/app-toast";
 import { CharacterCount } from "@/components/shared/character-count";
 import {
@@ -228,6 +231,7 @@ export function ProfilePage() {
         handleSubmit,
         reset,
         setValue,
+        setFocus,
         formState: { isSubmitting, isDirty },
     } = useForm<ProfileFormValues>({
         resolver: zodResolver(profileFormSchema),
@@ -272,18 +276,36 @@ export function ProfilePage() {
         };
     }, [dispatch, reset]);
 
-    // Cheap phones switch apps mid-edit. Warn before the tab closes on a dirty form.
+    /**
+     * Deep link from the dashboard ("Add working areas"): /broker/profile?focus=areas
+     * scrolls the field into view and focuses it once the form has rendered. The
+     * param is dropped afterwards so a refresh does not jump again.
+     */
+    const showingForm = !(isLoading && !profile);
     useEffect(() => {
-        if (!isDirty) return;
+        if (!showingForm) return;
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("focus") !== "areas") return;
+        const frame = requestAnimationFrame(() => {
+            setFocus("serviceAreas");
+            document
+                .getElementById("profile-areas")
+                ?.closest("div.flex")
+                ?.scrollIntoView({ block: "center", behavior: "smooth" });
+            params.delete("focus");
+            const query = params.toString();
+            window.history.replaceState(
+                window.history.state,
+                "",
+                `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+            );
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [showingForm, setFocus]);
 
-        const onBeforeUnload = (event: BeforeUnloadEvent) => {
-            event.preventDefault();
-            event.returnValue = "";
-        };
-
-        window.addEventListener("beforeunload", onBeforeUnload);
-        return () => window.removeEventListener("beforeunload", onBeforeUnload);
-    }, [isDirty]);
+    // Cheap phones switch apps mid-edit. Warn before the tab closes, and ask
+    // before any in-app link leaves a dirty form (docs/MESSAGES.md rule 6).
+    const leaveGuard = useUnsavedChangesGuard(isDirty && !isSubmitting);
 
     const countryName = useWatch({ control, name: "country" });
     const stateName = useWatch({ control, name: "state" });
@@ -1056,6 +1078,34 @@ export function ProfilePage() {
 
             {/* Clearance so the last fields are not buried under the sticky Save. */}
             {isDirty ? <div className="block-16 md:hidden" aria-hidden /> : null}
+
+            <AppModal
+                open={leaveGuard.pendingHref !== null}
+                // Its own history entry would be popped on close and undo the
+                // "Leave without saving" navigation.
+                manageBrowserHistory={false}
+                onOpenChange={(open) => {
+                    if (!open) leaveGuard.cancel();
+                }}
+                size="sm"
+                title="Discard unsaved changes?"
+                description="Your profile changes are not saved yet."
+                footer={
+                    <AppModalFooter
+                        className="flex flex-wrap justify-end gap-2"
+                        secondaryLabel="Keep editing"
+                        secondaryVariant="ghost"
+                        onSecondary={leaveGuard.cancel}
+                        primaryLabel="Leave without saving"
+                        primaryVariant="destructive"
+                        onPrimary={() => leaveGuard.confirm()}
+                    />
+                }
+            >
+                <p className="body text-ink-muted">
+                    Stay to save them, or leave and lose what you changed.
+                </p>
+            </AppModal>
         </form>
     );
 }

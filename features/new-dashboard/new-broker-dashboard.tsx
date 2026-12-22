@@ -80,7 +80,7 @@ function WorkingAreas({ areas }: { areas: string[] }) {
                 variant="link"
                 size="sm"
                 nativeButton={false}
-                render={<Link href="/broker/profile" />}
+                render={<Link href="/broker/profile?focus=areas" />}
                 className="px-0 text-brand"
             >
                 <MapPin aria-hidden className="shrink-0 block-4 inline-4" />

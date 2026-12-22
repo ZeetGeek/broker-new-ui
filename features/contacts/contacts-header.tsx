@@ -3,7 +3,6 @@
 import { CRM_SEARCH_HELP } from "@/lib/search/search-help";
 
 import { FilterChip } from "@/components/shared/filter-chip";
-import { Home, User } from "@/components/shared/icons";
 import {
     ListAddButton,
     ListSearchField,
@@ -11,9 +10,11 @@ import {
 } from "@/components/shared/list-toolbar";
 import { PEOPLE_ROLE_DOT_CLASS } from "@/components/shared/people-role-dot";
 import {
-    ResponsiveListStatus,
+    ListStatusSelect,
     ResponsiveListToolbar,
 } from "@/components/shared/responsive-list-toolbar";
+import { StatusTabs } from "@/components/shared/status-tabs";
+import { Tabs } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { FEATURE_PLATFORM_OWNER } from "@/config/index";
@@ -35,6 +36,12 @@ const SORT_OPTIONS: { value: ContactsSort; label: string }[] = [
     { value: "most_active", label: "Most active" },
 ];
 
+const VIEW_OPTIONS = [
+    { value: "active", label: "Active", dotClassName: "bg-sky-400" },
+    { value: "closed", label: "Closed deals", dotClassName: "bg-yellow-300" },
+    { value: "deleted", label: "Deleted", dotClassName: "bg-red-400" },
+];
+
 export function ContactsHeader({
     filters,
     onFiltersChange,
@@ -43,6 +50,8 @@ export function ContactsHeader({
     onAdd,
     isDeletedView = false,
     onDeletedViewChange,
+    isSoldView = false,
+    onSoldViewChange,
 }: {
     filters: ContactsFilters;
     onFiltersChange: (next: ContactsFilters) => void;
@@ -52,8 +61,12 @@ export function ContactsHeader({
     /** Showing the clients or owners in Deleted instead of the active ones. */
     isDeletedView?: boolean;
     onDeletedViewChange?: (isDeletedView: boolean) => void;
+    /** Showing the clients or owners on completed (sold or rented) deals. */
+    isSoldView?: boolean;
+    onSoldViewChange?: (isSoldView: boolean) => void;
 }) {
     const isBuyers = filters.tab === "buyers";
+    const people = isBuyers ? "clients" : "owners";
     const supportsActivitySort =
         isBuyers || (FEATURE_PLATFORM_OWNER && filters.ownerOrigin === "platform");
     const addLabel = isBuyers ? "Add client" : "Add owner";
@@ -71,85 +84,91 @@ export function ContactsHeader({
         });
     };
 
+    const typeOptions = [
+        {
+            value: "buyers",
+            label: "Clients",
+            count: summary?.buyerCount,
+            dotClassName: PEOPLE_ROLE_DOT_CLASS.client,
+        },
+        {
+            value: "owners",
+            label: "Owners",
+            count: summary?.ownerCount,
+            dotClassName: PEOPLE_ROLE_DOT_CLASS.owner,
+        },
+    ];
+    const view = isSoldView ? "closed" : isDeletedView ? "deleted" : "active";
+    const changeView = (next: string) => {
+        // Each setter clears the other view when it turns on.
+        if (next === "closed") onSoldViewChange?.(true);
+        else if (next === "deleted") onDeletedViewChange?.(true);
+        else {
+            onSoldViewChange?.(false);
+            onDeletedViewChange?.(false);
+        }
+    };
+
     return (
         <div className="relative z-10">
             <TooltipProvider>
                 <ResponsiveListToolbar
                     selection={
-                        <ResponsiveListStatus
-                            label="Show"
-                            mobileDrawer
-                            reserveCountSpace
-                            value={isDeletedView ? `deleted-${filters.tab}` : filters.tab}
-                            options={[
-                                {
-                                    value: "buyers",
-                                    label: "Clients",
-                                    count: summary?.buyerCount,
-                                    dotClassName: PEOPLE_ROLE_DOT_CLASS.client,
-                                },
-                                {
-                                    value: "owners",
-                                    label: "Owners",
-                                    count: summary?.ownerCount,
-                                    dotClassName: PEOPLE_ROLE_DOT_CLASS.owner,
-                                },
-                                {
-                                    value: "deleted-buyers",
-                                    label: "Deleted clients",
-                                    // Not counted; 0 keeps it blank while the rest load.
-                                    count: 0,
-                                    dotClassName: "bg-red-400",
-                                },
-                                {
-                                    value: "deleted-owners",
-                                    label: "Deleted owners",
-                                    count: 0,
-                                    dotClassName: "bg-red-400",
-                                },
-                            ]}
-                            isLoading={isLoading}
-                            onChange={(value) => {
-                                const tab = value.replace("deleted-", "");
-                                if (tab !== "buyers" && tab !== "owners") return;
-                                setTab(tab);
-                                onDeletedViewChange?.(tab !== value);
-                            }}
-                        >
-                            <FilterChip
-                                label="Clients"
-                                icon={User}
-                                count={summary?.buyerCount}
-                                isLoading={isLoading}
-                                isActive={isBuyers}
-                                onClick={() => setTab("buyers")}
-                                description="People you’re helping find a property"
-                            />
-                            <FilterChip
-                                label="Owners"
-                                icon={Home}
-                                count={summary?.ownerCount}
-                                isLoading={isLoading}
-                                isActive={!isBuyers}
-                                onClick={() => setTab("owners")}
-                                description={
-                                    FEATURE_PLATFORM_OWNER
-                                        ? "Owners you represent or added yourself"
-                                        : "Owners you added yourself"
-                                }
-                            />
-                        </ResponsiveListStatus>
+                        <>
+                            <Tabs
+                                value={filters.tab}
+                                onValueChange={(value) => {
+                                    if (value === "buyers" || value === "owners") setTab(value);
+                                }}
+                                className="hidden shrink-0 @min-[40rem]/list-toolbar:block [&>div]:max-inline-none"
+                            >
+                                <StatusTabs
+                                    label="Show"
+                                    value={filters.tab}
+                                    isLoading={isLoading}
+                                    tabs={typeOptions.map((option) => ({
+                                        ...option,
+                                        count: option.count ?? null,
+                                    }))}
+                                />
+                            </Tabs>
+                            <div className="flex-1 min-inline-0 @min-[40rem]/list-toolbar:hidden">
+                                <ListStatusSelect
+                                    label="Show"
+                                    mobileDrawer
+                                    value={filters.tab}
+                                    options={typeOptions}
+                                    isLoading={isLoading}
+                                    onChange={(value) => {
+                                        if (value === "buyers" || value === "owners") setTab(value);
+                                    }}
+                                />
+                            </div>
+                            {onDeletedViewChange && onSoldViewChange ? (
+                                <div className="shrink-0">
+                                    <ListStatusSelect
+                                        label="View"
+                                        mobileDrawer
+                                        value={view}
+                                        options={VIEW_OPTIONS}
+                                        onChange={changeView}
+                                    />
+                                </div>
+                            ) : null}
+                        </>
                     }
                     search={
                         <ListSearchField
                             fullWidth
                             searchHelp={isBuyers ? CRM_SEARCH_HELP.clients : CRM_SEARCH_HELP.owners}
                             aria-label={
-                                isDeletedView
-                                    ? `Search deleted ${isBuyers ? "clients" : "owners"}`
-                                    : isBuyers
-                                      ? "Search clients"
-                                      : "Search owners"
+                                isSoldView
+                                    ? `Search ${people} from closed deals`
+                                    : isDeletedView
+                                      ? `Search deleted ${isBuyers ? "clients" : "owners"}`
+                                      : isBuyers
+                                        ? "Search clients"
+                                        : "Search owners"
                             }
                             value={filters.q}
                             // Searched on the server, so wait for a pause in typing.
@@ -159,7 +178,7 @@ export function ContactsHeader({
                     }
                     actions={
                         // Deleted contacts are always newest first, and nothing is added here.
-                        isDeletedView ? null : (
+                        isDeletedView || isSoldView ? null : (
                             <>
                                 <ListToolbarSelect
                                     mobileDrawer
@@ -194,7 +213,7 @@ export function ContactsHeader({
                         )
                     }
                 >
-                    {!isBuyers && FEATURE_PLATFORM_OWNER && !isDeletedView ? (
+                    {!isBuyers && FEATURE_PLATFORM_OWNER && !isDeletedView && !isSoldView ? (
                         <div className="mbs-3">
                             <OwnerListingsChipsCarousel>
                                 {(

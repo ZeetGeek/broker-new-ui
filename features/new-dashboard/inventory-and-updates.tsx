@@ -614,7 +614,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
         : [...activity.items]
               .filter((item) => Number.isFinite(new Date(item.occurredAt).getTime()))
               .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))
-              .slice(0, 6)
+              .slice(0, 15)
               .map((item) => ({ ...item, icon: activityIcon(item.category) }));
 
     const inventoryEmpty =
@@ -725,7 +725,11 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                 <div
                                     key={selectedTab}
                                     ref={listingContentRef}
-                                    className="t-tabs-panel"
+                                    className={`t-tabs-panel ${styles.listingsBody}`}
+                                    data-centered={
+                                        (!(!preview && listings.isPending) && !items.length) ||
+                                        undefined
+                                    }
                                 >
                                     {!preview && listings.isPending ? (
                                         <LoadingState label="Loading your listings">

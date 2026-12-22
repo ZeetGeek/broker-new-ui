@@ -59,7 +59,6 @@
     gap: 1rem;
     padding: 0.875rem 1.25rem;
     min-inline-size: 0;
-    transition: background-color 160ms ease-out;
 }
 .row + .row {
     border-block-start: 1px solid var(--color-border-warm);
@@ -67,14 +66,11 @@
 .row[data-unread] {
     background: color-mix(in oklab, var(--color-brand-soft) 35%, var(--color-surface));
 }
-.row[data-linked-card]:focus-within {
+/* Keyboard focus only — a mouse click must not leave a ring on the row. */
+.row[data-linked-card]:has(:focus-visible) {
     box-shadow: inset 0 0 0 2px var(--color-ring);
 }
-@media (hover: hover) {
-    .row[data-linked-card]:hover {
-        background: color-mix(in oklab, var(--color-canvas) 55%, var(--color-surface));
-    }
-}
+/* Hover on a linked row only underlines the title (app/card-links.css). */
 .subject {
     display: flex;
     flex: 1 1 auto;
@@ -136,6 +132,35 @@
 .actions:empty {
     display: none;
 }
+.row[data-read] .title {
+    font-weight: 500;
+    color: var(--color-ink-muted);
+}
+.icon {
+    position: relative;
+}
+.unreadDot {
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline-end: -1px;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: 999px;
+    background: var(--color-brand);
+    box-shadow: 0 0 0 2px var(--color-surface);
+}
+/* Decorative "open" button; the row itself is the link. */
+.chevron {
+    flex-shrink: 0;
+    pointer-events: none;
+}
+@media (hover: hover) {
+    .row[data-linked-card]:hover .chevron {
+        border-color: color-mix(in oklab, var(--color-brand) 45%, var(--color-border-warm));
+        color: var(--color-brand);
+    }
+}
+
 .actions {
     display: flex;
     align-items: center;
@@ -214,6 +239,13 @@
         min-inline-size: 0;
         margin-inline-start: auto;
     }
+    /* No badge (notifications): time leads the meta line, actions go to the end. */
+    .subject + .when {
+        margin-inline-start: 3.625rem;
+    }
+    .when + .actions {
+        margin-inline-start: auto;
+    }
 }
 @media (max-width: 639px) {
     .filters {
@@ -268,14 +300,9 @@
         inline-size: 2.5rem;
         block-size: 2.5rem;
     }
-    .badge {
+    .badge,
+    .subject + .when {
         margin-inline-start: 3.375rem;
-    }
-    .actions {
-        flex-basis: 100%;
-        justify-content: flex-start;
-        border-block-start: 1px solid var(--color-border-warm);
-        padding-block-start: 0.5rem;
     }
 }
 

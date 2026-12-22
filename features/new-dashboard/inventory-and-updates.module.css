@@ -70,6 +70,19 @@
     margin-inline: calc(-1 * var(--listings-inset));
     overflow-x: clip;
 }
+/* Empty / error states sit in the vertical middle of the card, not under the tabs. */
+.listingsPanel .scrollViewport {
+    display: flex;
+    flex-direction: column;
+}
+.listingsBody {
+    flex: 1 0 auto;
+}
+.listingsBody[data-centered] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
 
 .listingsHeader {
     display: flex;
@@ -681,11 +694,20 @@
 @media (min-width: 1280px) {
     .layout {
         grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        /* Room for ~6 updates even when the listings card is empty or short. */
+        grid-auto-rows: minmax(30rem, auto);
         align-items: stretch;
     }
     .panel {
         block-size: 100%;
         min-block-size: 100%;
+    }
+    /*
+      Updates never set the row height: the listings card does, and the update
+      list scrolls inside whatever height that leaves.
+    */
+    .updatesPanel {
+        contain: size;
     }
 }
 
