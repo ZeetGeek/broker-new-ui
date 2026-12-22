@@ -131,6 +131,7 @@ const MAP = {
     LifeBuoy: "IconLifebuoy",
     Link2: "IconLink",
     List: "IconList",
+    ListChecks: "IconListCheck",
     Lock: "IconLock",
     LockKeyhole: "IconLock",
     LogOut: "IconLogout",

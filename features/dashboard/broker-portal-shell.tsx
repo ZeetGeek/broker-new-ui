@@ -60,6 +60,7 @@ const BROKER_SHORTCUT_ROUTES = {
     recent_updates: "/broker/recent-updates",
     ...(FEATURE_SAVED_PROPERTIES ? { saved_properties: "/broker/saved-properties" } : {}),
     profile: "/broker/profile",
+    support: "/broker/support",
 };
 
 const BROKER_HIDDEN_SHORTCUTS: ShortcutId[] = FEATURE_PLATFORM_OWNER

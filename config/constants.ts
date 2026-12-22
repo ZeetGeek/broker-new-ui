@@ -24,3 +24,6 @@ export function supportWhatsAppUrl(number: string | undefined): string | null {
 export const SUPPORT_WHATSAPP_URL = supportWhatsAppUrl(
     process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP_E164,
 );
+
+/** Inbox for bug reports and help requests from the broker portal. */
+export const SUPPORT_EMAIL = "support@devgws.com";

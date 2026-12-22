@@ -51,6 +51,7 @@ discarding unsaved changes.
 | `G N` | Notifications                        |
 | `G S` | Saved properties                     |
 | `G U` | My profile                           |
+| `G B` | Help & support                       |
 | `G F` | Referrals, when enabled              |
 
 ### Quick actions

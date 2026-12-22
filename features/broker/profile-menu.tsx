@@ -14,7 +14,6 @@ import {
 import { Activity, Bell, PropertyMenuIcon as AccountMenuIcon } from "@/components/shared/icons";
 
 import { FEATURE_SAVED_PROPERTIES } from "@/config";
-import { SUPPORT_WHATSAPP_URL } from "@/config/constants";
 import { FEATURE_RERA_VERIFICATION } from "@/config/index";
 import { FEATURE_PLATFORM_OWNER } from "@/config/index";
 import type { BrokerVerificationState } from "@/features/broker/map-profile-menu";
@@ -40,6 +39,7 @@ export type BrokerProfileMenuProps = {
 const PROFILE_HREF = "/broker/profile";
 const SAVED_PROPERTIES_HREF = "/broker/saved-properties";
 const REFERRALS_HREF = "/broker/referrals";
+const SUPPORT_HREF = "/broker/support";
 const VERIFICATION_HREF = "/broker/profile#profile-rera";
 
 export function BrokerProfileMenu({
@@ -165,25 +165,19 @@ export function BrokerProfileMenu({
                     <PortalProfileShortcutHint shortcutId="shortcuts_cheatsheet" />
                 </DropdownMenuItem>
 
-                {SUPPORT_WHATSAPP_URL ? (
-                    <DropdownMenuItem
-                        className={portalProfileMenuItemClass}
-                        render={
-                            <a
-                                href={SUPPORT_WHATSAPP_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            />
-                        }
-                    >
-                        <AccountMenuIcon
-                            name="support"
-                            aria-hidden
-                            className="shrink-0 text-ink! block-4.5! inline-4.5!"
-                        />
-                        <span className="flex-1 min-inline-0">Help & support</span>
-                    </DropdownMenuItem>
-                ) : null}
+                <DropdownMenuItem
+                    className={portalProfileMenuItemClass}
+                    render={<Link href={SUPPORT_HREF} />}
+                    active={isActive(SUPPORT_HREF)}
+                >
+                    <AccountMenuIcon
+                        name="support"
+                        aria-hidden
+                        className="shrink-0 text-ink! block-4.5! inline-4.5!"
+                    />
+                    <span className="flex-1 min-inline-0">Help & support</span>
+                    <PortalProfileShortcutHint shortcutId="support" />
+                </DropdownMenuItem>
             </DropdownMenuGroup>
         </PortalProfileMenu>
     );
