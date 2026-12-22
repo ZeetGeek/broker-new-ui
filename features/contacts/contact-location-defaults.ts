@@ -15,8 +15,10 @@ export type ContactLocationDefaults = {
 };
 
 /**
- * Prefer the signed-in broker’s profile location, then their market country.
- * State and city stay empty until the user or profile provides them.
+ * Country and state come from the signed-in broker’s profile (then their
+ * market country). City always starts empty: a contact often lives or looks
+ * somewhere other than the broker's own city, and a pre-filled one gets saved
+ * without anyone noticing it is wrong.
  */
 export function contactLocationDefaults(profile?: UserProfile | null): ContactLocationDefaults {
     const country = profile?.country?.trim() || sessionCountryName();
@@ -25,10 +27,7 @@ export function contactLocationDefaults(profile?: UserProfile | null): ContactLo
         profile?.broker?.reraState?.trim() ||
         profile?.reraState?.trim() ||
         "";
-    // City belongs to a state. Without one the City picker is locked, so a
-    // lone default city would leave the form stuck on "Pick a state".
-    const city = state ? profile?.city?.trim() || "" : "";
-    return { country, state, city };
+    return { country, state, city: "" };
 }
 
 /**

@@ -16,7 +16,6 @@ import {
     portalProfileMenuSurfaceClass,
 } from "@/components/layout/portal-profile-menu";
 import toast from "@/components/shared/app-toast";
-import { CardLink } from "@/components/shared/card-link";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ContactName } from "@/components/shared/contact-name";
 import { IconButton } from "@/components/shared/icon-button";
@@ -456,8 +455,9 @@ function VisitCard({
         ) : null;
 
     return (
-        <article data-linked-card className={s.card} aria-labelledby={titleId} aria-busy={busy}>
-            <CardLink href={visitHref(visit)} label={`View visit for ${visit.propertyTitle}`} />
+        // Not a linked card: only View details opens the visit, so a tap
+        // meant for the card body never pulls up the side panel.
+        <article className={s.card} aria-labelledby={titleId} aria-busy={busy}>
             {featured ? (
                 <div className={s.header}>
                     <h2 className="body-sm font-semibold">Your next visit</h2>
