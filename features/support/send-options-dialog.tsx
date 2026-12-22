@@ -52,7 +52,7 @@ const PROVIDERS: Provider[] = [
     {
         id: "outlook-work",
         name: "Outlook for work",
-        hint: "Microsoft 365 work or school",
+        hint: "Work or school account",
         icon: "support-mail:outlook",
         buildHref: buildOutlookWorkComposeHref,
     },
