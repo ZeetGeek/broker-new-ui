@@ -69,6 +69,12 @@ const nextConfig: NextConfig = {
                 protocol: "https",
                 hostname: "**.r2.dev",
             },
+            // R2 bucket's custom domain (the backend's R2_PUBLIC_URL). The
+            // r2.dev entry stays for photos saved before the switch.
+            {
+                protocol: "https",
+                hostname: "assets-staging.ogently.com",
+            },
             ...(process.env.NODE_ENV === "production"
                 ? []
                 : ([
