@@ -1,6 +1,6 @@
 import { getShortcuts, type ShortcutId, type ShortcutPortal } from "@/lib/shortcuts";
 
-import { isShortcutEventBlocked } from "@/features/shortcuts/shortcut-event";
+import { closeFocusedMenu, isShortcutEventBlocked } from "@/features/shortcuts/shortcut-event";
 
 export type GlobalShortcutRoutes = Partial<Record<ShortcutId, string>>;
 
@@ -37,6 +37,7 @@ export function buildGlobalShortcutBindings({
         bindings[shortcut.keys] = (event) => {
             if (isShortcutEventBlocked(event)) return;
             event.preventDefault();
+            closeFocusedMenu();
             action();
         };
     }

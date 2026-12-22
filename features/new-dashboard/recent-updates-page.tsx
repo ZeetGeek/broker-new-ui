@@ -36,7 +36,8 @@ export function RecentUpdatesPage() {
                         title: item.title,
                         body: item.detail,
                         createdAt: item.createdAt,
-                        href: item.href,
+                        // Read-only log: entries name what happened and never
+                        // open the record (it may be deleted or erased by now).
                         category: category.label,
                         categoryDotClassName: category.dotClassName,
                         iconClassName: category.iconClassName,

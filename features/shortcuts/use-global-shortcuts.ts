@@ -43,6 +43,9 @@ export function useGlobalShortcuts({
             portal,
         });
 
-        return tinykeys(window, bindings);
+        // Capture phase: an open menu handles letter keys itself (type to
+        // find an item) and stops them there, which would swallow the very
+        // shortcuts the menu lists next to its items.
+        return tinykeys(window, bindings, { capture: true });
     }, [onShortcutsOpen, openWorkflow, portal, router, routes]);
 }
