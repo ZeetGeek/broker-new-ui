@@ -463,7 +463,7 @@ place.
 
 **Semantic HTML is separate from visual size.** `.h1` is a look, not a heading
 level. A card title styled `.h3` may still need to be an `<h2>` for the
-document outline. See `app/AGENTS.md` — one `<h1>` per page.
+document outline. See `docs/SEO.md` — one `<h1>` per page.
 
 ---
 

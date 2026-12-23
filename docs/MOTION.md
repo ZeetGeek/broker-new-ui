@@ -16,7 +16,7 @@ serves the design system, it does not set its own rules for those.
 
 ## Why this matters more here than on a typical web app
 
-1. **Users are on cheap Android phones over Indian mobile data.** A busy
+1. **Users are on cheap Android phones over slow mobile data.** A busy
    low-end device drops frames long before a laptop does. Every animation
    here is judged first on whether it survives a ₹8,000 phone, not whether it
    looks good in a recording on a MacBook.

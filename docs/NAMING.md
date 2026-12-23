@@ -304,7 +304,7 @@ whole system. See root `AGENTS.md` for the full glossary.
 | A scheduled property visit          | `siteVisit`             | `showing`, `viewing`, `tour`  |
 
 The last row is worth care: the codebase inherited `showings` from a US-built
-template, but Indian brokers say "site visit." New code uses `siteVisit`.
+template, but our brokers say "site visit." New code uses `siteVisit`.
 
 ---
 

@@ -111,7 +111,11 @@ Say what's expected, not what's wrong.
 | Error in field           | Price must be more than ₹0                               |
 | Min length not met       | Add at least 20 characters so buyers know what to expect |
 
-### India-specific rules
+### Field validation rules
+
+Some rows below are India-specific (`+91` mobile, RERA, carpet area). They
+describe the current code, not the global target — see "Known gaps" in
+`docs/PHASES.md`. New validation must not assume one country.
 
 | Field          | Rule                    | Message                                                               |
 | -------------- | ----------------------- | --------------------------------------------------------------------- |
@@ -191,7 +195,7 @@ followed a real link to a real property.
 > `[Browse similar properties]`
 
 Use `notFound()` and a route-level `not-found.tsx` for this, and keep the
-`noindex` behaviour from `app/AGENTS.md` so the dead listing leaves search
+`noindex` behaviour from `docs/SEO.md` so the dead listing leaves search
 results.
 
 ### Generic 404

@@ -9,7 +9,7 @@ Target: **Next.js 16 (App Router, Turbopack)**.
 
 ## Why this matters more here than on a typical web app
 
-Users are on **inexpensive Android phones over Indian mobile data**, often 4G
+Users are on **inexpensive Android phones over slow mobile data**, often 4G
 with real congestion, sometimes 3G. Many pay per GB. They are not on a MacBook
 on office wifi, and the app must never be tested only that way.
 
