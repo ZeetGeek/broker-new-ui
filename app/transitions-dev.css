@@ -296,6 +296,11 @@
    across states so the tween never shifts inner content. */
 .t-input {
     transition: border-color 150ms ease-out;
+}
+/* Promote only while shaking. A permanent layer is pixel-snapped on its own,
+   so in a modal sitting on a fractional pixel (phone widths) the clearable
+   wrapper's `overflow: hidden` cuts off the input's end border. */
+.t-input.is-shaking {
     will-change: transform;
 }
 .t-input.is-error {

@@ -83,3 +83,21 @@ export function inputValueInIst(value: string | Date): string {
 export function inputValueToUtc(value: string): string {
     return fromZonedTime(value, VISITS_TIME_ZONE).toISOString();
 }
+
+/** Hour of the day (0–23) in visit time. */
+export function visitHour(value: string | Date): number {
+    return Number(formatInTimeZone(value, VISITS_TIME_ZONE, "H"));
+}
+
+/** "5:30 – 6:30 PM", or "11:30 AM – 12:15 PM" when the range crosses noon. */
+export function formatVisitTimeRange(startsAt: string, minutes: number): string {
+    const end = new Date(Date.parse(startsAt) + minutes * 60_000);
+    const startMeridiem = formatInTimeZone(startsAt, VISITS_TIME_ZONE, "a");
+    const endMeridiem = formatInTimeZone(end, VISITS_TIME_ZONE, "a");
+    const start = formatInTimeZone(
+        startsAt,
+        VISITS_TIME_ZONE,
+        startMeridiem === endMeridiem ? "h:mm" : "h:mm a",
+    );
+    return `${start} – ${formatVisitTime(end)}`;
+}

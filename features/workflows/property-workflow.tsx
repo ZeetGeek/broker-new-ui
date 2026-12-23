@@ -181,6 +181,7 @@ export function PropertyWorkflow({
                             <PropertyCoverImage
                                 src={listing.imageSrc}
                                 alt=""
+                                propertyType={listing.propertyTypeLabel}
                                 size={80}
                                 sizes="80px"
                             />
@@ -318,6 +319,7 @@ export function PropertyWorkflow({
                                             key={`${index}-${src}`}
                                             src={src}
                                             alt={`Property photo ${index + 1}`}
+                                            propertyType={listing.propertyTypeLabel}
                                             size={80}
                                             sizes="80px"
                                         />

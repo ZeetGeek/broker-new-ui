@@ -8,6 +8,23 @@
     cursor: grab;
 }
 
+/*
+ * Touch: a hold picks the card up, so the browser must not claim the same hold
+ * for its own long-press — iOS link preview / callout, text selection, or a
+ * native image drag. Any of those cancels the touch and the card never lifts.
+ */
+@media (pointer: coarse) {
+    .draggable {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    .draggable :is(a, img) {
+        -webkit-user-drag: none;
+    }
+}
+
 .draggable:focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 3px;

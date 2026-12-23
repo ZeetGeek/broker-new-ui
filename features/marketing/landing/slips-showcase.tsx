@@ -103,7 +103,8 @@ export function SlipsShowcase() {
                 onKeyDown={onKeyDown}
                 className={`
                   flex flex-col overflow-hidden rounded-card border border-border bg-surface
-                  lg:col-span-5
+                  lg:col-span-4
+                  xl:col-span-5
                 `}
             >
                 {SLIPS.map(({ Icon, problem, fix }, i) => {
@@ -195,7 +196,8 @@ export function SlipsShowcase() {
                   relative grid overflow-hidden rounded-card border border-border bg-canvas
                   p-5
                   md:p-8
-                  lg:col-span-7
+                  lg:col-span-8
+                  xl:col-span-7
                 `}
             >
                 {SLIPS.map(({ Bad, Good, fix }, i) => {

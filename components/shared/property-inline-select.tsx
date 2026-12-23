@@ -3,8 +3,13 @@
 import { type Ref, useId, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
-import { useMobileMenu } from "@/hooks/use-mobile-menu";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 
+import {
+    FieldClearButton,
+    fieldClearTextClass,
+    fieldClearWrapClass,
+} from "@/components/shared/field-clear";
 import { Building2, Check, ChevronDown, Plus, Search } from "@/components/shared/icons";
 import { mobileActionClass, MobileActionDrawer } from "@/components/shared/mobile-action-drawer";
 import {
@@ -36,8 +41,6 @@ import {
 import { Input } from "@/components/ui/input";
 
 export type PropertyInlineScope = "all" | PropertyPickerLookingFor;
-
-const CLEAR_VALUE = "__property_inline_clear__";
 
 /** Hide the default check; light hover + soft selected fill. */
 const INLINE_ITEM_CLASS = `
@@ -151,7 +154,6 @@ export type PropertyInlineSelectProps = {
     audience?: CommissionAudience;
     placeholder?: string;
     allowClear?: boolean;
-    clearLabel?: string;
     /** Called with the current search text when Create is pressed. */
     onCreate?: (query: string) => void;
     createLabel?: string;
@@ -180,9 +182,8 @@ export function PropertyInlineSelect({
     audience = "broker",
     placeholder = "Select property",
     allowClear = false,
-    clearLabel = "Any property",
     onCreate,
-    createLabel = "Add property",
+    createLabel = "Add listing",
     disabled = false,
     loading = false,
     errorText,
@@ -192,7 +193,7 @@ export function PropertyInlineSelect({
 }: PropertyInlineSelectProps) {
     const generatedId = useId();
     const fieldId = id ?? generatedId;
-    const mobile = useMobileMenu();
+    const mobile = useTouchLayout();
     const [drawerOpen, setDrawerOpen] = useState(false);
     const afterClose = useRef<null | (() => void)>(null);
     const [scope, setScope] = useState<PropertyInlineScope>(lockedScope ?? defaultScope);
@@ -217,26 +218,26 @@ export function PropertyInlineSelect({
 
     const items = useMemo(() => {
         const ids = filtered.map((property) => property.id);
-        if (allowClear) return [CLEAR_VALUE, ...ids];
         return ids;
-    }, [filtered, allowClear]);
+    }, [filtered]);
 
     const selected = value ? (byId.get(value) ?? null) : null;
     const showCreate = Boolean(onCreate) && query.trim().length > 0 && filtered.length === 0;
 
     function labelFor(item: string): string {
-        if (item === CLEAR_VALUE) return clearLabel;
         const property = byId.get(item);
         return property ? propertyInfoLine(property) : item;
     }
 
     function choose(next: string | null) {
-        onValueChange(next);
+        // No "Any …" / "No …" row: tapping the chosen row again clears it.
+        onValueChange(allowClear && next === value ? null : next);
         setQuery("");
         setDrawerOpen(false);
     }
 
     const fieldMessage = errorText ?? helperText;
+    const showMobileClear = allowClear && Boolean(selected) && !disabled && !loading;
 
     if (mobile) {
         return (
@@ -246,134 +247,131 @@ export function PropertyInlineSelect({
                         {label}
                     </label>
                 ) : null}
-                <MobileActionDrawer
-                    open={drawerOpen}
-                    onOpenChange={(open) => {
-                        setDrawerOpen(open);
-                        if (open) {
-                            setQuery("");
-                            if (lockedScope) setScope(lockedScope);
-                        }
-                    }}
-                    onOpenChangeComplete={(open) => {
-                        if (open) return;
-                        const action = afterClose.current;
-                        afterClose.current = null;
-                        action?.();
-                    }}
-                    title={label ?? "Select property"}
-                    trigger={
-                        <button
-                            id={fieldId}
-                            type="button"
-                            disabled={disabled || loading}
-                            aria-label={
-                                ariaLabel ??
-                                `${label ?? "Property"}: ${selected ? propertyInfoLine(selected) : placeholder}`
+                <div className={fieldClearWrapClass}>
+                    <MobileActionDrawer
+                        open={drawerOpen}
+                        onOpenChange={(open) => {
+                            setDrawerOpen(open);
+                            if (open) {
+                                setQuery("");
+                                if (lockedScope) setScope(lockedScope);
                             }
-                            data-invalid={Boolean(errorText) || undefined}
-                            className={cn(
-                                mobileSelectTriggerClass,
-                                !selected && mobileSelectPlaceholderClass,
-                            )}
-                        >
-                            <Building2 aria-hidden />
-                            <span>
-                                {loading
-                                    ? "Loading…"
-                                    : selected
-                                      ? propertyInfoLine(selected)
-                                      : placeholder}
-                            </span>
-                            <ChevronDown aria-hidden />
-                        </button>
-                    }
-                >
-                    {!lockedScope ? (
-                        <div className="border-be border-border-warm pbe-3">
-                            <SlidingTabs
-                                label="Filter properties by sale or rent"
-                                value={activeScope}
-                                onValueChange={(next) => {
-                                    setScope(next);
-                                    setQuery("");
-                                }}
-                                className="self-start"
-                                height={36}
-                                options={[
-                                    { value: "all", label: "All" },
-                                    { value: "sale", label: "Sale" },
-                                    { value: "rent", label: "Rent" },
-                                ]}
+                        }}
+                        onOpenChangeComplete={(open) => {
+                            if (open) return;
+                            const action = afterClose.current;
+                            afterClose.current = null;
+                            action?.();
+                        }}
+                        title={label ?? "Select property"}
+                        trigger={
+                            <button
+                                id={fieldId}
+                                type="button"
+                                disabled={disabled || loading}
+                                aria-label={
+                                    ariaLabel ??
+                                    `${label ?? "Property"}: ${selected ? propertyInfoLine(selected) : placeholder}`
+                                }
+                                data-invalid={Boolean(errorText) || undefined}
+                                className={cn(
+                                    mobileSelectTriggerClass,
+                                    !selected && mobileSelectPlaceholderClass,
+                                )}
+                            >
+                                <Building2 aria-hidden />
+                                <span className={showMobileClear ? fieldClearTextClass : undefined}>
+                                    {loading
+                                        ? "Loading…"
+                                        : selected
+                                          ? propertyInfoLine(selected)
+                                          : placeholder}
+                                </span>
+                                <ChevronDown aria-hidden />
+                            </button>
+                        }
+                    >
+                        {!lockedScope ? (
+                            <div className="border-be border-border-warm pbe-3">
+                                <SlidingTabs
+                                    label="Filter properties by sale or rent"
+                                    value={activeScope}
+                                    onValueChange={(next) => {
+                                        setScope(next);
+                                        setQuery("");
+                                    }}
+                                    className="self-start"
+                                    height={36}
+                                    options={[
+                                        { value: "all", label: "All" },
+                                        { value: "sale", label: "Sale" },
+                                        { value: "rent", label: "Rent" },
+                                    ]}
+                                />
+                            </div>
+                        ) : null}
+                        <div className={mobileSelectSearchClass}>
+                            <Input
+                                value={query}
+                                onValueChange={setQuery}
+                                startIcon={Search}
+                                placeholder="Search properties"
+                                aria-label="Search properties"
+                                clearable
                             />
                         </div>
-                    ) : null}
-                    <div className={mobileSelectSearchClass}>
-                        <Input
-                            value={query}
-                            onValueChange={setQuery}
-                            startIcon={Search}
-                            placeholder="Search properties"
-                            aria-label="Search properties"
-                            clearable
-                        />
-                    </div>
-                    {allowClear ? (
-                        <button
-                            type="button"
-                            className={mobileActionClass}
-                            aria-pressed={!value}
-                            onClick={() => choose(null)}
-                        >
-                            <span className="text-ink-muted">{clearLabel}</span>
-                            {!value ? <Check aria-hidden className="ms-auto" /> : null}
-                        </button>
-                    ) : null}
-                    {filtered.map((property) => (
-                        <button
-                            key={property.id}
-                            type="button"
-                            className={mobileActionClass}
-                            aria-pressed={value === property.id}
-                            onClick={() => choose(property.id)}
-                        >
-                            <PropertyOptionRow property={property} audience={audience} />
-                            {value === property.id ? (
-                                <Check aria-hidden className="ms-auto" />
-                            ) : null}
-                        </button>
-                    ))}
-                    {!filtered.length && !showCreate ? (
-                        <p role="status" className={mobileSelectMessageClass}>
-                            {query.trim()
-                                ? "No properties found"
-                                : activeScope === "sale"
-                                  ? "No sale listings yet"
-                                  : activeScope === "rent"
-                                    ? "No rent listings yet"
-                                    : "No properties yet"}
-                        </p>
-                    ) : null}
-                    {showCreate ? (
-                        <button
-                            type="button"
-                            className={mobileActionClass}
-                            onClick={() => {
-                                const nextQuery = query.trim();
-                                afterClose.current = () => onCreate?.(nextQuery);
-                                setDrawerOpen(false);
-                            }}
-                        >
-                            <Plus aria-hidden />
-                            <span className="flex flex-col text-start min-inline-0">
-                                <span>{createLabel}</span>
-                                <span className="truncate text-xs font-normal text-ink-muted">
-                                    “{query.trim()}”
+                        {filtered.map((property) => (
+                            <button
+                                key={property.id}
+                                type="button"
+                                className={mobileActionClass}
+                                aria-pressed={value === property.id}
+                                onClick={() => choose(property.id)}
+                            >
+                                <PropertyOptionRow property={property} audience={audience} />
+                                {value === property.id ? (
+                                    <Check aria-hidden className="ms-auto" />
+                                ) : null}
+                            </button>
+                        ))}
+                        {!filtered.length && !showCreate ? (
+                            <p role="status" className={mobileSelectMessageClass}>
+                                {query.trim()
+                                    ? "No properties found"
+                                    : activeScope === "sale"
+                                      ? "No sale listings yet"
+                                      : activeScope === "rent"
+                                        ? "No rent listings yet"
+                                        : "No properties yet"}
+                            </p>
+                        ) : null}
+                        {showCreate ? (
+                            <button
+                                type="button"
+                                className={mobileActionClass}
+                                onClick={() => {
+                                    const nextQuery = query.trim();
+                                    afterClose.current = () => onCreate?.(nextQuery);
+                                    setDrawerOpen(false);
+                                }}
+                            >
+                                <Plus aria-hidden />
+                                <span className="flex flex-col text-start min-inline-0">
+                                    <span>{createLabel}</span>
+                                    <span className="truncate text-xs font-normal text-ink-muted">
+                                        “{query.trim()}”
+                                    </span>
                                 </span>
-                            </span>
-                        </button>
+                            </button>
+                        ) : null}
+                    </MobileActionDrawer>
+                    {showMobileClear ? (
+                        <FieldClearButton
+                            label={label ?? "Property"}
+                            onClear={() => choose(null)}
+                        />
                     ) : null}
-                </MobileActionDrawer>
+                </div>
                 {fieldMessage ? (
                     <p
                         role={errorText ? "alert" : undefined}
@@ -394,7 +392,7 @@ export function PropertyInlineSelect({
                 </label>
             ) : null}
             <Combobox
-                value={value || (allowClear ? CLEAR_VALUE : null)}
+                value={value || null}
                 disabled={disabled}
                 items={items}
                 itemToStringLabel={labelFor}
@@ -402,7 +400,7 @@ export function PropertyInlineSelect({
                 onInputValueChange={setQuery}
                 filter={null}
                 onValueChange={(next) => {
-                    if (!next || next === CLEAR_VALUE) {
+                    if (!next) {
                         onValueChange(null);
                         setQuery("");
                         return;
@@ -460,22 +458,6 @@ export function PropertyInlineSelect({
                     </ComboboxEmpty>
                     <ComboboxList className="gap-1 p-2 max-block-[min(20rem,var(--available-height))]">
                         {(item: string) => {
-                            if (item === CLEAR_VALUE) {
-                                return (
-                                    <ComboboxItem
-                                        key={CLEAR_VALUE}
-                                        value={CLEAR_VALUE}
-                                        className={INLINE_ITEM_CLASS}
-                                    >
-                                        <span
-                                            data-control-value
-                                            className="text-control text-ink-muted"
-                                        >
-                                            {clearLabel}
-                                        </span>
-                                    </ComboboxItem>
-                                );
-                            }
                             const property = byId.get(item);
                             if (!property) return null;
                             return (

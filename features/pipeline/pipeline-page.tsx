@@ -1184,9 +1184,14 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                                 active={mobileStage}
                                 onChange={setMobileStage}
                                 dealsByStage={dealsByStage}
+                                allLiveDeals={liveDeals}
+                                handlers={handlers}
+                                busyId={busyId}
+                                pendingDealId={visitDeal?.id ?? offerMoveId ?? undefined}
+                                pinnedDealIds={pinnedDealIds}
+                                onDropDeal={moveOptimistically}
                                 stageLimits={stageLimits}
                                 onLoadMore={loadMoreStage}
-                                renderCard={renderDealCard}
                             />
                         )}
                     </div>

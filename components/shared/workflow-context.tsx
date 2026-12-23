@@ -1,6 +1,7 @@
 "use client";
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 
+import { useRouter } from "@/lib/navigation";
 import type { WorkflowTarget } from "@/lib/workflows/target";
 
 export type WorkflowSelection = { target: WorkflowTarget; version: number };
@@ -37,4 +38,22 @@ export function useWorkflowWorking(working: boolean) {
         setWorking?.(working);
         return () => setWorking?.(null);
     }, [working, setWorking]);
+}
+
+/**
+ * Navigate from inside an open drawer or modal. The dialog keeps a same-URL
+ * Back entry; closing it calls `history.back()`, which would undo a plain
+ * `router.push` that has not landed yet. Taking that entry over lets the new
+ * page replace it instead. Call this, then close the dialog.
+ */
+export function useDialogNavigate() {
+    const router = useRouter();
+    const takeNavigationEntry = useContext(WorkflowContext)?.takeNavigationEntry;
+    return useCallback(
+        (href: string) => {
+            if (takeNavigationEntry?.()) router.replace(href);
+            else router.push(href);
+        },
+        [router, takeNavigationEntry],
+    );
 }

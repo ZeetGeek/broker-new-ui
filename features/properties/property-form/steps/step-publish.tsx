@@ -112,14 +112,6 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
         setValue("owner.listerType", "owner", { shouldDirty: true });
     }
 
-    function clearOwner() {
-        setValue("owner.contactId", "", { shouldDirty: true, shouldValidate: true });
-        setValue("owner.name", "", { shouldDirty: true, shouldValidate: true });
-        setValue("owner.avatarUrl", undefined);
-        setValue("owner.phone", "", { shouldDirty: true, shouldValidate: true });
-        setValue("owner.phoneVerified", false, { shouldDirty: true });
-    }
-
     function removeBuyer(id: string) {
         const current = getValues("attachedBuyers") ?? [];
         setValue(
@@ -178,7 +170,6 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                             : null
                     }
                     onSelectOwner={attachOwner}
-                    onClear={clearOwner}
                 />
             </WizardSection>
 
@@ -344,7 +335,6 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
                             shouldValidate: true,
                         })
                     }
-                    onClear={() => undefined}
                 />
             </WizardSection>
             <AppModal
@@ -390,7 +380,6 @@ function ContactSearchPanel({
     selectedLabel,
     onSelectOwner,
     onApplyNewBuyers,
-    onClear,
 }: {
     mode: "owner" | "buyer";
     error?: string;
@@ -404,7 +393,6 @@ function ContactSearchPanel({
     onSelectOwner?: (owner: OwnerRow) => void;
     /** Replaces the draft “new” attached clients (locked existing stay separate). */
     onApplyNewBuyers?: (buyers: AttachedBuyer[]) => void;
-    onClear: () => void;
 }) {
     const queryClient = useQueryClient();
     const [pickerOpen, setPickerOpen] = useState(false);
@@ -545,10 +533,9 @@ function ContactSearchPanel({
                         type="button"
                         variant="outline"
                         size="default"
-                        onClick={() => {
-                            onClear();
-                            openPicker();
-                        }}
+                        // Keep the attached owner until a new one is confirmed:
+                        // closing the picker must not detach anyone.
+                        onClick={openPicker}
                         className="shrink-0"
                     >
                         Change

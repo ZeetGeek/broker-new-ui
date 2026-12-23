@@ -313,7 +313,6 @@ function InlineSelectDemos() {
                 lockedScope="sale"
                 placeholder="Select a sale listing"
                 allowClear
-                clearLabel="Any sale listing"
                 onCreate={(query) => toast.info(`Add sale listing: ${query}`)}
                 createLabel="Add property"
             />
@@ -325,7 +324,6 @@ function InlineSelectDemos() {
                 lockedScope="rent"
                 placeholder="Any rent listing"
                 allowClear
-                clearLabel="Any rent listing"
             />
         </div>
     );

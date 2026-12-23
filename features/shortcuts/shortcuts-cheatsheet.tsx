@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentType, useState } from "react";
+import { type ComponentType, type ReactNode, useState } from "react";
 
 import {
     getShortcuts,
@@ -79,23 +79,61 @@ const SHORTCUT_ICONS: Partial<Record<ShortcutId, ComponentType<IconProps>>> = {
     form_submit_another: Plus,
 };
 
-const KBD_CLASS = `
-  justify-center border-border-warm px-1.5 text-xs font-semibold tracking-normal text-ink
-  shadow-xs block-6 min-inline-6
-`;
+/**
+ * A physical keycap: flat face, darker bottom lip. `lead` is the group's first
+ * key, drawn larger; `brand` marks keys that open a form.
+ */
+function Keycap({
+    children,
+    size = "sm",
+    tone = "neutral",
+    className,
+}: {
+    children: ReactNode;
+    size?: "sm" | "lead";
+    tone?: "neutral" | "brand";
+    className?: string;
+}) {
+    return (
+        <Kbd
+            variant="surface"
+            className={cn(
+                `
+                  justify-center rounded-md border border-be-2 font-semibold tracking-normal
+                  [box-shadow:none]
+                  hover:[box-shadow:none]
+                `,
+                size === "lead"
+                    ? "rounded-lg px-2 text-sm block-8 min-inline-8"
+                    : "px-1.5 text-xs block-6 min-inline-6",
+                tone === "brand"
+                    ? "border-brand/25 border-be-brand/45 bg-brand-soft text-brand-deep"
+                    : "border-border-warm border-be-ink-subtle/35 bg-surface text-ink",
+                className,
+            )}
+        >
+            {children}
+        </Kbd>
+    );
+}
 
 type ShortcutGroup = {
     name: string;
-    /** Registry position, so the phone layout keeps the registry order. */
-    order: number;
     shortcuts: ShortcutDef[];
     /** Shared first key of every sequence in the group ("G" for Go to). */
     prefix: string | null;
+    /** Every row opens a form, so the group reads as an action group. */
+    isAction: boolean;
 };
 
 /** tinykeys separates sequence steps with a space ("g d"); chords use "+". */
 function isSequence(shortcut: ShortcutDef): boolean {
     return shortcut.keys.trim().includes(" ");
+}
+
+/** Actions open a form; navigation stays neutral. */
+function isActionShortcut(shortcut: ShortcutDef): boolean {
+    return Boolean(shortcut.workflowHref) || shortcut.scope !== "global";
 }
 
 function sharedPrefix(shortcuts: readonly ShortcutDef[]): string | null {
@@ -118,65 +156,98 @@ function groupShortcuts(
         list.push(shortcut);
         groups.set(shortcut.group, list);
     }
-    return Array.from(groups, ([name, shortcuts], order) => ({
+    return Array.from(groups, ([name, shortcuts]) => ({
         name,
-        order,
         shortcuts,
         prefix: sharedPrefix(shortcuts),
+        isAction: shortcuts.every(isActionShortcut),
     }));
 }
 
+const compact = (value: string) => value.toLowerCase().replace(/[\s+]/g, "");
+
+/**
+ * Matches the group name, the label, or the keys themselves, so "gd" or
+ * "a l" finds the shortcut a broker half-remembers.
+ */
 function filterGroups(groups: readonly ShortcutGroup[], query: string): ShortcutGroup[] {
     const needle = query.trim().toLowerCase();
     if (!needle) return [...groups];
+    const keyNeedle = compact(needle);
     return groups.flatMap((group) => {
         if (group.name.toLowerCase().includes(needle)) return [group];
-        const shortcuts = group.shortcuts.filter((shortcut) =>
-            shortcut.label.toLowerCase().includes(needle),
+        const shortcuts = group.shortcuts.filter(
+            (shortcut) =>
+                shortcut.label.toLowerCase().includes(needle) ||
+                (keyNeedle.length > 1 &&
+                    keyNeedle.length <= 4 &&
+                    compact(shortcut.displayKeys.join("")).startsWith(keyNeedle)),
         );
         return shortcuts.length > 0 ? [{ ...group, shortcuts }] : [];
     });
 }
 
-function ShortcutRow({ shortcut, prefix }: { shortcut: ShortcutDef; prefix: string | null }) {
+function HighlightMatch({ text, query }: { text: string; query: string }) {
+    const needle = query.trim().toLowerCase();
+    const at = needle ? text.toLowerCase().indexOf(needle) : -1;
+    if (at < 0) return <>{text}</>;
+    return (
+        <>
+            {text.slice(0, at)}
+            <mark className="rounded-xs bg-brand-soft px-px text-brand-deep">
+                {text.slice(at, at + needle.length)}
+            </mark>
+            {text.slice(at + needle.length)}
+        </>
+    );
+}
+
+function ShortcutRow({
+    shortcut,
+    prefix,
+    query,
+}: {
+    shortcut: ShortcutDef;
+    prefix: string | null;
+    query: string;
+}) {
     const Icon = SHORTCUT_ICONS[shortcut.id] ?? Keyboard;
     const displayKeys = useShortcutDisplayKeys(shortcut);
     const sequence = isSequence(shortcut);
-    // Green marks actions that open a form; navigation stays neutral.
-    const isPageAction = Boolean(shortcut.workflowHref) || shortcut.scope !== "global";
-    // The group header already shows a shared first key, so rows show the rest.
+    const action = isActionShortcut(shortcut);
+    // The section header already shows the shared first key, so rows show the rest.
     const visibleKeys = prefix ? displayKeys.slice(1) : displayKeys;
     const spoken = displayKeys.join(sequence ? " then " : " + ");
 
     return (
         <li
             className="
-              flex items-center gap-3 px-3 transition-colors duration-160 block-12
-              hover:bg-surface-muted/60
-              sm:block-10
+              group/row -mx-2 flex items-center gap-3 rounded-inner px-2 transition-colors
+              duration-160 block-10
+              hover:bg-surface-muted/70
             "
         >
-            <span
+            <Icon
+                aria-hidden
+                strokeWidth={1.75}
                 className={cn(
-                    "flex shrink-0 items-center justify-center rounded-md block-7 inline-7",
-                    isPageAction ? "bg-brand-soft text-brand" : "bg-surface-muted text-ink-muted",
+                    "shrink-0 transition-colors duration-160 block-4 inline-4",
+                    action ? "text-brand" : "text-ink-subtle group-hover/row:text-ink-muted",
                 )}
-            >
-                <Icon aria-hidden className="block-4 inline-4" strokeWidth={1.75} />
-            </span>
+            />
             <span className="body-sm flex-1 truncate font-medium text-ink min-inline-0">
-                {shortcut.label}
+                <HighlightMatch text={shortcut.label} query={query} />
             </span>
             <span className="sr-only">{`Shortcut: ${spoken}`}</span>
             <KbdGroup aria-hidden className="shrink-0 gap-1">
                 {visibleKeys.map((key, index) => (
                     <span key={`${key}-${index}`} className="contents">
-                        {sequence && !prefix && index > 0 ? (
-                            <span className="body-xs px-0.5 text-ink-subtle">then</span>
+                        {index > 0 ? (
+                            <span className="body-xs px-0.5 text-ink-subtle">
+                                {sequence ? "then" : "+"}
+                            </span>
                         ) : null}
-                        <Kbd variant="surface" className={KBD_CLASS}>
-                            {key}
-                        </Kbd>
+                        <Keycap tone={action ? "brand" : "neutral"}>{key}</Keycap>
                     </span>
                 ))}
             </KbdGroup>
@@ -184,41 +255,38 @@ function ShortcutRow({ shortcut, prefix }: { shortcut: ShortcutDef; prefix: stri
     );
 }
 
-function ShortcutSection({ group }: { group: ShortcutGroup }) {
+function ShortcutSection({ group, query }: { group: ShortcutGroup; query: string }) {
     const headingId = `shortcut-group-${group.name.toLowerCase().replace(/\s+/g, "-")}`;
     return (
-        <section
-            aria-labelledby={headingId}
-            className="flex flex-col gap-2"
-            style={{ order: group.order }}
-        >
-            <div className="flex items-center justify-between gap-3 px-1 block-7">
-                <h3 id={headingId} className="eyebrow">
+        <section aria-labelledby={headingId} className="flex flex-col gap-1.5">
+            {group.prefix ? (
+                <div className="flex items-center gap-3 pbe-1.5">
+                    <Keycap size="lead" tone={group.isAction ? "brand" : "neutral"}>
+                        {group.prefix}
+                    </Keycap>
+                    <div className="flex flex-col min-inline-0">
+                        <h3 id={headingId} className="body-sm font-semibold text-ink">
+                            {group.name}
+                        </h3>
+                        <p className="body-xs text-ink-subtle">
+                            <span className="sr-only">{`Press ${group.prefix}, `}</span>
+                            then press a key
+                        </p>
+                    </div>
+                </div>
+            ) : (
+                <h3 id={headingId} className="eyebrow flex items-center pbe-1 block-7">
                     {group.name}
                 </h3>
-                {group.prefix ? (
-                    <p
-                        className="
-                          body-xs flex items-center gap-1.5 rounded-full bg-surface-muted py-0.5
-                          ps-1 pe-2.5 text-ink-muted
-                        "
-                    >
-                        <span className="sr-only">Press</span>
-                        <Kbd variant="surface" className={KBD_CLASS}>
-                            {group.prefix}
-                        </Kbd>
-                        then a key
-                    </p>
-                ) : null}
-            </div>
-            <ul
-                className="
-                  flex flex-col divide-y divide-border-warm overflow-hidden rounded-inner border
-                  border-border-warm bg-surface
-                "
-            >
+            )}
+            <ul className="flex flex-col">
                 {group.shortcuts.map((shortcut) => (
-                    <ShortcutRow key={shortcut.id} shortcut={shortcut} prefix={group.prefix} />
+                    <ShortcutRow
+                        key={shortcut.id}
+                        shortcut={shortcut}
+                        prefix={group.prefix}
+                        query={query}
+                    />
                 ))}
             </ul>
         </section>
@@ -235,16 +303,17 @@ export function ShortcutsCheatsheet({
     const [query, setQuery] = useState("");
     const groups = filterGroups(groupShortcuts(portal, hiddenIds, contextIds), query);
 
-    // The longest group (Go to) owns the left column on wider screens; the
-    // rest stack on the right. On a phone both columns dissolve into one list
-    // in registry order.
+    // The longest group (Go to) owns the left column on wider screens. The
+    // rest stack on the right: prefixed groups first, single keys last. On a
+    // phone everything is one list in that same order.
     const lead = groups.reduce<ShortcutGroup | null>(
         (longest, group) =>
             !longest || group.shortcuts.length > longest.shortcuts.length ? group : longest,
         null,
     );
-    const rest = groups.filter((group) => group !== lead);
-    const columnClass = "flex flex-col gap-6 max-sm:contents min-inline-0";
+    const rest = groups
+        .filter((group) => group !== lead)
+        .sort((a, b) => Number(Boolean(b.prefix)) - Number(Boolean(a.prefix)));
 
     return (
         <AppModal
@@ -256,11 +325,8 @@ export function ShortcutsCheatsheet({
             title="Keyboard shortcuts"
             description={
                 <>
-                    Move around without the mouse. Press{" "}
-                    <Kbd variant="surface" className={cn(KBD_CLASS, "align-middle")}>
-                        ?
-                    </Kbd>{" "}
-                    anytime to see this list.
+                    Two keys take you anywhere. Press <Keycap className="align-middle">?</Keycap>{" "}
+                    anytime to open this list.
                 </>
             }
             size="lg"
@@ -271,8 +337,8 @@ export function ShortcutsCheatsheet({
                     onChange={setQuery}
                     debounceMs={0}
                     fullWidth
-                    placeholder="Find a shortcut"
-                    aria-label="Find a shortcut"
+                    placeholder="Search by name or keys, like G D"
+                    aria-label="Search shortcuts by name or keys"
                 />
             }
             bodyClassName="px-4 py-5 sm:px-6"
@@ -281,9 +347,7 @@ export function ShortcutsCheatsheet({
                 <p className="body-xs flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-ink-subtle">
                     <span>Shortcuts pause while you type or while a menu is open.</span>
                     <span className="flex items-center gap-1.5 max-sm:hidden">
-                        <Kbd variant="surface" className={KBD_CLASS}>
-                            Esc
-                        </Kbd>
+                        <Keycap>Esc</Keycap>
                         to close
                     </span>
                 </p>
@@ -304,19 +368,15 @@ export function ShortcutsCheatsheet({
             ) : (
                 <div
                     className={cn(
-                        "flex flex-col gap-6",
-                        rest.length > 0 && "sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-5",
+                        "flex flex-col gap-7",
+                        rest.length > 0 && "sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-10",
                     )}
                 >
-                    {lead ? (
-                        <div className={columnClass}>
-                            <ShortcutSection group={lead} />
-                        </div>
-                    ) : null}
+                    {lead ? <ShortcutSection group={lead} query={query} /> : null}
                     {rest.length > 0 ? (
-                        <div className={columnClass}>
+                        <div className="flex flex-col gap-7 min-inline-0">
                             {rest.map((group) => (
-                                <ShortcutSection key={group.name} group={group} />
+                                <ShortcutSection key={group.name} group={group} query={query} />
                             ))}
                         </div>
                     ) : null}

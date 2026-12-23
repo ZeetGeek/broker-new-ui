@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
+import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion } from "motion/react";
+
+import { duration, ease } from "@/lib/motion/tokens";
 import { useRouter } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import type { WorkflowNavigationEvent } from "@/lib/workflows/navigation";
@@ -55,12 +58,11 @@ type PortalMobileQuickAction = {
 export type PortalMobileNavProps = {
     items: NavItem[];
     /**
-     * Primary tab hrefs around the center FAB: first two on the left, third on
-     * the right. Everything else lands under More. Defaults to the first three
-     * nav items when omitted.
+     * Primary tab hrefs, in bar order. Everything else lands under More.
+     * Defaults to the first three nav items when omitted.
      */
     primaryHrefs?: readonly [string, string, string];
-    /** Raised green + in the center of the bar — phone app chrome. */
+    /** Green + that sits beside the floating bar — phone app chrome. */
     centerAction?: PortalMobileCenterAction;
     /** Account page — shown at the bottom of the More menu. */
     profileHref?: string;
@@ -87,8 +89,19 @@ const NAV_ICONS: Record<string, AppIcon> = {
     "/owner/profile": UserRound,
 };
 
-function NavIcon({ href, size = "sm" }: { href: string; size?: "sm" | "md" }) {
-    const Icon = NAV_ICONS[href] ?? LayoutDashboard;
+/** White bump that lifts the active tab's lime bubble above the bar. */
+const BUMP_RISE_PX = 24;
+
+function NavIcon({
+    href,
+    size = "sm",
+    icon,
+}: {
+    href: string;
+    size?: "sm" | "md";
+    icon?: AppIcon;
+}) {
+    const Icon = icon ?? NAV_ICONS[href] ?? LayoutDashboard;
 
     return (
         <Icon
@@ -99,42 +112,70 @@ function NavIcon({ href, size = "sm" }: { href: string; size?: "sm" | "md" }) {
     );
 }
 
-function TabLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
-    const label = item.mobileLabel ?? item.label;
+const tabClass = `
+  flex flex-col items-center justify-end gap-1 rounded-inner px-0.5 pbe-2 text-center
+  outline-none block-16 inline-full min-inline-0
+  focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset
+`;
 
+function TabContent({
+    href,
+    label,
+    isActive,
+    icon,
+}: {
+    href: string;
+    label: string;
+    isActive: boolean;
+    icon?: AppIcon;
+}) {
     return (
-        <Link
-            href={item.href}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-                `
-                  flex flex-col items-center justify-center gap-0.5 rounded-inner px-0.5
-                  py-1.5 text-center transition-colors duration-160 min-block-11 min-inline-0
-                `,
-                isActive ? "text-brand" : "text-ink-subtle",
-            )}
-        >
-            <NavIcon href={item.href} />
-            <span className="body-xs truncate font-medium inline-full">{label}</span>
+        <>
+            {/* The bubble shows the active icon; keep this one for layout only. */}
+            <span
+                className={cn(
+                    "transition-opacity duration-160",
+                    isActive ? "opacity-0" : "text-ink-subtle",
+                )}
+            >
+                <NavIcon href={href} icon={icon} />
+            </span>
+            <span
+                className={cn(
+                    "body-xs truncate inline-full",
+                    isActive ? "font-semibold text-brand-ink" : "font-medium text-ink-subtle",
+                )}
+            >
+                {label}
+            </span>
+        </>
+    );
+}
+
+function TabLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
+    return (
+        <Link href={item.href} aria-current={isActive ? "page" : undefined} className={tabClass}>
+            <TabContent
+                href={item.href}
+                label={item.mobileLabel ?? item.label}
+                isActive={isActive}
+            />
         </Link>
     );
 }
 
-function CenterFab({ action }: { action: PortalMobileCenterAction }) {
+const fabClassName = `
+  grid shrink-0 place-items-center rounded-full bg-brand text-surface shadow-brand-glow
+  transition-[transform,filter] duration-160 block-16 inline-16
+  hover:brightness-105
+  focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2
+  focus-visible:ring-offset-canvas focus-visible:outline-none
+  active:scale-95 active:brightness-95
+`;
+
+function SideFab({ action }: { action: PortalMobileCenterAction }) {
     const [open, setOpen] = useState(false);
-    const fabClassName = `
-      -mbs-5 grid shrink-0 place-items-center rounded-full bg-brand text-surface
-      shadow-[0_2px_4px_-1px_rgb(11_31_23/0.12),0_10px_24px_-6px_rgb(27_122_90/0.45),0_18px_36px_-10px_rgb(11_31_23/0.22)] transition-[transform,box-shadow,filter]
-      duration-160
-      block-11 inline-11
-      hover:shadow-[0_3px_6px_-1px_rgb(11_31_23/0.14),0_14px_32px_-6px_rgb(27_122_90/0.5),0_22px_44px_-10px_rgb(11_31_23/0.26)]
-      hover:brightness-105
-      focus-visible:ring-2 focus-visible:ring-brand
-      focus-visible:ring-offset-2
-      focus-visible:ring-offset-surface focus-visible:outline-none active:translate-y-px
-      active:shadow-[0_1px_2px_rgb(11_31_23/0.1),0_6px_16px_-4px_rgb(27_122_90/0.35)] active:brightness-95
-      sm:block-14 sm:inline-14
-    `;
+    const icon = <Plus aria-hidden className="block-7 inline-7" strokeWidth={2.25} />;
 
     if (action.actions) {
         return (
@@ -150,11 +191,7 @@ function CenterFab({ action }: { action: PortalMobileCenterAction }) {
                         aria-expanded={open}
                         className={fabClassName}
                     >
-                        <Plus
-                            aria-hidden
-                            className="block-6 inline-6 sm:block-7 sm:inline-7"
-                            strokeWidth={2.25}
-                        />
+                        {icon}
                     </button>
                 }
             >
@@ -177,11 +214,7 @@ function CenterFab({ action }: { action: PortalMobileCenterAction }) {
 
     return (
         <Link href={action.href} aria-label={action.label} className={fabClassName}>
-            <Plus
-                aria-hidden
-                className="block-6 inline-6 sm:block-7 sm:inline-7"
-                strokeWidth={2.25}
-            />
+            {icon}
         </Link>
     );
 }
@@ -189,26 +222,34 @@ function CenterFab({ action }: { action: PortalMobileCenterAction }) {
 function pickPrimaryItems(
     items: NavItem[],
     primaryHrefs: readonly [string, string, string] | undefined,
-): { left: NavItem[]; right: NavItem[]; overflow: NavItem[] } {
+): { primary: NavItem[]; overflow: NavItem[] } {
     if (primaryHrefs) {
         const byHref = new Map(items.map((item) => [item.href, item]));
-        const left = primaryHrefs
-            .slice(0, 2)
+        const primary = primaryHrefs
             .map((href) => byHref.get(href))
             .filter((item): item is NavItem => Boolean(item));
-        const right = primaryHrefs
-            .slice(2)
-            .map((href) => byHref.get(href))
-            .filter((item): item is NavItem => Boolean(item));
-        const primarySet = new Set(primaryHrefs);
-        const overflow = items.filter((item) => !primarySet.has(item.href));
-        return { left, right, overflow };
+        const primarySet = new Set<string>(primaryHrefs);
+        return { primary, overflow: items.filter((item) => !primarySet.has(item.href)) };
     }
+    return { primary: items.slice(0, 3), overflow: items.slice(3) };
+}
 
-    const left = items.slice(0, 2);
-    const right = items.slice(2, 3);
-    const overflow = items.slice(3);
-    return { left, right, overflow };
+/** Lime bubble over the active tab. Glides between tabs with transform only. */
+function useActiveBubble(activeIndex: number) {
+    const reduceMotion = useReducedMotion();
+    const bubbleX = useMotionValue(Math.max(activeIndex, 0) * 100);
+
+    useEffect(() => {
+        if (activeIndex < 0) return;
+        const controls = animate(
+            bubbleX,
+            activeIndex * 100,
+            reduceMotion ? { duration: 0 } : { duration: duration.tabs, ease: ease.smoothOut },
+        );
+        return () => controls.stop();
+    }, [activeIndex, bubbleX, reduceMotion]);
+
+    return useMotionTemplate`translateX(${bubbleX}%)`;
 }
 
 export function PortalMobileNav({
@@ -221,7 +262,7 @@ export function PortalMobileNav({
     const router = useRouter();
     const takeNavigationEntry = useWorkflowState()?.takeNavigationEntry;
     const activeHref = resolveActiveNavHref(pathname, items);
-    const { left, right, overflow } = pickPrimaryItems(items, primaryHrefs);
+    const { primary, overflow } = pickPrimaryItems(items, primaryHrefs);
     const profileActive = Boolean(profileHref && pathname.startsWith(profileHref));
     const [moreOpen, setMoreOpen] = useState(false);
 
@@ -239,57 +280,74 @@ export function PortalMobileNav({
     const activeOverflow =
         overflow.find((item) => item.href === activeHref) ??
         (profileActive && profileHref ? { label: "Profile", href: profileHref } : undefined);
-    const slots: Array<
-        { type: "tab"; item: NavItem } | { type: "fab" } | { type: "more" } | { type: "spacer" }
-    > = [];
-
-    for (const item of left) slots.push({ type: "tab", item });
-    if (centerAction) slots.push({ type: "fab" });
-    for (const item of right) slots.push({ type: "tab", item });
-    if (overflow.length > 0 || profileHref) slots.push({ type: "more" });
-    while (centerAction && slots.length < 5) slots.push({ type: "spacer" });
+    const hasMore = overflow.length > 0 || Boolean(profileHref);
+    const slotCount = primary.length + (hasMore ? 1 : 0);
+    const primaryIndex = primary.findIndex((item) => item.href === activeHref);
+    const activeIndex =
+        primaryIndex >= 0 ? primaryIndex : activeOverflow && hasMore ? primary.length : -1;
+    const bubbleTransform = useActiveBubble(activeIndex);
+    const ActiveIcon =
+        activeIndex < 0
+            ? null
+            : activeIndex < primary.length
+              ? (NAV_ICONS[primary[activeIndex].href] ?? LayoutDashboard)
+              : activeOverflow
+                ? (NAV_ICONS[activeOverflow.href] ?? MoreHorizontal)
+                : MoreHorizontal;
 
     return (
         <nav
             className="
-              fixed inset-x-0 inset-be-0 z-40 border-bs border-border-warm bg-surface pbs-1.5
-              pbe-[max(0.5rem,env(safe-area-inset-bottom))]
+              pointer-events-none fixed inset-x-0 inset-be-0 z-40 px-3
+              pbe-[max(0.75rem,env(safe-area-inset-bottom))]
               md:hidden
             "
             aria-label="Portal"
         >
-            <ul
-                className={cn(
-                    "mx-auto grid items-end gap-0 px-1 inline-full max-inline-full",
-                    centerAction ? "grid-cols-5" : "grid-cols-[repeat(auto-fit,minmax(0,1fr))]",
-                )}
-            >
-                {slots.map((slot, index) => {
-                    if (slot.type === "tab") {
-                        return (
-                            <li key={slot.item.href} className="min-inline-0">
-                                <TabLink
-                                    item={slot.item}
-                                    isActive={slot.item.href === activeHref}
-                                />
+            <div className="flex items-end gap-2">
+                <div className="pointer-events-auto relative flex-1 block-16 min-inline-0">
+                    <div
+                        aria-hidden
+                        className="absolute inset-0 rounded-full border border-border-warm bg-surface shadow-lg"
+                    />
+                    {ActiveIcon ? (
+                        <motion.div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-s-0 z-10 flex justify-center"
+                            style={{
+                                inlineSize: `${100 / slotCount}%`,
+                                insetBlockStart: -BUMP_RISE_PX,
+                                transform: bubbleTransform,
+                            }}
+                        >
+                            <span className="grid rounded-full bg-surface p-1.5">
+                                <motion.span
+                                    key={activeIndex}
+                                    initial={{ scale: 0.7, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    transition={{ duration: duration.base, ease: ease.out }}
+                                    className="grid place-items-center rounded-full bg-highlight text-highlight-ink shadow-sm block-12 inline-12"
+                                >
+                                    <ActiveIcon
+                                        aria-hidden
+                                        className="block-5 inline-5"
+                                        strokeWidth={2}
+                                    />
+                                </motion.span>
+                            </span>
+                        </motion.div>
+                    ) : null}
+                    <ul
+                        className="relative grid block-full"
+                        style={{ gridTemplateColumns: `repeat(${slotCount}, minmax(0, 1fr))` }}
+                    >
+                        {primary.map((item) => (
+                            <li key={item.href} className="min-inline-0">
+                                <TabLink item={item} isActive={item.href === activeHref} />
                             </li>
-                        );
-                    }
-
-                    if (slot.type === "fab" && centerAction) {
-                        return (
-                            <li
-                                key="center-fab"
-                                className="flex items-start justify-center self-start min-inline-0"
-                            >
-                                <CenterFab action={centerAction} />
-                            </li>
-                        );
-                    }
-
-                    if (slot.type === "more") {
-                        return (
-                            <li key="more" className="min-inline-0">
+                        ))}
+                        {hasMore ? (
+                            <li className="min-inline-0">
                                 <MobileActionDrawer
                                     open={moreOpen}
                                     onOpenChange={setMoreOpen}
@@ -297,26 +355,19 @@ export function PortalMobileNav({
                                     trigger={
                                         <button
                                             type="button"
-                                            className={cn(
-                                                `
-                                                  flex flex-col items-center justify-center gap-0.5
-                                                  rounded-inner px-0.5 py-1.5 text-center
-                                                  outline-none inline-full min-block-11 min-inline-0
-                                                  focus-visible:ring-2 focus-visible:ring-ring
-                                                `,
-                                                activeOverflow ? "text-brand" : "text-ink-subtle",
-                                            )}
+                                            className={tabClass}
                                             aria-label="More pages"
                                         >
-                                            <MoreHorizontal
-                                                aria-hidden
-                                                className="block-5 inline-5"
-                                            />
-                                            <span className="body-xs truncate font-medium inline-full">
-                                                {activeOverflow?.mobileLabel ??
+                                            <TabContent
+                                                href="more"
+                                                icon={MoreHorizontal}
+                                                label={
+                                                    activeOverflow?.mobileLabel ??
                                                     activeOverflow?.label ??
-                                                    "More"}
-                                            </span>
+                                                    "More"
+                                                }
+                                                isActive={Boolean(activeOverflow)}
+                                            />
                                         </button>
                                     }
                                 >
@@ -361,12 +412,15 @@ export function PortalMobileNav({
                                     </div>
                                 </MobileActionDrawer>
                             </li>
-                        );
-                    }
-
-                    return <li key={`spacer-${index}`} aria-hidden className="min-inline-0" />;
-                })}
-            </ul>
+                        ) : null}
+                    </ul>
+                </div>
+                {centerAction ? (
+                    <div className="pointer-events-auto">
+                        <SideFab action={centerAction} />
+                    </div>
+                ) : null}
+            </div>
         </nav>
     );
 }

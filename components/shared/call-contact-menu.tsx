@@ -63,6 +63,7 @@ export function CallContactMenu({
     const [drawerOpen, setDrawerOpen] = useState(false);
     const trigger = (
         <Button
+            data-cta="call"
             type="button"
             variant={variant}
             size={size}
@@ -132,6 +133,7 @@ export function CallContactMenu({
                 onKeyDown={stop}
                 render={
                     <Button
+                        data-cta="call"
                         type="button"
                         variant={variant}
                         size={size}

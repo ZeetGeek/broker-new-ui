@@ -1,3 +1,6 @@
+> **Archived (2026-12-23).** Plan for the first landing page. That page now lives at
+> `/landing-backup` and `/` is being rebuilt from scratch. Not a current rule.
+
 # Landing page plan
 
 Plan for the public page at `/`. Planning only: no code has changed. It builds on

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { PropertyForm } from "@/features/properties/property-form";
 
 export const metadata: Metadata = {
-    title: "Add property",
+    title: "Add listing",
     robots: { index: false, follow: false },
 };
 

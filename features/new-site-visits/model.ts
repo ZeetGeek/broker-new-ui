@@ -213,7 +213,10 @@ export function validateVisitDraft(
 ): DraftErrors {
     const errors: DraftErrors = {};
     if (!draft.clientId) errors.clientId = "Choose a client.";
-    if (!draft.propertyId || !draft.leadId) errors.propertyId = "Choose a property.";
+    // The property can be chosen first, so a missing deal is the client's to fix.
+    else if (draft.propertyId && !draft.leadId)
+        errors.clientId = "Choose a client who has a deal on this property.";
+    if (!draft.propertyId) errors.propertyId = "Choose a property.";
     if (!draft.durationMinutes) errors.durationMinutes = "Choose a visit length.";
     if (!draft.date) errors.date = "Choose a visit date.";
     if (!draft.startAt) errors.startAt = "Choose a start time.";

@@ -8,13 +8,17 @@ web
 
 ## Users
 
-The product serves two user roles in real estate worldwide: Owners and Brokers. Organization accounts may manage team members later, but team membership does not create another role. Buyers are offline contacts created and managed by brokers; they are not users and do not log in.
+**Current phase: Phase 1 — only Brokers are users** (see `docs/PHASES.md`). Owners are contacts a broker keeps; they become users in Phase 2.
+
+The full product serves two user roles in real estate worldwide: Owners and Brokers. Organization accounts may manage team members later, but team membership does not create another role. Buyers are offline contacts created and managed by brokers; they are not users and do not log in.
 
 The product is intended for a global launch. Users are generally non-technical and primarily use inexpensive Android phones, often while travelling between properties and reading the screen outdoors.
 
 ## Product Purpose
 
 The product connects owner-supplied property inventory to a broker CRM without manual re-entry. Owners list properties, brokers request consent to represent them, and approved properties flow directly into the broker's pipeline. Success means this consent-gated loop works quickly and clearly on a phone.
+
+Phase 1 delivers the broker half on its own: a phone-first CRM for listings, clients, site visits, pipeline, tasks, and earnings. Design work in Phase 1 speaks to brokers only and must not promise owner or marketplace features.
 
 ## Positioning
 
@@ -28,12 +32,12 @@ Owners publish property visit slots. Brokers book those slots for one to three b
 
 - Roles are only Owner and Broker. Account type (`individual` or `organization`) is a flag, not a role.
 - The frontend is a Next.js App Router application. The NestJS, Prisma, and PostgreSQL backend is a separate repository and is accessed over HTTP.
-- Store visit timestamps as UTC ISO strings. Some scheduling views currently use `Asia/Kolkata`, so timezone behavior needs validation for international markets.
+- Store visit timestamps as UTC ISO strings. Some scheduling views currently use `Asia/Kolkata`; this is a known gap for a global launch (`docs/PHASES.md`).
 - Use the listing or account's configured currency. INR uses lakh and crore formatting.
 - The product must work well on narrow, lower-powered Android devices.
 - Representation is the consent-gated owner/broker relationship for one property.
 - Deferred scope: team-management screens, payments, WhatsApp Business automation, in-app chat, ratings/reviews, AI features, and buyer-facing accounts.
-- Open decisions include the production domain, the meaning and duration of “free,” and the exact pipeline stages.
+- Open decisions include the production domain, the meaning and duration of “free,” the exact pipeline stages, and when Phase 2 starts.
 
 ## Brand Commitments
 
@@ -41,9 +45,9 @@ The product name is Ogently. Use the centralized app configuration for runtime p
 
 ## Evidence on Hand
 
-- Product constraints and vocabulary: `AGENTS.md`.
+- Product constraints, vocabulary, and hard constraints: `AGENTS.md`.
+- Current phase and scope: `docs/PHASES.md`.
 - Current design system and tokens: `docs/DESIGN.md` and `app/globals.css`.
-- Approved Site visits specification: `C:\Users\ZEET\Downloads\yesbroker-site-visits-codex-prompt.md`.
 - Existing broker/owner/contact, property, visit, pipeline, and shared UI components in this repository.
 - No approved customer testimonials, commercial claims, pricing, or final brand assets are available; future work must not fabricate them.
 

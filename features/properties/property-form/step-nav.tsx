@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 
 import { FORM_STEPS, type PropertyFormStep } from "@/constants/property";
 
+import { STEP_ICONS } from "./step-icons";
+
 export function StepNav({
     steps,
     activeStep,
@@ -41,9 +43,10 @@ export function StepNav({
                   xl:flex-1 xl:flex-col xl:gap-3 xl:overflow-y-auto xl:p-0 xl:min-block-0
                 "
             >
-                {steps.map((step, index) => {
+                {steps.map((step) => {
                     const active = step.id === activeStep;
                     const complete = completedSteps.has(step.id);
+                    const StepIcon = STEP_ICONS[step.id];
 
                     return (
                         <li key={step.id} className="shrink-0 xl:inline-full">
@@ -86,7 +89,7 @@ export function StepNav({
                                             aria-hidden
                                         />
                                     ) : (
-                                        index + 1
+                                        <StepIcon className="block-4 inline-4" aria-hidden />
                                     )}
                                 </span>
                                 <span className="hidden text-sm font-semibold min-inline-0 xl:block">

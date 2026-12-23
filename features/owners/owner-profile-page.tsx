@@ -9,7 +9,7 @@ import { formatPlaceName } from "@/lib/format/owner-listings-labels";
 import { formatPersonName } from "@/lib/format/person-name";
 import { formatPhoneIn } from "@/lib/format/phone";
 import { bhkFromConfigLabel, formatPropertyCardName } from "@/lib/format/property-card-name";
-import { PROPERTY_PLACEHOLDER_SRC } from "@/lib/media/property-placeholder";
+import { getPropertyPlaceholderSrc } from "@/lib/media/property-placeholder";
 import { BROKER_OWNER_LISTINGS_HREF, brokerOwnerListingDetailHref } from "@/lib/routes/broker";
 
 import { EmptyStateAction } from "@/components/empty-state";
@@ -80,10 +80,10 @@ function PropertyCard({ property }: { property: OwnerProfileProperty }) {
                         fill
                         className="object-cover"
                         sizes="320px"
-                        fallbackSrc={PROPERTY_PLACEHOLDER_SRC}
+                        fallbackSrc={getPropertyPlaceholderSrc(property.propertyType)}
                     />
                 ) : (
-                    <PropertyPlaceholderImage sizes="320px" />
+                    <PropertyPlaceholderImage sizes="320px" propertyType={property.propertyType} />
                 )}
             </div>
             <div className="flex flex-col gap-1 p-4">

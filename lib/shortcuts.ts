@@ -78,7 +78,7 @@ const BROKER_SHORTCUT_DEFINITIONS: readonly ShortcutDef[] = [
         id: "contacts",
         keys: "KeyG KeyC",
         displayKeys: ["G", "C"],
-        label: "Clients",
+        label: "Contacts",
         group: "Go to",
         scope: "global",
     },

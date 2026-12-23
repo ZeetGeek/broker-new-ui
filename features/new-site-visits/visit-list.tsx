@@ -451,6 +451,7 @@ function VisitRow({
                 <div className={styles.rowProperty}>
                     <PropertyCoverImage
                         src={visit.coverImage ?? null}
+                        propertyType={visit.propertyType || visit.propertyTitle}
                         alt=""
                         size={64}
                         className={styles.propertyCover}

@@ -72,6 +72,8 @@ export function CountryPicker({
             emptyText="No countries match"
             errorText={errorText}
             helperText="You will see listings and prices from this country."
+            mobileDrawer
+            mobileLabel="Country"
         />
     );
 }

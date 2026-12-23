@@ -3,20 +3,12 @@
 import { useMemo } from "react";
 
 import type { ApiLeadOption, ApiOwnerOption } from "@/lib/api/broker-visits-map";
-import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
 import type { AppIcon } from "@/components/shared/icons";
 import { Building2 } from "@/components/shared/icons";
 import { mapFilterPersonToPicker } from "@/components/shared/map-to-people-picker-person";
-import { MobileSelectDrawer } from "@/components/shared/mobile-select-drawer";
 import { PeopleInlineSelect } from "@/components/shared/people-inline-select";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+import { SelectField } from "@/components/shared/select-field";
 
 import type { PersonSummary } from "@/features/site-visits/broker/model";
 
@@ -79,54 +71,18 @@ function FilterSelect({
     emptyLabel?: string;
     onChange: (value?: string) => void;
 }) {
-    const mobile = useMobileMenu();
-    if (mobile) {
-        return (
-            <label className="space-y-1.5">
-                <span className="body-xs font-semibold text-ink-muted">{label}</span>
-                <MobileSelectDrawer
-                    label={label}
-                    value={value ?? "all"}
-                    options={[{ value: "all", label: placeholder }, ...options]}
-                    onChange={(next) => onChange(next === "all" ? undefined : next)}
-                    startIcon={icon}
-                    emptyText={emptyLabel}
-                />
-            </label>
-        );
-    }
-
     return (
         <label className="space-y-1.5">
             <span className="body-xs font-semibold text-ink-muted">{label}</span>
-            <Select
-                value={value || "all"}
-                onValueChange={(next) => onChange(!next || next === "all" ? undefined : next)}
-            >
-                <SelectTrigger size="md" startIcon={icon}>
-                    <SelectValue placeholder={placeholder}>
-                        {(selected: string | null) => (
-                            <span className="truncate">
-                                {(selected &&
-                                    selected !== "all" &&
-                                    options.find((option) => option.value === selected)?.label) ||
-                                    placeholder}
-                            </span>
-                        )}
-                    </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">{placeholder}</SelectItem>
-                    {options.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                        </SelectItem>
-                    ))}
-                    {options.length === 0 && emptyLabel ? (
-                        <p className="body-sm px-2 py-1.5 text-ink-muted">{emptyLabel}</p>
-                    ) : null}
-                </SelectContent>
-            </Select>
+            <SelectField
+                label={label}
+                value={value ?? ""}
+                // The empty option is the placeholder, never a list row.
+                options={[{ value: "", label: placeholder }, ...options]}
+                onChange={(next) => onChange(next || undefined)}
+                startIcon={icon}
+                emptyText={emptyLabel}
+            />
         </label>
     );
 }
@@ -201,7 +157,6 @@ export function SlotFilters({
                 }}
                 placeholder="All clients"
                 allowClear
-                clearLabel="All clients"
                 size="default"
             />
             {ownerOptions.length > 0 ? (
@@ -217,7 +172,6 @@ export function SlotFilters({
                     }}
                     placeholder="All owners"
                     allowClear
-                    clearLabel="All owners"
                     size="default"
                 />
             ) : null}

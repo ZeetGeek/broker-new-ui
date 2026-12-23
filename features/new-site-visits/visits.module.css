@@ -221,10 +221,12 @@
     min-block-size: 44px;
     content: "";
 }
-.propertyLink:hover {
-    color: var(--color-ink);
-    text-decoration: underline;
-    text-underline-offset: 0.25rem;
+@media (hover: hover) {
+    .propertyLink:hover {
+        color: var(--color-ink);
+        text-decoration: underline;
+        text-underline-offset: 0.25rem;
+    }
 }
 .propertyLink:focus-visible {
     outline: 2px solid var(--color-brand);
@@ -607,81 +609,6 @@
     min-inline-size: 0;
 }
 
-.rescheduleDrawer .visitDateTrigger {
-    min-block-size: 0;
-    block-size: var(--size-control-md);
-}
-
-@media (pointer: coarse) {
-    .rescheduleDrawer .field [role="group"] {
-        row-gap: 1rem;
-    }
-
-    .rescheduleDrawer .field [role="group"] > button,
-    .rescheduleDrawer .visitDateTrigger {
-        position: relative;
-    }
-
-    .rescheduleDrawer .field [role="group"] > button::after,
-    .rescheduleDrawer .visitDateTrigger::after {
-        position: absolute;
-        inset: -0.5rem 0;
-        content: "";
-    }
-}
-
-.rescheduleSummary {
-    display: grid;
-    gap: 0.875rem;
-    padding: 0.875rem;
-    border: 1px solid var(--color-border-warm);
-    border-radius: var(--radius-inner);
-    background: var(--color-surface);
-    overflow-wrap: anywhere;
-}
-
-.rescheduleProperty,
-.reschedulePerson {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-inline-size: 0;
-}
-
-.reschedulePeople {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-    gap: 0.625rem;
-}
-
-.rescheduleOwnerIcon {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border-radius: 50%;
-    background: var(--color-surface-muted);
-    color: var(--color-ink-muted);
-}
-
-.rescheduleOwnerIcon svg {
-    inline-size: 1rem;
-    block-size: 1rem;
-}
-
-.rescheduleCurrentTime {
-    display: flex;
-    align-items: start;
-    gap: 0.5rem;
-    padding: 0.5rem 0.625rem;
-    border-radius: var(--radius-inner);
-    background: var(--color-brand-soft);
-    color: var(--color-brand-text);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-}
-
 .footerActions {
     display: flex;
     align-items: center;
@@ -758,22 +685,6 @@
 }
 .notesInput:focus-visible {
     border-color: var(--ring);
-}
-.reminderHint {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.625rem 0.75rem;
-    border-radius: 8px;
-    background: var(--color-brand-soft);
-    color: var(--color-brand-text);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-}
-.reminderHint svg {
-    flex-shrink: 0;
-    margin-block-start: 0.125rem;
-    color: var(--color-brand);
 }
 .entityOption {
     display: flex;

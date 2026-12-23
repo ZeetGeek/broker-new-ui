@@ -44,6 +44,13 @@ const PERSON_CLASS = `
 `;
 
 /** Round glass icon button for the top-right corner of the photo. 48px hit area. */
+/*
+ * The ink/30 glass is tuned for photos. On the light placeholder art it turns
+ * washed-out grey, so photo-less cards deepen the glass behind chips and buttons.
+ */
+const PLACEHOLDER_CHIPS_CLASS = "[&>*]:bg-ink/60";
+const PLACEHOLDER_ACTIONS_CLASS = "[&_button]:bg-ink/55 [&_button:hover]:bg-ink/70";
+
 export const OVERLAY_ICON_BUTTON_CLASS = `
   pointer-events-auto relative rounded-full bg-ink/30 text-surface backdrop-blur-md block-10
   inline-10
@@ -339,6 +346,8 @@ export type OverlayCardProps = {
     priority?: boolean;
     /** Desaturate the photo — closed deals, so live ones stand out while scanning. */
     muted?: boolean;
+    /** `PROPERTY_TYPES` value or label. Picks the placeholder illustration when there is no photo. */
+    propertyType?: string | null;
     /** Play one light pass across the card (new listings). */
     sweep?: boolean;
     /** Chips for the top-left of the photo. */
@@ -360,6 +369,7 @@ export function OverlayCard({
     imageSizes,
     priority = false,
     muted = false,
+    propertyType,
     sweep = false,
     chips,
     actions,
@@ -381,6 +391,7 @@ export function OverlayCard({
                     imageSizes={imageSizes}
                     priority={priority}
                     muted={muted}
+                    propertyType={propertyType}
                 />
 
                 {sweep ? <div aria-hidden className={SWEEP_CLASS} /> : null}
@@ -392,6 +403,7 @@ export function OverlayCard({
                           items-start gap-1.5
                         `,
                         actions ? "pe-14" : "pe-3",
+                        photos.length === 0 && PLACEHOLDER_CHIPS_CLASS,
                         chipsClassName,
                     )}
                 >
@@ -399,7 +411,12 @@ export function OverlayCard({
                 </div>
 
                 {actions ? (
-                    <div className="absolute inset-e-3 inset-bs-3 z-20 flex flex-col gap-2">
+                    <div
+                        className={cn(
+                            "absolute inset-e-3 inset-bs-3 z-20 flex flex-col gap-2",
+                            photos.length === 0 && PLACEHOLDER_ACTIONS_CLASS,
+                        )}
+                    >
                         {actions}
                     </div>
                 ) : null}

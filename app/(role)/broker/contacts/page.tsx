@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ContactsPage } from "@/features/contacts/contacts-page";
 
 export const metadata: Metadata = {
-    title: "Clients",
+    title: "Contacts",
     robots: { index: false, follow: false },
 };
 

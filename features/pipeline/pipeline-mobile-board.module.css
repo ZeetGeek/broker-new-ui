@@ -80,3 +80,8 @@
         display: none;
     }
 }
+
+/* Edge auto-scroll during a card drag would fight mandatory snapping. */
+.rail[data-dragging] {
+    scroll-snap-type: none;
+}

@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { formatAreaSqft } from "@/lib/format/area";
 import { formatPlaceName } from "@/lib/format/owner-listings-labels";
 import {
     EMPTY_PROPERTY_CRITERIA,
@@ -27,8 +28,8 @@ import {
     Trees,
 } from "@/components/shared/icons";
 import { MobileActionDrawer } from "@/components/shared/mobile-action-drawer";
-import { MobileSelectDrawer } from "@/components/shared/mobile-select-drawer";
 import { EditableRangeValuePill } from "@/components/shared/range-value-pill";
+import { SelectField } from "@/components/shared/select-field";
 import { SmartPriceInput } from "@/components/shared/smart-price-input";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,13 +38,6 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import {
-    Select,
-    SelectContent as SelectPopup,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { RangeSlider } from "@/components/ui/slider";
 
 import {
@@ -440,6 +434,7 @@ function OwnerListingsPropertySearchFields({
                                 value={v.minAreaSqft}
                                 placeholder="200 sq ft"
                                 onValueChange={(minAreaSqft) => patch({ minAreaSqft })}
+                                formatValue={formatAreaInput}
                                 className="inline-full sm:px-3 sm:inline-28"
                             />
                         </label>
@@ -450,6 +445,7 @@ function OwnerListingsPropertySearchFields({
                                 value={v.maxAreaSqft}
                                 placeholder="5,000+ sq ft"
                                 onValueChange={(maxAreaSqft) => patch({ maxAreaSqft })}
+                                formatValue={formatAreaInput}
                                 className="inline-full sm:px-3 sm:inline-32"
                             />
                         </label>
@@ -551,6 +547,12 @@ function OwnerListingsPropertySearchFields({
     );
 }
 
+/** `3400` → `3,400 sq ft`; anything not a plain number is left as typed. */
+function formatAreaInput(value: string): string {
+    const areaSqft = Number(value.replace(/,/g, ""));
+    return Number.isFinite(areaSqft) && value.trim() ? formatAreaSqft(areaSqft) : value;
+}
+
 function Choice({
     label,
     value,
@@ -563,38 +565,18 @@ function Choice({
     onChange: (value: string) => void;
 }) {
     const id = useId();
-    const mobile = useMobileMenu();
     return (
         <div className="flex flex-col gap-2 min-inline-0">
             <label id={id} className="text-sm font-medium text-ink">
                 {label}
             </label>
-            {mobile ? (
-                <MobileSelectDrawer
-                    id={id}
-                    label={label}
-                    value={value}
-                    options={options}
-                    onChange={onChange}
-                />
-            ) : (
-                <Select
-                    items={options}
-                    value={value}
-                    onValueChange={(next) => onChange(next ?? "")}
-                >
-                    <SelectTrigger size="md" aria-labelledby={id}>
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectPopup>
-                        {options.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
-                                {option.label}
-                            </SelectItem>
-                        ))}
-                    </SelectPopup>
-                </Select>
-            )}
+            <SelectField
+                label={label}
+                value={value}
+                options={options}
+                onChange={onChange}
+                aria-labelledby={id}
+            />
         </div>
     );
 }

@@ -36,7 +36,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
             {
                 name: "Surface muted",
                 variable: "--color-surface-muted",
-                hex: "#F7F4EE",
+                hex: "#EFECE4",
                 className: "bg-surface-muted",
                 usage: "Inset strips inside a card",
             },
@@ -56,7 +56,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
             {
                 name: "Ink",
                 variable: "--color-ink",
-                hex: "#191C1A",
+                hex: "#111111",
                 className: "bg-ink",
                 usage: "Primary text",
                 onDark: true,
@@ -124,7 +124,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
             {
                 name: "Brand text",
                 variable: "--color-brand-text",
-                hex: "#0B5A41",
+                hex: "#1B7A5A",
                 className: "bg-brand-text",
                 usage: "Text sitting on brand-soft",
                 onDark: true,

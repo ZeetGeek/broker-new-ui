@@ -1,5 +1,9 @@
 # Broker tasks preview
 
+> **Known gap:** task dates use `Asia/Kolkata` (India time) regardless of the
+> broker's location. The product is global; see "Known gaps" in
+> `docs/PHASES.md`. This file describes current behaviour, not the target.
+
 `/broker/tasks` is the broker's private task workspace. It uses browser-local
 sample data; it does not read or write tasks through the API. Changes survive a
 refresh in the same tab and are isolated by the signed-in account ID. This is

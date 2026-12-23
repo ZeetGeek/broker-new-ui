@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { formatPhoneIn, formatWhatsAppUrl } from "@/lib/format/phone";
+import { formatPhoneIn, formatTelUrl, formatWhatsAppUrl } from "@/lib/format/phone";
 import type { PropertyBroker } from "@/lib/format/property-brokers";
 
 import { AttachedBrokersRow } from "@/components/shared/attached-people-row";
@@ -237,15 +237,7 @@ export function PropertyActionRail({
                     {phone ? (
                         <div className={styles.contactActions}>
                             <Button
-                                variant="outline"
-                                size="md"
-                                nativeButton={false}
-                                render={<a href={`tel:+91${phone}`} />}
-                            >
-                                <CallIcon size={17} aria-hidden />
-                                Call
-                            </Button>
-                            <Button
+                                data-cta="whatsapp"
                                 variant="outline"
                                 size="md"
                                 nativeButton={false}
@@ -259,6 +251,16 @@ export function PropertyActionRail({
                             >
                                 <WhatsAppIcon size={17} aria-hidden />
                                 WhatsApp
+                            </Button>
+                            <Button
+                                data-cta="call"
+                                variant="outline"
+                                size="md"
+                                nativeButton={false}
+                                render={<a href={formatTelUrl(phone)} />}
+                            >
+                                <CallIcon size={17} aria-hidden />
+                                Call
                             </Button>
                         </div>
                     ) : !item.isSold && !item.ownerName ? (

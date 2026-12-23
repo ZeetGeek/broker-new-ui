@@ -7,7 +7,7 @@ import { formatRelativePast, parseApiInstant } from "@/lib/format/date";
 import { parseMoney } from "@/lib/format/money";
 import { formatTelUrl, formatWhatsAppUrl } from "@/lib/format/phone";
 import { bhkFromConfigLabel, formatPropertyCardName } from "@/lib/format/property-card-name";
-import { PROPERTY_PLACEHOLDER_SRC } from "@/lib/media/property-placeholder";
+import { getPropertyPlaceholderSrc } from "@/lib/media/property-placeholder";
 import { ownerBrokerProfileHref } from "@/lib/routes/owner";
 import { ownerPropertyDetailHref } from "@/lib/routes/owner";
 import { cn } from "@/lib/utils";
@@ -140,11 +140,12 @@ export function OwnerLeadCard({
                         fill
                         sizes="(max-width: 1024px) 100vw, 50vw"
                         className="object-cover"
-                        fallbackSrc={PROPERTY_PLACEHOLDER_SRC}
+                        fallbackSrc={getPropertyPlaceholderSrc(facts.propertyTypeLabel)}
                     />
                 ) : (
                     <PropertyPlaceholderImage
                         sizes="(max-width: 1024px) 100vw, 50vw"
+                        propertyType={facts.propertyTypeLabel}
                         alt={`${propertyLabel} — no photos yet`}
                     />
                 )}
@@ -308,15 +309,8 @@ export function OwnerLeadCard({
                 <div className="flex items-center gap-2">
                     {brokerPhone ? (
                         <>
-                            <a href={formatTelUrl(brokerPhone)} className={actionButtonClass}>
-                                <Phone
-                                    aria-hidden
-                                    className="block-4 inline-4"
-                                    strokeWidth={1.75}
-                                />
-                                Call
-                            </a>
                             <a
+                                data-cta="whatsapp"
                                 href={formatWhatsAppUrl(brokerPhone, leadWhatsappMessage(lead))}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -328,6 +322,18 @@ export function OwnerLeadCard({
                                     strokeWidth={1.75}
                                 />
                                 WhatsApp
+                            </a>
+                            <a
+                                data-cta="call"
+                                href={formatTelUrl(brokerPhone)}
+                                className={actionButtonClass}
+                            >
+                                <Phone
+                                    aria-hidden
+                                    className="block-4 inline-4"
+                                    strokeWidth={1.75}
+                                />
+                                Call
                             </a>
                         </>
                     ) : null}

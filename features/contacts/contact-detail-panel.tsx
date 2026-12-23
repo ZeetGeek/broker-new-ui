@@ -282,6 +282,7 @@ function AttachedPropertyRows({
                         >
                             <PropertyCoverImage
                                 src={property.coverUrl}
+                                propertyType={property.propertyType || property.title}
                                 alt=""
                                 sizes="72px"
                                 size={72}
@@ -417,17 +418,7 @@ function ContactCallFooter({ phone, name }: { phone?: string; name: string }) {
     return (
         <AppModalFooter className={cn(styles.callActions, "grid grid-cols-2 gap-2 inline-full")}>
             <Button
-                type="button"
-                variant="outline"
-                size="md"
-                className="inline-full"
-                nativeButton={false}
-                render={<a href={formatTelUrl(phone)} aria-label={`Call ${name}`} />}
-            >
-                <CallIcon aria-hidden className="block-4 inline-4" strokeWidth={1.75} />
-                Call
-            </Button>
-            <Button
+                data-cta="whatsapp"
                 type="button"
                 variant="accent"
                 size="md"
@@ -444,6 +435,18 @@ function ContactCallFooter({ phone, name }: { phone?: string; name: string }) {
             >
                 <WhatsAppIcon aria-hidden className="block-4 inline-4" />
                 WhatsApp
+            </Button>
+            <Button
+                data-cta="call"
+                type="button"
+                variant="outline"
+                size="md"
+                className="inline-full"
+                nativeButton={false}
+                render={<a href={formatTelUrl(phone)} aria-label={`Call ${name}`} />}
+            >
+                <CallIcon aria-hidden className="block-4 inline-4" strokeWidth={1.75} />
+                Call
             </Button>
         </AppModalFooter>
     );

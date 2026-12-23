@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { OWNER_PROFILE_HREF, OWNER_REFERRALS_HREF } from "@/lib/routes/owner";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 
 import {
     PortalProfileMenu,
@@ -34,6 +35,7 @@ export function OwnerProfileMenu({
     open,
     onOpenChange,
 }: OwnerProfileMenuProps) {
+    const touchLayout = useTouchLayout();
     const pathname = usePathname();
     return (
         <PortalProfileMenu
@@ -80,18 +82,24 @@ export function OwnerProfileMenu({
             <PortalProfileMenuSeparator />
 
             <DropdownMenuGroup>
-                <DropdownMenuItem
-                    className={portalProfileMenuItemClass}
-                    onClick={() => onShortcutsOpen?.()}
-                >
-                    <AccountMenuIcon
-                        name="keyboard"
-                        aria-hidden
-                        className="shrink-0 text-ink! block-4.5! inline-4.5!"
-                    />
-                    <span className="flex-1 min-inline-0">Keyboard shortcuts</span>
-                    <PortalProfileShortcutHint shortcutId="shortcuts_cheatsheet" portal="owner" />
-                </DropdownMenuItem>
+                {/* Shortcuts need a keyboard; phones and tablets never have one. */}
+                {touchLayout ? null : (
+                    <DropdownMenuItem
+                        className={portalProfileMenuItemClass}
+                        onClick={() => onShortcutsOpen?.()}
+                    >
+                        <AccountMenuIcon
+                            name="keyboard"
+                            aria-hidden
+                            className="shrink-0 text-ink! block-4.5! inline-4.5!"
+                        />
+                        <span className="flex-1 min-inline-0">Keyboard shortcuts</span>
+                        <PortalProfileShortcutHint
+                            shortcutId="shortcuts_cheatsheet"
+                            portal="owner"
+                        />
+                    </DropdownMenuItem>
+                )}
 
                 {SUPPORT_WHATSAPP_URL ? (
                     <DropdownMenuItem

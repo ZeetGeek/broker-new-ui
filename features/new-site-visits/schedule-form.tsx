@@ -1,24 +1,32 @@
 "use client";
 
-import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useId, useMemo, useState } from "react";
 
 import type { BookableLead, BrokerVisit } from "@/lib/api/site-visits";
 import { formatPersonName } from "@/lib/format/person-name";
+import { cn } from "@/lib/utils";
 import { MAX_CHARS } from "@/lib/validation/text-limits";
-import { formatVisitDate, formatVisitTime, inputValueInIst } from "@/lib/visits/time";
+import {
+    formatVisitDate,
+    formatVisitTime,
+    formatVisitTimeRange,
+    inputValueInIst,
+} from "@/lib/visits/time";
 
 import { EmptyState } from "@/components/empty-state";
 import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import toast from "@/components/shared/app-toast";
 import { CharacterCount } from "@/components/shared/character-count";
-import { revealDrawerSections } from "@/components/shared/drawer-section";
 import { DrawerLoading, DrawerSkeletonField } from "@/components/shared/drawer-skeleton";
 import {
+    ArrowRight,
     Bell,
     Briefcase,
     Building2,
+    CalendarCheck,
     CalendarPlus,
     Clock,
+    MapPin,
     RefreshCw,
 } from "@/components/shared/icons";
 import { mapFilterPersonToPicker } from "@/components/shared/map-to-people-picker-person";
@@ -31,11 +39,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 import {
-    FORM_SECTIONS_CLASS,
-    WizardSection,
-} from "@/features/properties/property-form/form-fields";
-
-import {
     bookableDates,
     draftForLead,
     DURATION_CHIPS,
@@ -45,6 +48,7 @@ import {
     upcomingStarts,
     validateVisitDraft,
     type VisitDraft,
+    visitDurationLabel,
     visitErrorMessage,
 } from "./model";
 import { TimeChips } from "./time-chips";
@@ -54,6 +58,122 @@ import { VisitDatePicker } from "./visit-pickers";
 import { VisitReminderPicker } from "./visit-reminder-picker";
 
 import styles from "./visits.module.css";
+
+function Required() {
+    return (
+        <span aria-label="required" className="ms-1 text-danger">
+            *
+        </span>
+    );
+}
+
+const LABEL_CLASS = "text-sm font-semibold text-ink";
+
+/** One step of the form: a plain heading, no collapse, no restated description. */
+function VisitFormSection({
+    title,
+    meta,
+    children,
+}: {
+    title: string;
+    meta?: string;
+    children: ReactNode;
+}) {
+    const headingId = useId();
+    return (
+        <section
+            aria-labelledby={headingId}
+            className="flex flex-col gap-4 py-6 first:pbs-0 last:pbe-0"
+        >
+            <div className="flex items-baseline justify-between gap-3">
+                <h3 id={headingId} className="text-base font-semibold text-ink">
+                    {title}
+                </h3>
+                {meta ? <p className="body-xs text-ink-subtle">{meta}</p> : null}
+            </div>
+            {children}
+        </section>
+    );
+}
+
+/** Visit length as three chips; the chosen one is filled. */
+function DurationControl({
+    labelledBy,
+    value,
+    invalid,
+    onChange,
+}: {
+    labelledBy: string;
+    value: number | null;
+    invalid: boolean;
+    onChange: (minutes: (typeof DURATION_CHIPS)[number]["value"]) => void;
+}) {
+    return (
+        <div role="group" aria-labelledby={labelledBy} className="flex flex-wrap gap-2">
+            {DURATION_CHIPS.map((chip) => (
+                <Button
+                    key={chip.value}
+                    type="button"
+                    size="md"
+                    variant={value === chip.value ? "accent" : "outline"}
+                    aria-pressed={value === chip.value}
+                    aria-invalid={invalid || undefined}
+                    onClick={() => onChange(chip.value)}
+                >
+                    <Clock aria-hidden />
+                    {chip.label}
+                </Button>
+            ))}
+        </div>
+    );
+}
+
+/**
+ * Reads back the chosen slot in words. On a reschedule it shows the old time
+ * beside the new one, so the broker sees exactly what moves.
+ */
+function SlotReadout({
+    startAt,
+    durationMinutes,
+    previous,
+}: {
+    startAt: string;
+    durationMinutes: number;
+    previous?: BrokerVisit;
+}) {
+    const moved = previous && previous.startsAt !== startAt;
+    const unchanged = previous && !moved && previous.durationMinutes === durationMinutes;
+    return (
+        <div
+            aria-live="polite"
+            className="flex items-center gap-3 rounded-inner bg-brand-soft px-3.5 py-3"
+        >
+            <CalendarCheck aria-hidden className="shrink-0 text-brand block-5 inline-5" />
+            <div className="flex flex-col gap-0.5 min-inline-0">
+                {moved ? (
+                    <p className="body-xs flex flex-wrap items-center gap-1.5 text-ink-muted">
+                        <span className="line-through decoration-ink-subtle/60">
+                            {formatVisitDate(previous.startsAt)},{" "}
+                            {formatVisitTime(previous.startsAt)}
+                        </span>
+                        <ArrowRight aria-hidden className="block-3 inline-3" />
+                        <span className="sr-only">moves to</span>
+                    </p>
+                ) : null}
+                <p className="body-sm font-semibold text-brand-deep">
+                    <time dateTime={startAt}>
+                        {formatVisitDate(startAt)} ·{" "}
+                        {formatVisitTimeRange(startAt, durationMinutes)}
+                    </time>
+                </p>
+                <p className="body-xs text-brand-text">
+                    {unchanged ? "Current time · " : ""}
+                    {visitDurationLabel(durationMinutes)} · IST
+                </p>
+            </div>
+        </div>
+    );
+}
 
 function RescheduleVisitSummary({ visit }: { visit: BrokerVisit }) {
     const locality = visit.locality.trim();
@@ -66,27 +186,42 @@ function RescheduleVisitSummary({ visit }: { visit: BrokerVisit }) {
     const owner = formatPersonName(visit.ownerName);
 
     return (
-        <div className={styles.rescheduleSummary}>
-            <div className={styles.rescheduleProperty}>
-                <PropertyCoverImage src={visit.coverImage} alt="" size={64} />
-                <div className="min-inline-0">
-                    <p className="body-sm font-semibold text-ink">{visit.propertyTitle}</p>
-                    {location && <p className="body-xs text-ink-muted">{location}</p>}
+        <div className="flex flex-col gap-3.5 rounded-inner bg-surface-muted/70 p-3.5">
+            <div className="flex items-center gap-3 min-inline-0">
+                <PropertyCoverImage
+                    src={visit.coverImage}
+                    propertyType={visit.propertyType || visit.propertyTitle}
+                    alt=""
+                    size={56}
+                />
+                <div className="flex flex-col gap-0.5 min-inline-0">
+                    <p className="body-sm line-clamp-2 font-semibold text-ink">
+                        {visit.propertyTitle}
+                    </p>
+                    {location && (
+                        <p className="body-xs flex items-center gap-1 text-ink-muted">
+                            <MapPin aria-hidden className="shrink-0 block-3.5 inline-3.5" />
+                            <span className="truncate">{location}</span>
+                        </p>
+                    )}
                 </div>
             </div>
-            <ul className={styles.reschedulePeople} aria-label="Visit contacts">
-                <li className={styles.reschedulePerson}>
+            <ul
+                aria-label="Visit contacts"
+                className="flex flex-wrap gap-x-5 gap-y-2 border-bs border-border-warm pbs-3"
+            >
+                <li className="flex items-center gap-2 min-inline-0">
                     <UserAvatar
                         name={visit.clientName}
                         imageUrl={visit.clientAvatarUrl ?? undefined}
                         size="xs"
                     />
-                    <div className="min-inline-0">
-                        <p className="body-xs text-ink-muted">Client</p>
-                        <p className="body-sm font-medium text-ink">{client}</p>
-                    </div>
+                    <p className="body-sm truncate text-ink">
+                        <span className="text-ink-muted">Client </span>
+                        <span className="font-medium">{client}</span>
+                    </p>
                 </li>
-                <li className={styles.reschedulePerson}>
+                <li className="flex items-center gap-2 min-inline-0">
                     {owner ? (
                         <UserAvatar
                             name={visit.ownerName ?? owner}
@@ -94,27 +229,21 @@ function RescheduleVisitSummary({ visit }: { visit: BrokerVisit }) {
                             size="xs"
                         />
                     ) : (
-                        <span className={styles.rescheduleOwnerIcon} aria-hidden>
-                            <Building2 />
+                        <span
+                            aria-hidden
+                            className="grid shrink-0 place-items-center rounded-full bg-surface text-ink-muted block-6 inline-6"
+                        >
+                            <Building2 className="block-3.5 inline-3.5" />
                         </span>
                     )}
-                    <div className="min-inline-0">
-                        <p className="body-xs text-ink-muted">Owner</p>
-                        <p className="body-sm font-medium text-ink">
+                    <p className="body-sm truncate text-ink">
+                        <span className="text-ink-muted">Owner </span>
+                        <span className="font-medium">
                             {owner || (visit.isExclusive ? "Your listing" : "Not available")}
-                        </p>
-                    </div>
+                        </span>
+                    </p>
                 </li>
             </ul>
-            <p className={styles.rescheduleCurrentTime}>
-                <Clock aria-hidden className="shrink-0 block-4 inline-4" />
-                <span>
-                    Current visit:{" "}
-                    <time dateTime={visit.startsAt}>
-                        {formatVisitDate(visit.startsAt)}, {formatVisitTime(visit.startsAt)} IST
-                    </time>
-                </span>
-            </p>
         </div>
     );
 }
@@ -150,7 +279,7 @@ export function ScheduleForm({
         if (visit) return rescheduleDraft(visit, openedAt);
         return { ...draftForLead(intent), date: dates[0] };
     });
-    const [draft, setDraft] = useState(initial);
+    const [rawDraft, setDraft] = useState(initial);
     const [submitted, setSubmitted] = useState(false);
     const [saveError, setSaveError] = useState("");
     const leadsQuery = useBookableLeads();
@@ -158,38 +287,61 @@ export function ScheduleForm({
     const busy = book.isPending || reschedule.isPending || updateReminders.isPending;
     const leads = useMemo(() => leadsQuery.data ?? [], [leadsQuery.data]);
 
+    // Client and property can be chosen in either order; each list narrows to
+    // the deals that match the other choice.
     const clientPeople = useMemo(
         () =>
-            [...new Map(leads.map((lead) => [lead.clientId, lead])).values()]
+            [
+                ...new Map(
+                    leads
+                        .filter(
+                            (lead) =>
+                                !rawDraft.propertyId || lead.propertyId === rawDraft.propertyId,
+                        )
+                        .map((lead) => [lead.clientId, lead]),
+                ).values(),
+            ]
                 .map((lead) =>
                     mapFilterPersonToPicker({ id: lead.clientId, name: lead.clientName }, "client"),
                 )
                 .sort((a, b) => a.name.localeCompare(b.name)),
-        [leads],
+        [leads, rawDraft.propertyId],
     );
-    const clientLeads = leads.filter((lead) => lead.clientId === draft.clientId);
     const propertyPickerRows = useMemo(
         () =>
-            clientLeads.map((lead) =>
+            [
+                ...new Map(
+                    leads
+                        .filter((lead) => !rawDraft.clientId || lead.clientId === rawDraft.clientId)
+                        .map((lead) => [lead.propertyId, lead]),
+                ).values(),
+            ].map((lead) =>
                 mapVisitLeadPropertyToPicker({
                     propertyId: lead.propertyId,
                     propertyTitle: lead.propertyTitle,
                 }),
             ),
-        [clientLeads],
+        [leads, rawDraft.clientId],
     );
 
+    // Free times belong to the property; the client only narrows them when known.
     const free = useFreeTimes(
-        draft.propertyId && draft.leadId && draft.durationMinutes && draft.date
+        rawDraft.propertyId && rawDraft.durationMinutes && rawDraft.date
             ? {
-                  propertyId: draft.propertyId,
-                  leadId: draft.leadId,
-                  date: draft.date,
-                  durationMinutes: draft.durationMinutes,
+                  propertyId: rawDraft.propertyId,
+                  ...(rawDraft.leadId ? { leadId: rawDraft.leadId } : {}),
+                  date: rawDraft.date,
+                  durationMinutes: rawDraft.durationMinutes,
                   excludeShowingId: visit?.id,
               }
             : null,
     );
+
+    // A time picked before the client may not be free for that client: once the
+    // refreshed list no longer has it, treat it as unpicked.
+    const staleStart =
+        !visit && !!rawDraft.startAt && !!free.data && !free.data.includes(rawDraft.startAt);
+    const draft = staleStart ? { ...rawDraft, startAt: "" } : rawDraft;
 
     const patch = (next: Partial<VisitDraft>) => {
         setSaveError("");
@@ -197,6 +349,12 @@ export function ScheduleForm({
     };
     const chooseClient = (clientId: string) => {
         const own = leads.filter((lead) => lead.clientId === clientId);
+        const onProperty = own.find((lead) => lead.propertyId === draft.propertyId);
+        if (onProperty) {
+            // Property already chosen: keep it and the time.
+            patch({ clientId, leadId: onProperty.leadId });
+            return;
+        }
         const only = own.length === 1 ? own[0] : undefined;
         patch({
             clientId,
@@ -206,8 +364,18 @@ export function ScheduleForm({
         });
     };
     const chooseProperty = (propertyId: string) => {
-        const lead = clientLeads.find((item) => item.propertyId === propertyId);
-        patch({ propertyId, leadId: lead?.leadId ?? "", startAt: "" });
+        const onProperty = leads.filter((lead) => lead.propertyId === propertyId);
+        const lead = draft.clientId
+            ? onProperty.find((item) => item.clientId === draft.clientId)
+            : onProperty.length === 1
+              ? onProperty[0]
+              : undefined;
+        patch({
+            propertyId,
+            clientId: lead?.clientId ?? "",
+            leadId: lead?.leadId ?? "",
+            startAt: "",
+        });
     };
 
     const chooseStart = (startAt: string) => {
@@ -239,7 +407,6 @@ export function ScheduleForm({
         const valid =
             Object.keys(validateVisitDraft(draft, Date.now(), visit?.startsAt)).length === 0;
         if (!valid || !draft.durationMinutes) {
-            revealDrawerSections(event.currentTarget);
             const form = event.currentTarget;
             requestAnimationFrame(() =>
                 form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
@@ -329,7 +496,6 @@ export function ScheduleForm({
     return (
         <VisitOverlay
             title={visit ? "Reschedule visit" : "Schedule a visit"}
-            className={visit ? styles.rescheduleDrawer : undefined}
             onClose={onBack}
             busy={busy}
             dirty={dirty}
@@ -351,279 +517,202 @@ export function ScheduleForm({
         >
             <form id={formId} onSubmit={submit} noValidate>
                 <fieldset disabled={busy} className="m-0 border-0 p-0 min-inline-0">
-                    <div className={FORM_SECTIONS_CLASS}>
+                    <div className="flex flex-col divide-y divide-border-warm min-inline-0">
                         {intentMissed && (
-                            <p role="alert" className={styles.conflict}>
+                            <p role="alert" className={cn(styles.conflict, "mbe-6")}>
                                 You can’t schedule a visit for this deal. Choose a client with an
                                 open deal on one of your listings.
                             </p>
                         )}
-                        <WizardSection
-                            title={visit ? "Visit summary" : "Client and property"}
-                            description={
-                                visit ? undefined : "Choose the client, then their property."
-                            }
-                        >
-                            {visit ? (
+                        {visit ? (
+                            <section aria-label="Visit" className="pbe-6">
                                 <RescheduleVisitSummary visit={visit} />
-                            ) : loadingLeads ? (
-                                <DrawerLoading label="Loading clients and properties">
-                                    <div className="grid gap-4">
-                                        <DrawerSkeletonField />
-                                        <DrawerSkeletonField />
-                                    </div>
-                                </DrawerLoading>
-                            ) : (
-                                <div className="flex flex-col gap-4">
-                                    <div className={styles.field}>
-                                        <label
-                                            htmlFor={`${formId}-client`}
-                                            className="text-sm font-semibold text-ink"
-                                        >
-                                            Client
-                                            <span
-                                                aria-label="required"
-                                                className="ms-1 text-danger"
-                                            >
-                                                *
-                                            </span>
-                                        </label>
-                                        <PeopleInlineSelect
-                                            id={`${formId}-client`}
-                                            lockedScope="client"
-                                            people={clientPeople}
-                                            value={draft.clientId || null}
-                                            onValueChange={(id) => chooseClient(id ?? "")}
-                                            disabled={Boolean(lockedLeadId) || busy}
-                                            errorText={show("clientId")}
-                                            placeholder="Choose a client"
-                                            size="md"
-                                        />
-                                    </div>
-                                    <div className={`${styles.field} ${styles.propertyField}`}>
-                                        <label
-                                            htmlFor={`${formId}-property`}
-                                            className="text-sm font-semibold text-ink"
-                                        >
-                                            Property
-                                            <span
-                                                aria-label="required"
-                                                className="ms-1 text-danger"
-                                            >
-                                                *
-                                            </span>
-                                        </label>
-                                        <PropertyPickerField
-                                            id={`${formId}-property`}
-                                            properties={propertyPickerRows}
-                                            value={draft.propertyId || null}
-                                            onConfirm={(id) => chooseProperty(id ?? "")}
-                                            required
-                                            disabled={
-                                                Boolean(lockedLeadId) || busy || !draft.clientId
-                                            }
-                                            errorText={show("propertyId")}
-                                            helperText={
-                                                !draft.clientId
-                                                    ? "Choose a client first to see properties."
-                                                    : undefined
-                                            }
-                                            placeholder="Choose a property"
-                                            triggerSize="md"
-                                        />
-                                    </div>
-                                </div>
-                            )}
-                        </WizardSection>
-
-                        {!noLeads && (
-                            <WizardSection
-                                title="Visit date and time"
-                                description="Choose the length, date, and start time. Times are in IST."
-                            >
-                                <div className="flex flex-col gap-4">
-                                    <div className={styles.field}>
-                                        <span
-                                            id={`${formId}-length`}
-                                            className="text-sm font-semibold text-ink"
-                                        >
-                                            Visit length
-                                            <span
-                                                aria-label="required"
-                                                className="ms-1 text-danger"
-                                            >
-                                                *
-                                            </span>
-                                        </span>
-                                        <div
-                                            role="group"
-                                            aria-labelledby={`${formId}-length`}
-                                            className="flex flex-wrap gap-2"
-                                        >
-                                            {DURATION_CHIPS.map((chip) => (
-                                                <Button
-                                                    key={chip.value}
-                                                    type="button"
-                                                    size={visit ? "sm" : "md"}
-                                                    variant={
-                                                        draft.durationMinutes === chip.value
-                                                            ? "accent"
-                                                            : "outline"
-                                                    }
-                                                    aria-pressed={
-                                                        draft.durationMinutes === chip.value
-                                                    }
-                                                    aria-invalid={
-                                                        Boolean(show("durationMinutes")) ||
-                                                        undefined
-                                                    }
-                                                    onClick={() =>
-                                                        patch({
-                                                            durationMinutes: chip.value,
-                                                            startAt: "",
-                                                        })
-                                                    }
-                                                >
-                                                    <Clock aria-hidden />
-                                                    {chip.label}
-                                                </Button>
-                                            ))}
+                            </section>
+                        ) : (
+                            <VisitFormSection title="Client and property">
+                                {loadingLeads ? (
+                                    <DrawerLoading label="Loading clients and properties">
+                                        <div className="grid gap-4">
+                                            <DrawerSkeletonField />
+                                            <DrawerSkeletonField />
                                         </div>
-                                        {show("durationMinutes") && (
-                                            <p role="alert" className={styles.fieldError}>
-                                                {show("durationMinutes")}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className={styles.field}>
-                                        <label
-                                            htmlFor={`${formId}-date`}
-                                            className="text-sm font-semibold text-ink"
-                                        >
-                                            Visit date
-                                            <span
-                                                aria-label="required"
-                                                className="ms-1 text-danger"
+                                    </DrawerLoading>
+                                ) : (
+                                    <div className="grid gap-4 md:grid-cols-2">
+                                        <div className={styles.field}>
+                                            <label
+                                                htmlFor={`${formId}-client`}
+                                                className={LABEL_CLASS}
                                             >
-                                                *
-                                            </span>
-                                        </label>
-                                        <VisitDatePicker
-                                            id={`${formId}-date`}
-                                            value={draft.date}
-                                            minDate={dates[0]}
-                                            maxDate={dates[dates.length - 1]}
-                                            onChange={(date) => patch({ date, startAt: "" })}
-                                            disabled={busy}
-                                            error={show("date")}
-                                        />
-                                    </div>
-                                    <div className={styles.field}>
-                                        <span
-                                            id={`${formId}-start`}
-                                            className="text-sm font-semibold text-ink"
-                                        >
-                                            Available start time (IST)
-                                            <span
-                                                aria-label="required"
-                                                className="ms-1 text-danger"
-                                            >
-                                                *
-                                            </span>
-                                        </span>
-                                        <TimeChips
-                                            labelledBy={`${formId}-start`}
-                                            ready={Boolean(
-                                                draft.leadId && draft.durationMinutes && draft.date,
-                                            )}
-                                            loading={free.isPending}
-                                            failed={free.isError}
-                                            onRetry={() => void free.refetch()}
-                                            starts={upcomingStarts(free.data ?? [], now)}
-                                            value={draft.startAt}
-                                            onChange={chooseStart}
-                                            invalid={Boolean(show("startAt"))}
-                                        />
-                                        {show("startAt") && (
-                                            <p role="alert" className={styles.fieldError}>
-                                                {show("startAt")}
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-                            </WizardSection>
-                        )}
-
-                        {!noLeads && (
-                            <WizardSection
-                                title="Reminders"
-                                description="Choose when to be reminded."
-                            >
-                                <div className="flex flex-col gap-4">
-                                    {draft.date && draft.startAt ? (
-                                        <VisitReminderPicker
-                                            reminders={draft.reminders}
-                                            date={draft.date}
-                                            startTime={inputValueInIst(draft.startAt).slice(11)}
-                                            now={now}
-                                            onChange={(reminders) => patch({ reminders })}
-                                            disabled={busy}
-                                            compact={Boolean(visit)}
-                                        />
-                                    ) : (
-                                        <p className={styles.reminderHint}>
-                                            <Bell
-                                                aria-hidden="true"
-                                                className="shrink-0 block-4 inline-4"
+                                                Client
+                                                <Required />
+                                            </label>
+                                            <PeopleInlineSelect
+                                                id={`${formId}-client`}
+                                                lockedScope="client"
+                                                people={clientPeople}
+                                                value={draft.clientId || null}
+                                                onValueChange={(id) => chooseClient(id ?? "")}
+                                                disabled={Boolean(lockedLeadId) || busy}
+                                                errorText={show("clientId")}
+                                                placeholder="Choose a client"
+                                                size="md"
                                             />
-                                            Choose a start time first to set a reminder.
-                                        </p>
-                                    )}
-                                    {draft.date && draft.startAt && show("reminders") && (
-                                        <p role="alert" className={styles.fieldError}>
-                                            {show("reminders")}
-                                        </p>
-                                    )}
-                                </div>
-                            </WizardSection>
+                                        </div>
+                                        <div className={`${styles.field} ${styles.propertyField}`}>
+                                            <label
+                                                htmlFor={`${formId}-property`}
+                                                className={LABEL_CLASS}
+                                            >
+                                                Property
+                                                <Required />
+                                            </label>
+                                            <PropertyPickerField
+                                                id={`${formId}-property`}
+                                                properties={propertyPickerRows}
+                                                value={draft.propertyId || null}
+                                                onConfirm={(id) => chooseProperty(id ?? "")}
+                                                required
+                                                disabled={Boolean(lockedLeadId) || busy}
+                                                errorText={show("propertyId")}
+                                                placeholder="Choose a property"
+                                                triggerSize="md"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+                            </VisitFormSection>
                         )}
 
-                        {!noLeads && (
-                            <WizardSection
-                                title="Visit notes"
-                                description="Add a meeting point or useful detail."
-                            >
-                                <div className={styles.field}>
-                                    <label
-                                        htmlFor={`${formId}-notes`}
-                                        className="text-sm font-semibold text-ink"
-                                    >
-                                        Notes (optional)
-                                    </label>
-                                    <Textarea
-                                        id={`${formId}-notes`}
-                                        className={styles.notesInput}
-                                        value={draft.notes}
-                                        onChange={(event) => patch({ notes: event.target.value })}
-                                        maxLength={MAX_CHARS.visitNote}
-                                        rows={3}
-                                        placeholder="e.g. Meet at the main gate"
-                                        aria-invalid={Boolean(show("notes")) || undefined}
-                                        aria-describedby={`${formId}-notes-count`}
-                                    />
-                                    <CharacterCount
-                                        id={`${formId}-notes-count`}
-                                        value={draft.notes}
-                                        maxChars={MAX_CHARS.visitNote}
-                                    />
-                                    {show("notes") && (
-                                        <p role="alert" className={styles.fieldError}>
-                                            {show("notes")}
-                                        </p>
+                        <VisitFormSection title={visit ? "New time" : "When"} meta="Times in IST">
+                            <div className={styles.field}>
+                                <span id={`${formId}-length`} className={LABEL_CLASS}>
+                                    Visit length
+                                    <Required />
+                                </span>
+                                <DurationControl
+                                    labelledBy={`${formId}-length`}
+                                    value={draft.durationMinutes}
+                                    invalid={Boolean(show("durationMinutes"))}
+                                    onChange={(durationMinutes) =>
+                                        patch({ durationMinutes, startAt: "" })
+                                    }
+                                />
+                                {show("durationMinutes") && (
+                                    <p role="alert" className={styles.fieldError}>
+                                        {show("durationMinutes")}
+                                    </p>
+                                )}
+                            </div>
+                            <div className={styles.field}>
+                                <label htmlFor={`${formId}-date`} className={LABEL_CLASS}>
+                                    Visit date
+                                    <Required />
+                                </label>
+                                <VisitDatePicker
+                                    id={`${formId}-date`}
+                                    value={draft.date}
+                                    minDate={dates[0]}
+                                    maxDate={dates[dates.length - 1]}
+                                    onChange={(date) => patch({ date, startAt: "" })}
+                                    disabled={busy}
+                                    error={show("date")}
+                                />
+                            </div>
+                            <div className={styles.field}>
+                                <span id={`${formId}-start`} className={LABEL_CLASS}>
+                                    Start time
+                                    <Required />
+                                </span>
+                                <TimeChips
+                                    labelledBy={`${formId}-start`}
+                                    ready={Boolean(
+                                        draft.propertyId && draft.durationMinutes && draft.date,
                                     )}
-                                </div>
-                            </WizardSection>
-                        )}
+                                    loading={free.isPending}
+                                    failed={free.isError}
+                                    onRetry={() => void free.refetch()}
+                                    starts={upcomingStarts(free.data ?? [], now)}
+                                    value={draft.startAt}
+                                    onChange={chooseStart}
+                                    invalid={Boolean(show("startAt"))}
+                                    waitingText={
+                                        !draft.propertyId
+                                            ? "Choose a property to see free times."
+                                            : !draft.durationMinutes
+                                              ? "Choose a visit length to see free times."
+                                              : "Choose a date to see free times."
+                                    }
+                                />
+                                {show("startAt") && (
+                                    <p role="alert" className={styles.fieldError}>
+                                        {show("startAt")}
+                                    </p>
+                                )}
+                            </div>
+                            {draft.startAt && draft.durationMinutes ? (
+                                <SlotReadout
+                                    startAt={draft.startAt}
+                                    durationMinutes={draft.durationMinutes}
+                                    previous={visit}
+                                />
+                            ) : null}
+                        </VisitFormSection>
+
+                        <VisitFormSection title="Remind me">
+                            {draft.date && draft.startAt ? (
+                                <VisitReminderPicker
+                                    reminders={draft.reminders}
+                                    date={draft.date}
+                                    startTime={inputValueInIst(draft.startAt).slice(11)}
+                                    now={now}
+                                    onChange={(reminders) => patch({ reminders })}
+                                    disabled={busy}
+                                />
+                            ) : (
+                                <p className="body-sm flex items-center gap-2 text-ink-muted">
+                                    <Bell
+                                        aria-hidden
+                                        className="shrink-0 text-ink-subtle block-4 inline-4"
+                                    />
+                                    Pick a start time, then choose when to be reminded.
+                                </p>
+                            )}
+                            {draft.date && draft.startAt && show("reminders") && (
+                                <p role="alert" className={styles.fieldError}>
+                                    {show("reminders")}
+                                </p>
+                            )}
+                        </VisitFormSection>
+
+                        <VisitFormSection title="Notes" meta="Optional">
+                            <div className={styles.field}>
+                                <label htmlFor={`${formId}-notes`} className="sr-only">
+                                    Visit notes
+                                </label>
+                                <Textarea
+                                    id={`${formId}-notes`}
+                                    className={styles.notesInput}
+                                    value={draft.notes}
+                                    onChange={(event) => patch({ notes: event.target.value })}
+                                    maxLength={MAX_CHARS.visitNote}
+                                    rows={3}
+                                    placeholder="Meeting point or anything useful, e.g. Meet at the main gate"
+                                    aria-invalid={Boolean(show("notes")) || undefined}
+                                    aria-describedby={`${formId}-notes-count`}
+                                />
+                                <CharacterCount
+                                    id={`${formId}-notes-count`}
+                                    value={draft.notes}
+                                    maxChars={MAX_CHARS.visitNote}
+                                />
+                                {show("notes") && (
+                                    <p role="alert" className={styles.fieldError}>
+                                        {show("notes")}
+                                    </p>
+                                )}
+                            </div>
+                        </VisitFormSection>
                     </div>
                 </fieldset>
             </form>

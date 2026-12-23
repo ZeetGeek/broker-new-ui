@@ -63,10 +63,14 @@ export function FormSection({
             )}
         >
             <AccordionItem value={value} className="border-be-0 data-open:bg-transparent">
+                {/* Only the icon, title and chevron toggle the section; clicks
+                    on the empty band beside them fall through. */}
                 <AccordionTrigger
                     className={`
-                      items-center gap-4 p-4 no-underline
+                      pointer-events-none items-center gap-4 p-4 no-underline
                       hover:no-underline
+                      [&_[data-icon-button]]:pointer-events-auto
+                      [&_[data-icon-button]]:cursor-pointer
                       **:data-[slot=accordion-trigger-icon]:ms-0
                       **:data-[slot=accordion-trigger-icon]:text-ink-muted
                       sm:p-5
@@ -78,7 +82,7 @@ export function FormSection({
                                 aria-hidden
                                 className={cn(
                                     `
-                                      flex shrink-0 items-center justify-center rounded-control
+                                      pointer-events-auto flex shrink-0 cursor-pointer items-center justify-center rounded-control
                                       border border-border-warm bg-surface text-ink-muted block-10
                                       inline-10
                                       [&_svg]:block-5 [&_svg]:inline-5
@@ -90,7 +94,9 @@ export function FormSection({
                             </span>
                         ) : null}
                         <span className="flex flex-col gap-1 text-start min-inline-0">
-                            <span className="h6 text-ink">{title}</span>
+                            <span className="h6 pointer-events-auto cursor-pointer text-ink inline-fit max-inline-full">
+                                {title}
+                            </span>
                             {!isOpen && summary ? (
                                 <span className="body-sm truncate text-ink-muted">{summary}</span>
                             ) : description ? (

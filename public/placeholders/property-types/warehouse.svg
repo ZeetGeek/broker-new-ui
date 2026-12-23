@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 400 300" fill="none">
+<title>Warehouse, no photo yet</title>
+<rect width="400" height="300" fill="#F1EFEA"/>
+<g fill="#F8F7F4"><rect x="52" y="64" width="62" height="14" rx="7"/><rect x="70" y="54" width="30" height="14" rx="7"/><rect x="292" y="40" width="44" height="10" rx="5"/></g>
+<rect y="232" width="400" height="68" fill="#E4E0D8"/><rect y="232" width="400" height="1.5" fill="#D6D1C7"/>
+<g transform="translate(200 233) scale(1.2) translate(-200 -233)">
+<ellipse cx="200" cy="233" rx="108" ry="3.5" fill="#D6D1C7"/>
+<path d="M274 152 298 164v68h-24z" fill="#BDB7AC"/>
+<path d="M189 112 282 152l20 10-4 3-24-11z" fill="#7D786E"/>
+<rect x="104" y="150" width="170" height="82" fill="#CFCAC0"/>
+<path d="M96 154 189 112l93 42h-8l-85-38-85 38z" fill="#7D786E"/>
+<path d="M104 152 189 116l85 36z" fill="#A39D92"/>
+<rect x="171" y="132" width="36" height="9" rx="2" fill="#F8F7F4"/>
+<g fill="#CFCAC0"><rect x="171" y="135" width="36" height="1.5"/><rect x="171" y="138" width="36" height="1.5"/></g>
+<g fill="#A39D92"><rect x="119" y="166" width="62" height="4" rx="2"/><rect x="197" y="166" width="62" height="4" rx="2"/></g>
+<g fill="#F8F7F4"><rect x="122" y="170" width="56" height="56"/><rect x="200" y="170" width="56" height="56"/></g>
+<g fill="#DDD9D0"><rect x="122" y="177" width="56" height="1.5"/><rect x="122" y="184" width="56" height="1.5"/><rect x="122" y="191" width="56" height="1.5"/><rect x="122" y="198" width="56" height="1.5"/><rect x="122" y="205" width="56" height="1.5"/><rect x="122" y="212" width="56" height="1.5"/><rect x="122" y="219" width="56" height="1.5"/><rect x="200" y="177" width="56" height="1.5"/><rect x="200" y="184" width="56" height="1.5"/><rect x="200" y="191" width="56" height="1.5"/><rect x="200" y="198" width="56" height="1.5"/><rect x="200" y="205" width="56" height="1.5"/><rect x="200" y="212" width="56" height="1.5"/><rect x="200" y="219" width="56" height="1.5"/></g>
+<rect x="100" y="226" width="178" height="6" rx="1" fill="#BDB7AC"/>
+<rect x="110" y="158" width="10" height="7" rx="1" fill="#A39D92"/>
+<rect x="306" y="212" width="22" height="20" rx="2" fill="#BDB7AC"/>
+<rect x="311" y="194" width="16" height="18" rx="2" fill="#CFCAC0"/>
+<g fill="#A39D92"><rect x="316" y="212" width="2" height="20"/><rect x="318" y="194" width="2" height="18"/></g>
+</g>
+</svg>

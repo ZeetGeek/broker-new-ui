@@ -322,7 +322,7 @@ export function LiveSummaryPanel({
                             "relative overflow-hidden min-inline-0",
                             cover?.url
                                 ? "aspect-4/3 bg-surface-muted"
-                                : "mx-3 mbs-3 rounded-inner border-2 border-dashed border-brand/35 bg-brand-soft/40",
+                                : "mx-3 mbs-3 rounded-inner border-2 border-dashed border-ink/15 bg-surface-muted",
                         )}
                     >
                         <div className="absolute inset-s-3 inset-bs-3 z-10 flex flex-wrap gap-1.5 pe-14">
@@ -429,7 +429,10 @@ export function LiveSummaryPanel({
                                     styles.emptyCover,
                                 )}
                             >
-                                <PropertyPlaceholderImage sizes="(max-width: 1279px) 100vw, 320px" />
+                                <PropertyPlaceholderImage
+                                    sizes="(max-width: 1279px) 100vw, 320px"
+                                    propertyType={values.basics.propertyType}
+                                />
                                 {photoFilesRef || onGoToMedia ? (
                                     <Button
                                         type="button"

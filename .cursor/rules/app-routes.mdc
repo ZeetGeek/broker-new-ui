@@ -8,8 +8,8 @@ alwaysApply: false
 
 # Working under `app/`
 
-Until `app/AGENTS.md` exists, this rule plus `docs/STRUCTURE.md` (route layout)
-are the authority on SEO, metadata, and indexing for every route.
+Read `docs/SEO.md` before changing this file. It is the authority on SEO,
+metadata, and indexing for every route. Route layout: `docs/STRUCTURE.md`.
 
 Two things that are expensive to get wrong, stated here so they are never
 missed:

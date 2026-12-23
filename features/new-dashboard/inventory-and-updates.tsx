@@ -247,6 +247,7 @@ function ListingRow({
                 <Link href={href} className={styles.propertyLink}>
                     <PropertyCoverImage
                         src={listing.imageSrc}
+                        propertyType={listing.subtype ?? listing.propertyTypeLabel}
                         alt=""
                         size={72}
                         sizes="72px"

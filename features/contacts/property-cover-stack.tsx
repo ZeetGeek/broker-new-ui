@@ -105,6 +105,7 @@ export function PropertyCoverStack({
                                 >
                                     <PropertyCoverImage
                                         src={property.coverUrl}
+                                        propertyType={property.propertyType || property.title}
                                         alt=""
                                         sizes="44px"
                                         size={44}

@@ -8,14 +8,12 @@ import { HomeStructuredData } from "@/components/seo/home-structured-data";
 
 import { HomeEntry } from "@/features/marketing/home-entry";
 import { HomeHero } from "@/features/marketing/home-hero";
+import { LandingClosing } from "@/features/marketing/landing/closing";
+import { LandingDetails } from "@/features/marketing/landing/details";
 import { LandingFaq } from "@/features/marketing/landing/faq";
-import { LandingFeatures } from "@/features/marketing/landing/features";
 import { LandingFooter } from "@/features/marketing/landing/footer";
 import { LandingHow } from "@/features/marketing/landing/how";
 import { LandingCurrencyProvider } from "@/features/marketing/landing/landing-currency";
-import { LandingMoreFeatures } from "@/features/marketing/landing/more-features";
-import { LandingRegister } from "@/features/marketing/landing/register";
-import { LandingScene } from "@/features/marketing/landing/scene";
 import { LandingSlips } from "@/features/marketing/landing/slips";
 import { LandingTour } from "@/features/marketing/landing/tour";
 
@@ -48,14 +46,12 @@ export default async function Page() {
                             overflowX: "clip",
                         }}
                     >
-                        <LandingFeatures />
                         <LandingSlips />
-                        <LandingScene />
                         <LandingTour />
-                        <LandingMoreFeatures />
+                        <LandingDetails />
                         <LandingHow />
                         <LandingFaq />
-                        <LandingRegister />
+                        <LandingClosing />
                     </main>
                     <LandingFooter />
                 </HomeEntry>

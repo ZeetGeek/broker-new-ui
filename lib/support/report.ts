@@ -17,7 +17,7 @@ export type SupportTopicId = (typeof SUPPORT_TOPICS)[number]["id"];
 
 export const SUPPORT_AREAS = [
     "Dashboard",
-    "Clients",
+    "Contacts",
     "My listings",
     "Pipeline",
     "Visits",

@@ -23,8 +23,8 @@ export function MyListingsAddFab({
     return (
         <AddFab
             onClick={onClick}
-            label="Add property"
-            hint="Add a new property to your listings"
+            label="Add listing"
+            hint="Add a new listing"
             className={cn("md:hidden", className)}
         />
     );

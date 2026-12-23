@@ -41,7 +41,6 @@ export function VisitsPropertyFilter({
             placeholder="All properties"
             ariaLabel="Filter visits by property"
             allowClear
-            clearLabel="All properties"
             className="shrink-0 inline-64 max-inline-full"
         />
     );

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useTouchLayout } from "@/hooks/use-touch-layout";
+
 import {
     PortalProfileMenu,
     PortalProfileMenuGroup as DropdownMenuGroup,
@@ -49,6 +51,7 @@ export function BrokerProfileMenu({
     open,
     onOpenChange,
 }: BrokerProfileMenuProps) {
+    const touchLayout = useTouchLayout();
     const pathname = usePathname();
     const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
     return (
@@ -152,18 +155,21 @@ export function BrokerProfileMenu({
             {FEATURE_PLATFORM_OWNER ? <PortalProfileMenuSeparator /> : null}
 
             <DropdownMenuGroup>
-                <DropdownMenuItem
-                    className={portalProfileMenuItemClass}
-                    onClick={() => onShortcutsOpen?.()}
-                >
-                    <AccountMenuIcon
-                        name="keyboard"
-                        aria-hidden
-                        className="shrink-0 text-ink! block-4.5! inline-4.5!"
-                    />
-                    <span className="flex-1 min-inline-0">Keyboard shortcuts</span>
-                    <PortalProfileShortcutHint shortcutId="shortcuts_cheatsheet" />
-                </DropdownMenuItem>
+                {/* Shortcuts need a keyboard; phones and tablets never have one. */}
+                {touchLayout ? null : (
+                    <DropdownMenuItem
+                        className={portalProfileMenuItemClass}
+                        onClick={() => onShortcutsOpen?.()}
+                    >
+                        <AccountMenuIcon
+                            name="keyboard"
+                            aria-hidden
+                            className="shrink-0 text-ink! block-4.5! inline-4.5!"
+                        />
+                        <span className="flex-1 min-inline-0">Keyboard shortcuts</span>
+                        <PortalProfileShortcutHint shortcutId="shortcuts_cheatsheet" />
+                    </DropdownMenuItem>
+                )}
 
                 <DropdownMenuItem
                     className={portalProfileMenuItemClass}

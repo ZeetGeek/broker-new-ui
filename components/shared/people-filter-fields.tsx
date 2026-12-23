@@ -74,7 +74,6 @@ export function PeopleFilterFields({
                         onValueChange={(next) => onChange({ ...value, ownerId: next ?? undefined })}
                         placeholder="Any owner"
                         allowClear
-                        clearLabel="Any owner"
                         loading={query.isPending}
                         disabled={query.isError}
                     />
@@ -93,7 +92,6 @@ export function PeopleFilterFields({
                         }
                         placeholder="Any client"
                         allowClear
-                        clearLabel="Any client"
                         loading={query.isPending}
                         disabled={query.isError}
                     />

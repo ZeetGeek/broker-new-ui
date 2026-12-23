@@ -1345,6 +1345,17 @@
     }
 }
 
+/* FAQ beside its heading: the heading column is narrow until the page is wide, so the
+   heading steps down to keep each sentence on one line. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .lp .lp-faqrow {
+        gap: 48px !important;
+    }
+    .lp .lp-faqrow .lp-h2 {
+        font-size: 38px !important;
+    }
+}
+
 @media (max-width: 767px) {
     /* rem, not px: the stylesheet's px are scaled to a 15px root, so 2.6667rem is 40px. */
     .lp .lp-sec {
@@ -2121,7 +2132,7 @@
 }
 .lp-treb {
     margin: 0;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -2344,8 +2355,11 @@
     gap: 40px;
     align-items: center;
 }
+/* The window is a named container so its menu bar can tighten when it is narrow. Its
+   780px basis decides when the text drops under it (below about 1200px wide). */
 .lp-trwinwrap {
-    flex: 1 1 640px;
+    container: trwin / inline-size;
+    flex: 1 1 780px;
     min-width: 0;
 }
 .lp-trwin {
@@ -2472,6 +2486,32 @@
     font-size: 13px;
     font-weight: 700;
 }
+/* Narrow window: all seven menu items stay in view instead of scrolling out of it. */
+@container trwin (max-width: 899px) {
+    .lp-trbar {
+        gap: 20px;
+    }
+    .lp-trnav {
+        gap: 0;
+    }
+    .lp-trtab {
+        padding: 0 8px;
+        font-size: 14px;
+    }
+    .lp-trprog {
+        left: 8px;
+        right: 8px;
+    }
+    /* The screens are drawn smaller here, so the stage is shorter to match. */
+    .lp-trstage {
+        height: 500px;
+    }
+}
+@container trwin (max-width: 779px) {
+    .lp-trtools {
+        display: none;
+    }
+}
 .lp-trpg {
     padding: 28px 32px 0;
 }
@@ -2512,21 +2552,26 @@
     opacity: 1;
     transform: none;
 }
+/* Pipeline board. Each column is tinted with its stage colour (--tr-stage), the way
+   the real board is. Cards are small on purpose: a wide photo, the price on it, the
+   listing, then the client. */
 .lp-trpipe {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+    gap: 14px;
     align-items: start;
 }
 .lp-trpcol {
+    --tr-stage: var(--tr-ink);
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 14px;
+    padding: 12px;
     border-radius: 16px;
-    background: var(--tr-tan);
+    background: color-mix(in srgb, var(--tr-stage) 7%, #f5f1e8);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tr-stage) 18%, transparent);
 }
 .lp-trpch {
     display: flex;
@@ -2543,19 +2588,59 @@
 .lp-trpch .lp-trp {
     margin-left: auto;
 }
+.lp-trpcol .lp-trpch {
+    margin-bottom: 0;
+    padding: 2px 2px 0;
+    font-size: 13px;
+}
 .lp-trpc {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px;
+    gap: 6px;
+    padding: 8px 8px 10px;
+    border-radius: 14px;
+    box-shadow: 0 10px 20px -16px rgba(11, 31, 23, 0.5);
 }
-.lp-trpc .lp-trph {
+.lp-trpph {
+    position: relative;
+}
+.lp-trpph .lp-trph {
+    aspect-ratio: 16 / 10;
     border-radius: 8px;
+}
+.lp-trpamt {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 2px 8px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--tr-ink);
+    box-shadow: 0 4px 10px -4px rgba(11, 31, 23, 0.55);
+}
+.lp-trpnm {
+    padding: 2px 2px 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+.lp-trpwho {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 2px;
+    font-size: 12px;
+    color: var(--tr-mute);
+}
+.lp-trpdone {
+    align-self: flex-start;
+    margin: 2px 2px 0;
 }
 .lp-trpc-hot {
     box-shadow:
         0 0 0 2px var(--tr-green),
-        0 18px 34px -22px rgba(11, 31, 23, 0.45);
+        0 14px 26px -16px rgba(11, 31, 23, 0.55);
 }
 /* The drawn screens grow with the window and shrink when it is narrow. */
 @container (min-width: 900px) {
@@ -2572,19 +2657,6 @@
     }
     .lp-trpipe {
         width: calc(100% / 0.86);
-    }
-}
-@container (max-width: 759px) {
-    .lp-trpipe {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .lp-trpc {
-        flex-direction: row;
-        align-items: center;
-    }
-    .lp-trpc .lp-trph {
-        width: 56px;
-        flex: none;
     }
 }
 .lp-trtx {
@@ -2665,6 +2737,38 @@
     outline-color: var(--tr-lime);
     outline-offset: 2px;
 }
+/* Tablet and small laptop: the text sits under the window. It runs in two columns
+   (the step on the left, its two points on the right) so it fills the row, and it
+   keeps a fixed height so the page below does not jump as the steps change. */
+@media (min-width: 768px) and (max-width: 1203px) {
+    .lp-trrow {
+        gap: 32px;
+    }
+    .lp-trwinwrap {
+        flex-basis: 100%;
+    }
+    .lp-trtx {
+        flex: 1 1 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr auto;
+        column-gap: 48px;
+        row-gap: 12px;
+        min-height: 208px;
+    }
+    .lp-trtx > * {
+        grid-column: 1;
+    }
+    .lp-trtx > .lp-trpts {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        align-self: start;
+    }
+    .lp-trtx > .lp-trctl {
+        align-self: end;
+        margin-top: 0;
+    }
+}
 .lp-trdonly {
     display: inline;
 }
@@ -2703,7 +2807,8 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 44px;
+    /* The token holds a real 44px tap height on phones, where this file's px are scaled. */
+    height: var(--touch-target-min, 44px);
     padding: 0 16px;
     border-radius: 999px;
     border: 1px solid rgba(239, 234, 224, 0.3);
@@ -2715,7 +2820,7 @@
     cursor: pointer;
 }
 .lp-trchip b {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--tr-lime);
 }

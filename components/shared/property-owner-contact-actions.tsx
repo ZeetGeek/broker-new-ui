@@ -51,6 +51,7 @@ export function PropertyOwnerContactActions({
                     <TooltipTrigger
                         render={
                             <Button
+                                data-cta="whatsapp"
                                 variant="outline"
                                 size="md"
                                 nativeButton={false}
@@ -78,6 +79,7 @@ export function PropertyOwnerContactActions({
             ) : (
                 <DisabledContactHint tip={tip}>
                     <Button
+                        data-cta="whatsapp"
                         variant="outline"
                         size="md"
                         type="button"
@@ -100,7 +102,8 @@ export function PropertyOwnerContactActions({
                     <TooltipTrigger
                         render={
                             <Button
-                                variant="accent"
+                                data-cta="call"
+                                variant="outline"
                                 size="md"
                                 nativeButton={false}
                                 className={styles.contactButton}
@@ -125,7 +128,8 @@ export function PropertyOwnerContactActions({
             ) : (
                 <DisabledContactHint tip={tip}>
                     <Button
-                        variant="accent"
+                        data-cta="call"
+                        variant="outline"
                         size="md"
                         type="button"
                         disabled

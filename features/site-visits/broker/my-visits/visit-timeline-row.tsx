@@ -106,18 +106,7 @@ export const VisitTimelineRow = memo(function VisitTimelineRow({
                     <div className="relative z-10 mbs-2 flex flex-wrap gap-1">
                         {buyer?.phoneDigits ? (
                             <Button
-                                nativeButton={false}
-                                render={<a href={`tel:+91${buyer.phoneDigits}`} />}
-                                variant="ghost"
-                                size="sm"
-                                className="px-2"
-                            >
-                                <CallIcon aria-hidden className="block-3.5 inline-3.5" />
-                                Call
-                            </Button>
-                        ) : null}
-                        {buyer?.phoneDigits ? (
-                            <Button
+                                data-cta="whatsapp"
                                 nativeButton={false}
                                 render={
                                     <a
@@ -132,6 +121,19 @@ export const VisitTimelineRow = memo(function VisitTimelineRow({
                             >
                                 <WhatsAppIcon aria-hidden className="block-3.5 inline-3.5" />
                                 WhatsApp
+                            </Button>
+                        ) : null}
+                        {buyer?.phoneDigits ? (
+                            <Button
+                                data-cta="call"
+                                nativeButton={false}
+                                render={<a href={`tel:+91${buyer.phoneDigits}`} />}
+                                variant="ghost"
+                                size="sm"
+                                className="px-2"
+                            >
+                                <CallIcon aria-hidden className="block-3.5 inline-3.5" />
+                                Call
                             </Button>
                         ) : null}
                         <Button

@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 import { UserPlus } from "@/components/shared/icons";
 import { buttonVariants } from "@/components/ui/button";
 
-export function LandingHow() {
+/** `withCta` adds the lime sign-up tile beside step 3 (old layout, kept for /landing-backup). */
+export function LandingHow({ withCta = false }: { withCta?: boolean }) {
     return (
         <>
             <section
@@ -776,141 +777,143 @@ export function LandingHow() {
                                     </div>
                                 </div>
                             </div>
-                            <div
-                                className="lp-hwc lp-tile"
-                                style={{ flex: "4 1 0", minWidth: "0", display: "flex" }}
-                            >
+                            {withCta && (
                                 <div
-                                    className="lp-ti"
-                                    style={{
-                                        position: "relative",
-                                        overflow: "hidden",
-                                        borderRadius: "28px",
-                                        height: "380px",
-                                        boxSizing: "border-box",
-                                        border: "1px solid rgba(239,234,224,.16)",
-                                        flex: "1",
-                                        minWidth: "0",
-                                        background: "#C9F24D",
-                                        color: "#1E3A05",
-                                        borderColor: "#C9F24D",
-                                    }}
+                                    className="lp-hwc lp-tile"
+                                    style={{ flex: "4 1 0", minWidth: "0", display: "flex" }}
                                 >
-                                    <span
-                                        aria-hidden="true"
-                                        style={{
-                                            position: "absolute",
-                                            right: "-70px",
-                                            bottom: "-70px",
-                                            width: "260px",
-                                            height: "260px",
-                                            borderRadius: "50%",
-                                            border: "2px solid #1E3A05",
-                                            opacity: "0",
-                                            animation: "lp-hwg 3.6s ease-out 0s infinite",
-                                        }}
-                                    ></span>
-                                    <span
-                                        aria-hidden="true"
-                                        style={{
-                                            position: "absolute",
-                                            right: "-70px",
-                                            bottom: "-70px",
-                                            width: "260px",
-                                            height: "260px",
-                                            borderRadius: "50%",
-                                            border: "2px solid #1E3A05",
-                                            opacity: "0",
-                                            animation: "lp-hwg 3.6s ease-out 1.2s infinite",
-                                        }}
-                                    ></span>
-                                    <span
-                                        aria-hidden="true"
-                                        style={{
-                                            position: "absolute",
-                                            right: "-70px",
-                                            bottom: "-70px",
-                                            width: "260px",
-                                            height: "260px",
-                                            borderRadius: "50%",
-                                            border: "2px solid #1E3A05",
-                                            opacity: "0",
-                                            animation: "lp-hwg 3.6s ease-out 2.4s infinite",
-                                        }}
-                                    ></span>
                                     <div
-                                        className="lp-tx"
+                                        className="lp-ti"
                                         style={{
-                                            position: "absolute",
-                                            left: "28px",
-                                            right: "28px",
-                                            top: "28px",
-                                            bottom: "28px",
-                                            display: "flex",
-                                            flexDirection: "column",
-                                            gap: "12px",
+                                            position: "relative",
+                                            overflow: "hidden",
+                                            borderRadius: "28px",
+                                            height: "380px",
+                                            boxSizing: "border-box",
+                                            border: "1px solid rgba(239,234,224,.16)",
+                                            flex: "1",
+                                            minWidth: "0",
+                                            background: "#C9F24D",
+                                            color: "#1E3A05",
+                                            borderColor: "#C9F24D",
                                         }}
                                     >
-                                        <p
-                                            style={{
-                                                margin: "0",
-                                                fontSize: "12px",
-                                                fontWeight: "700",
-                                                letterSpacing: ".1em",
-                                                textTransform: "uppercase",
-                                            }}
-                                        >
-                                            Ready when you are
-                                        </p>
-                                        <h3
-                                            className="lp-h3"
-                                            style={{
-                                                margin: "0",
-                                                fontFamily:
-                                                    "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
-                                                fontSize: "30px",
-                                                fontWeight: "700",
-                                                letterSpacing: "-.02em",
-                                                lineHeight: "1.05",
-                                            }}
-                                        >
-                                            Start with one listing.
-                                        </h3>
-                                        <p
-                                            style={{
-                                                margin: "0",
-                                                fontSize: "16px",
-                                                color: "#1E3A05",
-                                            }}
-                                        >
-                                            Create your broker account, add a property and book your
-                                            first visit.
-                                        </p>
                                         <span
+                                            aria-hidden="true"
                                             style={{
-                                                marginTop: "auto",
-                                                position: "relative",
-                                                display: "inline-flex",
-                                                alignSelf: "flex-start",
+                                                position: "absolute",
+                                                right: "-70px",
+                                                bottom: "-70px",
+                                                width: "260px",
+                                                height: "260px",
+                                                borderRadius: "50%",
+                                                border: "2px solid #1E3A05",
+                                                opacity: "0",
+                                                animation: "lp-hwg 3.6s ease-out 0s infinite",
+                                            }}
+                                        ></span>
+                                        <span
+                                            aria-hidden="true"
+                                            style={{
+                                                position: "absolute",
+                                                right: "-70px",
+                                                bottom: "-70px",
+                                                width: "260px",
+                                                height: "260px",
+                                                borderRadius: "50%",
+                                                border: "2px solid #1E3A05",
+                                                opacity: "0",
+                                                animation: "lp-hwg 3.6s ease-out 1.2s infinite",
+                                            }}
+                                        ></span>
+                                        <span
+                                            aria-hidden="true"
+                                            style={{
+                                                position: "absolute",
+                                                right: "-70px",
+                                                bottom: "-70px",
+                                                width: "260px",
+                                                height: "260px",
+                                                borderRadius: "50%",
+                                                border: "2px solid #1E3A05",
+                                                opacity: "0",
+                                                animation: "lp-hwg 3.6s ease-out 2.4s infinite",
+                                            }}
+                                        ></span>
+                                        <div
+                                            className="lp-tx"
+                                            style={{
+                                                position: "absolute",
+                                                left: "28px",
+                                                right: "28px",
+                                                top: "28px",
+                                                bottom: "28px",
+                                                display: "flex",
+                                                flexDirection: "column",
+                                                gap: "12px",
                                             }}
                                         >
-                                            <Link
-                                                href="/register?portal=broker"
-                                                className={cn(
-                                                    buttonVariants({ size: "lg" }),
-                                                    "bg-ink text-highlight hover:bg-ink/85",
-                                                )}
+                                            <p
+                                                style={{
+                                                    margin: "0",
+                                                    fontSize: "12px",
+                                                    fontWeight: "700",
+                                                    letterSpacing: ".1em",
+                                                    textTransform: "uppercase",
+                                                }}
                                             >
-                                                <UserPlus
-                                                    aria-hidden="true"
-                                                    data-icon="inline-start"
-                                                />
-                                                Create broker account
-                                            </Link>
-                                        </span>
+                                                Ready when you are
+                                            </p>
+                                            <h3
+                                                className="lp-h3"
+                                                style={{
+                                                    margin: "0",
+                                                    fontFamily:
+                                                        "var(--font-heading), 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif",
+                                                    fontSize: "30px",
+                                                    fontWeight: "700",
+                                                    letterSpacing: "-.02em",
+                                                    lineHeight: "1.05",
+                                                }}
+                                            >
+                                                Start with one listing.
+                                            </h3>
+                                            <p
+                                                style={{
+                                                    margin: "0",
+                                                    fontSize: "16px",
+                                                    color: "#1E3A05",
+                                                }}
+                                            >
+                                                Create your broker account, add a property and book
+                                                your first visit.
+                                            </p>
+                                            <span
+                                                style={{
+                                                    marginTop: "auto",
+                                                    position: "relative",
+                                                    display: "inline-flex",
+                                                    alignSelf: "flex-start",
+                                                }}
+                                            >
+                                                <Link
+                                                    href="/register?portal=broker"
+                                                    className={cn(
+                                                        buttonVariants({ size: "lg" }),
+                                                        "bg-ink text-highlight hover:bg-ink/85",
+                                                    )}
+                                                >
+                                                    <UserPlus
+                                                        aria-hidden="true"
+                                                        data-icon="inline-start"
+                                                    />
+                                                    Create broker account
+                                                </Link>
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            )}
                         </div>
                     </div>
                 </div>

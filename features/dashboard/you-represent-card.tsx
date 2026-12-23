@@ -102,6 +102,7 @@ function PropertyRow({ property }: { property: RepresentedPropertyItem }) {
             >
                 <PropertyThumb
                     src={property.imageSrc}
+                    propertyType={property.configLabel}
                     alt={`${property.configLabel} in ${property.locality}`}
                 />
             </Link>
@@ -157,6 +158,7 @@ function PropertyRow({ property }: { property: RepresentedPropertyItem }) {
 
                 <div className="flex shrink-0 items-center gap-2">
                     <Button
+                        data-cta="whatsapp"
                         variant="outline"
                         size="sm"
                         nativeButton={false}
