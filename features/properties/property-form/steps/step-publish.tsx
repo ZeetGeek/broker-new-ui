@@ -469,6 +469,7 @@ function ContactSearchPanel({
                 name: buyer.name,
                 phoneDigits: buyer.phoneDigits,
                 lookingFor: buyer.lookingFor,
+                dealStatus: buyer.dealStatus,
                 avatarUrl: buyer.avatarUrl,
             }),
         );

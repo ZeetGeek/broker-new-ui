@@ -31,6 +31,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
+import { CONTACT_MENU_CLASS, CONTACT_MENU_ITEM_CLASS } from "@/features/contacts/contact-menu";
+
 export type ContactCardActionsProps = {
     name: string;
     phoneDigits?: string;
@@ -51,9 +53,6 @@ export type ContactCardActionsProps = {
 function stop(event: SyntheticEvent) {
     event.stopPropagation();
 }
-
-const MENU_ITEM_CLASS =
-    "body-sm cursor-pointer gap-3 rounded-inner px-3 font-medium text-ink min-block-11 focus:bg-surface-muted! focus:text-ink! data-highlighted:bg-surface-muted! data-highlighted:text-ink!";
 
 export function ContactCardActions({
     name,
@@ -230,14 +229,10 @@ export function ContactCardActions({
                         />
                         <TooltipContent>More actions</TooltipContent>
                     </Tooltip>
-                    <DropdownMenuContent
-                        align="end"
-                        onClick={stop}
-                        className="t-dropdown t-profile-menu animate-none! rounded-card border border-border-warm bg-surface p-1.5 text-ink shadow-xl ring-0 min-inline-40 before:backdrop-blur-none data-open:animate-none! data-closed:animate-none!"
-                    >
+                    <DropdownMenuContent align="end" onClick={stop} className={CONTACT_MENU_CLASS}>
                         {onEdit ? (
                             <DropdownMenuItem
-                                className={MENU_ITEM_CLASS}
+                                className={CONTACT_MENU_ITEM_CLASS}
                                 onClick={onEdit}
                                 title={
                                     editLocked ? "Owner details come from the platform" : undefined
@@ -248,12 +243,15 @@ export function ContactCardActions({
                             </DropdownMenuItem>
                         ) : null}
                         {onAttach ? (
-                            <DropdownMenuItem className={MENU_ITEM_CLASS} onClick={onAttach}>
+                            <DropdownMenuItem
+                                className={CONTACT_MENU_ITEM_CLASS}
+                                onClick={onAttach}
+                            >
                                 <Link2 aria-hidden /> Attach property
                             </DropdownMenuItem>
                         ) : null}
                         {onNotes ? (
-                            <DropdownMenuItem className={MENU_ITEM_CLASS} onClick={onNotes}>
+                            <DropdownMenuItem className={CONTACT_MENU_ITEM_CLASS} onClick={onNotes}>
                                 <StickyNote aria-hidden /> Notes
                             </DropdownMenuItem>
                         ) : null}

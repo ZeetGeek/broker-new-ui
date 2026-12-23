@@ -215,6 +215,7 @@ test("listing people choices come from one server call, not the whole inventory"
             imageUrl: null,
             ownerType: "individual",
             clientType: null,
+            dealStatus: null,
         },
     ]);
     assert.deepEqual(choices.clients, [
@@ -225,6 +226,7 @@ test("listing people choices come from one server call, not the whole inventory"
             imageUrl: "a.jpg",
             ownerType: null,
             clientType: "buyer",
+            dealStatus: null,
         },
     ]);
 });

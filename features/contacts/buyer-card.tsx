@@ -11,10 +11,10 @@ import { ContactName } from "@/components/shared/contact-name";
 import { CallIcon, Link2, MapPin, WhatsAppIcon } from "@/components/shared/icons";
 import { PropertyCoverImage } from "@/components/shared/property-cover-image";
 import { UserAvatar } from "@/components/shared/user-avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 import { KINDS_WITHOUT_BHK, PROPERTY_KIND_OPTIONS } from "@/features/contacts/buyer-options";
+import { ClientStatusChip } from "@/features/contacts/client-status-chip";
 import { ContactAreaChips } from "@/features/contacts/contact-area-chips";
 import { ContactCardActions } from "@/features/contacts/contact-card-actions";
 import type { BuyerRow } from "@/features/contacts/types";
@@ -84,28 +84,7 @@ export function BuyerCard({
                     onOpen={open}
                 />
                 <div className="mbe-3 flex items-center justify-between gap-2">
-                    {intent ? (
-                        <Badge
-                            className="wrap-anywhere whitespace-normal min-inline-0"
-                            color={
-                                intent === "rent"
-                                    ? "orange"
-                                    : intent === "both"
-                                      ? "purple"
-                                      : "emerald"
-                            }
-                        >
-                            {
-                                {
-                                    buy: "Buying",
-                                    rent: "Renting",
-                                    both: "Buying or renting",
-                                }[intent]
-                            }
-                        </Badge>
-                    ) : (
-                        <span />
-                    )}
+                    <ClientStatusChip client={buyer} />
                     <ContactCardActions
                         name={buyer.name}
                         onOpen={open}

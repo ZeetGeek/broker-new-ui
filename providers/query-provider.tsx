@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { disconnectNotificationSocket } from "@/lib/socket/notifications";
+import { subscribeWorkflowSaved } from "@/lib/workflows/refresh";
 
 import { useAppSelector } from "@/store/hooks";
 
@@ -45,6 +46,22 @@ function SessionQueries({ children }: { children: React.ReactNode }) {
                     },
                 },
             }),
+    );
+
+    // A saved deal or visit can turn a client Bought, or back to looking. Mark
+    // loaded clients out of date even when no Clients screen is open right now.
+    useEffect(
+        () =>
+            subscribeWorkflowSaved((kind) => {
+                if (kind !== "deal" && kind !== "visit") return;
+                void queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        /^(contacts|contact-deep-link|person-details|property-form|people-filter|task-link)/.test(
+                            String(query.queryKey[0]),
+                        ),
+                });
+            }),
+        [queryClient],
     );
 
     useEffect(

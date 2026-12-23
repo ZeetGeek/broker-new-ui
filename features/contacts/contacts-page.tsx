@@ -496,6 +496,7 @@ export function ContactsPage({
                 <ContactsIntro
                     summary={summary}
                     tab={filters.tab}
+                    isDeletedView={isDeletedView}
                     isLoading={summaryQuery.isPending}
                     hasError={summaryQuery.isError}
                 />

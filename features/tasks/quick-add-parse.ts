@@ -66,6 +66,7 @@ export type QuickAddCatalogs = {
         id: string;
         name: string;
         type?: string;
+        dealStatus?: string | null;
         requirement?: string;
         phoneDigits?: string;
     }[];
@@ -87,6 +88,8 @@ export type QuickAddOption = {
     detail: string;
     /** Present on client / owner options — drives the shared people row. */
     type?: string;
+    /** Client options only: `bought` / `rented` once their latest deal closed. */
+    dealStatus?: string | null;
     phoneDigits?: string;
 };
 
@@ -919,6 +922,7 @@ export function quickAddContactOptions(
             label: client.name,
             detail: "",
             type: client.type,
+            dealStatus: client.dealStatus,
             phoneDigits: client.phoneDigits,
         })),
         ...catalogs.owners.map((owner) => ({

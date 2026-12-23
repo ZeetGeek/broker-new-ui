@@ -792,7 +792,6 @@ export const pipelineApi = withTestNetwork({
                         name: deal.buyer.name,
                         phoneDigits: deal.buyer.phoneDigits,
                         imageUrl: deal.buyer.avatarUrl,
-                        clientType: deal.buyer.clientType,
                     },
                 ],
             })),

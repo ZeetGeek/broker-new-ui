@@ -44,6 +44,7 @@ import { Button } from "@/components/ui/button";
 import { FEATURE_RERA_VERIFICATION } from "@/config/index";
 import { FEATURE_PLATFORM_OWNER } from "@/config/index";
 import { SOURCE_OPTIONS } from "@/features/contacts/buyer-options";
+import { ClientStatusChip } from "@/features/contacts/client-status-chip";
 import {
     type ContactPropertyCardItem,
     rangeLabel,
@@ -504,16 +505,21 @@ function BuyerPanel({
                 <IconFactGrid
                     onAdd={onEdit}
                     facts={[
-                        {
-                            label: "Looking for",
-                            icon: Home,
-                            value:
-                                buyer.lookingFor === "rent"
-                                    ? "Rent"
-                                    : buyer.lookingFor === "both"
-                                      ? "Both"
-                                      : "Buy",
-                        },
+                        // A Bought or Rented client isn't looking; the chip says so.
+                        ...(buyer.dealStatus
+                            ? []
+                            : [
+                                  {
+                                      label: "Looking for",
+                                      icon: Home,
+                                      value:
+                                          buyer.lookingFor === "rent"
+                                              ? "Rent"
+                                              : buyer.lookingFor === "both"
+                                                ? "Both"
+                                                : "Buy",
+                                  },
+                              ]),
                         {
                             label: "Country",
                             icon: Globe2,
@@ -973,32 +979,30 @@ export function ContactDetailPanel({
     const isBuyer = contact.type === "buyer";
     const edit = () =>
         isBuyer ? onEditBuyer(contact.row as BuyerRow) : onEditOwner(contact.row as OwnerRow);
-    const badge =
-        owner && FEATURE_PLATFORM_OWNER ? (
-            owner.origin === "platform" ? (
-                <span
-                    className="
+    const badge = buyer ? (
+        <ClientStatusChip client={buyer} className="shrink-0" />
+    ) : owner && FEATURE_PLATFORM_OWNER ? (
+        owner.origin === "platform" ? (
+            <span
+                className="
                       body-xs inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5
                       py-1 font-semibold tracking-wide text-brand-text
                     "
-                >
-                    Platform
-                </span>
-            ) : (
-                <span
-                    className="
+            >
+                Platform
+            </span>
+        ) : (
+            <span
+                className="
                       body-xs inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5
                       py-1 font-semibold tracking-wide text-brand-text
                     "
-                >
-                    <span
-                        aria-hidden
-                        className="rounded-full bg-success-mid block-1.5 inline-1.5"
-                    />
-                    Added by you
-                </span>
-            )
-        ) : null;
+            >
+                <span aria-hidden className="rounded-full bg-success-mid block-1.5 inline-1.5" />
+                Added by you
+            </span>
+        )
+    ) : null;
     const phone = row.phoneDigits;
 
     return (

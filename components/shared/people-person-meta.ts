@@ -14,6 +14,20 @@ export const LOOKING_FOR_BADGE: Record<
     both: { label: "Buying or renting", color: "purple" },
 };
 
+const DEAL_STATUS_BADGE = {
+    bought: { label: "Bought", color: "sky" },
+    rented: { label: "Rented", color: "sky" },
+} satisfies Record<string, { label: string; color: BadgeColor }>;
+
+/** The one client badge: what they are looking for, or how their last deal closed. */
+export function clientStatusBadge(client: {
+    lookingFor?: PeoplePickerLookingFor | null;
+    dealStatus?: PeoplePickerPerson["dealStatus"];
+}): { label: string; color: BadgeColor } | null {
+    if (client.dealStatus) return DEAL_STATUS_BADGE[client.dealStatus];
+    return client.lookingFor ? LOOKING_FOR_BADGE[client.lookingFor] : null;
+}
+
 export const OWNER_TYPE_LABEL = {
     individual: "Individual owner",
     builder: "Builder",
@@ -30,9 +44,7 @@ export function peoplePersonTrailingBadge(person: PeoplePickerPerson): {
     label: string;
     color: BadgeColor;
 } | null {
-    if (person.role === "client" && person.lookingFor) {
-        return LOOKING_FOR_BADGE[person.lookingFor];
-    }
+    if (person.role === "client") return clientStatusBadge(person);
     if (person.role === "owner" && person.ownerType) {
         return { label: OWNER_TYPE_LABEL[person.ownerType], color: "emerald" };
     }

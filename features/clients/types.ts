@@ -5,6 +5,9 @@ import type { BuyerDocument } from "@/features/contacts/document-rules";
 /** What the buyer is after — used to flag a poor match before attaching. */
 export type ClientLookingFor = "buy" | "rent" | "both";
 
+/** How their latest won deal closed. Null while the client is still looking. */
+export type ClientDealStatus = "bought" | "rented" | null;
+
 /**
  * A buyer or tenant on the broker's own book. Named "client" internally to
  * match the CRM, but shown to brokers as "buyer" — plainer for a
@@ -19,6 +22,8 @@ export type ClientItem = {
     lookingFor: ClientLookingFor;
     /** False when the API omitted a recognised intent; hide the compatibility default. */
     hasRecordedIntent?: boolean;
+    /** Worked out by the API from their deals, never typed. Unset on older APIs. */
+    dealStatus?: ClientDealStatus;
     propertyKind: BuyerPropertyKind;
     /** Localities the buyer is searching in. */
     preferredLocalities: string[];
