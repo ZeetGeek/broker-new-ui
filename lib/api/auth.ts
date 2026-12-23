@@ -28,6 +28,8 @@ export type RegisterPayload = {
 
 export type RegisterResponse = {
     message: string;
+    /** False when the account was created but its verification email failed. */
+    verificationEmailSent?: boolean;
     user: AuthUser;
 };
 

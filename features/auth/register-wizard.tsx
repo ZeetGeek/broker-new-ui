@@ -269,7 +269,7 @@ export function RegisterWizard({
         }
 
         try {
-            await authApi.register({
+            const result = await authApi.register({
                 email: values.email.trim(),
                 password: values.password,
                 role: signupPortal(values.portal),
@@ -278,7 +278,9 @@ export function RegisterWizard({
             });
             toast.message("verification-sent", { title: "Account created" });
             setIsRedirecting(true);
-            router.push(`/verify-pending?email=${encodeURIComponent(values.email.trim())}`);
+            const query = new URLSearchParams({ email: values.email.trim() });
+            if (result.verificationEmailSent === false) query.set("sent", "0");
+            router.push(`/verify-pending?${query.toString()}`);
         } catch (err: unknown) {
             // Keep the form mounted — swapping it for a busy screen unmounts
             // the absolute page slide and comes back blank after a 409.

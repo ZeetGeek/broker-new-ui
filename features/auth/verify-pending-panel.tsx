@@ -16,6 +16,8 @@ import { AuthCheckEmailPanel } from "./auth-check-email-panel";
 export function VerifyPendingPanel() {
     const searchParams = useSearchParams();
     const email = searchParams.get("email")?.trim() ?? "";
+    // The account exists either way; signup adds sent=0 when its email failed.
+    const [isSent, setIsSent] = React.useState(searchParams.get("sent") !== "0");
     const [isSending, setIsSending] = React.useState(false);
     const [secondsLeft, setSecondsLeft] = React.useState(0);
 
@@ -39,6 +41,7 @@ export function VerifyPendingPanel() {
                     res.message ||
                     "If that email is registered and unverified, a verification link has been sent.",
             });
+            setIsSent(true);
             setSecondsLeft(30);
         } catch (err: unknown) {
             toast.error(err instanceof ApiError ? err.message : "Could not resend verification");
@@ -51,8 +54,12 @@ export function VerifyPendingPanel() {
         <AuthFormFrame>
             <div className="mx-auto flex flex-col gap-6 inline-full max-inline-96">
                 <AuthCheckEmailPanel
+                    sent={isSent}
+                    title={isSent ? undefined : "Account created"}
                     description={
-                        email ? (
+                        !isSent ? (
+                            "We could not send your verification email. Send it again to activate your account."
+                        ) : email ? (
                             <>
                                 We sent a verification link to{" "}
                                 <span className="font-medium text-ink">{email}</span>. Open it to
@@ -93,7 +100,9 @@ export function VerifyPendingPanel() {
                             ? "Sending"
                             : secondsLeft > 0
                               ? `Resend in ${secondsLeft}s`
-                              : "Resend verification email"}
+                              : isSent
+                                ? "Resend verification email"
+                                : "Send verification email"}
                     </Button>
                 </AuthCheckEmailPanel>
             </div>
