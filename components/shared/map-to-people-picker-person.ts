@@ -41,6 +41,10 @@ function ownerTypeFromApi(type: string | null | undefined): OwnerType | null {
     return null;
 }
 
+function dealStatusFromApi(value: string | null | undefined): PeoplePickerPerson["dealStatus"] {
+    return value === "bought" || value === "rented" ? value : null;
+}
+
 /** Minimal filter-sheet person → picker row. */
 export function mapFilterPersonToPicker(
     person: {
@@ -50,6 +54,7 @@ export function mapFilterPersonToPicker(
         imageUrl?: string | null;
         ownerType?: string | null;
         clientType?: string | null;
+        dealStatus?: string | null;
     },
     role: "client" | "owner",
 ): PeoplePickerPerson {
@@ -61,6 +66,7 @@ export function mapFilterPersonToPicker(
         imageUrl: person.imageUrl || undefined,
         ownerType: role === "owner" ? ownerTypeFromApi(person.ownerType) : undefined,
         lookingFor: role === "client" ? lookingForFromClientType(person.clientType) : undefined,
+        dealStatus: role === "client" ? dealStatusFromApi(person.dealStatus) : undefined,
     };
 }
 
@@ -79,12 +85,13 @@ export function mapNamedPersonToPicker(
 
 /**
  * Task link-options client.
- * Dropdowns show phone + Buying/Renting only — never locality / requirement text.
+ * Dropdowns show phone + the Buying/Renting/Bought/Rented badge only — never locality / requirement text.
  */
 export function mapTaskClientToPicker(client: {
     id: string;
     name: string;
     type?: string;
+    dealStatus?: string | null;
     requirement?: string;
     phoneDigits?: string;
 }): PeoplePickerPerson {
@@ -94,6 +101,7 @@ export function mapTaskClientToPicker(client: {
         role: "client",
         phoneDigits: client.phoneDigits || undefined,
         lookingFor: lookingForFromClientType(client.type),
+        dealStatus: dealStatusFromApi(client.dealStatus),
     };
 }
 
@@ -119,6 +127,7 @@ export function mapClientItemToPicker(client: {
     name: string;
     phoneDigits?: string;
     lookingFor?: PeoplePickerLookingFor | null;
+    dealStatus?: PeoplePickerPerson["dealStatus"];
     type?: string;
     avatarUrl?: string | null;
 }): PeoplePickerPerson {
@@ -128,6 +137,7 @@ export function mapClientItemToPicker(client: {
         role: "client",
         phoneDigits: client.phoneDigits || undefined,
         lookingFor: client.lookingFor ?? lookingForFromClientType(client.type),
+        dealStatus: client.dealStatus,
         imageUrl: client.avatarUrl ?? undefined,
     };
 }

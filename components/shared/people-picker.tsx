@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Check, ChevronDown, Search, UserPlus, UserRound, Users } from "@/components/shared/icons";
 import { ListAddButton } from "@/components/shared/list-toolbar";
 import {
-    LOOKING_FOR_BADGE,
+    clientStatusBadge,
     OWNER_TYPE_LABEL,
     peoplePersonMatchesQuery,
     peopleRoleLabel,
@@ -52,6 +52,8 @@ export type PeoplePickerPerson = {
      * Prefer this over free-text in `detail` for clients.
      */
     lookingFor?: PeoplePickerLookingFor | null;
+    /** Their latest deal closed: shown as Bought / Rented instead of `lookingFor`. */
+    dealStatus?: "bought" | "rented" | null;
     /** Amber chip for soft warnings (budget / intent mismatch). */
     warning?: string | null;
     /** Existing links in an additive picker remain selected and cannot be removed. */
@@ -177,7 +179,7 @@ function PeoplePickerRow({
 }) {
     const displayName = formatPersonName(person.name);
 
-    const intent = person.lookingFor ? LOOKING_FOR_BADGE[person.lookingFor] : null;
+    const intent = clientStatusBadge(person);
     const ownerType =
         person.role === "owner" && person.ownerType ? OWNER_TYPE_LABEL[person.ownerType] : null;
     const phone = person.phoneDigits?.replace(/\D/g, "") || undefined;

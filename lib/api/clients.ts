@@ -10,7 +10,7 @@ import {
     MOCK_ERASED_CLIENT_IDS,
     MOCK_PROPERTY_CLIENTS,
 } from "@/features/clients/mock-clients";
-import type { ClientItem, ClientLookingFor } from "@/features/clients/types";
+import type { ClientDealStatus, ClientItem, ClientLookingFor } from "@/features/clients/types";
 import type { BuyerDocument } from "@/features/contacts/document-rules";
 import { MOCK_DEALS } from "@/features/pipeline/mock-deals";
 import { isLiveStage } from "@/features/pipeline/types";
@@ -117,6 +117,7 @@ type ApiClientContact = {
     phone: string;
     email?: string | null;
     clientType?: string | null;
+    dealStatus?: string | null;
     propertyKind?: string | null;
     preferredLocalities?: string[] | null;
     country?: string | null;
@@ -150,6 +151,7 @@ export type ClientLeadDetail = {
 };
 
 export type ClientLeadSummary = {
+    dealStatus?: ClientDealStatus;
     liveDealCount: number;
     closedDealCount: number;
     activePropertyTitles: string[];
@@ -180,6 +182,26 @@ function coverFromPhotos(photos: unknown): string | undefined {
     return undefined;
 }
 
+/** Sample data only: when the broker last said a client is looking again. */
+const mockLookingSince = new Map<string, number>();
+
+/** The API's rule, for sample data: the latest win stands until they look again. */
+function mockDealStatus(clientId: string): ClientDealStatus {
+    const deals = MOCK_DEALS.filter((deal) => deal.buyer.id === clientId);
+    const won = deals
+        .filter((deal) => deal.status === "closed")
+        .sort((a, b) => Date.parse(b.resolvedAt ?? "") - Date.parse(a.resolvedAt ?? ""))[0];
+    if (!won) return null;
+    const lookingAt = Math.max(
+        mockLookingSince.get(clientId) ?? 0,
+        ...deals
+            .filter((deal) => isLiveStage(deal.status))
+            .map((deal) => Date.parse(deal.stageEnteredAt)),
+    );
+    if (lookingAt > Date.parse(won.resolvedAt ?? "")) return null;
+    return won.property.isRent ? "rented" : "bought";
+}
+
 function mockLeadSummary(clientId: string): ClientLeadSummary {
     const deals = MOCK_DEALS.filter((deal) => deal.buyer.id === clientId);
     const live = deals.filter((deal) => isLiveStage(deal.status));
@@ -200,6 +222,7 @@ function mockLeadSummary(clientId: string): ClientLeadSummary {
     }));
 
     return {
+        dealStatus: mockDealStatus(clientId),
         liveDealCount: live.length,
         closedDealCount: closed.length,
         activePropertyTitles: [...new Set(live.map((deal) => deal.property.title))],
@@ -301,6 +324,10 @@ function lookingForFromType(clientType: string | null | undefined): ClientLookin
     if (clientType === "renter") return "rent";
     if (clientType === "both") return "both";
     return "buy";
+}
+
+function asDealStatus(value: string | null | undefined): ClientDealStatus {
+    return value === "bought" || value === "rented" ? value : null;
 }
 
 function clientTypeFromLookingFor(lookingFor: ClientLookingFor): "buyer" | "renter" | "both" {
@@ -431,6 +458,7 @@ function mapContact(contact: ApiClientContact): ClientItem {
         email: contact.email?.trim() || null,
         lookingFor: lookingForFromType(contact.clientType),
         hasRecordedIntent: ["buyer", "renter", "both"].includes(contact.clientType ?? ""),
+        dealStatus: asDealStatus(contact.dealStatus),
         propertyKind: asPropertyKind(contact.propertyKind),
         preferredLocalities: contact.preferredLocalities ?? [],
         country: contact.country?.trim() || null,
@@ -488,7 +516,8 @@ export async function listClientsPageWithLeadSummary(options: {
             total: paged.total,
             page: paged.page,
             totalPages: paged.totalPages,
-            unlinkedTotal: all.filter((item) => item.liveDealCount === 0).length,
+            unlinkedTotal: all.filter((item) => item.liveDealCount === 0 && !item.dealStatus)
+                .length,
         };
     }
     const qs = new URLSearchParams({
@@ -883,6 +912,29 @@ export const clientsApi = withTestNetwork({
         });
     },
 
+    /**
+     * The client is looking again, to buy, rent or either. A partial PATCH, so
+     * nothing else on the client changes; a Bought or Rented one goes back to work.
+     */
+    async setLookingFor(clientId: string, lookingFor: ClientLookingFor): Promise<void> {
+        if (isMockMode()) {
+            const client = MOCK_CLIENTS.find((item) => item.id === clientId);
+            if (client) {
+                client.lookingFor = lookingFor;
+                client.hasRecordedIntent = true;
+            }
+            mockLookingSince.set(clientId, Date.now());
+            return;
+        }
+        await apiFetch<ApiClientContact>(`/clients/${encodeURIComponent(clientId)}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+                clientType: clientTypeFromLookingFor(lookingFor),
+                lookingAgain: true,
+            }),
+        });
+    },
+
     /** Update an existing buyer contact. */
     async update(clientId: string, input: NewBuyerInput): Promise<ClientItem> {
         if (isMockMode()) {
@@ -911,6 +963,8 @@ export const clientsApi = withTestNetwork({
                     documents: input.documents ?? [],
                 };
             }
+            if (MOCK_CLIENTS[index]!.lookingFor !== input.lookingFor)
+                mockLookingSince.set(clientId, Date.now());
             const next: ClientItem = {
                 ...MOCK_CLIENTS[index]!,
                 name: input.name,

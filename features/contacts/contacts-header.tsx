@@ -3,6 +3,7 @@
 import { CRM_SEARCH_HELP } from "@/lib/search/search-help";
 
 import { FilterChip } from "@/components/shared/filter-chip";
+import { ArrowLeft } from "@/components/shared/icons";
 import {
     ListAddButton,
     ListSearchField,
@@ -14,10 +15,12 @@ import {
     ResponsiveListToolbar,
 } from "@/components/shared/responsive-list-toolbar";
 import { StatusTabs } from "@/components/shared/status-tabs";
+import { Button } from "@/components/ui/button";
 import { Tabs } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { FEATURE_PLATFORM_OWNER } from "@/config/index";
+import { ContactsMoreMenu } from "@/features/contacts/contacts-more-menu";
 import {
     type ContactsFilters,
     type ContactsSort,
@@ -36,12 +39,6 @@ const SORT_OPTIONS: { value: ContactsSort; label: string }[] = [
     { value: "most_active", label: "Most active" },
 ];
 
-const VIEW_OPTIONS = [
-    { value: "active", label: "Active", dotClassName: "bg-sky-400" },
-    { value: "closed", label: "Closed deals", dotClassName: "bg-yellow-300" },
-    { value: "deleted", label: "Deleted", dotClassName: "bg-red-400" },
-];
-
 export function ContactsHeader({
     filters,
     onFiltersChange,
@@ -50,8 +47,6 @@ export function ContactsHeader({
     onAdd,
     isDeletedView = false,
     onDeletedViewChange,
-    isSoldView = false,
-    onSoldViewChange,
 }: {
     filters: ContactsFilters;
     onFiltersChange: (next: ContactsFilters) => void;
@@ -61,9 +56,6 @@ export function ContactsHeader({
     /** Showing the clients or owners in Deleted instead of the active ones. */
     isDeletedView?: boolean;
     onDeletedViewChange?: (isDeletedView: boolean) => void;
-    /** Showing the clients or owners on completed (sold or rented) deals. */
-    isSoldView?: boolean;
-    onSoldViewChange?: (isSoldView: boolean) => void;
 }) {
     const isBuyers = filters.tab === "buyers";
     const people = isBuyers ? "clients" : "owners";
@@ -98,77 +90,61 @@ export function ContactsHeader({
             dotClassName: PEOPLE_ROLE_DOT_CLASS.owner,
         },
     ];
-    const view = isSoldView ? "closed" : isDeletedView ? "deleted" : "active";
-    const changeView = (next: string) => {
-        // Each setter clears the other view when it turns on.
-        if (next === "closed") onSoldViewChange?.(true);
-        else if (next === "deleted") onDeletedViewChange?.(true);
-        else {
-            onSoldViewChange?.(false);
-            onDeletedViewChange?.(false);
-        }
-    };
-
     return (
         <div className="relative z-10">
             <TooltipProvider>
                 <ResponsiveListToolbar
                     selection={
-                        <>
-                            <Tabs
-                                value={filters.tab}
-                                onValueChange={(value) => {
-                                    if (value === "buyers" || value === "owners") setTab(value);
-                                }}
-                                className="hidden shrink-0 @min-[40rem]/list-toolbar:block [&>div]:max-inline-none"
+                        isDeletedView ? (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => onDeletedViewChange?.(false)}
                             >
-                                <StatusTabs
-                                    label="Show"
+                                <ArrowLeft aria-hidden strokeWidth={1.75} />
+                                Back to {people}
+                            </Button>
+                        ) : (
+                            <>
+                                <Tabs
                                     value={filters.tab}
-                                    isLoading={isLoading}
-                                    tabs={typeOptions.map((option) => ({
-                                        ...option,
-                                        count: option.count ?? null,
-                                    }))}
-                                />
-                            </Tabs>
-                            <div className="flex-1 min-inline-0 @min-[40rem]/list-toolbar:hidden">
-                                <ListStatusSelect
-                                    label="Show"
-                                    mobileDrawer
-                                    value={filters.tab}
-                                    options={typeOptions}
-                                    isLoading={isLoading}
-                                    onChange={(value) => {
+                                    onValueChange={(value) => {
                                         if (value === "buyers" || value === "owners") setTab(value);
                                     }}
-                                />
-                            </div>
-                            {onDeletedViewChange && onSoldViewChange ? (
-                                <div className="shrink-0">
+                                    className="hidden shrink-0 @min-[40rem]/list-toolbar:block [&>div]:max-inline-none"
+                                >
+                                    <StatusTabs
+                                        label="Show"
+                                        value={filters.tab}
+                                        isLoading={isLoading}
+                                        tabs={typeOptions.map((option) => ({
+                                            ...option,
+                                            count: option.count ?? null,
+                                        }))}
+                                    />
+                                </Tabs>
+                                <div className="flex-1 min-inline-0 @min-[40rem]/list-toolbar:hidden">
                                     <ListStatusSelect
-                                        label="View"
+                                        label="Show"
                                         mobileDrawer
-                                        value={view}
-                                        options={VIEW_OPTIONS}
-                                        onChange={changeView}
+                                        value={filters.tab}
+                                        options={typeOptions}
+                                        isLoading={isLoading}
+                                        onChange={(value) => {
+                                            if (value === "buyers" || value === "owners")
+                                                setTab(value);
+                                        }}
                                     />
                                 </div>
-                            ) : null}
-                        </>
+                            </>
+                        )
                     }
                     search={
                         <ListSearchField
                             fullWidth
                             searchHelp={isBuyers ? CRM_SEARCH_HELP.clients : CRM_SEARCH_HELP.owners}
                             aria-label={
-                                isSoldView
-                                    ? `Search ${people} from closed deals`
-                                    : isDeletedView
-                                      ? `Search deleted ${isBuyers ? "clients" : "owners"}`
-                                      : isBuyers
-                                        ? "Search clients"
-                                        : "Search owners"
+                                isDeletedView ? `Search deleted ${people}` : `Search ${people}`
                             }
                             value={filters.q}
                             // Searched on the server, so wait for a pause in typing.
@@ -178,7 +154,7 @@ export function ContactsHeader({
                     }
                     actions={
                         // Deleted contacts are always newest first, and nothing is added here.
-                        isDeletedView || isSoldView ? null : (
+                        isDeletedView ? null : (
                             <>
                                 <ListToolbarSelect
                                     mobileDrawer
@@ -201,6 +177,13 @@ export function ContactsHeader({
                                     onChange={(sort) => onFiltersChange({ ...filters, sort })}
                                 />
 
+                                {onDeletedViewChange ? (
+                                    <ContactsMoreMenu
+                                        people={people}
+                                        onOpenDeleted={() => onDeletedViewChange(true)}
+                                    />
+                                ) : null}
+
                                 {onAdd ? (
                                     <ListAddButton
                                         label={addLabel}
@@ -213,7 +196,7 @@ export function ContactsHeader({
                         )
                     }
                 >
-                    {!isBuyers && FEATURE_PLATFORM_OWNER && !isDeletedView && !isSoldView ? (
+                    {!isBuyers && FEATURE_PLATFORM_OWNER && !isDeletedView ? (
                         <div className="mbs-3">
                             <OwnerListingsChipsCarousel>
                                 {(

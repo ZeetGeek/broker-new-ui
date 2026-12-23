@@ -65,7 +65,14 @@ export type TaskWriteDto = Partial<{
 }>;
 
 export type TaskLinkOptionsDto = {
-    clients: { id: string; name: string; type: string; requirement: string; phoneDigits: string }[];
+    clients: {
+        id: string;
+        name: string;
+        type: string;
+        dealStatus?: string | null;
+        requirement: string;
+        phoneDigits: string;
+    }[];
     owners: { id: string; name: string; type: TaskOwnerTypeDto }[];
     properties: {
         id: string;

@@ -345,6 +345,7 @@ export const myListingsApi = withTestNetwork({
                 imageUrl: row.imageUrl ?? null,
                 ownerType: row.ownerType ?? null,
                 clientType: row.clientType ?? null,
+                dealStatus: row.dealStatus ?? null,
             };
         };
         return {

@@ -10,6 +10,8 @@ export type FilterPerson = {
     ownerType?: string | null;
     /** Raw API client type (`buyer` / `renter` / `both`). Clients only. */
     clientType?: string | null;
+    /** `bought` / `rented` from their latest won deal. Clients only. */
+    dealStatus?: string | null;
 };
 export type PeopleFilterOptions = { owners: FilterPerson[]; clients: FilterPerson[] };
 

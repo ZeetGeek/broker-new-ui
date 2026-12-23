@@ -26,10 +26,13 @@ type BuyerProperty = Pick<RequestItem, "propertyId" | "title" | "isRent" | "amou
 /**
  * Why this buyer may not suit the property. Shown as a quiet warning rather
  * than a block — the broker knows their buyers better than we do.
+ *
+ * Buy or rent is left to the status chip beside it, which already says so. Saved
+ * budget and BHK are only compared for a client still looking for this kind of deal.
  */
 function mismatchReason(client: ClientItem, request: BuyerProperty): string | null {
-    if (client.lookingFor === "rent" && !request.isRent) return "Wants to rent";
-    if (client.lookingFor === "buy" && request.isRent) return "Wants to buy";
+    if (client.dealStatus) return null;
+    if (client.lookingFor === (request.isRent ? "buy" : "rent")) return null;
 
     const budgetMax = request.isRent ? (client.rentBudgetMaxInr ?? null) : client.budgetMaxInr;
     if (budgetMax !== null && request.amountInr > budgetMax) {
@@ -141,6 +144,7 @@ export function AttachBuyersModal({
                 imageUrl: client.avatarUrl,
                 phoneDigits: client.phoneDigits,
                 lookingFor: client.lookingFor,
+                dealStatus: client.dealStatus,
                 warning: mismatchReason(client, request),
                 selectionLocked:
                     attachedIds.includes(client.id) &&

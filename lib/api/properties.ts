@@ -344,6 +344,7 @@ export type PropertyPeopleOption = {
     imageUrl?: string | null;
     ownerType?: string | null;
     clientType?: string | null;
+    dealStatus?: string | null;
 };
 
 export type CreatePropertyInput = {

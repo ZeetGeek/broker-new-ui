@@ -56,7 +56,6 @@ import { DeleteBuyerDialog } from "@/features/contacts/delete-buyer-dialog";
 import { DeleteOwnerDialog } from "@/features/contacts/delete-owner-dialog";
 import { DeletedContactsList } from "@/features/contacts/deleted-contacts-list";
 import { OwnerCard } from "@/features/contacts/owner-card";
-import { SoldContactsList } from "@/features/contacts/sold-contacts-list";
 import {
     type BuyerRow,
     type ContactsFilters,
@@ -125,8 +124,6 @@ export function ContactsPage({
     const [deleteBusy, setDeleteBusy] = useState(false);
     /** Not saved with the filters: the page always opens on active contacts. */
     const [isDeletedView, setIsDeletedView] = useState(false);
-    /** People on completed deals. Never on together with Deleted. */
-    const [isSoldView, setIsSoldView] = useState(false);
     const [selectedContact, setSelectedContact] = useState<
         { type: "buyer"; row: BuyerRow } | { type: "owner"; row: OwnerRow } | null
     >(null);
@@ -499,6 +496,7 @@ export function ContactsPage({
                 <ContactsIntro
                     summary={summary}
                     tab={filters.tab}
+                    isDeletedView={isDeletedView}
                     isLoading={summaryQuery.isPending}
                     hasError={summaryQuery.isError}
                 />
@@ -528,24 +526,10 @@ export function ContactsPage({
                     isLoading={summaryQuery.isPending}
                     onAdd={openAdd}
                     isDeletedView={isDeletedView}
-                    onDeletedViewChange={(next) => {
-                        setIsDeletedView(next);
-                        if (next) setIsSoldView(false);
-                    }}
-                    isSoldView={isSoldView}
-                    onSoldViewChange={(next) => {
-                        setIsSoldView(next);
-                        if (next) setIsDeletedView(false);
-                    }}
+                    onDeletedViewChange={setIsDeletedView}
                 />
 
-                {isSoldView ? (
-                    <SoldContactsList
-                        type={isBuyers ? "buyer" : "owner"}
-                        search={filters.q}
-                        onClearSearch={() => setFilters((prev) => ({ ...prev, q: "" }))}
-                    />
-                ) : isDeletedView ? (
+                {isDeletedView ? (
                     <DeletedContactsList
                         key={filters.tab}
                         type={isBuyers ? "buyer" : "owner"}
@@ -573,8 +557,7 @@ export function ContactsPage({
                     </EmptyState>
                 ) : null}
 
-                {isSoldView ||
-                isDeletedView ||
+                {isDeletedView ||
                 (activeQuery.isError && rows.length === 0) ? null : resultsLoading ? (
                     <ContactsSkeleton variant={isBuyers ? "buyer" : "owner"} />
                 ) : rows.length === 0 ? (

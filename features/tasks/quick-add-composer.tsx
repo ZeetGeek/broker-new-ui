@@ -759,6 +759,7 @@ export function QuickAddComposer({
                                                               id: option.id,
                                                               name: option.label,
                                                               type: option.type,
+                                                              dealStatus: option.dealStatus,
                                                               phoneDigits: option.phoneDigits,
                                                           })
                                                 }

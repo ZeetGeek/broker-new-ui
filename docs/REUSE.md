@@ -268,8 +268,11 @@ create / retry, and receives the chosen id(s) via `onConfirm`.
   keeps a draft until the footer Confirm.
 - `PeoplePickerField` is the form / filter face that opens the modal.
 - Optional `onCreate`, `allowClear`, loading / empty / error states match other
-  AppModal pickers. Client rows use `lookingFor` for the same Buying / Renting /
-  Buying or renting badge as contact cards — no custom Hot-style badges.
+  AppModal pickers. Client rows pass `lookingFor` and `dealStatus` for the same
+  Buying / Renting / Bought / Rented badge as contact cards (`clientStatusBadge`)
+  — no custom Hot-style badges.
+- `ClientStatusChip` is that badge as a control. Bought and Rented come from the
+  API's `dealStatus` (their latest won deal) and are never picked by hand.
 
 For **inline** mentions, filter sheets, and compact fields, use
 `PeopleInlineSelect` from `components/shared/people-inline-select.tsx`. It has
