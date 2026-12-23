@@ -108,6 +108,7 @@ export const OwnerPropertyAvailabilityRow = memo(function OwnerPropertyAvailabil
                 <PropertyCoverImage
                     src={property.photos?.[0]}
                     alt=""
+                    propertyType={property.propertyType || property.title}
                     size={80}
                     sizes="(min-width: 640px) 96px, 80px"
                     className="sm:[--property-cover-size:96px]"

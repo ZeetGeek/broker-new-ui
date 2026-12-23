@@ -148,7 +148,13 @@ function SoldDealBlock({ deal, side }: { deal: DealItem; side: SoldSide }) {
             <div className="flex flex-col gap-1.5">
                 <p className="body-xs font-semibold text-ink-muted">Property</p>
                 <div className="flex items-center gap-3 min-inline-0">
-                    <PropertyCoverImage src={cover} alt="" size={48} sizes="48px" />
+                    <PropertyCoverImage
+                        src={cover}
+                        alt=""
+                        size={48}
+                        sizes="48px"
+                        propertyType={deal.property.propertyTypeLabel}
+                    />
                     <div className="flex-1 min-inline-0">
                         <p className="body-sm font-semibold wrap-anywhere text-ink">{title}</p>
                         {place ? (
@@ -271,20 +277,7 @@ function SoldPersonCard({ person, side }: { person: SoldPerson; side: SoldSide }
                 {canContact && person.phoneDigits ? (
                     <footer className="mbs-auto grid grid-cols-1 gap-2 border-bs border-border-warm pbs-3 @[16rem]/sold-card:grid-cols-2">
                         <Button
-                            size="md"
-                            variant="outline"
-                            className="px-2 font-semibold inline-full min-block-11 min-inline-0"
-                            nativeButton={false}
-                            render={
-                                <a
-                                    href={formatTelUrl(person.phoneDigits)}
-                                    aria-label={`Call ${name}`}
-                                />
-                            }
-                        >
-                            <CallIcon aria-hidden /> Call
-                        </Button>
-                        <Button
+                            data-cta="whatsapp"
                             size="md"
                             variant="accent"
                             className="px-2 font-semibold inline-full min-block-11 min-inline-0"
@@ -299,6 +292,21 @@ function SoldPersonCard({ person, side }: { person: SoldPerson; side: SoldSide }
                             }
                         >
                             <WhatsAppIcon aria-hidden /> WhatsApp
+                        </Button>
+                        <Button
+                            data-cta="call"
+                            size="md"
+                            variant="outline"
+                            className="px-2 font-semibold inline-full min-block-11 min-inline-0"
+                            nativeButton={false}
+                            render={
+                                <a
+                                    href={formatTelUrl(person.phoneDigits)}
+                                    aria-label={`Call ${name}`}
+                                />
+                            }
+                        >
+                            <CallIcon aria-hidden /> Call
                         </Button>
                     </footer>
                 ) : null}

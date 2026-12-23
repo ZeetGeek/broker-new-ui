@@ -225,6 +225,7 @@ export function mapVisitPropertyOption(api: ApiVisitPropertyOption): VisitProper
 /** Cover photo, ask and commission of a showing's property, for visit cards. */
 export function showingListingFacts(showing: Pick<ApiShowing, "property">): {
     coverImage?: string;
+    propertyType?: string | null;
     amountInr?: number;
     isRent?: boolean;
     commissionPercent?: number | null;
@@ -236,6 +237,7 @@ export function showingListingFacts(showing: Pick<ApiShowing, "property">): {
     const amount = isRent ? moneyNumber(p.monthlyRent) : moneyNumber(p.salePrice);
     return {
         ...(p.photos?.[0] ? { coverImage: p.photos[0] } : {}),
+        ...(p.subtype || p.propertyType ? { propertyType: p.subtype || p.propertyType } : {}),
         ...(amount > 0 ? { amountInr: amount, isRent } : {}),
         ...commissionFromSource(p),
     };

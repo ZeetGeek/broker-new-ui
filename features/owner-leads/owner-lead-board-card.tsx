@@ -3,8 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { addCollection, Icon } from "@iconify/react/offline";
-
 import type { PropertyLead } from "@/lib/api/owner-leads";
 import { formatRelativePast, parseApiInstant } from "@/lib/format/date";
 import { parseMoney } from "@/lib/format/money";
@@ -20,7 +18,15 @@ import { useMobileMenu } from "@/hooks/use-mobile-menu";
 import { PartyMeetRow } from "@/components/shared/attached-people-row";
 import { CardLink } from "@/components/shared/card-link";
 import { IconButton } from "@/components/shared/icon-button";
-import { Check, Eye, MapPin, MoreHorizontal, Phone, X } from "@/components/shared/icons";
+import {
+    Check,
+    Eye,
+    MapPin,
+    MoreHorizontal,
+    Phone,
+    X,
+    WhatsAppIcon,
+} from "@/components/shared/icons";
 import { mobileActionClass, MobileActionDrawer } from "@/components/shared/mobile-action-drawer";
 import { OVERLAY_GLASS_BUTTON_CLASS, OverlayCardActions } from "@/components/shared/overlay-card";
 import { PriceWithCommission } from "@/components/shared/price-with-commission";
@@ -44,9 +50,6 @@ import {
     OfferStatusPill,
 } from "@/features/owner-leads/owner-lead-meta";
 import { DEAL_OUTCOME_META, DEAL_STAGE_META } from "@/features/pipeline/stage-meta";
-import whatsappIcons from "@/features/properties/my-requests/bi-whatsapp.json";
-
-addCollection(whatsappIcons as Parameters<typeof addCollection>[0]);
 
 const CHROME_ICON_BUTTON_CLASS = "shrink-0";
 
@@ -75,11 +78,13 @@ function LeadCoverImage({
     title,
     photoCount,
     muted = false,
+    propertyType,
 }: {
     imageSrc: string | null;
     title: string;
     photoCount: number;
     muted?: boolean;
+    propertyType?: string | null;
 }) {
     const extraCount = photoCount > 1 ? photoCount - 1 : 0;
 
@@ -87,6 +92,7 @@ function LeadCoverImage({
         <PropertyCoverImage
             src={imageSrc}
             alt={title}
+            propertyType={propertyType}
             size={96}
             imageClassName={muted ? "grayscale-60" : undefined}
         >
@@ -343,6 +349,7 @@ export function OwnerLeadBoardCard({
                         title={propertyLabel}
                         photoCount={facts.photoCount}
                         muted={isFinished}
+                        propertyType={lead.property?.subtype ?? facts.propertyTypeLabel}
                     />
 
                     <div className="flex flex-1 flex-col gap-1 min-inline-0">
@@ -415,20 +422,7 @@ export function OwnerLeadBoardCard({
                         {brokerPhone ? (
                             <div className="flex gap-2">
                                 <Button
-                                    size="md"
-                                    variant="outline"
-                                    nativeButton={false}
-                                    className={cn("flex-1", OVERLAY_GLASS_BUTTON_CLASS)}
-                                    render={<a href={formatTelUrl(brokerPhone)} />}
-                                >
-                                    <Phone
-                                        aria-hidden
-                                        className="block-4 inline-4"
-                                        strokeWidth={1.75}
-                                    />
-                                    Call
-                                </Button>
-                                <Button
+                                    data-cta="whatsapp"
                                     size="md"
                                     variant="outline"
                                     nativeButton={false}
@@ -444,14 +438,23 @@ export function OwnerLeadBoardCard({
                                         />
                                     }
                                 >
-                                    <Icon
-                                        icon="bi:whatsapp"
-                                        width={16}
-                                        height={16}
-                                        className="block-4 inline-4"
-                                        aria-hidden
-                                    />
+                                    <WhatsAppIcon aria-hidden className="block-4 inline-4" />
                                     WhatsApp
+                                </Button>
+                                <Button
+                                    data-cta="call"
+                                    size="md"
+                                    variant="outline"
+                                    nativeButton={false}
+                                    className={cn("flex-1", OVERLAY_GLASS_BUTTON_CLASS)}
+                                    render={<a href={formatTelUrl(brokerPhone)} />}
+                                >
+                                    <Phone
+                                        aria-hidden
+                                        className="block-4 inline-4"
+                                        strokeWidth={1.75}
+                                    />
+                                    Call
                                 </Button>
                             </div>
                         ) : null}

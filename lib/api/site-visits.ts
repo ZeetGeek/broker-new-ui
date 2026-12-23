@@ -53,6 +53,8 @@ export type BrokerVisit = {
     reminders: number[];
     /** First listing photo, when the property has one. */
     coverImage?: string;
+    /** Listing type (`PROPERTY_TYPES` value), for placeholder art. */
+    propertyType?: string | null;
     /** Listing ask: sale price, or monthly rent when `isRent`. Unset when unknown. */
     amountInr?: number;
     isRent?: boolean;

@@ -5,6 +5,7 @@ import { useFormContext } from "react-hook-form";
 
 import { buildBasicsSuggestedTitle } from "@/lib/format/property-title";
 import {
+    DETAILED_PROPERTY_DESCRIPTION_LENGTH,
     MAX_PROPERTY_AGE_YEARS,
     MAX_PROPERTY_DESCRIPTION_LENGTH,
     MAX_PROPERTY_FLOORS,
@@ -84,6 +85,10 @@ export function StepDetails() {
     const descriptionRemaining = Math.max(
         0,
         MIN_PROPERTY_DESCRIPTION_LENGTH - description.trim().length,
+    );
+    const detailedRemaining = Math.max(
+        0,
+        DETAILED_PROPERTY_DESCRIPTION_LENGTH - description.trim().length,
     );
 
     const suggestedTitle = useMemo(
@@ -190,7 +195,9 @@ export function StepDetails() {
                                 hint={`Write 50–3,000 characters. This is shown on the listing.${
                                     descriptionRemaining > 0 && description.length > 0
                                         ? ` Add ${descriptionRemaining} more to reach the minimum.`
-                                        : ""
+                                        : detailedRemaining > 0 && description.length > 0
+                                          ? ` Add ${detailedRemaining} more for a detailed description (+10 listing score).`
+                                          : ""
                                 }`}
                             />
                         }

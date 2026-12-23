@@ -210,7 +210,8 @@ export function QuickAdd({
                         ) : null}
                         <NumberField
                             name="area.plotArea"
-                            label="Area (sq ft)"
+                            label="Area"
+                            unit="sq ft"
                             min={0}
                             placeholder="e.g. 1200"
                             onValueChange={(next) => {

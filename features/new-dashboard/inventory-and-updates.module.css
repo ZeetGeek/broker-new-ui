@@ -30,7 +30,8 @@
     min-block-size: 0;
     max-block-size: 34rem;
     overflow-y: auto;
-    overscroll-behavior-y: contain;
+    /* No overscroll containment — the wheel hands off to the page at the list
+       edges. See .scrollViewport in task-card.module.css. */
     padding-inline: 4px;
     margin-inline: -4px;
     scrollbar-width: thin;
@@ -156,9 +157,11 @@
     inline-size: 0.875rem;
     block-size: 0.875rem;
 }
-.textLink:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+@media (hover: hover) {
+    .textLink:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
 }
 .textLink:focus-visible,
 .propertyLink:focus-visible {
@@ -310,10 +313,12 @@
     min-block-size: 2.75rem;
     min-inline-size: 0;
 }
-.propertyLink:hover .propertyTitle {
-    color: var(--color-brand-text);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+@media (hover: hover) {
+    .propertyLink:hover .propertyTitle {
+        color: var(--color-brand-text);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
 }
 .propertyText {
     display: grid;
@@ -552,9 +557,11 @@
     inline-size: 1rem;
     block-size: 1rem;
 }
-.footerLink:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+@media (hover: hover) {
+    .footerLink:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
 }
 .footerLink:focus-visible {
     outline: 2px solid var(--color-ring);
@@ -736,10 +743,6 @@
     }
     .updateItem {
         gap: 0.625rem;
-    }
-
-    .scrollViewport {
-        overscroll-behavior-y: auto;
     }
 }
 

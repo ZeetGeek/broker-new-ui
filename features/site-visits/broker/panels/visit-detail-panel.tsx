@@ -1,6 +1,6 @@
 "use client";
 
-import { PROPERTY_PLACEHOLDER_SRC } from "@/lib/media/property-placeholder";
+import { getPropertyPlaceholderSrc } from "@/lib/media/property-placeholder";
 import { VISIT_STATUS } from "@/lib/visits/status";
 import { formatVisitDate, formatVisitDayHeading, formatVisitTime } from "@/lib/visits/time";
 
@@ -53,15 +53,7 @@ function ContactBlock({
             {person.phoneDigits ? (
                 <div className="flex gap-1">
                     <Button
-                        nativeButton={false}
-                        render={<a href={`tel:+91${person.phoneDigits}`} />}
-                        variant="surface"
-                        size="md"
-                        aria-label={`Call ${person.name}`}
-                    >
-                        <CallIcon aria-hidden />
-                    </Button>
-                    <Button
+                        data-cta="whatsapp"
                         nativeButton={false}
                         render={<a href={whatsapp} target="_blank" rel="noreferrer" />}
                         variant="surface"
@@ -69,6 +61,16 @@ function ContactBlock({
                         aria-label={`WhatsApp ${person.name}`}
                     >
                         <WhatsAppIcon aria-hidden />
+                    </Button>
+                    <Button
+                        data-cta="call"
+                        nativeButton={false}
+                        render={<a href={`tel:+91${person.phoneDigits}`} />}
+                        variant="surface"
+                        size="md"
+                        aria-label={`Call ${person.name}`}
+                    >
+                        <CallIcon aria-hidden />
                     </Button>
                 </div>
             ) : null}
@@ -160,9 +162,16 @@ export function VisitDetailPanel({
                             "
                         >
                             <AppImage
-                                src={visit.property.coverUrl ?? PROPERTY_PLACEHOLDER_SRC}
+                                src={
+                                    visit.property.coverUrl ??
+                                    getPropertyPlaceholderSrc(
+                                        visit.property.propertyType || visit.property.title,
+                                    )
+                                }
                                 alt=""
-                                fallbackSrc={PROPERTY_PLACEHOLDER_SRC}
+                                fallbackSrc={getPropertyPlaceholderSrc(
+                                    visit.property.propertyType || visit.property.title,
+                                )}
                                 fill
                                 sizes="96px"
                             />

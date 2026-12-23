@@ -1,7 +1,6 @@
 "use client";
 
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { ApiError } from "@/lib/api/client";
 import type { NotificationItem } from "@/lib/api/notifications";
@@ -32,7 +31,9 @@ import toast from "@/components/shared/app-toast";
 import { IconButton } from "@/components/shared/icon-button";
 import { Bell, CheckCheck, NotificationIcon, Trash2 } from "@/components/shared/icons";
 import { MobileActionDrawer } from "@/components/shared/mobile-action-drawer";
+import { usePersonDetails } from "@/components/shared/person-details-context";
 import { SlidingTabs } from "@/components/shared/sliding-tabs";
+import { useDialogNavigate, useWorkflow } from "@/components/shared/workflow-context";
 import { WorkflowLink as Link } from "@/components/shared/workflow-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -477,6 +478,9 @@ function NotificationRow({
     const content = (
         <NotificationRowContent item={item} userRole={userRole} now={now} onRespond={onRespond} />
     );
+    const navigate = useDialogNavigate();
+    const openWorkflow = useWorkflow();
+    const openPerson = usePersonDetails();
 
     if (mobile) {
         if (isActionableRequest(item, userRole)) {
@@ -494,6 +498,14 @@ function NotificationRow({
                 onClick={() => {
                     if (!item.isRead) onMarkRead(item.id);
                     onClose?.();
+                }}
+                onNavigate={(event) => {
+                    // Links that open a panel on this page (a visit, a person) keep
+                    // doing that. Page links go through the dialog-safe navigate,
+                    // since the drawer's Back entry would undo a plain link.
+                    const href = item.href || viewAllHref;
+                    event.preventDefault();
+                    if (!openWorkflow?.(href) && !openPerson?.(href, "Profile")) navigate(href);
                 }}
             >
                 {content}
@@ -572,7 +584,7 @@ export function PortalNotificationsMenu({
 }: PortalNotificationsMenuProps) {
     const mobile = useMobileMenu();
     const [open, setOpen] = useState(false);
-    const router = useRouter();
+    const navigate = useDialogNavigate();
     const changeOpen = (value: boolean) => {
         setOpen(value);
         if (value) void refresh();
@@ -757,7 +769,7 @@ export function PortalNotificationsMenu({
                         if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)
                             return;
                         event.preventDefault();
-                        router.push(viewAllHref);
+                        navigate(viewAllHref);
                         setOpen(false);
                     }}
                     className={cn(

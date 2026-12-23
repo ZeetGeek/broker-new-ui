@@ -12,7 +12,7 @@ import {
 
 import useEmblaCarousel from "embla-carousel-react";
 
-import { PROPERTY_PLACEHOLDER_SRC } from "@/lib/media/property-placeholder";
+import { getPropertyPlaceholderSrc } from "@/lib/media/property-placeholder";
 import { cn } from "@/lib/utils";
 
 import { AppImage } from "@/components/shared/app-image";
@@ -44,6 +44,8 @@ export type OverlayCardPhotosProps = {
     imageSizes: string;
     priority?: boolean;
     muted?: boolean;
+    /** `PROPERTY_TYPES` value or label. Picks the placeholder illustration when there is no photo. */
+    propertyType?: string | null;
 };
 
 /** Photo tap target — a link when the card has a detail page, a plain box otherwise. */
@@ -91,6 +93,7 @@ export function OverlayCardPhotos({
     imageSizes,
     priority = false,
     muted = false,
+    propertyType,
 }: OverlayCardPhotosProps) {
     const canCarousel = images.length > 1;
     const [preparedThrough, setPreparedThrough] = useState(0);
@@ -166,6 +169,7 @@ export function OverlayCardPhotos({
                 >
                     <PropertyPlaceholderImage
                         sizes={imageSizes}
+                        propertyType={propertyType}
                         alt={`${imageAlt}, no photos yet`}
                         priority={priority}
                         className={cn("pointer-events-none", muted && "grayscale-60")}
@@ -217,7 +221,7 @@ export function OverlayCardPhotos({
                                             sizes={imageSizes}
                                             priority={priority && index === 0}
                                             draggable={false}
-                                            fallbackSrc={PROPERTY_PLACEHOLDER_SRC}
+                                            fallbackSrc={getPropertyPlaceholderSrc(propertyType)}
                                             className={cn(
                                                 "pointer-events-none object-cover",
                                                 muted && "grayscale-60",

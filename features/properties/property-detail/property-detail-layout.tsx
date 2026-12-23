@@ -284,6 +284,7 @@ export function PropertyDetailLayout({
                 <PropertyGallery
                     title={item.title}
                     imageSrcs={item.imageSrcs}
+                    propertyType={item.propertyTypeLabel}
                     editHref={editHref}
                     navigation={navigation}
                 />
@@ -308,26 +309,24 @@ export function PropertyDetailLayout({
                     </div>
                 )}
             </div>
-            {!analytics ? (
-                <div className={styles.mobileBar} data-property-action-bar>
-                    <div className={styles.mobilePrice}>
-                        {hasPrice ? (
-                            <PriceWithCommission
-                                amountInr={amountInr}
-                                isRent={isRent}
-                                commissionPercent={item.commissionPercent}
-                                commissionAmountInr={item.commissionAmount}
-                                audience={audience}
-                                size="lg"
-                            />
-                        ) : (
-                            <strong>Price on request</strong>
-                        )}
-                        <span>{isRent ? "Monthly rent" : "Asking price"}</span>
-                    </div>
-                    {mobileAction}
+            <div className={styles.mobileBar} data-property-action-bar>
+                <div className={styles.mobilePrice}>
+                    {hasPrice ? (
+                        <PriceWithCommission
+                            amountInr={amountInr}
+                            isRent={isRent}
+                            commissionPercent={item.commissionPercent}
+                            commissionAmountInr={item.commissionAmount}
+                            audience={audience}
+                            size="lg"
+                        />
+                    ) : (
+                        <strong>Price on request</strong>
+                    )}
+                    <span>{isRent ? "Monthly rent" : "Asking price"}</span>
                 </div>
-            ) : null}
+                {mobileAction}
+            </div>
         </div>
     );
 }

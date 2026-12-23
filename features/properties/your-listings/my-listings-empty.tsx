@@ -19,7 +19,7 @@ export function MyListingsEmpty({
     onAddProperty,
 }: MyListingsEmptyProps) {
     const addPropertyAction = onAddProperty
-        ? { label: "Add property", icon: Plus, onClick: onAddProperty }
+        ? { label: "Add listing", icon: Plus, onClick: onAddProperty }
         : undefined;
 
     if (variant === "filtered") {

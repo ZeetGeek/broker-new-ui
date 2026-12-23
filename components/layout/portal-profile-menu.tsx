@@ -26,6 +26,7 @@ import {
     mobileActionGroupClass,
 } from "@/components/shared/mobile-action-drawer";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { useDialogNavigate } from "@/components/shared/workflow-context";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -102,7 +103,7 @@ export function PortalProfileMenuItem({
     active?: boolean;
 }) {
     const mobile = useContext(MobileProfileContext);
-    const router = useRouter();
+    const navigate = useDialogNavigate();
     const activeClass = active && "bg-surface-muted! font-semibold! text-ink! [&_svg]:text-ink!";
     if (!mobile)
         return (
@@ -145,7 +146,7 @@ export function PortalProfileMenuItem({
                             return;
                         }
                         event.preventDefault();
-                        router.push(href);
+                        navigate(href);
                         onClick?.();
                         mobile.close();
                         return;

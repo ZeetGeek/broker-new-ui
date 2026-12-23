@@ -231,7 +231,7 @@ export function MyListingsToolbarSkeleton({
                             "
                                 >
                                     <Skeleton className="shrink-0 block-4 inline-4" />
-                                    <SkeletonLabel>Add property</SkeletonLabel>
+                                    <SkeletonLabel>Add listing</SkeletonLabel>
                                     {shortcut ? (
                                         <KbdGroup className="gap-0.5">
                                             {shortcut.displayKeys.map((key) => (
@@ -383,7 +383,7 @@ export function MyListingsHeader({
                                 />
                                 {onAddProperty ? (
                                     <ListAddButton
-                                        label="Add property"
+                                        label="Add listing"
                                         shortcutId="add_property"
                                         onClick={onAddProperty}
                                         className="hidden md:inline-flex"

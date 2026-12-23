@@ -233,9 +233,11 @@ import {
     IconCurrencyYen,
     IconDeviceDesktop,
     IconDeviceGamepad2,
+    IconDeviceMobile,
     IconDoor,
     IconDoorEnter,
     IconDots,
+    IconDotsVertical,
     IconDownload,
     IconDroplet,
     IconEqual,
@@ -286,6 +288,7 @@ import {
     IconMinus,
     IconMoodKid,
     IconMoodSmile,
+    IconMoon,
     IconNavigation,
     IconNote,
     IconPackage,
@@ -328,6 +331,7 @@ import {
     IconServer,
     IconSettings,
     IconShare,
+    IconShare2,
     IconShield,
     IconShieldCheck,
     IconShieldExclamation,
@@ -337,7 +341,9 @@ import {
     IconSofa,
     IconSparkles,
     IconSpeakerphone,
+    IconSquarePlus,
     IconSun,
+    IconSunrise,
     IconSunWind,
     IconTag,
     IconTags,
@@ -365,6 +371,7 @@ import {
     IconView360,
     IconWalk,
     IconWallet,
+    IconWifiOff,
     IconWind,
     IconWorld,
     IconX,
@@ -518,6 +525,7 @@ export const MessageSquare = IconMessage;
 export const Mic = IconMicrophone;
 export const Minus = IconMinus;
 export const Monitor = IconDeviceDesktop;
+export const Moon = IconMoon;
 export const MoreHorizontal = IconDots;
 export const MoreHorizontalIcon = IconDots;
 export const Move3d = IconArrowsMove;
@@ -574,6 +582,7 @@ export const SquareParking = IconParking;
 export const StickyNote = IconNote;
 export const Store = IconBuildingStore;
 export const Sun = IconSun;
+export const Sunrise = IconSunrise;
 export const Tag = IconTag;
 export const Tags = IconTags;
 export const ThumbsDown = IconThumbDown;
@@ -634,3 +643,13 @@ const CURRENCY_ICONS: Record<string, AppIcon> = {
 export function currencyIcon(code: string | null | undefined): AppIcon {
     return CURRENCY_ICONS[code?.toUpperCase() ?? ""] ?? IconCurrency;
 }
+
+// PWA install sheet. iOS has no install API, so the sheet shows Safari's own glyphs.
+/** Safari's share glyph (square, arrow up): step 1 of Add to Home Screen on iOS. */
+export const IosShareIcon = IconShare2;
+/** "Add to Home Screen" menu item glyph. */
+export const AddToHomeScreenIcon = IconSquarePlus;
+/** Browser overflow menu (Android Chrome ⋮). */
+export const BrowserMenuIcon = IconDotsVertical;
+export const DeviceMobileIcon = IconDeviceMobile;
+export const NoConnectionIcon = IconWifiOff;

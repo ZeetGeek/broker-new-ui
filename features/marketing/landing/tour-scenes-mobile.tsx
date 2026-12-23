@@ -32,7 +32,7 @@ export function ListingSceneM() {
                         <SampleAmount inr={48_000_000} />
                     </div>
                     <div className="lp-tri" style={{ flex: 1.4 }}>
-                        4 BHK · 3,200 sq ft
+                        4-bed · 3,200 sq ft
                     </div>
                 </div>
                 <div className="flex gap-2">
@@ -62,7 +62,7 @@ export function ListingSceneM() {
                         <SampleAmount inr={48_000_000} />
                     </div>
                     <div className="lp-trmute mbs-0.5">
-                        4 BHK · 3,200 sq ft · <b style={{ color: "var(--tr-green)" }}>Saved</b>
+                        4-bed · 3,200 sq ft · <b style={{ color: "var(--tr-green)" }}>Saved</b>
                     </div>
                 </div>
             </div>

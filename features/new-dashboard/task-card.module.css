@@ -109,7 +109,11 @@
     min-block-size: 0;
     max-block-size: 32rem;
     overflow-y: auto;
-    overscroll-behavior-y: contain;
+    /*
+      No overscroll containment: at the end of the list (or when the list is
+      too short to scroll) the wheel must hand off to the page. `contain` here
+      froze the dashboard whenever the pointer rested on a card.
+    */
     padding-inline: 4px;
     padding-block-end: 1rem;
     margin-inline: -4px;
@@ -168,7 +172,6 @@
 @media (max-width: 767.98px) {
     .scrollViewport {
         max-block-size: clamp(18rem, 55svh, 28rem);
-        overscroll-behavior-y: auto;
     }
 }
 

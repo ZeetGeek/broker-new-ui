@@ -27,6 +27,7 @@ const THEME_LINKS = [
     { href: "/design-system/typography", label: "Typography" },
     { href: "/design-system/shadows", label: "Shadows" },
     { href: "/design-system/logo", label: "Logo" },
+    { href: "/design-system/placeholder", label: "Placeholder" },
     { href: "/design-system/components/button", label: "Button" },
     { href: "/design-system/components/input", label: "Input" },
     { href: "/design-system/components/price-input", label: "Price input" },

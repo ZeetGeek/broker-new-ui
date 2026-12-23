@@ -592,7 +592,7 @@
     inline-size: 100%;
     overflow: hidden;
     border-radius: 16px;
-    background: var(--color-brand-deep);
+    background: var(--color-surface-muted);
 }
 .noPhotos a {
     position: absolute;
@@ -1286,9 +1286,6 @@
 
     .page {
         padding-block: 0 calc(136px + env(safe-area-inset-bottom));
-    }
-    .page[data-view="analytics"] {
-        padding-block-end: calc(24px + env(safe-area-inset-bottom));
     }
     .topline {
         margin-block-end: 10px;

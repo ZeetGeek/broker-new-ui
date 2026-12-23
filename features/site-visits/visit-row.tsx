@@ -394,6 +394,7 @@ export function VisitRow({
                 {canCall ? (
                     <Hint label={`Call ${counterparty.name}`}>
                         <IconButton
+                            data-cta="call"
                             size="sm"
                             aria-label={`Call ${counterparty.name}`}
                             render={<a href={`tel:+91${counterparty.phoneDigits}`} />}
@@ -477,6 +478,7 @@ export function VisitRow({
             <PropertyThumb
                 src={visit.property.imageSrc}
                 alt={visit.property.title}
+                propertyType={visit.property.propertyTypeLabel}
                 className="order-first hidden shrink-0 sm:block"
             />
         </article>

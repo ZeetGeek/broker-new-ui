@@ -351,7 +351,6 @@ function InlineSelectDemos() {
                 lockedScope="client"
                 placeholder="Select a client"
                 allowClear
-                clearLabel="Any client"
                 onCreate={(query) => toast.info(`Create client: ${query}`)}
                 createLabel="Create client"
             />
@@ -363,7 +362,6 @@ function InlineSelectDemos() {
                 lockedScope="owner"
                 placeholder="Any owner"
                 allowClear
-                clearLabel="Any owner"
                 onCreate={(query) => toast.info(`Create owner: ${query}`)}
                 createLabel="Create owner"
             />

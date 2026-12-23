@@ -12,9 +12,13 @@ export function FilterAccordionTrigger({
     description?: string;
 }) {
     return (
+        // Only the title and chevron toggle the group; the empty band beside
+        // them ignores clicks so a stray tap never collapses a filter.
         <AccordionTrigger
             className="
-              items-start gap-3 rounded-none border-0 px-0 py-4 text-ink
+              pointer-events-none items-start gap-3
+              [&_[data-icon-button]]:pointer-events-auto
+              [&_[data-icon-button]]:cursor-pointer rounded-none border-0 px-0 py-4 text-ink
               hover:no-underline
               data-panel-open:text-ink
               **:data-[slot=accordion-trigger-icon]:ms-0
@@ -26,7 +30,7 @@ export function FilterAccordionTrigger({
             <span className="flex flex-1 flex-col items-start gap-1 min-inline-0">
                 <span
                     className="
-                      flex items-center font-display text-base font-semibold tracking-tight
+                      pointer-events-auto flex cursor-pointer items-center font-display text-base font-semibold tracking-tight
                       min-block-8
                       max-md:min-block-(--touch-target-min)
                       sm:text-lg

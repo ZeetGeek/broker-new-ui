@@ -15,6 +15,8 @@ export type PropertyPickerProperty = {
      */
     title: string;
     imageUrl?: string;
+    /** Raw listing type (`PROPERTY_TYPES` value), for placeholder art only. */
+    propertyType?: string | null;
     propertyTypeLabel?: string;
     areaSqft?: number | null;
     bhk?: number | null;

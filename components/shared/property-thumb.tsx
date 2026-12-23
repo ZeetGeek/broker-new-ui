@@ -1,4 +1,4 @@
-import { PROPERTY_PLACEHOLDER_SRC } from "@/lib/media/property-placeholder";
+import { getPropertyPlaceholderSrc } from "@/lib/media/property-placeholder";
 import { cn } from "@/lib/utils";
 
 import { AppImage } from "./app-image";
@@ -35,6 +35,8 @@ export type PropertyThumbProps = {
      * default would win. See the `inline-auto` note in app/globals.css.
      */
     sizeClassName?: string;
+    /** `PROPERTY_TYPES` value or label. Picks the placeholder illustration when there is no photo. */
+    propertyType?: string | null;
 };
 
 /**
@@ -49,12 +51,13 @@ export function PropertyThumb({
     sizes = "(max-width: 640px) 72px, 88px",
     hoverScale = true,
     sizeClassName,
+    propertyType,
 }: PropertyThumbProps) {
     const frame = cn(THUMB_FRAME, sizeClassName ?? THUMB_SIZE);
     if (!src?.trim()) {
         return (
             <span className={cn(frame, className)} aria-hidden>
-                <PropertyPlaceholderImage sizes={sizes} />
+                <PropertyPlaceholderImage sizes={sizes} propertyType={propertyType} />
             </span>
         );
     }
@@ -66,7 +69,7 @@ export function PropertyThumb({
             fill
             sizes={sizes}
             priority={priority}
-            fallbackSrc={PROPERTY_PLACEHOLDER_SRC}
+            fallbackSrc={getPropertyPlaceholderSrc(propertyType)}
         />
     );
 

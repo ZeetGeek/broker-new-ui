@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { useLocationOptions } from "@/hooks/use-locations";
 import { useMarket } from "@/hooks/use-market";
@@ -19,6 +19,7 @@ export function ContactLocationFields({
     countryError,
     stateError,
     cityError,
+    children,
 }: {
     country: string;
     state: string;
@@ -29,6 +30,8 @@ export function ContactLocationFields({
     countryError?: string;
     stateError?: string;
     cityError?: string;
+    /** Extra field placed in the grid beside City (e.g. Area). */
+    children?: ReactNode;
 }) {
     const market = useMarket();
     const {
@@ -105,6 +108,7 @@ export function ContactLocationFields({
                 error={cityError}
                 onChange={onCityChange}
             />
+            {children}
         </div>
     );
 }

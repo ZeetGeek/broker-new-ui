@@ -225,6 +225,54 @@ Expensive to get wrong even while planning. Detail is in the linked docs.
     Detail: `docs/DESIGN.md`.
 12. **No fabricated claims.** No invented testimonials, user counts, pricing,
     or features the app does not have.
+13. **Build with the Ogently design system** (`features/design-system/`,
+    shown at `/design-system`). Every new screen, page, or design (code or
+    Figma, including the landing page) uses it. No new colours, fonts, shadows, or one-off components without asking.
+
+---
+
+## Design system — build everything from it
+
+When asked to build or design anything, use the **Ogently design system**.
+The main reference is **`features/design-system/`**, rendered at the
+**`/design-system`** route (`npm run dev`, then open it). Look there first:
+every component, variant, size, state, colour, type step, and shadow the app
+uses is shown with its usage note.
+
+| Layer               | Where                                                                                                   | Role                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **Reference**       | `features/design-system/` (`theme/*-tokens.ts`, `theme/*-theme-page.tsx`) → `/design-system`           | **Main design system.** Start here.        |
+| **Implementation**  | `app/globals.css` (tokens), `app/common.scss` (type steps), `components/ui/*`, `components/shared/*`    | What the reference renders; keep in sync   |
+| **Figma**           | File "Ogently Landing Page" (key `o15eTNZWzwAmu232Mhzrcs`), page **Design system**                     | Mirror for design work                     |
+
+All three must agree. If a value differs between them, stop and flag it.
+Do not quietly pick one.
+
+The Figma mirror holds:
+
+- **Variables:** `Color` (neutral, ink, brand, highlight, signal, whatsapp,
+  stage, ui), `Radius` (card 20, inner 12, control 12, full), `Size`
+  (control xs–xl, touch-min 44), `Spacing` (4px steps), `Badge palette`.
+  Each carries its CSS variable as code syntax.
+- **Text styles:** `Desktop/*` and `Mobile/*` for every step in
+  `features/design-system/theme/type-scale.ts`, plus `UI/Control`, `UI/Label`,
+  `UI/Badge`.
+- **Effect styles:** `Shadow/xs` – `Shadow/xl`, `float`, `brand-glow`,
+  `brand-glow-soft`, `danger-glow-soft`.
+- **Components:** `Button` (variant × size), `Badge` (colour × dot),
+  `Input` (rest, focus, error, success, disabled), `Card` (surface, dark ×
+  default, sm).
+
+Rules:
+
+1. In Figma, bind fills, radii, and sizes to the variables and use the text
+   and effect styles. No raw hex, no detached text.
+2. In code, use tokens and the `components/ui` / `components/shared`
+   components. No raw hex or arbitrary values.
+3. Changing a token? Follow `docs/DESIGN-SYSTEM-SYNC.md`: `globals.css`,
+   `features/design-system/theme/*.ts`, and `docs/DESIGN.md` together, then
+   update the Figma variables to match.
+4. Something the system lacks (new colour, new component)? Ask before adding.
 
 ---
 

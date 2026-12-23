@@ -111,6 +111,7 @@ export const PropertyRow = memo(function PropertyRow({
                 <PropertyCoverImage
                     src={item.property.coverUrl}
                     alt=""
+                    propertyType={item.property.propertyType || item.property.title}
                     size={80}
                     sizes="(min-width: 640px) 96px, 80px"
                     className="sm:[--property-cover-size:96px]"

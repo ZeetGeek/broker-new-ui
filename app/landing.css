@@ -2512,21 +2512,26 @@
     opacity: 1;
     transform: none;
 }
+/* Pipeline board. Each column is tinted with its stage colour (--tr-stage), the way
+   the real board is. Cards are small on purpose: a wide photo, the price on it, the
+   listing, then the client. */
 .lp-trpipe {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+    gap: 14px;
     align-items: start;
 }
 .lp-trpcol {
+    --tr-stage: var(--tr-ink);
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 14px;
+    padding: 12px;
     border-radius: 16px;
-    background: var(--tr-tan);
+    background: color-mix(in srgb, var(--tr-stage) 7%, #f5f1e8);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tr-stage) 18%, transparent);
 }
 .lp-trpch {
     display: flex;
@@ -2543,19 +2548,59 @@
 .lp-trpch .lp-trp {
     margin-left: auto;
 }
+.lp-trpcol .lp-trpch {
+    margin-bottom: 0;
+    padding: 2px 2px 0;
+    font-size: 13px;
+}
 .lp-trpc {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px;
+    gap: 6px;
+    padding: 8px 8px 10px;
+    border-radius: 14px;
+    box-shadow: 0 10px 20px -16px rgba(11, 31, 23, 0.5);
 }
-.lp-trpc .lp-trph {
+.lp-trpph {
+    position: relative;
+}
+.lp-trpph .lp-trph {
+    aspect-ratio: 16 / 10;
     border-radius: 8px;
+}
+.lp-trpamt {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 2px 8px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--tr-ink);
+    box-shadow: 0 4px 10px -4px rgba(11, 31, 23, 0.55);
+}
+.lp-trpnm {
+    padding: 2px 2px 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+.lp-trpwho {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 2px;
+    font-size: 12px;
+    color: var(--tr-mute);
+}
+.lp-trpdone {
+    align-self: flex-start;
+    margin: 2px 2px 0;
 }
 .lp-trpc-hot {
     box-shadow:
         0 0 0 2px var(--tr-green),
-        0 18px 34px -22px rgba(11, 31, 23, 0.45);
+        0 14px 26px -16px rgba(11, 31, 23, 0.55);
 }
 /* The drawn screens grow with the window and shrink when it is narrow. */
 @container (min-width: 900px) {
@@ -2572,19 +2617,6 @@
     }
     .lp-trpipe {
         width: calc(100% / 0.86);
-    }
-}
-@container (max-width: 759px) {
-    .lp-trpipe {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .lp-trpc {
-        flex-direction: row;
-        align-items: center;
-    }
-    .lp-trpc .lp-trph {
-        width: 56px;
-        flex: none;
     }
 }
 .lp-trtx {

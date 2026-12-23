@@ -42,6 +42,7 @@ export function mapAttachablePropertyToPicker(property: {
     commissionPercent?: number | null;
     commissionAmount?: number | null;
     imageUrl?: string;
+    propertyType?: string | null;
     propertyTypeLabel?: string;
     areaSqft?: number | null;
     bhk?: number | null;
@@ -56,6 +57,7 @@ export function mapAttachablePropertyToPicker(property: {
         state: property.state || undefined,
         imageUrl: property.imageUrl,
         propertyTypeLabel: property.propertyTypeLabel,
+        propertyType: property.propertyType,
         areaSqft: property.areaSqft,
         bhk: property.bhk,
         bathrooms: property.bathrooms,

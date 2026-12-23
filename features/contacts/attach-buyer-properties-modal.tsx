@@ -135,6 +135,7 @@ export function AttachBuyerPropertiesModal({
                     city: lead?.city || undefined,
                     locality: item.locality || undefined,
                     imageUrl: item.coverUrl || undefined,
+                    propertyType: item.propertyType || null,
                     isRent: lead?.isRent,
                     amountInr: lead?.listPriceInr ?? undefined,
                     commissionPercent: lead?.commissionPercent ?? null,
@@ -284,6 +285,7 @@ export function AttachBuyerPropertiesModal({
             id,
             title: property?.title ?? "Property",
             imageUrl: property?.imageUrl,
+            propertyType: property?.propertyType ?? property?.propertyTypeLabel,
             stage: stages[id] ?? null,
         };
     });
@@ -365,6 +367,7 @@ export function AttachBuyerPropertiesModal({
                             <li key={property.id} className="flex items-center gap-2 min-inline-0">
                                 <PropertyCoverImage
                                     src={property.imageUrl}
+                                    propertyType={property.propertyType || property.title}
                                     alt=""
                                     size={32}
                                     className="shrink-0"

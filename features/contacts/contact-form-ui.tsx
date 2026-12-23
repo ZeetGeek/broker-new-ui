@@ -6,7 +6,7 @@ import { formatPrice, formatRent } from "@/lib/format/price";
 import { cn } from "@/lib/utils";
 import { MAX_CHARS } from "@/lib/validation/text-limits";
 import { useCloseOnOutsideScroll } from "@/hooks/use-close-on-outside-scroll";
-import { useMobileMenu } from "@/hooks/use-mobile-menu";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 
 import { AppModal } from "@/components/shared/app-modal";
 import { AppModalFooter } from "@/components/shared/app-modal-footer";
@@ -212,7 +212,7 @@ export function ComboboxField({
     startIcon?: AppIcon;
     loading?: boolean;
 }) {
-    const mobile = useMobileMenu();
+    const mobile = useTouchLayout();
     const [isOpen, setIsOpen] = useState(false);
     const popupRef = useRef<HTMLDivElement>(null);
     const close = useCallback(() => setIsOpen(false), []);
@@ -234,7 +234,9 @@ export function ComboboxField({
                     label={label}
                     value={value}
                     options={[
-                        ...(!required ? [{ value: "", label: "No selection" }] : []),
+                        // Optional field: the empty option is not a row; it turns on
+                        // the × clear and tap-again-to-clear in the drawer.
+                        ...(!required ? [{ value: "", label: placeholder }] : []),
                         ...(groups
                             ? groups.flatMap((group) =>
                                   group.options.map((option) => ({

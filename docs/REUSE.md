@@ -274,7 +274,7 @@ create / retry, and receives the chosen id(s) via `onConfirm`.
 For **inline** mentions, filter sheets, and compact fields, use
 `PeopleInlineSelect` from `components/shared/people-inline-select.tsx`. It has
 All / Clients / Owners scope tabs (or `lockedScope` for one role), search, optional
-clear (“Any…”), and a **Create it** action when the typed query matches nobody.
+`allowClear`, and a **Create it** action when the typed query matches nobody.
 
 See `/design-system/components/people-picker` for live variants.
 
@@ -304,10 +304,27 @@ id(s) via `onConfirm`.
 
 For **inline** filters and compact fields, use `PropertyInlineSelect` from
 `components/shared/property-inline-select.tsx`. It has All / Sale / Rent scope
-tabs (or `lockedScope` for one looking-for), search, optional clear
-(“Any…”), and an **Add property** action when the typed query matches nobody.
+tabs (or `lockedScope` for one looking-for), search, optional `allowClear`,
+and an **Add property** action when the typed query matches nobody.
 
 See `/design-system/components/property-picker` for live variants.
+
+## Select and combobox fields: no "Any …" / "No …" rows
+
+A dropdown list holds real choices only. Never add a row such as "No client",
+"Any owner", "All properties", or "No selection".
+
+- Empty field → show the **placeholder** ("Choose a client", "Any owner").
+- Clearable field → a **×** inside the field, before the chevron
+  (`FieldClearButton` from `components/shared/field-clear.tsx`). On phones,
+  tapping the chosen row in the drawer again also clears it.
+- `SelectField` (`components/shared/select-field.tsx`) and
+  `MobileSelectDrawer` do this for you: pass an option with value `""` and it
+  becomes the placeholder plus the × instead of a row.
+- `PeopleInlineSelect` / `PropertyInlineSelect` do the same with `allowClear`.
+
+Segmented chips ("Any" budget chip) and toolbar sort menus are not dropdown
+fields; this rule does not apply to them.
 
 ## Attached client summaries
 

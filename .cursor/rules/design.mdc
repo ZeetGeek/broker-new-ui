@@ -16,7 +16,9 @@ Read `docs/DESIGN.md` before writing any component, style, or layout code. It is
 authority on the colour system, type scale, spacing, and the component patterns this
 project holds itself to.
 
-Token definitions live in `app/globals.css` under `@theme`. Never hardcode a hex value
+Build everything from the Ogently design system: `features/design-system/`,
+shown at `/design-system` (see "Design system" in
+`AGENTS.md`; Figma mirror on the "Design system" page). Token definitions live in `app/globals.css` under `@theme`. Never hardcode a hex value
 in a component — if a colour is missing, add it to `@theme` and to `docs/DESIGN.md`.
 
 Six rules restated here because they are the expensive ones to get wrong:

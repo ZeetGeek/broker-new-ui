@@ -90,12 +90,12 @@ with `#FFFFFF` or a `gray-50`.
 ```
 canvas          #EFEAE0   page background (warm cream)
 surface         #FFFFFF   cards, sitting on canvas
-surface-muted   #F7F4EE   inset strips inside a card
+surface-muted   #EFECE4   inset strips inside a card
 border          #E4DED2   hairline dividers, 1px
 ```
 
 ```
-ink             #191C1A   primary text, near-black with a green cast
+ink             #111111   primary text, near-black
 ink-muted       #52564B   secondary text, second line of a two-tone headline
 ink-subtle      #61645A   captions, metadata, placeholder
 ```
@@ -106,7 +106,7 @@ brand-deep       #0F3D2E   dark attention cards
 brand            #1B7A5A   prices, match %, active state, links
 brand-soft       #E3F2EA   badge and chip backgrounds
 brand-soft-hover #D0E8DC   hover fill on brand-soft controls (same hue, one step deeper)
-brand-text       #0B5A41   text sitting on brand-soft
+brand-text       #1B7A5A   text sitting on brand-soft
 ```
 
 ```
@@ -123,6 +123,12 @@ stage-4-soft    #A7F3D0   pipeline — Negotiation, pill + column fill (emerald-
 ```
 highlight       #C9F24D   lime. One per card, maximum. Never as text on cream.
 highlight-ink   #1E3A05   text sitting on highlight
+```
+
+```
+whatsapp        #43A047   "chat on WhatsApp" green. WhatsApp CTAs only.
+whatsapp-hover  #388E3C   hover / press on a WhatsApp CTA
+whatsapp-ink    #FFFFFF   text and outlined logo on whatsapp (~3.3:1, bold labels only)
 ```
 
 ```
@@ -173,6 +179,16 @@ These four hues are **the documented exception to the one-hue rule in §1.1**,
 and the exception stops at the board. Do not use `stage-*` for buttons, badges,
 or any surface outside the pipeline — outside it, green remains the only brand
 hue.
+
+`whatsapp` is **a third-party brand colour, not ours**. It appears only on a
+WhatsApp contact button, so the button reads as WhatsApp at a glance. Never on
+anything else, never as decoration.
+
+**Contact CTA pair.** Every Call button is white (the `outline` face) and every
+WhatsApp button is WhatsApp green with white text and the outlined WhatsApp logo, on
+every page. Tag the control with `data-cta="call"` or `data-cta="whatsapp"`; the
+rule in `app/globals.css` sets the colours whatever the Button variant, so call
+sites never pick colours themselves.
 
 ### 1.4 Contrast
 

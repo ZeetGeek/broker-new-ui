@@ -98,15 +98,17 @@ export type PipelineDeal = {
     done?: boolean;
 };
 
+/* `dot` is the stage colour. It uses the app's own stage tokens so the drawn board
+   matches the real Pipeline; Closed has no stage hue, so it takes the ink. */
 export const PIPELINE: { name: string; dot: string; deals: PipelineDeal[] }[] = [
     {
         name: "New",
-        dot: "#3B7DD8",
+        dot: "var(--color-stage-1)",
         deals: [
-            { photo: "house", name: "House in Baner", client: "Neha P.", amountInr: 9_500_000 },
+            { photo: "house", name: "House in Lakeside", client: "Neha P.", amountInr: 9_500_000 },
             {
                 photo: "row-house",
-                name: "Row house in Wakad",
+                name: "Row house in Old Town",
                 client: "Amit K.",
                 amountInr: 6_000_000,
             },
@@ -114,12 +116,12 @@ export const PIPELINE: { name: string; dot: string; deals: PipelineDeal[] }[] = 
     },
     {
         name: "Site visit",
-        dot: "#D98A1F",
+        dot: "var(--color-stage-3)",
         deals: [{ photo: "bungalow", name: "Bungalow", client: "Sana M.", amountInr: 32_000_000 }],
     },
     {
         name: "Negotiation",
-        dot: "#1B7A5A",
+        dot: "var(--color-stage-4)",
         deals: [
             {
                 photo: "villa",
@@ -132,11 +134,11 @@ export const PIPELINE: { name: string; dot: string; deals: PipelineDeal[] }[] = 
     },
     {
         name: "Closed",
-        dot: "#0B1F17",
+        dot: "var(--tr-ink)",
         deals: [
             {
                 photo: "cottage",
-                name: "Cottage in Hinjewadi",
+                name: "Cottage in Hillside",
                 client: "Kiran D.",
                 amountInr: 8_500_000,
                 done: true,
@@ -146,7 +148,7 @@ export const PIPELINE: { name: string; dot: string; deals: PipelineDeal[] }[] = 
 ];
 
 export const VISIT_TIMES = ["11:30 AM", "2:00 PM", "5:30 PM"];
-export const CLIENT_AREAS = ["Baner", "Wakad", "Hinjewadi"];
+export const CLIENT_AREAS = ["Lakeside", "Hillside", "Old Town"];
 export const EARN_MONTHS: { m: string; h: number; tone: "dim" | "mid" | "hi" | "now" }[] = [
     { m: "Jul", h: 8, tone: "dim" },
     { m: "Aug", h: 8, tone: "dim" },
@@ -157,7 +159,7 @@ export const EARN_MONTHS: { m: string; h: number; tone: "dim" | "mid" | "hi" | "
 ];
 export const EARN_AREAS = [
     // Sample earnings in rupees; shown in the visitor's currency.
-    { area: "Baner", amountInr: 150_000, pct: 100 },
-    { area: "Wakad", amountInr: 126_000, pct: 84 },
-    { area: "Hinjewadi", amountInr: 46_000, pct: 31 },
+    { area: "Lakeside", amountInr: 150_000, pct: 100 },
+    { area: "Old Town", amountInr: 126_000, pct: 84 },
+    { area: "Hillside", amountInr: 46_000, pct: 31 },
 ];

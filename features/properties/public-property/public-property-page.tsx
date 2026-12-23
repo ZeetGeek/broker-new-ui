@@ -84,7 +84,11 @@ export function PublicPropertyPage({ property }: { property: SharedProperty }) {
                     </div>
                 </header>
                 <div className={styles.fullWidthGallery}>
-                    <PropertyGallery title={item.title} imageSrcs={item.imageSrcs} />
+                    <PropertyGallery
+                        title={item.title}
+                        imageSrcs={item.imageSrcs}
+                        propertyType={item.propertyTypeLabel}
+                    />
                 </div>
                 <div className={styles.bodyGrid}>
                     <PropertyDetailContent

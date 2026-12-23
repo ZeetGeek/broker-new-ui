@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { PROPERTY_PLACEHOLDER_SRC } from "@/lib/media/property-placeholder";
+import { getPropertyPlaceholderSrc } from "@/lib/media/property-placeholder";
 import { cn } from "@/lib/utils";
 
 import { AppImage, type AppImageProps } from "@/components/shared/app-image";
@@ -24,6 +24,8 @@ export type PropertyCoverImageProps = Omit<
     imageClassName?: string;
     /** Optional photo-count badge inside the frame. */
     children?: ReactNode;
+    /** `PROPERTY_TYPES` value or label. Picks the placeholder illustration when there is no photo. */
+    propertyType?: string | null;
 };
 
 /** Square property cover with a shared white frame, rounded corners and soft shadow. */
@@ -35,6 +37,7 @@ export function PropertyCoverImage({
     className,
     imageClassName,
     children,
+    propertyType,
     ...imageProps
 }: PropertyCoverImageProps) {
     const hasImage = typeof src === "string" ? Boolean(src.trim()) : Boolean(src);
@@ -55,10 +58,10 @@ export function PropertyCoverImage({
                     fill
                     sizes={sizes}
                     className={imageClassName}
-                    fallbackSrc={PROPERTY_PLACEHOLDER_SRC}
+                    fallbackSrc={getPropertyPlaceholderSrc(propertyType)}
                 />
             ) : (
-                <PropertyPlaceholderImage sizes={sizes} />
+                <PropertyPlaceholderImage sizes={sizes} propertyType={propertyType} />
             )}
             {children}
         </span>

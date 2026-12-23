@@ -48,7 +48,19 @@
     pointer-events: auto;
 }
 
-[data-linked-card]:is(:hover, :focus-within) [data-card-title] {
+/* Title underline is a pointer/keyboard affordance only. Touch taps would
+   otherwise leave it stuck: iOS/Android keep `:hover` after a tap, and the tap
+   focuses the card link (`:focus-within`), so keyboard focus uses
+   `:focus-visible` instead. */
+@media (hover: hover) {
+    [data-linked-card]:hover [data-card-title] {
+        text-decoration-line: underline;
+        text-decoration-color: currentColor;
+        text-underline-offset: 0.25em;
+    }
+}
+
+[data-linked-card]:has(:focus-visible) [data-card-title] {
     text-decoration-line: underline;
     text-decoration-color: currentColor;
     text-underline-offset: 0.25em;

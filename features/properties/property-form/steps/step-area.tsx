@@ -5,7 +5,7 @@ import { useFormContext } from "react-hook-form";
 
 import { areaToSqft, convertArea } from "@/lib/calc/area";
 import type { PropertyDraftValues } from "@/lib/schemas/property";
-import { useMobileMenu } from "@/hooks/use-mobile-menu";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 
 import { ArrowRightLeft, Hash, Ruler, Scale } from "@/components/shared/icons";
 import { MobileSelectDrawer } from "@/components/shared/mobile-select-drawer";
@@ -29,12 +29,13 @@ import {
 } from "@/features/properties/property-form/form-fields";
 
 export function StepArea() {
-    const mobile = useMobileMenu();
+    const mobile = useTouchLayout();
     const { watch, setValue } = useFormContext<PropertyDraftValues>();
     const unit = watch("area.unit");
     const carpet = watch("area.carpetArea");
     const area = watch("area.plotArea");
     const areaSqft = watch("area.areaSqft");
+    const unitLabel = AREA_UNIT_OPTIONS.find((option) => option.value === unit)?.label ?? "sq ft";
     const [converterValue, setConverterValue] = useState(1);
     const [converterUnit, setConverterUnit] = useState("sqm");
     const previousUnit = useRef(unit);
@@ -77,6 +78,7 @@ export function StepArea() {
                         placeholder="e.g. 1450"
                         hint="Shown on the listing and used in filters."
                         startIcon={Ruler}
+                        unit={unitLabel}
                     />
                     <NumberField
                         name="area.carpetArea"
@@ -85,6 +87,7 @@ export function StepArea() {
                         placeholder="e.g. 1200"
                         hint="Usable space inside the walls."
                         startIcon={Scale}
+                        unit={unitLabel}
                     />
                 </div>
 
