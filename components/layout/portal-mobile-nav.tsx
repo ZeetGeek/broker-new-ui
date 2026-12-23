@@ -320,7 +320,7 @@ export function PortalMobileNav({
                                 transform: bubbleTransform,
                             }}
                         >
-                            <span className="rounded-full bg-surface p-1.5">
+                            <span className="grid rounded-full bg-surface p-1.5">
                                 <motion.span
                                     key={activeIndex}
                                     initial={{ scale: 0.7, opacity: 0 }}

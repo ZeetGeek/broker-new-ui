@@ -51,22 +51,26 @@ export function LandingDetails() {
                     {DETAILS.map(({ icon: Icon, title, body }) => (
                         <li
                             key={title}
+                            // Phone: icon beside the text, so four cards do not fill four screens.
                             className="
-                              flex flex-col gap-3 rounded-card border border-border-warm bg-surface
-                              p-6
+                              flex items-start gap-4 rounded-card border border-border-warm
+                              bg-surface p-5
+                              sm:flex-col sm:gap-3 sm:p-6
                             "
                         >
                             <span
                                 aria-hidden="true"
                                 className="
-                                  grid place-items-center rounded-inner bg-brand-soft text-brand
-                                  block-12 inline-12
+                                  grid shrink-0 place-items-center rounded-inner bg-brand-soft
+                                  text-brand block-12 inline-12
                                 "
                             >
                                 <Icon className="block-6 inline-6" />
                             </span>
-                            <h3 className="h5 mbs-2 text-ink">{title}</h3>
-                            <p className="body text-ink-muted">{body}</p>
+                            <div className="flex flex-col gap-1.5 min-inline-0 sm:gap-3">
+                                <h3 className="h5 text-ink sm:mbs-2">{title}</h3>
+                                <p className="body text-ink-muted">{body}</p>
+                            </div>
                         </li>
                     ))}
                 </ul>

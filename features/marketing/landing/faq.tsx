@@ -81,8 +81,11 @@ export function LandingFaq() {
                                 textAlign: "left",
                             }}
                         >
-                            <span style={{ color: "var(--color-ink)" }}>Short answers.</span>{" "}
-                            <span style={{ color: "#1B7A5A" }}>No jargon.</span>
+                            {/* One sentence per line, so the pair never breaks mid-phrase. */}
+                            <span style={{ display: "block", color: "var(--color-ink)" }}>
+                                Short answers.
+                            </span>{" "}
+                            <span style={{ display: "block", color: "#1B7A5A" }}>No jargon.</span>
                         </h2>
                     </div>
                     <div
