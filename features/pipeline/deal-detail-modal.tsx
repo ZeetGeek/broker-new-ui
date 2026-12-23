@@ -45,7 +45,6 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 import { WorkflowLink as Link } from "@/components/shared/workflow-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 
 import { FEATURE_PLATFORM_OWNER } from "@/config";
@@ -301,7 +300,7 @@ function DealPerson({
 }) {
     return (
         <div className={styles.person}>
-            <UserAvatar name={person.name} imageUrl={person.avatarUrl} size="xs" />
+            <UserAvatar name={person.name} imageUrl={person.avatarUrl} size="md" />
             <div className={styles.personDetails}>
                 <span className="body-xs text-ink-muted">{role}</span>
                 <ContactName
@@ -309,7 +308,7 @@ function DealPerson({
                     contactId={person.id}
                     contactType={role === "Client" ? "buyer" : "owner"}
                     isDeleted={person.isDeleted}
-                    className="body-sm font-medium wrap-anywhere"
+                    className="body-sm font-semibold wrap-anywhere text-ink"
                 />
                 {phone ? (
                     <PhoneNumber
@@ -324,6 +323,7 @@ function DealPerson({
             </div>
             {phone ? (
                 <IconButton
+                    data-cta="call"
                     size="md"
                     nativeButton={false}
                     aria-label={`Call ${role.toLowerCase()} ${person.name}`}
@@ -340,19 +340,26 @@ function DetailField({
     label,
     children,
     icon: Icon,
+    compact = false,
 }: {
     label: string;
     children: ReactNode;
     icon?: AppIcon;
+    /** Text values (dates, reasons) read better at body size than as a figure. */
+    compact?: boolean;
 }) {
     return (
         <div className={styles.dealFact}>
             {Icon ? (
-                <Icon className={styles.dealFactIcon} size={20} strokeWidth={1.6} aria-hidden />
+                <span className={styles.dealFactIcon} aria-hidden>
+                    <Icon size={16} />
+                </span>
             ) : null}
-            <div className={styles.dealFactContent}>
-                <p className="body-xs font-semibold text-ink-muted">{label}</p>
-                <div className="body-sm font-medium text-ink">{children}</div>
+            <div className={styles.dealFactText}>
+                <p className={styles.statLabel}>{label}</p>
+                <div className={cn(styles.dealFactContent, compact && styles.dealFactCompact)}>
+                    {children}
+                </div>
             </div>
         </div>
     );
@@ -489,7 +496,7 @@ export function DealDetailModal({
                                 <Button
                                     size="default"
                                     variant="accent"
-                                    className="font-medium"
+                                    className="font-semibold"
                                     disabled={isBusy || isLoading || closeBlocked != null}
                                     onClick={() => leaveNotes(() => onStageAction(target))}
                                 >
@@ -581,60 +588,74 @@ export function DealDetailModal({
                             </p>
                         ) : null}
 
-                        <section className={styles.property} aria-label="Property overview">
-                            <div className={styles.propertyHeading}>
-                                <h2>{deal.property.title}</h2>
-                                <Badge
-                                    color={deal.property.isRent ? "orange" : "emerald"}
-                                    className="font-medium"
-                                >
-                                    {deal.property.isRent ? "For rent" : "For sale"}
-                                </Badge>
-                            </div>
-                            {location ? (
-                                <p className={styles.location}>
-                                    <MapPin aria-hidden size={15} />
-                                    <span>{location}</span>
-                                </p>
-                            ) : null}
-                            <div className={styles.askRow}>
-                                <PriceWithCommission
-                                    amountInr={deal.property.amountInr}
-                                    isRent={deal.property.isRent}
-                                    commissionPercent={deal.property.commissionPercent}
-                                    commissionAmountInr={deal.property.commissionAmountInr}
-                                    audience="broker"
-                                    size="xl"
-                                    className="font-medium"
+                        <section className={styles.hero} aria-label="Property overview">
+                            <div className={styles.gallery}>
+                                <PropertyPhotoGallery
+                                    onLightboxChange={setLightboxOpen}
+                                    key={deal.id}
+                                    property={deal.property}
                                 />
-                                <span className="body-xs font-semibold text-ink-muted">
-                                    {deal.property.isRent ? "Monthly rent" : "Asking price"}
-                                </span>
                             </div>
-                            <Link
-                                href={brokerPropertyDetailHref(deal.property.id)}
-                                className={styles.propertyLink}
-                                onNavigate={(event) => {
-                                    if (!dirtyNotes) return;
-                                    event.preventDefault();
-                                    leaveNotes(() =>
-                                        router.push(brokerPropertyDetailHref(deal.property.id)),
-                                    );
-                                }}
-                            >
-                                View full property
-                                <ExternalLink size={14} aria-hidden />
-                            </Link>
+                            <div className={styles.property}>
+                                <div className={styles.propertyHeading}>
+                                    <h2>{deal.property.title}</h2>
+                                    <Badge
+                                        color={deal.property.isRent ? "orange" : "emerald"}
+                                        className="font-medium"
+                                    >
+                                        {deal.property.isRent ? "For rent" : "For sale"}
+                                    </Badge>
+                                </div>
+                                {location ? (
+                                    <p className={styles.location}>
+                                        <MapPin aria-hidden size={15} />
+                                        <span>{location}</span>
+                                    </p>
+                                ) : null}
+                            </div>
+                            <div className={styles.askRow}>
+                                <div className={styles.ask}>
+                                    <span className={styles.statLabel}>
+                                        {deal.property.isRent ? "Monthly rent" : "Asking price"}
+                                    </span>
+                                    <PriceWithCommission
+                                        amountInr={deal.property.amountInr}
+                                        isRent={deal.property.isRent}
+                                        commissionPercent={deal.property.commissionPercent}
+                                        commissionAmountInr={deal.property.commissionAmountInr}
+                                        audience="broker"
+                                        size="xl"
+                                        className={styles.askPrice}
+                                    />
+                                </div>
+                                <Link
+                                    href={brokerPropertyDetailHref(deal.property.id)}
+                                    className={styles.propertyLink}
+                                    onNavigate={(event) => {
+                                        if (!dirtyNotes) return;
+                                        event.preventDefault();
+                                        leaveNotes(() =>
+                                            router.push(brokerPropertyDetailHref(deal.property.id)),
+                                        );
+                                    }}
+                                >
+                                    View property
+                                    <ExternalLink size={14} aria-hidden />
+                                </Link>
+                            </div>
                         </section>
-                        <Separator />
                         <section
                             className={styles.figuresSection}
                             aria-label="Deal figures and dates"
                         >
-                            <h2 className={styles.sectionTitle}>Deal details</h2>
                             <div className={styles.facts}>
                                 <DetailField label="Client budget" icon={Wallet}>
-                                    {formatMoney(deal.buyer.budgetMaxInr, deal.property.isRent)}
+                                    {deal.buyer.budgetMaxInr != null &&
+                                    deal.buyer.budgetMaxInr > 0 ? (
+                                        formatMoney(deal.buyer.budgetMaxInr, deal.property.isRent)
+                                    ) : (
+                                        <span className={styles.statEmpty}>Not added</span>
+                                    )}
                                 </DetailField>
                                 <DetailField
                                     label={
@@ -657,7 +678,7 @@ export function DealDetailModal({
                                             ) : null}
                                         </>
                                     ) : (
-                                        <span className="text-ink-muted">No offer yet</span>
+                                        <span className={styles.statEmpty}>No offer yet</span>
                                     )}
                                 </DetailField>
                                 {deal.status === "closed" && deal.closedAmountInr != null ? (
@@ -666,27 +687,19 @@ export function DealDetailModal({
                                     </DetailField>
                                 ) : null}
                                 {deal.status === "lost" && deal.lostReason ? (
-                                    <DetailField label="Reason for loss" icon={CircleX}>
+                                    <DetailField label="Reason for loss" icon={CircleX} compact>
                                         {lostReasonLabel(deal.lostReason)}
                                     </DetailField>
                                 ) : null}
                                 {deal.nextVisitAt ? (
-                                    <DetailField label="Scheduled visit" icon={CalendarCheck}>
+                                    <DetailField label="Next visit" icon={CalendarCheck} compact>
                                         {formatWhen(deal.nextVisitAt)}
                                     </DetailField>
                                 ) : null}
                             </div>
                         </section>
-                        <Separator />
-                        <div className={styles.gallery}>
-                            <PropertyPhotoGallery
-                                onLightboxChange={setLightboxOpen}
-                                key={deal.id}
-                                property={deal.property}
-                            />
-                        </div>
                         <section className={styles.peopleSection} aria-label="People in this deal">
-                            <h2 className={styles.sectionTitle}>Client & owner</h2>
+                            <h2 className={styles.sectionTitle}>People</h2>
                             <div className={styles.contacts}>
                                 <DealPerson
                                     role="Client"
@@ -727,7 +740,6 @@ export function DealDetailModal({
                             <section className={styles.history} aria-label="Deal activity">
                                 <div className={styles.sectionHeading}>
                                     <h2 className={styles.sectionTitle}>Activity</h2>
-                                    <span className="body-xs text-ink-muted">Newest first</span>
                                 </div>
                                 <HistoryList
                                     key={deal.id}

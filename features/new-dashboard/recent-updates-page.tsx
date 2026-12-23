@@ -56,11 +56,7 @@ export function RecentUpdatesPage() {
             onRefresh={() => void query.refetch()}
             emptyDescription="Changes to your listings, clients, and visits show here."
             footer={
-                entries.length > 0 && !query.isError ? (
-                    <div className="py-2">
-                        <EndOfListMessage />
-                    </div>
-                ) : null
+                entries.length > 0 && !query.isError ? <EndOfListMessage className="py-2" /> : null
             }
         />
     );

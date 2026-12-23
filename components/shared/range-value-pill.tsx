@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { cn } from "@/lib/utils";
 
 const PILL_CLASS = `
@@ -17,22 +19,32 @@ export function EditableRangeValuePill({
     placeholder,
     ariaLabel,
     onValueChange,
+    formatValue,
     className,
 }: {
     value: string;
     placeholder: string;
     ariaLabel: string;
     onValueChange: (value: string) => void;
+    /**
+     * Display form while not editing, e.g. `3400` → `3,400 sq ft`, so a typed or
+     * slider value reads like the placeholder. Editing shows the raw number.
+     */
+    formatValue?: (value: string) => string;
     className?: string;
 }) {
+    const [editing, setEditing] = useState(false);
+    const shown = !editing && value && formatValue ? formatValue(value) : value;
     return (
         <input
             type="text"
             inputMode="numeric"
             autoComplete="off"
             aria-label={ariaLabel}
-            value={value}
+            value={shown}
             placeholder={placeholder}
+            onFocus={() => setEditing(true)}
+            onBlur={() => setEditing(false)}
             onChange={(event) => onValueChange(event.target.value)}
             className={cn(
                 PILL_CLASS,

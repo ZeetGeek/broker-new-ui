@@ -163,11 +163,16 @@ export function VisitDetailModal({
                         >
                             <PropertyThumb
                                 src={visit.property.imageSrc}
+                                propertyType={visit.property.propertyTypeLabel}
                                 alt={visit.property.title}
                             />
                         </Link>
                     ) : (
-                        <PropertyThumb src={visit.property.imageSrc} alt={visit.property.title} />
+                        <PropertyThumb
+                            src={visit.property.imageSrc}
+                            propertyType={visit.property.propertyTypeLabel}
+                            alt={visit.property.title}
+                        />
                     )}
                     <div className="flex flex-col gap-1 min-inline-0">
                         {viewer === "broker" ? (
@@ -222,6 +227,7 @@ export function VisitDetailModal({
 
                         {canCall ? (
                             <Button
+                                data-cta="call"
                                 size="sm"
                                 variant="outline"
                                 render={<a href={`tel:+91${counterparty.phoneDigits}`} />}

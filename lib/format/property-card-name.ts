@@ -1,8 +1,8 @@
 import { PROPERTY_TYPE_LABELS, type PropertyType } from "@/lib/validation/property";
 
-/** Area on property cards: `1,000 Sqft` (en-IN grouping). */
+/** Area on property cards: `1,000 sq ft` (en-IN grouping). */
 export function formatPropertyCardArea(areaSqft: number): string {
-    return `${Math.round(Math.abs(areaSqft)).toLocaleString("en-IN")} Sqft`;
+    return `${Math.round(Math.abs(areaSqft)).toLocaleString("en-IN")} sq ft`;
 }
 
 /**
@@ -62,7 +62,7 @@ export type PropertyCardNameRooms = {
 };
 
 /**
- * Short card name: `Apartment · 2 BHK · 2 Bath · 1,000 Sqft`.
+ * Short card name: `Apartment · 2 BHK · 2 Bath · 1,000 sq ft`.
  * BHK / Bath only when present (> 0). Not the long listing title.
  */
 export function formatPropertyCardName(

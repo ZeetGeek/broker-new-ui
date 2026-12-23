@@ -69,7 +69,7 @@ export function PropertyCoverStack({
         <div
             data-property-stack
             className={cn(
-                "flex scrollbar-none items-center overflow-x-auto px-0.5 py-1.5",
+                "scrollbar-none flex items-center overflow-x-auto px-0.5 py-1.5",
                 className,
             )}
             onClick={(event) => event.stopPropagation()}
@@ -105,6 +105,7 @@ export function PropertyCoverStack({
                                 >
                                     <PropertyCoverImage
                                         src={property.coverUrl}
+                                        propertyType={property.propertyType || property.title}
                                         alt=""
                                         sizes="44px"
                                         size={44}
@@ -126,7 +127,7 @@ export function PropertyCoverStack({
                             <button
                                 type="button"
                                 data-property-tile
-                                aria-label={`Show ${overflow.length} more properties`}
+                                aria-label={`Show ${overflow.length} more ${overflow.length === 1 ? "property" : "properties"}`}
                                 onKeyDown={handleArrowNavigation}
                                 onClick={(event) => {
                                     event.stopPropagation();

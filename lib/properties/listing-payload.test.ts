@@ -80,7 +80,7 @@ test("inventory cards retain specific property types in their headlines", () => 
         assert.equal(card.propertyTypeLabel, subtype);
         assert.equal(
             formatPropertyCardName(card.propertyTypeLabel, card.areaSqft),
-            `${expected} · 1,200 Sqft`,
+            `${expected} · 1,200 sq ft`,
         );
     }
     const legacy = mapPropertyListingToMyItem({ id: "legacy", propertyType: "industrial" });

@@ -33,7 +33,7 @@ export function markSoldBlockedReason(
     // A draft was never on the market, so it can't be sold.
     if (deal.property.isDraft) return "Publish this property before marking it sold.";
     if (mode === "owner" && deal.offerStatus === "pending") {
-        return "Waiting for the owner on your offer.";
+        return "Waiting for the owner to reply to your offer.";
     }
     return null;
 }

@@ -1,16 +1,30 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 import { useInfiniteScrollTrigger } from "@/hooks/use-infinite-scroll-trigger";
+import { useNeedsScroll } from "@/hooks/use-needs-scroll";
 
 import { LoadingSpinner } from "@/components/shared/loading-spinner";
 import { Button } from "@/components/ui/button";
 
-export function EndOfListMessage() {
+/**
+ * Closing line for a long list. Hidden when everything already fits on screen:
+ * "You've reached the end" under one or two cards reads as noise.
+ */
+export function EndOfListMessage({ className }: { className?: string }) {
+    const ref = useRef<HTMLParagraphElement>(null);
+    const needsScroll = useNeedsScroll(ref);
     return (
-        <p className="flex items-center justify-center gap-3 text-sm font-semibold text-ink-muted">
+        <p
+            ref={ref}
+            className={cn(
+                "items-center justify-center gap-3 text-sm font-semibold text-ink-muted",
+                needsScroll ? "flex" : "hidden",
+                className,
+            )}
+        >
             <span aria-hidden className="shrink-0 bg-ink-subtle/70 block-px inline-8" />
             You’ve reached the end
             <span aria-hidden className="shrink-0 bg-ink-subtle/70 block-px inline-8" />
@@ -50,7 +64,7 @@ export function InfiniteListStatus({
             ref={triggerRef}
             className={cn(
                 "flex items-center justify-center text-center",
-                reachedEnd ? endSpacing : isFetchingNextPage ? "pbs-10 pbe-4" : "py-3 min-block-12",
+                reachedEnd ? undefined : isFetchingNextPage ? "pbs-10 pbe-4" : "py-3 min-block-12",
             )}
             aria-live="polite"
             aria-busy={isFetchingNextPage}
@@ -72,7 +86,7 @@ export function InfiniteListStatus({
             ) : hasNextPage ? (
                 <span className="sr-only">More results load as you scroll.</span>
             ) : (
-                <EndOfListMessage />
+                <EndOfListMessage className={cn("inline-full", endSpacing)} />
             )}
         </div>
     );

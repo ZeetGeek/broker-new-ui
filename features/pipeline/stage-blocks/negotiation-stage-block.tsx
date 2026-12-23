@@ -87,6 +87,7 @@ export function NegotiationStageBlock({
                     <TooltipTrigger
                         render={
                             <IconButton
+                                data-cta="call"
                                 size="sm"
                                 tone="brand"
                                 aria-label={actionLabel}

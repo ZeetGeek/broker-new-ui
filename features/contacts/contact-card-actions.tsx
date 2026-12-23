@@ -77,30 +77,12 @@ export function ContactCardActions({
 
     return (
         <div className={cn("contact-card-actions flex shrink-0 items-center gap-1")} onClick={stop}>
-            {showQuickActions && callHref ? (
-                <Tooltip>
-                    <TooltipTrigger
-                        render={
-                            <IconButton
-                                size="xs"
-                                nativeButton={false}
-                                render={
-                                    <a href={callHref} aria-label={`Call ${name}`} onClick={stop} />
-                                }
-                            />
-                        }
-                    >
-                        <CallIcon aria-hidden strokeWidth={1.75} className="block-4 inline-4" />
-                    </TooltipTrigger>
-                    <TooltipContent>Call {name}</TooltipContent>
-                </Tooltip>
-            ) : null}
-
             {showQuickActions && phoneDigits ? (
                 <Tooltip>
                     <TooltipTrigger
                         render={
                             <IconButton
+                                data-cta="whatsapp"
                                 size="xs"
                                 nativeButton={false}
                                 className=""
@@ -119,6 +101,26 @@ export function ContactCardActions({
                         <WhatsAppIcon aria-hidden strokeWidth={1.75} className="block-4 inline-4" />
                     </TooltipTrigger>
                     <TooltipContent>WhatsApp {name}</TooltipContent>
+                </Tooltip>
+            ) : null}
+
+            {showQuickActions && callHref ? (
+                <Tooltip>
+                    <TooltipTrigger
+                        render={
+                            <IconButton
+                                data-cta="call"
+                                size="xs"
+                                nativeButton={false}
+                                render={
+                                    <a href={callHref} aria-label={`Call ${name}`} onClick={stop} />
+                                }
+                            />
+                        }
+                    >
+                        <CallIcon aria-hidden strokeWidth={1.75} className="block-4 inline-4" />
+                    </TooltipTrigger>
+                    <TooltipContent>Call {name}</TooltipContent>
                 </Tooltip>
             ) : null}
 

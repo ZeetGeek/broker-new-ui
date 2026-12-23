@@ -79,6 +79,9 @@ export function usePipelineDnd({
 
     function handleDragStart(event: DragStartEvent) {
         setActiveId(String(event.active.id));
+        // A short tick tells a finger the hold worked and the card is now
+        // lifted. Android only — iOS Safari has no vibrate, and that is fine.
+        if ("touches" in event.activatorEvent) navigator.vibrate?.(10);
     }
 
     function handleDragOver(event: DragOverEvent) {

@@ -39,7 +39,16 @@ export function EarningsStatStrip({ report }: { report: EarningsReport }) {
                 <>
                     <span>
                         {report.closedCount > 0
-                            ? `${plural(report.saleClosedCount, "sale")} · ${plural(report.rentClosedCount, "rental")}`
+                            ? [
+                                  report.saleClosedCount
+                                      ? plural(report.saleClosedCount, "sale")
+                                      : null,
+                                  report.rentClosedCount
+                                      ? plural(report.rentClosedCount, "rental")
+                                      : null,
+                              ]
+                                  .filter(Boolean)
+                                  .join(" · ")
                             : "No sales this period"}
                     </span>
                     {report.closedCount > 0 || (report.previousClosedCount ?? 0) > 0 ? (

@@ -42,6 +42,6 @@ No internal vocabulary in anything a user reads. "Request to represent" shows
 as "Broker wants to sell your property". No "oops" or "whoops" — cute error
 copy reads as unserious when a listing just failed to save.
 
-Everything else — the full status-code map, India-specific validation rules,
+Everything else — the full status-code map, field validation rules,
 success/no-success table, destructive confirmations, the jargon list, and where
 strings live — is in `docs/MESSAGES.md`.

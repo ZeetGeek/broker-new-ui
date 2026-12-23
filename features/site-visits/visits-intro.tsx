@@ -30,8 +30,10 @@ function headlineClauses(
             fact: `${plural(summary.todayCount, "visit")} today.`,
             meaning:
                 summary.needsActionCount > 0
-                    ? `${summary.needsActionCount} waiting on you.`
-                    : `${plural(summary.upcomingCount, "visit")} booked ahead.`,
+                    ? `${plural(summary.needsActionCount, "visit")} waiting on you.`
+                    : summary.upcomingCount > 0
+                      ? `${plural(summary.upcomingCount, "visit")} booked ahead.`
+                      : "Nothing else booked ahead.",
         };
     }
 

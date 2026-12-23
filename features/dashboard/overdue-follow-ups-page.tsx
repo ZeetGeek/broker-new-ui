@@ -49,13 +49,15 @@ export function OverdueFollowUpsPage() {
                     </Button>
                 </div>
             ) : total == null ? (
-                <p>Follow-up counts are currently unavailable.</p>
+                <p>Follow-ups aren&apos;t available right now. Try again in a few minutes.</p>
             ) : (
                 <div className="rounded-card border border-border-warm bg-surface p-4 sm:p-6">
-                    <p className="body-sm font-semibold text-ink">
-                        {total.toLocaleString("en-IN")} overdue{" "}
-                        {total === 1 ? "follow-up" : "follow-ups"}
-                    </p>
+                    {total > 0 ? (
+                        <p className="body-sm font-semibold text-ink">
+                            {total.toLocaleString("en-IN")} overdue{" "}
+                            {total === 1 ? "follow-up" : "follow-ups"}
+                        </p>
+                    ) : null}
                     {items.length < total ? (
                         <p className="body-sm mbs-2 text-ink-muted">
                             Showing {items.length} of {total} overdue follow-ups. More follow-ups

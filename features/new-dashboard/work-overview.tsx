@@ -484,6 +484,7 @@ function VisitCard({
             <div className={s.details}>
                 <PropertyCoverImage
                     src={visit.coverImage}
+                    propertyType={visit.propertyType || visit.propertyTitle}
                     alt=""
                     className={s.cover}
                     sizes="64px"
@@ -590,6 +591,7 @@ function VisitCard({
                         </Button>
                         {visit.clientPhone ? (
                             <Button
+                                data-cta="call"
                                 variant={featured ? "ghost" : "outline"}
                                 className={cn(s.action, s.secondaryAction)}
                                 nativeButton={false}

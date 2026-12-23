@@ -58,12 +58,15 @@ export function DrawerSection({
             }}
         >
             <details open={defaultOpen} data-drawer-section className="group/drawer-section">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30 [&::-webkit-details-marker]:hidden">
+                {/* Only the title and the chevron toggle the group; the empty band
+                    between them and the description ignore clicks. A click on a
+                    child still bubbles to the summary, so toggling keeps working. */}
+                <summary className="pointer-events-none flex list-none items-center justify-between gap-4 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30 [&::-webkit-details-marker]:hidden">
                     <span className="min-inline-0">
                         <span
                             role="heading"
                             aria-level={headingLevel}
-                            className="block font-display text-lg font-semibold tracking-[-0.02em] text-ink"
+                            className="pointer-events-auto block cursor-pointer font-display text-lg font-semibold tracking-[-0.02em] text-ink inline-fit max-inline-full"
                         >
                             {title}
                         </span>
@@ -73,7 +76,7 @@ export function DrawerSection({
                             </span>
                         ) : null}
                     </span>
-                    <IconButtonFace>
+                    <IconButtonFace className="pointer-events-auto cursor-pointer">
                         <ChevronDown
                             aria-hidden
                             className="transition-transform duration-160 block-4 inline-4 group-open/drawer-section:rotate-180"

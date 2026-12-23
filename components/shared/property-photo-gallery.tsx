@@ -24,7 +24,13 @@ export function PropertyPhotoGallery({
     onLightboxChange,
     thumbnailPosition = "bottom",
 }: {
-    property: { title: string; imageSrc: string; imageSrcs?: readonly string[] };
+    property: {
+        title: string;
+        imageSrc: string;
+        imageSrcs?: readonly string[];
+        /** Picks the placeholder illustration when a photo is missing. */
+        propertyTypeLabel?: string | null;
+    };
     onLightboxChange: (open: boolean) => void;
     thumbnailPosition?: "bottom" | "right";
 }) {
@@ -178,6 +184,7 @@ export function PropertyPhotoGallery({
                                             <span className={styles.photoEmpty}>
                                                 <PropertyPlaceholderImage
                                                     sizes="(max-width: 899px) 90vw, 560px"
+                                                    propertyType={property.propertyTypeLabel}
                                                     alt={`${property.title} - photo could not load`}
                                                 />
                                             </span>
@@ -224,6 +231,7 @@ export function PropertyPhotoGallery({
                 <div className={styles.emptyGallery}>
                     <PropertyPlaceholderImage
                         sizes="(max-width: 899px) 90vw, 560px"
+                        propertyType={property.propertyTypeLabel}
                         alt={`${property.title} - no photos added`}
                     />
                 </div>

@@ -12,7 +12,9 @@ Read `docs/DESIGN.md` before writing any component, style, or layout code. It is
 authority on the colour system, type scale, spacing, and the component patterns this
 project holds itself to.
 
-Token definitions live in `app/globals.css` under `@theme`. Never hardcode a hex value
+Build everything from the Ogently design system: `features/design-system/`,
+shown at `/design-system` (see "Design system" in
+`AGENTS.md`; Figma mirror on the "Design system" page). Token definitions live in `app/globals.css` under `@theme`. Never hardcode a hex value
 in a component — if a colour is missing, add it to `@theme` and to `docs/DESIGN.md`.
 
 Six rules restated here because they are the expensive ones to get wrong:
@@ -36,12 +38,12 @@ Six rules restated here because they are the expensive ones to get wrong:
    must act on above the fold. Three-column grids and the drag-and-drop Kanban are
    desktop-only enhancements, never the starting layout.
 
-Assume the user is on a cheap Android phone on Indian mobile data. If a screen was only
+Assume the user is on a cheap Android phone on slow mobile data. If a screen was only
 ever checked on a laptop, it has not been checked.
 
-All money is `₹85 L` / `₹1.25 Cr`, dates are `dd/mm/yyyy`, phones are `+91 XXXXX XXXXX`.
-Formatting goes through `lib/format.ts` — never inline. The string `USA` and the locale
-`en-US` must not appear in this codebase.
+Money uses the listing's or account's currency; INR shows as `₹85 L` / `₹1.25 Cr`.
+All formatting goes through `lib/format/` — never inline. Do not hardcode one country's
+phone, date, or time-zone format in new code (known gaps: `docs/PHASES.md`).
 
 Everything else — full token values, component anatomy, empty-state copy, UI language
 rules, and the anti-pattern list — is in `docs/DESIGN.md`.

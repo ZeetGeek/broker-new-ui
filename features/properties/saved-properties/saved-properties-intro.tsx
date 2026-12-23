@@ -30,7 +30,7 @@ function buildSummaryLines(
         return ["Save a property to find it again later"];
     }
 
-    return [hasMore ? `${countLabel(total)} loaded` : countLabel(total)];
+    return [hasMore ? `Showing ${countLabel(total)}` : countLabel(total)];
 }
 
 export function SavedPropertiesIntro({

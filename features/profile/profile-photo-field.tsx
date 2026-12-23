@@ -1,42 +1,92 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 
 import type { UserProfile } from "@/lib/api/profile";
 import { profileApi } from "@/lib/api/profile";
 import { resolveUserAvatarImageUrl } from "@/lib/auth/avatar";
 import { cn } from "@/lib/utils";
 
-import { Camera, CropIcon } from "@/components/shared/icons";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { Camera, CropIcon, RestoreIcon } from "@/components/shared/icons";
 import { PhotoCropModal } from "@/components/shared/photo-crop-modal";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 /** What the storage bucket accepts. Stated to the user, and enforced here. */
 const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX_SIZE_MB = 5;
+
+/** Stock icon Button; the tooltip and aria-label carry the name. */
+function PhotoIconButton({
+    label,
+    variant,
+    loading,
+    disabled,
+    onClick,
+    children,
+}: {
+    label: string;
+    variant: "highlight" | "highlight-outline";
+    loading: boolean;
+    disabled: boolean;
+    onClick: () => void;
+    children: ReactNode;
+}) {
+    return (
+        <Tooltip>
+            <TooltipTrigger
+                render={
+                    <Button
+                        type="button"
+                        variant={variant}
+                        size="icon-md"
+                        className="
+                          rounded-full
+                          [&_svg:not([class*='size-'])]:block-5 [&_svg:not([class*='size-'])]:inline-5
+                        "
+                        aria-label={label}
+                        loading={loading}
+                        disabled={disabled}
+                        onClick={onClick}
+                    />
+                }
+            >
+                {/* Button draws its own spinner; drop the glyph so only one shows. */}
+                {loading ? null : children}
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{label}</TooltipContent>
+        </Tooltip>
+    );
+}
 
 type ProfilePhotoFieldProps = {
     profile: UserProfile | null;
     /** Owner and broker portals need different trust copy on the same control. */
     isOwner: boolean;
     onUploaded: (profile: UserProfile) => void;
+    /** Name and details shown beside the photo. */
+    children?: ReactNode;
 };
 
 /**
- * Profile photo picker — same chrome as contact photo fields.
+ * Profile photo picker laid out as the identity row of the profile page:
+ * photo, then whatever the parent passes as children, then the actions.
  *
  * Both pick and re-crop open `PhotoCropModal`, then upload the square PNG.
- * Section title/description live on the parent `WizardSection`.
  */
 export function ProfilePhotoField({
     profile,
     isOwner: _isOwner,
     onUploaded,
+    children,
 }: ProfilePhotoFieldProps) {
     const inputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
     const [isPreparingEdit, setIsPreparingEdit] = useState(false);
+    const [isRemoving, setIsRemoving] = useState(false);
+    const [resetOpen, setResetOpen] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     const [cropOpen, setCropOpen] = useState(false);
@@ -51,7 +101,7 @@ export function ProfilePhotoField({
         authProvider: profile?.authProvider,
     });
     const hasPhoto = Boolean(savedUrl);
-    const busy = isUploading || isPreparingEdit;
+    const busy = isUploading || isPreparingEdit || isRemoving;
 
     const clearPendingPreview = useCallback(() => {
         setPendingPreviewUrl((prev) => {
@@ -116,6 +166,21 @@ export function ProfilePhotoField({
         }
     }, [openCropper, savedUrl]);
 
+    const handleReset = useCallback(async () => {
+        setError(null);
+        setIsRemoving(true);
+        try {
+            const updated = await profileApi.removeAvatar();
+            onUploaded(updated);
+            setResetOpen(false);
+        } catch {
+            setResetOpen(false);
+            setError("Couldn't remove your photo. Check your internet and try again.");
+        } finally {
+            setIsRemoving(false);
+        }
+    }, [onUploaded]);
+
     const handleCropOpenChange = useCallback(
         (open: boolean) => {
             setCropOpen(open);
@@ -146,104 +211,113 @@ export function ProfilePhotoField({
         <>
             <div
                 className={cn(
-                    "rounded-inner border border-border-warm bg-surface-muted/40 p-3 min-inline-0 sm:p-4",
+                    "flex flex-col items-center gap-4 text-center min-inline-0 sm:flex-row sm:items-center sm:gap-5 sm:text-start",
                     busy && "opacity-80",
                 )}
             >
-                <div
+                <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => inputRef.current?.click()}
+                    aria-label={hasPhoto ? "Change profile photo" : "Add a profile photo"}
                     className="
-                      flex flex-col items-center gap-3 min-inline-0
-                      min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-4
+                      group relative shrink-0 rounded-full bg-surface p-1 shadow-lg ring-4 ring-surface/15
+                      outline-none block-22 inline-22
+                      focus-visible:ring-highlight
+                      disabled:opacity-60
+                      sm:block-24 sm:inline-24
                     "
                 >
-                    <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => inputRef.current?.click()}
-                        aria-label={hasPhoto ? "Change profile photo" : "Add a profile photo"}
+                    <UserAvatar name={name} imageUrl={savedUrl} size="fill" />
+                    {/* Hover hint only — the round camera button beside it is the visible control. */}
+                    <span
+                        aria-hidden
                         className="
-                          group relative shrink-0 rounded-full outline-none
-                          focus-visible:ring-3 focus-visible:ring-ring/30
-                          disabled:opacity-60
+                          absolute inset-1 flex items-center justify-center rounded-full bg-brand-ink/55
+                          text-surface opacity-0 transition-opacity duration-150
+                          group-hover:opacity-100
+                          group-focus-visible:opacity-100
+                          motion-reduce:transition-none
                         "
                     >
-                        <UserAvatar name={name} imageUrl={savedUrl} size="lg" />
-                    </button>
+                        <Camera className="block-6 inline-6" strokeWidth={1.75} />
+                    </span>
+                </button>
 
-                    <div
-                        className="
-                          flex min-inline-0 flex-col gap-2.5 inline-full
-                          max-[479px]:items-center max-[479px]:text-center
-                          min-[480px]:flex-1 min-[480px]:items-stretch min-[480px]:text-start
-                        "
-                    >
-                        <div className="flex flex-col gap-1 min-inline-0">
-                            <p className="body-sm font-semibold text-ink">
-                                {hasPhoto ? "Your photo" : "Add a photo"}
-                            </p>
-                            <p className="body-xs text-ink-muted break-words">
-                                JPG, PNG or WEBP · up to {MAX_SIZE_MB} MB
-                            </p>
-                        </div>
-
-                        <div
-                            className="
-                              flex flex-wrap items-center justify-center gap-2 min-inline-0
-                              min-[480px]:justify-start
-                            "
-                        >
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                loading={isUploading}
-                                disabled={busy}
-                                onClick={() => inputRef.current?.click()}
-                            >
-                                <Camera aria-hidden />
-                                {isUploading
-                                    ? "Uploading…"
-                                    : hasPhoto
-                                      ? "Change photo"
-                                      : "Add photo"}
-                            </Button>
-
-                            {hasPhoto ? (
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    loading={isPreparingEdit}
-                                    disabled={busy}
-                                    onClick={() => void handleEditExisting()}
-                                >
-                                    <CropIcon aria-hidden />
-                                    {isPreparingEdit ? "Opening…" : "Edit photo"}
-                                </Button>
-                            ) : null}
-                        </div>
-                    </div>
+                <div className="flex flex-col items-center gap-1.5 inline-full min-inline-0 sm:flex-1 sm:items-start">
+                    {children}
                 </div>
 
-                <input
-                    ref={inputRef}
-                    type="file"
-                    accept={ACCEPTED_TYPES.join(",")}
-                    className="sr-only"
-                    disabled={busy}
-                    onChange={(event) => {
-                        const file = event.target.files?.[0];
-                        event.target.value = "";
-                        if (file) handlePick(file);
-                    }}
-                />
+                {/* Pick in lime; re-crop and reset as lime outlines. */}
+                <div className="flex shrink-0 items-center justify-center gap-2.5">
+                    <PhotoIconButton
+                        label={hasPhoto ? "Change photo" : "Add photo"}
+                        variant="highlight"
+                        loading={isUploading}
+                        disabled={busy}
+                        onClick={() => inputRef.current?.click()}
+                    >
+                        <Camera aria-hidden />
+                    </PhotoIconButton>
 
-                {error ? (
-                    <p role="alert" className="body-sm mbs-3 text-danger break-words">
-                        {error}
-                    </p>
-                ) : null}
+                    {hasPhoto ? (
+                        <PhotoIconButton
+                            label="Edit photo"
+                            variant="highlight-outline"
+                            loading={isPreparingEdit}
+                            disabled={busy}
+                            onClick={() => void handleEditExisting()}
+                        >
+                            <CropIcon aria-hidden />
+                        </PhotoIconButton>
+                    ) : null}
+
+                    {hasPhoto ? (
+                        <PhotoIconButton
+                            label="Reset photo"
+                            variant="highlight-outline"
+                            loading={isRemoving}
+                            disabled={busy}
+                            onClick={() => setResetOpen(true)}
+                        >
+                            <RestoreIcon aria-hidden />
+                        </PhotoIconButton>
+                    ) : null}
+                </div>
             </div>
+
+            <input
+                ref={inputRef}
+                type="file"
+                accept={ACCEPTED_TYPES.join(",")}
+                className="sr-only"
+                disabled={busy}
+                onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) handlePick(file);
+                }}
+            />
+
+            {error ? (
+                <p
+                    role="alert"
+                    className="body-sm rounded-control bg-danger-soft px-3 py-2 text-center wrap-break-word text-danger sm:text-start"
+                >
+                    {error}
+                </p>
+            ) : null}
+
+            <ConfirmDialog
+                open={resetOpen}
+                onOpenChange={setResetOpen}
+                title="Remove your photo?"
+                description="Your initials show in its place. You can add a new photo any time."
+                confirmLabel={isRemoving ? "Removing…" : "Remove photo"}
+                cancelLabel="Keep photo"
+                busy={isRemoving}
+                onConfirm={() => void handleReset()}
+            />
 
             <PhotoCropModal
                 open={cropOpen}

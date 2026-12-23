@@ -14,6 +14,7 @@ function PropertyCoverTile({ property }: { property: ContactPropertyCardItem }) 
     return (
         <PropertyCoverImage
             src={property.coverUrl}
+            propertyType={property.propertyType || property.title}
             alt=""
             sizes="36px"
             className="

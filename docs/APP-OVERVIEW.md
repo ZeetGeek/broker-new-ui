@@ -4,6 +4,10 @@
 > This document explains **what the product is**, who it is for, and what this
 > frontend repo contains. For engineering rules, see `AGENTS.md` and the other
 > files under `docs/`.
+>
+> **Current phase: Phase 1 — broker CRM only.** Owners are not users yet; the
+> owner/marketplace parts described below are Phase 2 and are switched off.
+> See `docs/PHASES.md`.
 
 ---
 
@@ -145,7 +149,7 @@ Code layout (short form):
 
 ## Launch / feature flags (important)
 
-The product can ship in **broker-only** mode:
+Phase 1 ships in **broker-only** mode (full detail: `docs/PHASES.md`):
 
 - `NEXT_PUBLIC_FEATURE_PLATFORM_OWNER=true` turns on owner accounts and
   marketplace / representation flows.
@@ -160,9 +164,9 @@ live API.
 
 ---
 
-## Explicitly not in scope (phase 1)
+## Deferred (no phase assigned)
 
-Do not build or scaffold these yet:
+Not in Phase 1 or Phase 2. Do not build or scaffold these:
 
 - WhatsApp Business API automation
 - Payments / subscriptions / pricing tiers
@@ -190,7 +194,8 @@ Do not build or scaffold these yet:
 
 Still undecided — do not invent answers in the product:
 
-- Final product name and domain
+- Official production domain
+- When Phase 2 starts
 - What “free” means and for how long
 - Exact pipeline stage names and count
 
@@ -204,7 +209,9 @@ Still undecided — do not invent answers in the product:
 | `docs/STRUCTURE.md`                                   | Where files and folders belong              |
 | `docs/DESIGN.md`                                      | Visual system, filters, layout              |
 | `docs/NAMING.md`                                      | Naming conventions                          |
+| `docs/PHASES.md`                                      | Phase 1 vs Phase 2, scope, known gaps       |
 | `docs/BROKER_ONLY_DEPLOYMENT.md`                      | Broker-only launch gates                    |
+| `docs/SEO.md`                                         | Metadata, indexing, launch checklist        |
 | `docs/MESSAGES.md` / `EMPTY_STATES.md` / `LOADING.md` | Copy and state patterns                     |
 
 ---

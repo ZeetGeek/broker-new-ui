@@ -101,7 +101,6 @@ export function VisitFiltersDialog({
                     }
                     placeholder="Any client"
                     allowClear
-                    clearLabel="Any client"
                 />
                 <PropertyInlineSelect
                     label="Property"
@@ -125,7 +124,6 @@ export function VisitFiltersDialog({
                     }
                     placeholder="Any property"
                     allowClear
-                    clearLabel="Any property"
                 />
             </div>
         </AppModal>

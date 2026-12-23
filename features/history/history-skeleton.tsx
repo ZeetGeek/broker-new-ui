@@ -95,19 +95,20 @@ export function HistoryResultsSkeleton({
                                             ) : null}
                                         </div>
                                     </div>
-                                    <div className={cn(styles.when, styles.skeletonWhen)}>
-                                        <Bone className="block-2.5 inline-16" />
-                                        <Bone className="block-2.5 inline-12" />
-                                    </div>
                                     <div className={styles.badge}>
                                         <Bone className="rounded-full block-6 inline-16" />
                                     </div>
-                                    <div className={styles.actions}>
-                                        {readStatus && !loadingMore && group === 0 ? (
-                                            <Bone className="block-control-sm inline-24" />
-                                        ) : null}
-                                        <Bone className="block-control-sm inline-20" />
+                                    <div className={cn(styles.when, styles.skeletonWhen)}>
+                                        <Bone className="block-2.5 inline-14" />
                                     </div>
+                                    {readStatus ? (
+                                        <div className={styles.actions}>
+                                            {!loadingMore && group === 0 ? (
+                                                <Bone className="block-control-sm inline-24" />
+                                            ) : null}
+                                            <Bone className="block-control-sm inline-20" />
+                                        </div>
+                                    ) : null}
                                 </div>
                             ))}
                         </div>

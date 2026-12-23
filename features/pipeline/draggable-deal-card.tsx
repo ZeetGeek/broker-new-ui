@@ -13,12 +13,22 @@ import type { DealItem } from "@/features/pipeline/types";
 
 import styles from "./deal-card.module.css";
 
-/** The card's background link can drag; its other links and controls stay independent. */
-function canStartCardDrag(event: SyntheticEvent<HTMLElement>): boolean {
+const MOUSE_EXCLUDED =
+    "a, button, input, select, textarea, summary, [role='button'], [role='link'], [contenteditable]:not([contenteditable='false'])";
+
+/**
+ * Touch only skips real controls. Links stay draggable because the touch
+ * sensor needs a hold first: a quick tap still opens the link, and a hold
+ * picks the card up. Without this, a finger on a phone or tablet card almost
+ * always lands on a link (title, price, owner, client) and nothing drags.
+ */
+const TOUCH_EXCLUDED =
+    "button, input, select, textarea, summary, [role='button'], [role='menuitem'], [role='combobox'], [contenteditable]:not([contenteditable='false'])";
+
+/** Mouse: only the card's background link drags. Touch: anything but a real control. */
+function canStartCardDrag(event: SyntheticEvent<HTMLElement>, excluded: string): boolean {
     if (event.defaultPrevented || !(event.target instanceof Element)) return false;
-    const control = event.target.closest(
-        "a, button, input, select, textarea, summary, [role='button'], [role='link'], [contenteditable]:not([contenteditable='false'])",
-    );
+    const control = event.target.closest(excluded);
     return !control || control === event.currentTarget || control.hasAttribute("data-card-link");
 }
 
@@ -56,10 +66,10 @@ export function DraggableDealCard({
             aria-label={`Reorder or move ${deal.buyer.name} on ${deal.property.title}`}
             data-dragging={isDragging || undefined}
             onMouseDown={(event) => {
-                if (canStartCardDrag(event)) listeners?.onMouseDown?.(event);
+                if (canStartCardDrag(event, MOUSE_EXCLUDED)) listeners?.onMouseDown?.(event);
             }}
             onTouchStart={(event) => {
-                if (canStartCardDrag(event)) listeners?.onTouchStart?.(event);
+                if (canStartCardDrag(event, TOUCH_EXCLUDED)) listeners?.onTouchStart?.(event);
             }}
             onKeyDown={(event) => {
                 // Keyboard dragging belongs to the focused card, not its nested links/buttons.

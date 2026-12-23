@@ -296,6 +296,11 @@
    across states so the tween never shifts inner content. */
 .t-input {
     transition: border-color 150ms ease-out;
+}
+/* Promote only while shaking. A permanent layer is pixel-snapped on its own,
+   so in a modal sitting on a fractional pixel (phone widths) the clearable
+   wrapper's `overflow: hidden` cuts off the input's end border. */
+.t-input.is-shaking {
     will-change: transform;
 }
 .t-input.is-error {
@@ -848,7 +853,11 @@
     inset-inline: 0;
     inset-block-start: 0;
     height: fit-content;
-    overflow: visible;
+    /* Inactive pages stay absolute; a taller hidden page (register step 2)
+       would otherwise stretch the document and scroll past the auth canvas.
+       The slide's height is set from the active page, so clip to it. */
+    max-block-size: 100%;
+    overflow: clip;
     opacity: 0;
     pointer-events: none;
     transform: translateX(calc(var(--t-page-from-x, 0px) * var(--page-exit-enabled)));
@@ -865,6 +874,8 @@
 .t-page-slide[data-page="2"] .t-page[data-page-id="2"] {
     opacity: 1;
     pointer-events: auto;
+    max-block-size: none;
+    overflow: visible;
     transform: translateX(0);
     filter: none;
     will-change: auto;

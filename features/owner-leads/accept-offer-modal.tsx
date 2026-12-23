@@ -129,6 +129,7 @@ export function AcceptOfferModal({
                     <PropertyThumb
                         src={facts.imageSrc}
                         alt={propertyLabel}
+                        propertyType={facts.propertyTypeLabel}
                         sizeClassName="block-14 inline-18"
                         sizes="72px"
                         hoverScale={false}

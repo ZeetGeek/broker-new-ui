@@ -41,7 +41,7 @@ export function PropertyEditPage({ portal = "broker" }: { portal?: "broker" | "o
                     variant="error"
                     icon={Building2}
                     heading="Couldn't load this property"
-                    description="Check your internet connection and try again."
+                    description="Check your internet and try again."
                     action={{
                         label: "Try again",
                         icon: RefreshCw,
@@ -56,7 +56,7 @@ export function PropertyEditPage({ portal = "broker" }: { portal?: "broker" | "o
                 icon={AlertCircle}
                 heading="Couldn't load this property"
                 variant="error"
-                description="Check your internet connection and try again."
+                description="Check your internet and try again."
             >
                 <EmptyStateAction
                     label="Try again"

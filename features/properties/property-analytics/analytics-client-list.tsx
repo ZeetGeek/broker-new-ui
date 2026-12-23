@@ -172,17 +172,7 @@ function ClientCard({
                 {client.phone ? (
                     <>
                         <Button
-                            variant="outline"
-                            size="sm"
-                            nativeButton={sample}
-                            disabled={sample}
-                            render={sample ? undefined : <a href={formatTelUrl(client.phone)} />}
-                            aria-label={`Call ${client.name}`}
-                        >
-                            <CallIcon aria-hidden strokeWidth={1.75} />
-                            Call
-                        </Button>
-                        <Button
+                            data-cta="whatsapp"
                             variant="outline"
                             size="sm"
                             nativeButton={sample}
@@ -203,6 +193,18 @@ function ClientCard({
                         >
                             <WhatsAppIcon aria-hidden strokeWidth={1.75} />
                             WhatsApp
+                        </Button>
+                        <Button
+                            data-cta="call"
+                            variant="outline"
+                            size="sm"
+                            nativeButton={sample}
+                            disabled={sample}
+                            render={sample ? undefined : <a href={formatTelUrl(client.phone)} />}
+                            aria-label={`Call ${client.name}`}
+                        >
+                            <CallIcon aria-hidden strokeWidth={1.75} />
+                            Call
                         </Button>
                     </>
                 ) : null}

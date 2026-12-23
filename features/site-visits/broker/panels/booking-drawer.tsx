@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { brokerVisitsApi, SlotTakenError } from "@/lib/api/broker-visits";
 import { ApiError } from "@/lib/api/client";
-import { PROPERTY_PLACEHOLDER_SRC } from "@/lib/media/property-placeholder";
+import { getPropertyPlaceholderSrc } from "@/lib/media/property-placeholder";
 import { checkVisitConflicts, type ConflictResult } from "@/lib/visits/conflicts";
 import { formatVisitDate, formatVisitTime } from "@/lib/visits/time";
 import { useBookSlot } from "@/hooks/use-book-slot";
@@ -129,7 +129,7 @@ export function BookingDrawer({
     const selectedBuyers = allBuyers.filter((buyer) => buyerIds.includes(buyer.id));
     const buyerListMessage = bookableQuery.isError
         ? "Couldn’t load clients for this property. Close and try again."
-        : "No clients have a lead on this property yet. Add a new client, or link one from Clients.";
+        : "No clients are linked to this property yet. Add a new client, or link one from Clients.";
     const localConflict = useMemo<ConflictResult>(
         () =>
             slot && item
@@ -276,9 +276,16 @@ export function BookingDrawer({
                         "
                     >
                         <AppImage
-                            src={item.property.coverUrl ?? PROPERTY_PLACEHOLDER_SRC}
+                            src={
+                                item.property.coverUrl ??
+                                getPropertyPlaceholderSrc(
+                                    item.property.propertyType || item.property.title,
+                                )
+                            }
                             alt=""
-                            fallbackSrc={PROPERTY_PLACEHOLDER_SRC}
+                            fallbackSrc={getPropertyPlaceholderSrc(
+                                item.property.propertyType || item.property.title,
+                            )}
                             fill
                             sizes="64px"
                         />

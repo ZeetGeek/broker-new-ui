@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 import { AttachedBuyersRow, AttachedOwnerRow } from "@/components/shared/attached-people-row";
 import { IconButton } from "@/components/shared/icon-button";
+import { WhatsAppIcon } from "@/components/shared/icons";
 import {
     OVERLAY_GLASS_BUTTON_CLASS,
     OverlayCard,
@@ -32,11 +33,9 @@ import { Badge, type BadgeColor } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-import whatsappIcons from "@/features/properties/my-requests/bi-whatsapp.json";
 import { DEAL_CARD_CLASS } from "@/features/properties/my-requests/requests-grid-class";
 import tablerContactIcons from "@/features/properties/my-requests/tabler-contact.json";
 
-addCollection(whatsappIcons as Parameters<typeof addCollection>[0]);
 addCollection(tablerContactIcons as Parameters<typeof addCollection>[0]);
 
 export type DealCardListing = {
@@ -98,6 +97,7 @@ export function DealWhatsAppButton({
     if (isPanel) {
         return (
             <Button
+                data-cta="whatsapp"
                 size="md"
                 variant="outline"
                 nativeButton={false}
@@ -111,13 +111,7 @@ export function DealWhatsAppButton({
                     />
                 }
             >
-                <Icon
-                    icon="tabler:brand-whatsapp"
-                    width={18}
-                    height={18}
-                    className="block-4.5 inline-4.5"
-                    aria-hidden
-                />
+                <WhatsAppIcon aria-hidden className="block-4.5 inline-4.5" />
                 WhatsApp
             </Button>
         );
@@ -125,6 +119,7 @@ export function DealWhatsAppButton({
 
     return (
         <IconButton
+            data-cta="whatsapp"
             tone="brand"
             size="sm"
             nativeButton={false}
@@ -138,12 +133,9 @@ export function DealWhatsAppButton({
                 />
             }
         >
-            <Icon
-                icon="tabler:brand-whatsapp"
-                width={isOverlay ? 20 : 24}
-                height={isOverlay ? 20 : 24}
-                className={isOverlay ? "block-5 inline-5" : "block-6 inline-6"}
+            <WhatsAppIcon
                 aria-hidden
+                className={isOverlay ? "block-5 inline-5" : "block-6 inline-6"}
             />
         </IconButton>
     );
@@ -285,6 +277,7 @@ export function DealOverlayCard({
             imageSrc={listing.imageSrc}
             imageAlt={listing.title}
             imageSizes={OVERLAY_IMAGE_SIZES}
+            propertyType={listing.propertyTypeLabel}
             muted={muted}
             className={cn(
                 audience === "broker" && DEAL_CARD_CLASS,
@@ -393,6 +386,7 @@ export function DealContactSplitBar({
                 <TooltipTrigger
                     render={
                         <Button
+                            data-cta="whatsapp"
                             variant="outline"
                             size="md"
                             nativeButton={false}
@@ -408,13 +402,7 @@ export function DealContactSplitBar({
                         />
                     }
                 >
-                    <Icon
-                        icon="tabler:brand-whatsapp"
-                        width={18}
-                        height={18}
-                        className="shrink-0 block-4.5 inline-4.5"
-                        aria-hidden
-                    />
+                    <WhatsAppIcon aria-hidden className="shrink-0 block-4.5 inline-4.5" />
                     WhatsApp
                 </TooltipTrigger>
                 <TooltipContent side="top">{phoneLabel}</TooltipContent>

@@ -34,6 +34,8 @@ export type PropertyGalleryProps = {
     overlay?: ReactNode;
     editHref?: string;
     navigation?: ReactNode;
+    /** `PROPERTY_TYPES` value or label. Picks the placeholder illustration when there are no photos. */
+    propertyType?: string | null;
 };
 
 function GalleryPhoto({
@@ -88,6 +90,7 @@ export function PropertyGallery({
     editHref,
     overlay,
     navigation,
+    propertyType,
 }: PropertyGalleryProps) {
     // Small sets need extra instances of their real photos to fill a looping track.
     const carouselPhotos =
@@ -99,6 +102,8 @@ export function PropertyGallery({
         dragFree: true,
         loop: true,
         containScroll: "keepSnaps",
+        // Phones swipe one whole photo at a time; free drag stopped mid-photo.
+        breakpoints: { "(max-width: 767px)": { dragFree: false } },
     });
     useEffect(() => {
         if (!emblaApi) return;
@@ -152,7 +157,11 @@ export function PropertyGallery({
         return (
             <div>
                 <div className={styles.noPhotos}>
-                    <PropertyPlaceholderImage sizes="(max-width: 1199px) 100vw, 1200px" priority />
+                    <PropertyPlaceholderImage
+                        sizes="(max-width: 1199px) 100vw, 1200px"
+                        propertyType={propertyType}
+                        priority
+                    />
                     <h2 className="sr-only">No property photos yet</h2>
                     {editHref ? <Link href={editHref}>Add photos</Link> : null}
                 </div>

@@ -1,0 +1,28 @@
+/* Phone-only sheet: anchored to the bottom edge so both buttons sit under the thumb. */
+.sheet {
+    --dialog-footer-rim: 0px;
+    inset-block-start: auto;
+    inset-block-end: 0;
+    inset-inline: 0;
+    translate: none;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: 90dvh;
+    border-radius: 1.25rem 1.25rem 0 0;
+    padding-block-end: env(safe-area-inset-bottom);
+}
+
+.sheet::after {
+    display: none;
+}
+
+/* Full-width stacked actions: primary on top, "Not now" under it. */
+.actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+}
+
+.actions > * {
+    inline-size: 100%;
+    min-block-size: 3rem;
+}

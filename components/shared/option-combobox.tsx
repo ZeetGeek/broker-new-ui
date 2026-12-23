@@ -3,7 +3,7 @@
 import { type ReactNode, useMemo, useState } from "react";
 
 import { useDebouncedValue } from "@/hooks/use-locations";
-import { useMobileMenu } from "@/hooks/use-mobile-menu";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 
 import type { AppIcon } from "@/components/shared/icons";
 import { MobileSelectDrawer } from "@/components/shared/mobile-select-drawer";
@@ -70,7 +70,7 @@ export function OptionCombobox({
     mobileDrawer?: boolean;
     mobileLabel?: string;
 }) {
-    const mobile = useMobileMenu();
+    const mobile = useTouchLayout();
     const labelFor = (item: string) =>
         options.find((option) => option.value === item)?.label ?? item;
 

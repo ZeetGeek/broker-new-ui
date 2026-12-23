@@ -21,8 +21,8 @@ const PIPELINE_TABS: {
     },
     {
         view: "sold",
-        label: "Finished deals",
-        compactLabel: "Finished",
+        label: "Completed deals",
+        compactLabel: "Completed",
         dotClassName: "bg-yellow-300",
     },
     { view: "lost", label: "Lost deals", compactLabel: "Lost", dotClassName: "bg-red-400" },

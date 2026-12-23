@@ -107,6 +107,7 @@ function PropertyRow({
             >
                 <PropertyThumb
                     src={property.imageSrc}
+                    propertyType={property.configLabel}
                     alt={`${property.configLabel} in ${property.locality}`}
                 />
             </Link>

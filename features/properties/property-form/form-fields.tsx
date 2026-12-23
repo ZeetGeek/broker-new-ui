@@ -10,6 +10,7 @@ import { type FieldVisibility, visibilityForField } from "@/lib/visibility/prope
 import { useFieldRules } from "@/lib/visibility/use-field-rules";
 import { useCloseOnOutsideScroll } from "@/hooks/use-close-on-outside-scroll";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 
 import { ConditionalField } from "@/components/property/fields/conditional-field";
 import { FieldLabel } from "@/components/property/fields/field-label";
@@ -414,7 +415,7 @@ export function SelectField({
     const popupRef = useRef<HTMLDivElement>(null);
     const close = useCallback(() => setIsOpen(false), []);
     useCloseOnOutsideScroll(isOpen, close, popupRef);
-    const mobile = useMobileMenu();
+    const mobile = useTouchLayout();
     const labelFor = (value: string) =>
         options.find((option) => option.value === value)?.label ?? value;
     // Typing "Surat" lists Surat before "Mahuva (Surat)".
@@ -581,6 +582,7 @@ export function NumberField({
     placeholder,
     className,
     startIcon,
+    unit,
     onValueChange,
 }: {
     name: Path;
@@ -593,6 +595,8 @@ export function NumberField({
     placeholder?: string;
     className?: string;
     startIcon?: AppIcon;
+    /** Unit shown inside the field's end edge, e.g. "sq ft". */
+    unit?: string;
     onValueChange?: (value: number | null) => void;
 }) {
     const {
@@ -611,28 +615,51 @@ export function NumberField({
             <Controller
                 name={name}
                 control={control}
-                render={({ field }) => (
-                    <Input
-                        id={name.replace(/\./g, "-")}
-                        className="text-sm block-control-lg"
-                        type="number"
-                        inputMode="decimal"
-                        min={min}
-                        max={max}
-                        step={step}
-                        size="lg"
-                        placeholder={placeholder}
-                        startIcon={startIcon}
-                        value={field.value == null ? "" : String(field.value)}
-                        onValueChange={(value) => {
-                            const next = value === "" ? null : Number(value);
-                            field.onChange(next);
-                            onValueChange?.(next);
-                        }}
-                        onBlur={field.onBlur}
-                        errorText={error}
-                    />
-                )}
+                render={({ field }) => {
+                    const input = (
+                        <Input
+                            id={name.replace(/\./g, "-")}
+                            className={cn(
+                                "text-sm block-control-lg",
+                                unit &&
+                                    "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+                                unit && (error ? "pe-20" : "pe-14"),
+                            )}
+                            type="number"
+                            aria-label={unit ? `${label} (${unit})` : undefined}
+                            inputMode="decimal"
+                            min={min}
+                            max={max}
+                            step={step}
+                            size="lg"
+                            placeholder={placeholder}
+                            startIcon={startIcon}
+                            value={field.value == null ? "" : String(field.value)}
+                            onValueChange={(value) => {
+                                const next = value === "" ? null : Number(value);
+                                field.onChange(next);
+                                onValueChange?.(next);
+                            }}
+                            onBlur={field.onBlur}
+                            errorText={error}
+                        />
+                    );
+                    if (!unit) return input;
+                    return (
+                        <div className="relative">
+                            {input}
+                            <span
+                                aria-hidden
+                                className={cn(
+                                    "pointer-events-none absolute inset-bs-0 z-10 flex items-center text-sm text-ink-muted block-control-lg",
+                                    error ? "inset-e-11" : "inset-e-4",
+                                )}
+                            >
+                                {unit}
+                            </span>
+                        </div>
+                    );
+                }}
             />
         </FieldShell>
     );

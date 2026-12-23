@@ -203,6 +203,7 @@ export function BuyerCard({
                                         <PropertyCoverImage
                                             key={property.id}
                                             src={property.coverUrl}
+                                            propertyType={property.propertyType || property.title}
                                             alt=""
                                             sizes="24px"
                                             size={24}
@@ -223,20 +224,7 @@ export function BuyerCard({
                             onClick={(event) => event.stopPropagation()}
                         >
                             <Button
-                                size="md"
-                                variant="outline"
-                                className="px-2 font-semibold inline-full min-block-11 min-inline-0 @[20rem]/contact-card:px-4"
-                                nativeButton={false}
-                                render={
-                                    <a
-                                        href={formatTelUrl(buyer.phoneDigits)}
-                                        aria-label={`Call ${buyer.name}`}
-                                    />
-                                }
-                            >
-                                <CallIcon aria-hidden /> Call
-                            </Button>
-                            <Button
+                                data-cta="whatsapp"
                                 size="md"
                                 variant="accent"
                                 className="px-2 font-semibold inline-full min-block-11 min-inline-0 @[20rem]/contact-card:px-4"
@@ -251,6 +239,21 @@ export function BuyerCard({
                                 }
                             >
                                 <WhatsAppIcon aria-hidden /> WhatsApp
+                            </Button>
+                            <Button
+                                data-cta="call"
+                                size="md"
+                                variant="outline"
+                                className="px-2 font-semibold inline-full min-block-11 min-inline-0 @[20rem]/contact-card:px-4"
+                                nativeButton={false}
+                                render={
+                                    <a
+                                        href={formatTelUrl(buyer.phoneDigits)}
+                                        aria-label={`Call ${buyer.name}`}
+                                    />
+                                }
+                            >
+                                <CallIcon aria-hidden /> Call
                             </Button>
                         </div>
                     ) : null}

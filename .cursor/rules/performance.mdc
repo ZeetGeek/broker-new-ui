@@ -28,7 +28,7 @@ Four rules restated here because they are the expensive ones to get wrong:
 4. **Never `use cache` anything user-scoped** — client lists, contact details,
    representation state.
 
-Assume the user is on a cheap Android phone on Indian mobile data. If a change
+Assume the user is on a cheap Android phone on slow mobile data. If a change
 was only ever checked on a laptop, it has not been checked.
 
 Everything else — PPR splits, `cacheTag` invalidation, virtualization,

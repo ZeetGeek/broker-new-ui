@@ -175,7 +175,9 @@ function MediaTile({
                         type="button"
                         onClick={() => setLightboxOpen(true)}
                         aria-label={
-                            overlayCount ? `Show ${overlayCount} more photos` : "Open photo"
+                            overlayCount
+                                ? `Show ${overlayCount} more ${overlayCount === 1 ? "photo" : "photos"}`
+                                : "Open photo"
                         }
                         className="
                           relative block cursor-zoom-in overflow-hidden rounded-inner block-full

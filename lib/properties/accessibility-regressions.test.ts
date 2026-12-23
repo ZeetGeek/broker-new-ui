@@ -59,8 +59,13 @@ test("cited visit and notes fields have accessible names", () => {
 
 test("phone fields and full-size actions reserve tap space by viewport width", () => {
     const css = source("app/globals.css");
-    const phoneTargets = css.match(/@media \(width < 48rem\) \{\s*\.touch-target,([^}]+)}/)?.[1];
+    const phoneTargets = css.match(
+        /@media \(width < 48rem\) \{\s*(\[data-slot="input"\],[^}]+)}/,
+    )?.[1];
     assert.ok(phoneTargets);
+    // Buttons keep their face size; an invisible ::after grows only the tap area.
+    assert.doesNotMatch(phoneTargets, /\.touch-target/);
+    assert.match(css, /\.touch-target::after\s*\{[^}]*content:\s*""/);
     assert.match(css, /--touch-target-min:\s*calc\(2\.75rem \/ var\(--layout-font-scale\)\)/);
     assert.match(phoneTargets, /\[data-slot="input"\]/);
     assert.match(phoneTargets, /min-block-size:\s*var\(--touch-target-min\)/);

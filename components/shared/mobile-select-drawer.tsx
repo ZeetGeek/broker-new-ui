@@ -4,6 +4,12 @@ import { type ReactNode, type Ref, useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import {
+    FieldClearButton,
+    fieldClearTextClass,
+    fieldClearWrapClass,
+    splitEmptyOption,
+} from "@/components/shared/field-clear";
 import { type AppIcon, Check, ChevronDown, Search } from "@/components/shared/icons";
 import { mobileActionClass, MobileActionDrawer } from "@/components/shared/mobile-action-drawer";
 import { Button } from "@/components/ui/button";
@@ -15,6 +21,8 @@ export type MobileSelectOption = {
     value: string;
     label: string;
     detail?: string | null;
+    /** Decorative mark shown before the label, e.g. a coloured priority flag. */
+    icon?: ReactNode;
 };
 
 function fieldMessage({
@@ -48,11 +56,11 @@ export function MobileSelectDrawer({
     triggerRef,
     label,
     value,
-    options,
+    options: allOptions,
     onChange,
     onBlur,
     onOpenChange,
-    placeholder = "Choose an option",
+    placeholder: placeholderProp,
     startIcon: StartIcon,
     disabled,
     loading,
@@ -91,6 +99,12 @@ export function MobileSelectDrawer({
     const messageId = `${id ?? generatedId}-message`;
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
+    // An "Any …" / "No …" option (empty value) is never a list row: it becomes
+    // the placeholder, and the field gets a × to go back to it.
+    const { emptyLabel, options } = splitEmptyOption(allOptions);
+    const clearable = emptyLabel !== undefined;
+    const placeholder = placeholderProp ?? emptyLabel ?? "Choose an option";
+    const showClear = clearable && Boolean(value) && !disabled && !loading;
     const selected = options.find((option) => option.value === value);
     const needle = query.trim().toLowerCase();
     const filtered = onSearchChange
@@ -117,104 +131,110 @@ export function MobileSelectDrawer({
 
     function choose(next: string) {
         if (disabled || loading) return;
-        onChange(next);
+        // Tapping the chosen row again clears it when the field allows empty.
+        onChange(clearable && next === value ? "" : next);
         changeOpen(false);
     }
 
     return (
         <div className="min-inline-0">
-            <MobileActionDrawer
-                open={open}
-                onOpenChange={changeOpen}
-                title={label}
-                trigger={
-                    <button
-                        ref={triggerRef}
-                        id={id}
-                        type="button"
-                        disabled={disabled || loading}
-                        aria-label={`${label}: ${selected?.label || value || placeholder}`}
-                        data-invalid={Boolean(errorText) || undefined}
-                        aria-describedby={errorText || helperText ? messageId : undefined}
-                        aria-busy={loading || undefined}
-                        className={cn(styles.trigger, !value && styles.placeholder)}
-                    >
-                        {StartIcon ? <StartIcon aria-hidden /> : null}
-                        <span>
-                            {loading ? "Loading…" : selected?.label || value || placeholder}
-                        </span>
-                        <ChevronDown aria-hidden />
-                    </button>
-                }
-            >
-                {options.length > 7 || onSearchChange ? (
-                    <div className={styles.search}>
-                        <Input
-                            value={query}
-                            onValueChange={(next) => {
-                                setQuery(next);
-                                onSearchChange?.(next);
-                            }}
-                            startIcon={Search}
-                            placeholder={`Search ${label.toLowerCase()}`}
-                            aria-label={`Search ${label.toLowerCase()}`}
-                            clearable
-                        />
-                    </div>
-                ) : null}
-                {searching ? (
-                    <p role="status" className={styles.message}>
-                        Searching…
-                    </p>
-                ) : null}
-                {searchError && !searching ? (
-                    <div role="alert" className={styles.message}>
-                        <p>{searchError}</p>
-                        {onRetry ? (
-                            <Button type="button" variant="outline" onClick={onRetry}>
-                                Try again
-                            </Button>
-                        ) : null}
-                    </div>
-                ) : null}
-                {!searching && !searchError ? (
-                    <div role="group" aria-label={label}>
-                        {filtered.map((option) => (
-                            <button
-                                key={option.value}
-                                type="button"
-                                className={mobileActionClass}
-                                aria-pressed={value === option.value}
-                                onClick={() => choose(option.value)}
-                            >
-                                <span className="flex flex-1 flex-col gap-0.5 text-start min-inline-0">
-                                    <span>{option.label}</span>
-                                    {option.detail ? (
-                                        <span className="text-xs font-normal text-ink-muted">
-                                            {option.detail}
-                                        </span>
-                                    ) : null}
-                                </span>
-                                {value === option.value ? <Check aria-hidden /> : null}
-                            </button>
-                        ))}
-                        {custom ? (
-                            <button
-                                type="button"
-                                className={mobileActionClass}
-                                onClick={() => choose(query.trim())}
-                            >
-                                Use “{query.trim()}”
-                            </button>
-                        ) : null}
-                        {!filtered.length && !custom ? (
-                            <p role="status" className={styles.message}>
-                                {needle ? "No options found. Try another search." : emptyText}
-                            </p>
-                        ) : null}
-                    </div>
-                ) : null}
-            </MobileActionDrawer>
+            <div className={fieldClearWrapClass}>
+                <MobileActionDrawer
+                    open={open}
+                    onOpenChange={changeOpen}
+                    title={label}
+                    trigger={
+                        <button
+                            ref={triggerRef}
+                            id={id}
+                            type="button"
+                            disabled={disabled || loading}
+                            aria-label={`${label}: ${selected?.label || value || placeholder}`}
+                            data-invalid={Boolean(errorText) || undefined}
+                            aria-describedby={errorText || helperText ? messageId : undefined}
+                            aria-busy={loading || undefined}
+                            className={cn(styles.trigger, !value && styles.placeholder)}
+                        >
+                            {StartIcon ? <StartIcon aria-hidden /> : null}
+                            {!loading && selected?.icon ? selected.icon : null}
+                            <span className={showClear ? fieldClearTextClass : undefined}>
+                                {loading ? "Loading…" : selected?.label || value || placeholder}
+                            </span>
+                            <ChevronDown aria-hidden />
+                        </button>
+                    }
+                >
+                    {options.length > 7 || onSearchChange ? (
+                        <div className={styles.search}>
+                            <Input
+                                value={query}
+                                onValueChange={(next) => {
+                                    setQuery(next);
+                                    onSearchChange?.(next);
+                                }}
+                                startIcon={Search}
+                                placeholder={`Search ${label.toLowerCase()}`}
+                                aria-label={`Search ${label.toLowerCase()}`}
+                                clearable
+                            />
+                        </div>
+                    ) : null}
+                    {searching ? (
+                        <p role="status" className={styles.message}>
+                            Searching…
+                        </p>
+                    ) : null}
+                    {searchError && !searching ? (
+                        <div role="alert" className={styles.message}>
+                            <p>{searchError}</p>
+                            {onRetry ? (
+                                <Button type="button" variant="outline" onClick={onRetry}>
+                                    Try again
+                                </Button>
+                            ) : null}
+                        </div>
+                    ) : null}
+                    {!searching && !searchError ? (
+                        <div role="group" aria-label={label}>
+                            {filtered.map((option) => (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    className={mobileActionClass}
+                                    aria-pressed={value === option.value}
+                                    onClick={() => choose(option.value)}
+                                >
+                                    {option.icon ?? null}
+                                    <span className="flex flex-1 flex-col gap-0.5 text-start min-inline-0">
+                                        <span>{option.label}</span>
+                                        {option.detail ? (
+                                            <span className="text-xs font-normal text-ink-muted">
+                                                {option.detail}
+                                            </span>
+                                        ) : null}
+                                    </span>
+                                    {value === option.value ? <Check aria-hidden /> : null}
+                                </button>
+                            ))}
+                            {custom ? (
+                                <button
+                                    type="button"
+                                    className={mobileActionClass}
+                                    onClick={() => choose(query.trim())}
+                                >
+                                    Use “{query.trim()}”
+                                </button>
+                            ) : null}
+                            {!filtered.length && !custom ? (
+                                <p role="status" className={styles.message}>
+                                    {needle ? "No options found. Try another search." : emptyText}
+                                </p>
+                            ) : null}
+                        </div>
+                    ) : null}
+                </MobileActionDrawer>
+                {showClear ? <FieldClearButton label={label} onClear={() => onChange("")} /> : null}
+            </div>
             {fieldMessage({ id: messageId, errorText, helperText })}
         </div>
     );

@@ -65,7 +65,7 @@ export type LeadPropertyFacts = {
     locality: string;
     city: string;
     configLabel: string | null;
-    /** Raw type key or label for card names (`Office · 1,000 Sqft`). */
+    /** Raw type key or label for card names (`Office · 1,000 sq ft`). */
     propertyTypeLabel: string | null;
     areaSqft: number | null;
     /** The listing's own price — sale price, or monthly rent for a rental. */

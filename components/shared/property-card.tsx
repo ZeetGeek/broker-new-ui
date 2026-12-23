@@ -12,7 +12,7 @@ import { formatPrice, formatRent } from "@/lib/format/price";
 import type { PropertyBrokersSummary } from "@/lib/format/property-brokers";
 import { formatPropertyCardName } from "@/lib/format/property-card-name";
 import { formatRepresentationExpiry, formatRepresentedSince } from "@/lib/format/representation";
-import { PROPERTY_PLACEHOLDER_SRC } from "@/lib/media/property-placeholder";
+import { getPropertyPlaceholderSrc } from "@/lib/media/property-placeholder";
 import { ATTACH_OWNER_FIRST_MESSAGE } from "@/lib/properties/attach-rules";
 import { cn } from "@/lib/utils";
 
@@ -573,6 +573,7 @@ function BrowseOverlayPropertyCard({
             images={listing.imageSrcs}
             imageAlt={listing.title}
             imageSizes={imageSizes}
+            propertyType={listing.propertyTypeLabel}
             priority={priority}
             sweep={listing.isNew}
             className={className}
@@ -693,12 +694,13 @@ function PropertyCardPhoto({
                         sizes={imageSizes}
                         priority={priority}
                         className="object-cover"
-                        fallbackSrc={PROPERTY_PLACEHOLDER_SRC}
+                        fallbackSrc={getPropertyPlaceholderSrc(listing.propertyTypeLabel)}
                     />
                 </HoverScaleLayer>
             ) : (
                 <PropertyPlaceholderImage
                     sizes={imageSizes}
+                    propertyType={listing.propertyTypeLabel}
                     alt={`${alt}, no photos yet`}
                     priority={priority}
                 />
@@ -767,6 +769,7 @@ function PropertyCardOwnerBlock({
                 </div>
             </div>
             <Button
+                data-cta="whatsapp"
                 variant="outline"
                 size="icon-sm"
                 className="shrink-0 text-brand"
@@ -1077,6 +1080,7 @@ function OwnedOverlayPropertyCard({
                 images={listing.imageSrcs}
                 imageAlt={listing.title}
                 imageSizes={imageSizes}
+                propertyType={listing.propertyTypeLabel}
                 priority={priority}
                 // A listing nobody can see yet, or one already sold, reads as inactive.
                 muted={isSold || listing.status !== "published"}
@@ -1346,10 +1350,13 @@ function OwnedOverlayPropertyCard({
                                         styles.clientsRow,
                                     )}
                                 >
-                                    <ClientPipelineInfo
-                                        clients={buyers}
-                                        className={styles.pipelineButton}
-                                    />
+                                    {/* The stage list only earns its icon with 2+ clients. */}
+                                    {buyers.length > 1 ? (
+                                        <ClientPipelineInfo
+                                            clients={buyers}
+                                            className={styles.pipelineButton}
+                                        />
+                                    ) : null}
                                     <button
                                         type="button"
                                         disabled={!handleAddBuyer}
@@ -1521,6 +1528,7 @@ function DeletedOwnedPropertyCard({
             images={listing.imageSrcs}
             imageAlt={listing.title}
             imageSizes={imageSizes}
+            propertyType={listing.propertyTypeLabel}
             priority={priority}
             muted
             className={cn(styles.ownedCard, className)}

@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { cn } from "@/lib/utils";
 
 import { ChevronDown, Link2 } from "@/components/shared/icons";
@@ -28,7 +30,7 @@ export function ListingScene() {
                     </div>
                 </Field>
                 <Field label="Details">
-                    <div className="lp-tri">4 BHK · 3,200 sq ft</div>
+                    <div className="lp-tri">4-bed · 3,200 sq ft</div>
                 </Field>
                 <div className="flex gap-2">
                     <Photo
@@ -53,7 +55,7 @@ export function ListingScene() {
                 <div className="lp-trh" style={{ fontSize: 17, marginTop: 12 }}>
                     Villa with a pool
                 </div>
-                <div className="lp-trmute">4 BHK · 3,200 sq ft</div>
+                <div className="lp-trmute">4-bed · 3,200 sq ft</div>
                 <div
                     className="lp-trh"
                     style={{ fontSize: 20, marginTop: 6, color: "var(--tr-green)" }}
@@ -175,7 +177,11 @@ export function PipelineScene() {
     return (
         <div className="lp-trpipe">
             {PIPELINE.map((col) => (
-                <div key={col.name} className="lp-trpcol">
+                <div
+                    key={col.name}
+                    className="lp-trpcol"
+                    style={{ "--tr-stage": col.dot } as CSSProperties}
+                >
                     <div className="lp-trpch">
                         <i style={{ background: col.dot }} />
                         {col.name}
@@ -185,18 +191,22 @@ export function PipelineScene() {
                         <div key={d.name} className={cn("lp-trc lp-trpc", d.hot && "lp-trpc-hot")}>
                             {d.hot ? <Badge n={1} pos="tl" /> : null}
                             {d.done ? <Badge n={2} /> : null}
-                            <Photo name={d.photo} />
-                            <div className="min-inline-0">
-                                <div className="font-semibold">{d.name}</div>
-                                <div className="lp-trmute" style={{ fontSize: 13 }}>
-                                    {d.client} · <SampleAmount inr={d.amountInr} />
-                                </div>
-                                {d.done ? (
-                                    <Pill tone="lime" style={{ marginTop: 6 }}>
-                                        Deal closed
-                                    </Pill>
-                                ) : null}
+                            <div className="lp-trpph">
+                                <Photo name={d.photo} />
+                                <Pill tone="white" className="lp-trpamt">
+                                    <SampleAmount inr={d.amountInr} />
+                                </Pill>
                             </div>
+                            <div className="lp-trpnm">{d.name}</div>
+                            <div className="lp-trpwho">
+                                <UserAvatar name={d.client} size="xxs" framed={false} />
+                                {d.client}
+                            </div>
+                            {d.done ? (
+                                <Pill tone="lime" className="lp-trpdone">
+                                    Deal closed
+                                </Pill>
+                            ) : null}
                         </div>
                     ))}
                 </div>

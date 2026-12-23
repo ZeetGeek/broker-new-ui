@@ -55,8 +55,9 @@ function VisitContactMenu({
     const actionLabel = isWhatsApp ? "WhatsApp" : "Call";
     const trigger = (
         <Button
+            data-cta={channel}
             type="button"
-            variant={isWhatsApp ? "accent" : "outline"}
+            variant="outline"
             size="md"
             className="flex-1 min-inline-0"
             aria-label={`${actionLabel} clients for ${propertyTitle}`}
@@ -246,7 +247,12 @@ export const VisitCard = memo(function VisitCard({
             </header>
 
             <div className="flex items-center gap-3 min-inline-0">
-                <PropertyCoverImage src={visit.property.coverUrl} alt="" size={80}>
+                <PropertyCoverImage
+                    src={visit.property.coverUrl}
+                    alt=""
+                    size={80}
+                    propertyType={visit.property.propertyType || visit.property.title}
+                >
                     {visit.property.coverUrl && (visit.property.photoCount ?? 0) > 1 ? (
                         <span className="body-xs absolute inset-e-1 inset-be-1 rounded-full bg-ink/65 px-1.5 py-0.5 font-semibold text-surface tabular-nums">
                             +{visit.property.photoCount! - 1}

@@ -183,7 +183,7 @@ function ListingClients({ listing }: { listing: MyListingItem }) {
                         <button
                             type="button"
                             className={styles.moreClients}
-                            aria-label={`View ${remaining.length} more clients`}
+                            aria-label={`View ${remaining.length} more ${remaining.length === 1 ? "client" : "clients"}`}
                         >
                             +{remaining.length} {remaining.length === 1 ? "client" : "clients"}
                         </button>
@@ -199,7 +199,7 @@ function ListingClients({ listing }: { listing: MyListingItem }) {
                 <Popover>
                     <PopoverTrigger
                         className={styles.moreClients}
-                        aria-label={`View ${remaining.length} more clients`}
+                        aria-label={`View ${remaining.length} more ${remaining.length === 1 ? "client" : "clients"}`}
                     >
                         +{remaining.length} {remaining.length === 1 ? "client" : "clients"}
                     </PopoverTrigger>
@@ -247,6 +247,7 @@ function ListingRow({
                 <Link href={href} className={styles.propertyLink}>
                     <PropertyCoverImage
                         src={listing.imageSrc}
+                        propertyType={listing.subtype ?? listing.propertyTypeLabel}
                         alt=""
                         size={72}
                         sizes="72px"
@@ -614,7 +615,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
         : [...activity.items]
               .filter((item) => Number.isFinite(new Date(item.occurredAt).getTime()))
               .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))
-              .slice(0, 4)
+              .slice(0, 15)
               .map((item) => ({ ...item, icon: activityIcon(item.category) }));
 
     const inventoryEmpty =
@@ -725,7 +726,11 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                 <div
                                     key={selectedTab}
                                     ref={listingContentRef}
-                                    className="t-tabs-panel"
+                                    className={`t-tabs-panel ${styles.listingsBody}`}
+                                    data-centered={
+                                        (!(!preview && listings.isPending) && !items.length) ||
+                                        undefined
+                                    }
                                 >
                                     {!preview && listings.isPending ? (
                                         <LoadingState label="Loading your listings">

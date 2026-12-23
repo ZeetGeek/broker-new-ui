@@ -1153,7 +1153,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                                 gridClassName="grid grid-cols-1 inline-full sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                                 gap="card-grid"
                                 breakpoints={DONE_GRID_BREAKPOINTS}
-                                ariaLabel={view === "sold" ? "Finished deals" : "Lost deals"}
+                                ariaLabel={view === "sold" ? "Completed deals" : "Lost deals"}
                                 renderItem={renderDealCard}
                             />
                         </div>
@@ -1184,9 +1184,14 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                                 active={mobileStage}
                                 onChange={setMobileStage}
                                 dealsByStage={dealsByStage}
+                                allLiveDeals={liveDeals}
+                                handlers={handlers}
+                                busyId={busyId}
+                                pendingDealId={visitDeal?.id ?? offerMoveId ?? undefined}
+                                pinnedDealIds={pinnedDealIds}
+                                onDropDeal={moveOptimistically}
                                 stageLimits={stageLimits}
                                 onLoadMore={loadMoreStage}
-                                renderCard={renderDealCard}
                             />
                         )}
                     </div>

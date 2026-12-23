@@ -536,7 +536,7 @@ export function PlannerColumn({
             <header className={styles.dayHeading}>
                 {date ? (
                     <>
-                        <time dateTime={date}>{dateText(date, "MMM d, yyyy")}</time>
+                        <time dateTime={date}>{dateText(date, "d MMM yyyy")}</time>
                         <h2 className="h5" title={name}>
                             {dateText(date, "EEEE")}
                         </h2>

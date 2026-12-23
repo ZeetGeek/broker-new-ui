@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils";
 import {
     type AppIcon,
     BadgeCheck,
+    Building2,
     Calendar,
     Clock,
+    Handshake,
     ShieldCheck,
     ShieldQuestion,
     Users,
@@ -21,7 +23,7 @@ type Metric = {
     value: string;
     hint: string;
     emphasize: boolean;
-    Icon?: AppIcon;
+    Icon: AppIcon;
 };
 
 type VerificationState = {
@@ -118,6 +120,7 @@ function buildMetrics(
                     ? "Listings on your account"
                     : "Add your first property to get started",
                 emphasize: properties.hasValue,
+                Icon: Building2,
             },
             secondary: [
                 {
@@ -148,6 +151,7 @@ function buildMetrics(
             value: dealsClosed > 0 ? String(dealsClosed) : "None yet",
             hint: dealsClosed > 0 ? "Since you joined" : "Your first one will show here",
             emphasize: dealsClosed > 0,
+            Icon: Handshake,
         },
         secondary: [
             {
@@ -168,151 +172,79 @@ function buildMetrics(
     };
 }
 
-function memberSinceLabel(profile: UserProfile): string | null {
+/** Short join date for the account card, or null when unknown. */
+export function memberSinceDate(profile: UserProfile): string | null {
     if (!profile.memberSince) return null;
     const date = new Date(profile.memberSince);
     if (Number.isNaN(date.getTime())) return null;
-    return `Joined ${formatDateShort(date)}`;
+    return formatDateShort(date);
 }
 
-function StatsSkeleton() {
+export function isOwnerAccount(profile: UserProfile): boolean {
+    return profile.profileType === "owner" || profile.role === "owner";
+}
+
+/** Verification badge — only rendered behind FEATURE_RERA_VERIFICATION. */
+export function ProfileVerificationNote({ profile }: { profile: UserProfile }) {
+    if (!FEATURE_RERA_VERIFICATION) return null;
+    const verification = resolveVerification(profile, isOwnerAccount(profile));
+    const VerificationIcon = verification.Icon;
     return (
-        <div className="flex flex-col gap-3" aria-busy aria-hidden>
-            <div
-                className="
-                  animate-pulse overflow-hidden rounded-card border border-border-warm bg-surface
-                  shadow-md block-72
-                "
-            />
-            {FEATURE_RERA_VERIFICATION && (
-                <div
-                    className="
-                      animate-pulse rounded-card border border-dashed border-brand/20 bg-brand-soft/20
-                      block-24
-                    "
-                />
-            )}
-        </div>
+        <Badge color={verification.tone === "verified" ? "emerald" : "amber"}>
+            <VerificationIcon aria-hidden className="block-3.5 inline-3.5" strokeWidth={2} />
+            {verification.label}
+        </Badge>
     );
 }
 
 /**
- * Account at a glance — listing-form preview rail language.
- *
- * Primary metric leads; secondary pair sits in a muted strip. Verification
- * note stays behind FEATURE_RERA_VERIFICATION.
+ * Account numbers in the dashboard stat-strip language: icon, label and hint,
+ * then the figure in brand green. Phone stacks one row per number; md+ lays
+ * them side by side with hairline dividers. Zero counts read "None yet".
  */
-export function ProfileStats({
-    profile,
-}: {
-    profile: UserProfile | null;
-    /** @deprecated Always renders as the listing-style rail. */
-    layout?: "row" | "stack";
-}) {
-    if (!profile) return <StatsSkeleton />;
-
-    const isOwner = profile.profileType === "owner" || profile.role === "owner";
-    const verification = resolveVerification(profile, isOwner);
-    const { primary, secondary } = buildMetrics(profile, isOwner);
-    const joined = memberSinceLabel(profile);
-    const VerificationIcon = verification.Icon;
+export function ProfileStatStrip({ profile }: { profile: UserProfile }) {
+    const { primary, secondary } = buildMetrics(profile, isOwnerAccount(profile));
+    const metrics = [primary, ...secondary];
 
     return (
-        <aside className="flex flex-col gap-3 min-inline-0" aria-label="Account at a glance">
-            <article className="overflow-hidden rounded-card border border-border-warm bg-surface shadow-md min-inline-0">
-                <div
+        <ul
+            aria-label="Your numbers"
+            className="
+              grid grid-cols-1 overflow-hidden rounded-card border border-border-warm bg-surface
+              shadow-sm min-inline-0
+              md:grid-cols-3 md:py-2
+            "
+        >
+            {metrics.map(({ label, value, hint, emphasize, Icon }) => (
+                <li
+                    key={label}
                     className="
-                      flex flex-wrap items-center justify-between gap-2 border-be border-border-warm/80
-                      bg-surface-muted/70 px-4 py-3
+                      flex items-center gap-3 border-bs border-border-warm px-4 py-3.5 min-inline-0
+                      first:border-bs-0
+                      md:border-s md:border-bs-0 md:py-3 md:first:border-s-0
                     "
                 >
-                    <p className="text-sm font-semibold text-ink min-inline-0">At a glance</p>
-                    {joined ? <Badge color="emerald">{joined}</Badge> : null}
-                </div>
-
-                <div className="flex flex-col gap-4 p-4">
-                    <div className="min-inline-0">
-                        <p
-                            className={cn(
-                                `
-                                  font-display tabular text-2xl font-semibold tracking-[-0.03em]
-                                  sm:text-3xl
-                                `,
-                                primary.emphasize ? "text-brand" : "text-ink-muted",
-                            )}
-                        >
-                            {primary.value}
-                        </p>
-                        <p className="mts-0.5 text-sm/5 font-semibold text-ink">{primary.label}</p>
-                        <p className="mts-0.5 text-xs/4 text-ink-muted break-words">
-                            {primary.hint}
-                        </p>
+                    <Icon
+                        aria-hidden
+                        className="shrink-0 text-brand block-6 inline-6"
+                        strokeWidth={1.75}
+                    />
+                    <div className="flex flex-col gap-0.5 min-inline-0">
+                        <span className="text-sm font-semibold text-ink">{label}</span>
+                        <span className="body-xs font-medium text-pretty text-ink-muted">
+                            {hint}
+                        </span>
                     </div>
-
-                    <div className="grid grid-cols-2 overflow-hidden rounded-control border border-border-warm bg-surface-muted/60">
-                        {secondary.map((metric, index) => {
-                            const Icon = metric.Icon;
-                            return (
-                                <div
-                                    key={metric.label}
-                                    className={cn(
-                                        "flex flex-col gap-2 p-3 min-inline-0",
-                                        index === 0 && "border-e border-border-warm",
-                                    )}
-                                >
-                                    {Icon ? (
-                                        <Icon
-                                            aria-hidden
-                                            className="text-brand block-5 inline-5"
-                                            strokeWidth={1.75}
-                                        />
-                                    ) : null}
-                                    <div className="min-inline-0">
-                                        <p
-                                            className={cn(
-                                                "tabular truncate text-sm font-semibold tracking-[-0.02em] sm:text-base",
-                                                metric.emphasize ? "text-ink" : "text-ink-muted",
-                                            )}
-                                        >
-                                            {metric.value}
-                                        </p>
-                                        <p className="mts-0.5 truncate text-xs font-medium text-ink-muted">
-                                            {metric.label}
-                                        </p>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            </article>
-
-            {/* RERA verification temporarily hidden; retain UI for later. */}
-            {FEATURE_RERA_VERIFICATION && (
-                <div
-                    className={cn(
-                        "rounded-card border border-dashed px-3.5 py-4",
-                        verification.tone === "verified"
-                            ? "border-brand/30 bg-brand-soft/30"
-                            : "border-pending/35 bg-urgent-soft/45",
-                    )}
-                >
-                    <div className="flex items-start gap-2.5">
-                        <VerificationIcon
-                            className={cn(
-                                "mts-0.5 shrink-0 block-4 inline-4",
-                                verification.tone === "verified" ? "text-brand" : "text-pending",
-                            )}
-                            strokeWidth={2}
-                            aria-hidden
-                        />
-                        <div className="min-inline-0">
-                            <p className="text-sm font-semibold text-ink">{verification.label}</p>
-                            <p className="mbs-1 text-sm/5 text-ink-muted">{verification.hint}</p>
-                        </div>
-                    </div>
-                </div>
-            )}
-        </aside>
+                    <span
+                        className={cn(
+                            "ms-auto shrink-0 tabular-nums",
+                            emphasize ? "h3 text-brand" : "body-sm font-medium text-ink-subtle",
+                        )}
+                    >
+                        {value}
+                    </span>
+                </li>
+            ))}
+        </ul>
     );
 }

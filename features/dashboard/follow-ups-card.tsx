@@ -77,6 +77,7 @@ function ChannelAction({ item }: { item: FollowUp }) {
     if (item.channel === "whatsapp") {
         return (
             <a
+                data-cta="whatsapp"
                 href={waMeUrl(item.clientPhone)}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -91,6 +92,7 @@ function ChannelAction({ item }: { item: FollowUp }) {
 
     return (
         <a
+            data-cta="call"
             href={`tel:${item.clientPhone}`}
             aria-label={`Call ${item.clientName}`}
             className={className}
@@ -164,7 +166,7 @@ export function FollowUpsCard({ data, className }: FollowUpsCardProps) {
                     <Badge
                         variant="urgent"
                         className="border-0"
-                        aria-label={`${overdueCount} overdue follow-ups`}
+                        aria-label={`${overdueCount} overdue ${overdueCount === 1 ? "follow-up" : "follow-ups"}`}
                     >
                         {overdueCount} overdue
                     </Badge>

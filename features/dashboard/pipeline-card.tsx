@@ -69,7 +69,7 @@ function PipelineSegmentedBar({ stages }: { stages: PipelineStage[] }) {
                     >
                         <Link
                             href={stageHref(stage.key)}
-                            aria-label={`${stage.count} clients in ${stage.label}`}
+                            aria-label={`${stage.count} ${stage.count === 1 ? "client" : "clients"} in ${stage.label}`}
                             className={cn(
                                 "flex flex-1 items-center justify-center outline-none",
                                 "transition-[filter] duration-160",
@@ -233,7 +233,11 @@ export function PipelineCard({ data, className }: PipelineCardProps) {
                 <CardLabel info={PIPELINE_INFO}>
                     <span id="pipeline-card-heading">Pipeline</span>
                 </CardLabel>
-                <p className="eyebrow shrink-0 text-ink-muted">{data.activeTotal} active clients</p>
+                <p className="eyebrow shrink-0 text-ink-muted">
+                    {data.activeTotal === 0
+                        ? "No active clients"
+                        : `${data.activeTotal} active ${data.activeTotal === 1 ? "client" : "clients"}`}
+                </p>
             </div>
 
             <div className="mbs-4 flex flex-1 flex-col min-block-0">

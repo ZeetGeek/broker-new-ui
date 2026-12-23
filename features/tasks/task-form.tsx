@@ -4,7 +4,6 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { MAX_CHARS } from "@/lib/validation/text-limits";
-import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
 import { AppDatePicker } from "@/components/shared/app-date-picker";
 import { AppModalFooter } from "@/components/shared/app-modal-footer";
@@ -12,25 +11,28 @@ import { AppTimePicker } from "@/components/shared/app-time-picker";
 import { CharacterCount } from "@/components/shared/character-count";
 import { revealDrawerSections } from "@/components/shared/drawer-section";
 import { DrawerLoading, DrawerSkeletonField } from "@/components/shared/drawer-skeleton";
-import { ArrowRight, Bell, Check, LockKeyhole, Pencil, Sun, X } from "@/components/shared/icons";
+import {
+    ArrowRight,
+    Bell,
+    Check,
+    Flag,
+    FlagFilled,
+    LockKeyhole,
+    Pencil,
+    Sun,
+    X,
+} from "@/components/shared/icons";
 import { ListToolbarSelect } from "@/components/shared/list-toolbar";
 import {
     mapTaskClientToPicker,
     mapTaskOwnerToPicker,
 } from "@/components/shared/map-to-people-picker-person";
 import { mapTaskPropertyToPicker } from "@/components/shared/map-to-property-picker-property";
-import { MobileSelectDrawer } from "@/components/shared/mobile-select-drawer";
 import { PeopleInlineSelect } from "@/components/shared/people-inline-select";
 import { PropertyPickerField } from "@/components/shared/property-picker";
+import { SelectField, type SelectFieldOption } from "@/components/shared/select-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 import { FormField } from "@/features/contacts/contact-form-ui";
@@ -47,6 +49,7 @@ import {
     TASK_PRIORITY_LABELS,
     taskDateKey,
     type TaskDraft,
+    type TaskPriority,
     taskReminderAt,
     validateTaskDraft,
 } from "./model";
@@ -59,6 +62,20 @@ import { TaskReminderPicker } from "./task-reminder-picker";
 
 import styles from "./task-panel.module.css";
 
+const PRIORITY_ORDER: TaskPriority[] = ["urgent", "high", "medium", "low"];
+
+/** Same flag + colour as the task quick menu, so the priority reads at a glance. */
+function PriorityFlag({ priority }: { priority: TaskPriority }) {
+    const Icon = priority === "low" ? Flag : FlagFilled;
+    return <Icon aria-hidden className={styles.priorityFlag} data-priority={priority} />;
+}
+
+const PRIORITY_OPTIONS = PRIORITY_ORDER.map((priority) => ({
+    value: priority,
+    label: TASK_PRIORITY_LABELS[priority],
+    icon: <PriorityFlag priority={priority} />,
+}));
+
 export function TaskSelect({
     label,
     value,
@@ -69,13 +86,12 @@ export function TaskSelect({
 }: {
     label: string;
     value: string;
-    options: { value: string; label: string }[];
+    options: readonly SelectFieldOption[];
     onChange: (value: string) => void;
     disabled?: boolean;
     toolbar?: boolean;
 }) {
     const id = useId();
-    const mobile = useMobileMenu();
     if (toolbar) {
         return (
             <ListToolbarSelect
@@ -89,39 +105,16 @@ export function TaskSelect({
             />
         );
     }
-    if (mobile) {
-        return (
-            <FormField label={label} htmlFor={id}>
-                <MobileSelectDrawer
-                    id={id}
-                    label={label}
-                    value={value}
-                    options={options}
-                    onChange={onChange}
-                    disabled={disabled}
-                />
-            </FormField>
-        );
-    }
     return (
         <FormField label={label} htmlFor={id}>
-            <Select
-                items={options}
+            <SelectField
+                id={id}
+                label={label}
                 value={value}
+                options={options}
+                onChange={onChange}
                 disabled={disabled}
-                onValueChange={(next) => next !== null && onChange(next)}
-            >
-                <SelectTrigger id={id} size="md" className="text-sm inline-full">
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    {options.map((option) => (
-                        <SelectItem key={option.value || "none"} value={option.value}>
-                            {option.label}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
+            />
         </FormField>
     );
 }
@@ -154,7 +147,6 @@ function TaskContactsField({
                     onValueChange={(next) => onChange({ clientId: next ?? "", ownerId })}
                     placeholder="Choose a client"
                     allowClear
-                    clearLabel="No client"
                     disabled={disabled}
                     size="md"
                 />
@@ -166,7 +158,6 @@ function TaskContactsField({
                     onValueChange={(next) => onChange({ clientId, ownerId: next ?? "" })}
                     placeholder="Choose an owner"
                     allowClear
-                    clearLabel="No owner"
                     disabled={disabled}
                     size="md"
                 />
@@ -653,12 +644,7 @@ export function TaskForm({
                                     onChange={(priority) =>
                                         patch({ priority: priority as TaskDraft["priority"] })
                                     }
-                                    options={[
-                                        { value: "urgent", label: TASK_PRIORITY_LABELS.urgent },
-                                        { value: "high", label: TASK_PRIORITY_LABELS.high },
-                                        { value: "medium", label: TASK_PRIORITY_LABELS.medium },
-                                        { value: "low", label: TASK_PRIORITY_LABELS.low },
-                                    ]}
+                                    options={PRIORITY_OPTIONS}
                                 />
                             </WizardSection>
                         </>

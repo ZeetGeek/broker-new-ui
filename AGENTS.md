@@ -1,7 +1,55 @@
 # Ogently
 
-Use the configured app name from `config/index.ts` in UI copy, page titles,
-and social previews.
+> **Read this file first.** It is the single entry point for every AI coding
+> tool (Claude Code, Codex, Cursor, Copilot, Gemini, and others) and for humans.
+> It says what the product is, what phase we are in, and the rules that apply to
+> every task. Longer detail lives in `docs/`. The map is below.
+
+The product name is **Ogently**. In code, always use `APP_NAME` from
+`config/index.ts` (UI copy, page titles, social previews). Never hardcode it.
+
+---
+
+## Current phase: Phase 1 — Broker CRM only
+
+| Phase       | What ships                                                         | Status      |
+| ----------- | ------------------------------------------------------------------ | ----------- |
+| **Phase 1** | A CRM for brokers: listings, clients, visits, pipeline, tasks, earnings | **Current** |
+| **Phase 2** | Owners join. Owners and brokers collaborate on the same property    | Not started |
+
+In Phase 1, **only brokers sign up**. Owners are contacts a broker keeps, not
+users. The owner portal, marketplace, and representation flows already exist in
+code but stay **off** behind `FEATURE_PLATFORM_OWNER` (`config/index.ts`).
+Keep that code working and gated; do not delete it; do not advertise it.
+
+Full detail, scope tables, and rules: **`docs/PHASES.md`**.
+
+---
+
+## Where to read more
+
+Read the matching doc **before** that kind of work. Full index: `docs/README.md`.
+
+| Doc                         | Read before…                                                  |
+| --------------------------- | ------------------------------------------------------------- |
+| `docs/PHASES.md`            | Deciding whether something is in scope right now              |
+| `docs/APP-OVERVIEW.md`      | Getting oriented in the product and this repo                 |
+| `docs/STRUCTURE.md`         | Creating any file or folder                                   |
+| `docs/DESIGN.md`            | Colour, type, spacing, layout, components, filters            |
+| `docs/DESIGN-SYSTEM-SYNC.md`| Adding or changing tokens, fonts, shadows                     |
+| `docs/REUSE.md`             | Choosing tokens vs utilities vs shared components             |
+| `docs/NAMING.md`            | Naming files, ids, types, API fields                          |
+| `docs/PERFORMANCE.md`       | Fetching, caching, lists, images, `"use client"`              |
+| `docs/MOTION.md`            | Animation, hover, tap, focus                                  |
+| `docs/MESSAGES.md`          | Errors, validation, success copy, jargon                      |
+| `docs/EMPTY_STATES.md`      | Empty views                                                   |
+| `docs/LOADING.md`           | Skeletons, spinners, pending buttons                          |
+| `docs/SEO.md`               | Anything under `app/`: metadata, indexing, JSON-LD            |
+| `docs/SHORTCUTS.md`         | Keyboard shortcuts                                            |
+| `PRODUCT.md`                | Design work with the impeccable skill (brand, users, principles) |
+
+If a doc and this file disagree on product or scope, **this file wins**. On
+implementation detail, the doc wins. If you find a conflict, fix it or flag it.
 
 ---
 
@@ -17,9 +65,12 @@ Most existing products do only one of these. Listing portals hold owner supply
 but give brokers no pipeline. Broker CRMs give a pipeline but the broker must
 type in every property by hand. This platform connects the two.
 
+We get there in two steps: Phase 1 makes the broker side excellent on its own;
+Phase 2 connects owners to it.
+
 ---
 
-## The core loop (this is the whole product)
+## The core loop (the full product, Phase 2)
 
 ```
 Owner lists a property
@@ -37,6 +88,9 @@ change is wrong.
 
 The approval step is consent-gated and **bidirectional** — an owner can also
 invite a specific broker, not only wait for requests.
+
+In Phase 1 the broker enters their own listings. Build those screens so the
+same pipeline later accepts owner-supplied properties without a rewrite.
 
 ---
 
@@ -58,6 +112,8 @@ Organization accounts can create and manage a **team** — add members, set
 configurable access, define assignment rules, suspend or remove members. Team
 members sit **under** the organization account. They are still just Owner or
 Broker; being on a team is not a third role.
+
+In Phase 1 only the broker options are offered at signup.
 
 ---
 
@@ -83,19 +139,23 @@ show users. "Request to represent" reads better to an owner as something like
 
 ## Market context
 
-- The launch targets a **global audience**.
-- Users are onboarded **by hand** in the first phase, from personal contacts —
-  not through marketing or paid acquisition
+- The launch targets a **global audience** — not one country or city.
+- Users are onboarded **by hand** at first, from personal contacts — not
+  through marketing or paid acquisition.
 - Users are **not technical**, and will mostly be on **inexpensive Android
-  phones**, not laptops
-- Use the listing or account's market currency. Format **INR** property prices
-  in lakh and crore terms.
+  phones** over mobile data, often outdoors — not laptops.
+- Money uses the listing's or account's currency through `lib/format/`.
+  **INR** prices use lakh and crore (`₹85 L`, `₹1.25 Cr`); other currencies use
+  their own short form.
+- Dates, phones, and time zones must not assume one country in new code. Some
+  existing code still assumes India; see "Known gaps" in `docs/PHASES.md`.
 
 ---
 
 ## Repo boundary
 
-This repository is the **frontend only**.
+This repository is the **frontend only** (Next.js App Router, React, Tailwind
+v4, shadcn/ui).
 
 The backend is a **completely separate repository** (`broker-backend`,
 NestJS + Prisma + PostgreSQL). It is **not** a monorepo.
@@ -103,13 +163,15 @@ NestJS + Prisma + PostgreSQL). It is **not** a monorepo.
 Never assume backend files, schema files, migrations, or server code exist in
 this repo. Data comes from the API over HTTP.
 
+Commands: `npm run dev`, `npm run check` (lint + format + typecheck),
+`npm run test`, `npm run build`.
+
 ---
 
-## Scope — what is NOT being built yet
+## Scope — deferred, no phase assigned
 
-The first phase focuses on making the core loop work well on a phone. The
-following are explicitly **deferred** and should not be
-built, scaffolded, or designed for right now:
+These are **not** in Phase 1 or Phase 2. Do not build, scaffold, or design for
+them:
 
 - WhatsApp Business API automation
 - Payments, subscriptions, or pricing tiers
@@ -130,6 +192,87 @@ These are genuinely undecided. Do not invent an answer — ask.
 - Official production domain
 - What "free" means and for how long
 - Exact pipeline stage names and count
+- When Phase 2 starts
+
+---
+
+## Hard constraints (every task)
+
+Expensive to get wrong even while planning. Detail is in the linked docs.
+
+1. **Phase gate.** Owner, marketplace, and representation features stay behind
+   `FEATURE_PLATFORM_OWNER`. New broker work must work with it off.
+2. **Two roles only.** Owner and Broker. No admin, agency, or team-member role.
+3. **Frontend only.** No backend code, schema, or migrations here.
+4. **Phone first.** Design at 360px on a cheap Android phone; desktop is the
+   enhancement. No page-level horizontal scroll. Touch targets 44px or more.
+5. **Portals never mix.** `app/(role)/owner/` and `app/(role)/broker/` never
+   import from each other. Shared code goes in `features/` or
+   `components/shared/`. A user sees one portal, never both.
+6. **Dependencies flow one way:** `app/ → features/ → components/ → lib/`.
+   `app/` is routing only. Detail: `docs/STRUCTURE.md`.
+7. **Never edit `components/ui/`** (vendored shadcn). Wrap it in
+   `components/shared/`. `lib/utils.ts` holds `cn()` only.
+8. **Default `noindex`** for auth and portal routes; metadata is
+   server-rendered. Detail: `docs/SEO.md`.
+9. **Never a bare `brokerId` / `ownerId`.** Use `brokerUserId` /
+   `brokerProfileId` (and owner equivalents) — the wrong id shows the wrong
+   person's data. Detail: `docs/NAMING.md`.
+10. **Format through `lib/format/`.** No inline price, phone, or date
+    formatting. `snake_case` only inside `lib/api/`.
+11. **Design tokens, not raw values.** Warm cream canvas, one green hue family.
+    `urgent` means a deadline, `danger` means destructive — never decoration.
+    Detail: `docs/DESIGN.md`.
+12. **No fabricated claims.** No invented testimonials, user counts, pricing,
+    or features the app does not have.
+13. **Build with the Ogently design system** (`features/design-system/`,
+    shown at `/design-system`). Every new screen, page, or design (code or
+    Figma, including the landing page) uses it. No new colours, fonts, shadows, or one-off components without asking.
+
+---
+
+## Design system — build everything from it
+
+When asked to build or design anything, use the **Ogently design system**.
+The main reference is **`features/design-system/`**, rendered at the
+**`/design-system`** route (`npm run dev`, then open it). Look there first:
+every component, variant, size, state, colour, type step, and shadow the app
+uses is shown with its usage note.
+
+| Layer               | Where                                                                                                   | Role                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **Reference**       | `features/design-system/` (`theme/*-tokens.ts`, `theme/*-theme-page.tsx`) → `/design-system`           | **Main design system.** Start here.        |
+| **Implementation**  | `app/globals.css` (tokens), `app/common.scss` (type steps), `components/ui/*`, `components/shared/*`    | What the reference renders; keep in sync   |
+| **Figma**           | File "Ogently Landing Page" (key `o15eTNZWzwAmu232Mhzrcs`), page **Design system**                     | Mirror for design work                     |
+
+All three must agree. If a value differs between them, stop and flag it.
+Do not quietly pick one.
+
+The Figma mirror holds:
+
+- **Variables:** `Color` (neutral, ink, brand, highlight, signal, whatsapp,
+  stage, ui), `Radius` (card 20, inner 12, control 12, full), `Size`
+  (control xs–xl, touch-min 44), `Spacing` (4px steps), `Badge palette`.
+  Each carries its CSS variable as code syntax.
+- **Text styles:** `Desktop/*` and `Mobile/*` for every step in
+  `features/design-system/theme/type-scale.ts`, plus `UI/Control`, `UI/Label`,
+  `UI/Badge`.
+- **Effect styles:** `Shadow/xs` – `Shadow/xl`, `float`, `brand-glow`,
+  `brand-glow-soft`, `danger-glow-soft`.
+- **Components:** `Button` (variant × size), `Badge` (colour × dot),
+  `Input` (rest, focus, error, success, disabled), `Card` (surface, dark ×
+  default, sm).
+
+Rules:
+
+1. In Figma, bind fills, radii, and sizes to the variables and use the text
+   and effect styles. No raw hex, no detached text.
+2. In code, use tokens and the `components/ui` / `components/shared`
+   components. No raw hex or arbitrary values.
+3. Changing a token? Follow `docs/DESIGN-SYSTEM-SYNC.md`: `globals.css`,
+   `features/design-system/theme/*.ts`, and `docs/DESIGN.md` together, then
+   update the Figma variables to match.
+4. Something the system lacks (new colour, new component)? Ask before adding.
 
 ---
 

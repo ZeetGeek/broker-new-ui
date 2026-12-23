@@ -451,6 +451,7 @@ function VisitRow({
                 <div className={styles.rowProperty}>
                     <PropertyCoverImage
                         src={visit.coverImage ?? null}
+                        propertyType={visit.propertyType || visit.propertyTitle}
                         alt=""
                         size={64}
                         className={styles.propertyCover}
@@ -458,7 +459,7 @@ function VisitRow({
                     <div>
                         <button
                             type="button"
-                            className={`font-semibold text-ink capitalize ${styles.propertyLink}`}
+                            className={`font-semibold text-ink ${styles.propertyLink}`}
                             aria-label={`Visit details for ${visit.propertyTitle} with ${visit.clientName}`}
                             onClick={() => onOpen(visit)}
                         >

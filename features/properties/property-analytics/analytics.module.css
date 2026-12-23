@@ -156,10 +156,15 @@ button.journeyValue:hover,
     overflow: hidden;
     text-overflow: ellipsis;
 }
-button.journeyValue:hover .journeyClientText,
 .journeyValue[data-popup-open] .journeyClientText {
     text-decoration: underline;
     text-underline-offset: 0.25em;
+}
+@media (hover: hover) {
+    button.journeyValue:hover .journeyClientText {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
 }
 .journeyEmpty {
     color: var(--color-ink-muted);

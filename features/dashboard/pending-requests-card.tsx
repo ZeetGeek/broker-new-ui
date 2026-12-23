@@ -179,7 +179,7 @@ export function PendingRequestsCard({
                         render={
                             <button
                                 type="button"
-                                aria-label={`${pendingCount} broker requests waiting`}
+                                aria-label={`${pendingCount} broker ${pendingCount === 1 ? "request" : "requests"} waiting`}
                                 className="
                                   eyebrow shrink-0 rounded-sm text-ink-muted outline-none
                                   focus-visible:ring-2 focus-visible:ring-ring

@@ -2,23 +2,21 @@
 import { useRef, useState } from "react";
 
 import { formatDateIn } from "@/lib/format/date";
-import { formatPhoneIn, formatTelUrl, formatWhatsAppUrl } from "@/lib/format/phone";
 import { formatPropertyCardName } from "@/lib/format/property-card-name";
 import { cn } from "@/lib/utils";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
 import { CardLink } from "@/components/shared/card-link";
+import { type ActionContact, ContactActionModal } from "@/components/shared/contact-action-modal";
 import { DangerMenuItem } from "@/components/shared/danger-menu-item";
 import { IconButton } from "@/components/shared/icon-button";
 import {
-    CallIcon,
     CircleCheck,
     LostIcon,
     MapPin,
     Pin,
     PinOff,
     PropertyMenuIcon,
-    WhatsAppIcon,
 } from "@/components/shared/icons";
 import {
     mobileActionClass,
@@ -31,7 +29,6 @@ import { PriceWithCommission } from "@/components/shared/price-with-commission";
 import { PropertyCoverImage } from "@/components/shared/property-cover-image";
 import { WorkflowLink as Link } from "@/components/shared/workflow-link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -140,6 +137,7 @@ function DealCoverImage({ property }: { property: DealProperty }) {
         <PropertyCoverImage
             src={src}
             alt={property.title}
+            propertyType={property.propertyTypeLabel}
             size={80}
             className={styles.photo}
             draggable={false}
@@ -577,6 +575,30 @@ export function DealCard({
     const locationLabel = [
         ...new Set([deal.property.locality, deal.property.city].filter(Boolean)),
     ].join(", ");
+    const contacts: ActionContact[] = [
+        {
+            id: `client-${deal.buyer.id}`,
+            name: deal.buyer.name,
+            role: "Client",
+            avatarUrl: deal.buyer.avatarUrl,
+            phoneDigits: deal.buyer.phoneDigits,
+            message: whatsappMessage(deal),
+            unavailableReason: deal.buyer.isDeleted ? "Client deleted" : undefined,
+        },
+        {
+            id: `owner-${deal.owner.id ?? deal.owner.name}`,
+            name: deal.owner.name,
+            role: "Owner",
+            avatarUrl: deal.owner.avatarUrl,
+            phoneDigits: ownerPhone,
+            message: `Hi ${deal.owner.name}, this is about ${deal.property.title}.`,
+            unavailableReason: deal.owner.isDeleted
+                ? "Owner deleted"
+                : !deal.owner.isRepresentationActive
+                  ? "Not representing"
+                  : undefined,
+        },
+    ];
 
     function guardMenuAction() {
         // Menu portals unmount on select; the same click can land on the card.
@@ -698,7 +720,7 @@ export function DealCard({
                             className={styles.askPrice}
                             showEmptyTip
                         />
-                        <h3 className="body-sm font-semibold text-ink capitalize min-inline-0">
+                        <h3 className="body-sm font-semibold text-ink min-inline-0">
                             <Link
                                 data-card-title
                                 href={`/broker/pipeline/${encodeURIComponent(deal.id)}`}
@@ -816,86 +838,26 @@ export function DealCard({
                 />
 
                 <OverlayCardActions className="flex-col gap-2">
-                    {/* The owner's phone does not depend on the client's: a
-                        client with no number must not hide "Call owner". */}
+                    {/* Either party with a number keeps the actions: a client
+                        with no number must not hide the owner. */}
                     {canCall || ownerPhone ? (
                         <div className={styles.contactActions}>
-                            {canCall ? (
-                                <Tooltip>
-                                    <TooltipTrigger
-                                        render={
-                                            <Button
-                                                size="md"
-                                                variant="outline"
-                                                nativeButton={false}
-                                                className={cn(
-                                                    live ? "text-xs" : "text-sm",
-                                                    styles.contactButton,
-                                                )}
-                                                render={
-                                                    <a
-                                                        href={formatWhatsAppUrl(
-                                                            deal.buyer.phoneDigits,
-                                                            whatsappMessage(deal),
-                                                        )}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        aria-label={`WhatsApp client ${deal.buyer.name} at ${formatPhoneIn(deal.buyer.phoneDigits)}`}
-                                                        onClick={stopCard}
-                                                    />
-                                                }
-                                            />
-                                        }
-                                    >
-                                        <WhatsAppIcon
-                                            aria-hidden
-                                            strokeWidth={1.75}
-                                            className="shrink-0 block-4.5 inline-4.5"
-                                        />
-                                        WhatsApp
-                                    </TooltipTrigger>
-                                    <TooltipContent side="top">
-                                        {formatPhoneIn(deal.buyer.phoneDigits)}
-                                    </TooltipContent>
-                                </Tooltip>
-                            ) : null}
-                            <Tooltip>
-                                <TooltipTrigger
-                                    render={
-                                        <Button
-                                            size="md"
-                                            variant="accent"
-                                            nativeButton={!ownerPhone}
-                                            disabled={!ownerPhone}
-                                            className={cn(
-                                                live ? "text-xs" : "text-sm",
-                                                styles.contactButton,
-                                            )}
-                                            render={
-                                                ownerPhone ? (
-                                                    <a
-                                                        href={formatTelUrl(ownerPhone)}
-                                                        aria-label={`Call owner ${deal.owner.name} at ${formatPhoneIn(ownerPhone)}`}
-                                                        onClick={stopCard}
-                                                    />
-                                                ) : undefined
-                                            }
-                                        />
-                                    }
-                                >
-                                    <CallIcon
-                                        aria-hidden
-                                        className="shrink-0 block-4.5 inline-4.5"
-                                        strokeWidth={1.75}
-                                    />
-                                    Call owner
-                                </TooltipTrigger>
-                                <TooltipContent side="top">
-                                    {ownerPhone
-                                        ? formatPhoneIn(ownerPhone)
-                                        : "Owner contact unavailable"}
-                                </TooltipContent>
-                            </Tooltip>
+                            {/* Both parties sit on the card, so each channel asks
+                                who to reach instead of guessing. */}
+                            <ContactActionModal
+                                channel="whatsapp"
+                                contacts={contacts}
+                                label={`WhatsApp client or owner for ${headline}`}
+                                subject={headline}
+                                className={cn(live ? "text-xs" : "text-sm", styles.contactButton)}
+                            />
+                            <ContactActionModal
+                                channel="call"
+                                contacts={contacts}
+                                label={`Call client or owner for ${headline}`}
+                                subject={headline}
+                                className={cn(live ? "text-xs" : "text-sm", styles.contactButton)}
+                            />
                         </div>
                     ) : null}
                 </OverlayCardActions>

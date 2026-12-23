@@ -122,6 +122,15 @@
     --color-highlight: #c9f24d;
     --color-highlight-ink: #1e3a05;
 
+    /* Third-party brand colour, used ONLY on WhatsApp CTAs so they read as
+       WhatsApp at a glance. Never decoration, never a second brand hue.
+       A mid "chat with us on WhatsApp" green with white text and the
+       outlined logo; a touch deeper than the badge green so white text
+       clears 3:1 for bold control labels. See docs/DESIGN.md. */
+    --color-whatsapp: #43a047;
+    --color-whatsapp-hover: #388e3c;
+    --color-whatsapp-ink: #ffffff;
+
     --color-urgent: #c2410c;
     --color-urgent-mid: #e8895a;
     --color-urgent-soft: #fbebe0;
@@ -298,6 +307,9 @@
     --color-brand-text: var(--color-brand-text);
     --color-highlight: var(--color-highlight);
     --color-highlight-ink: var(--color-highlight-ink);
+    --color-whatsapp: var(--color-whatsapp);
+    --color-whatsapp-hover: var(--color-whatsapp-hover);
+    --color-whatsapp-ink: var(--color-whatsapp-ink);
     --color-urgent: var(--color-urgent);
     --color-urgent-mid: var(--color-urgent-mid);
     --color-urgent-soft: var(--color-urgent-soft);
@@ -801,12 +813,79 @@
     border-radius: 2px;
 }
 
-.person-name[data-person-link]:hover,
 .person-name[data-person-link]:focus-visible {
     text-decoration-line: underline;
+}
+
+@media (hover: hover) {
+    .person-name[data-person-link]:hover {
+        text-decoration-line: underline;
+    }
 }
 
 .person-name[data-person-link]:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
+}
+
+/* Contact CTAs: every Call button is white, every WhatsApp button is WhatsApp
+   green, whatever Button variant or class the call site uses. Tag the control
+   with data-cta="call" or data-cta="whatsapp". Unlayered on purpose so it wins
+   over Tailwind utilities; the doubled attribute also beats the (0,2,0)
+   icon-button module. */
+[data-cta="whatsapp"][data-cta] {
+    border-color: transparent;
+    background-color: var(--color-whatsapp);
+    color: var(--color-whatsapp-ink);
+    font-weight: 600;
+    box-shadow: 0 1px 2px -1px color-mix(in srgb, var(--color-whatsapp) 60%, transparent);
+}
+
+[data-cta="whatsapp"][data-cta]:hover:not(:disabled):not([aria-disabled="true"]),
+[data-cta="whatsapp"][data-cta]:active:not(:disabled):not([aria-disabled="true"]) {
+    border-color: transparent;
+    background-color: var(--color-whatsapp-hover);
+    color: var(--color-whatsapp-ink);
+}
+
+[data-cta="call"][data-cta] {
+    border-color: var(--color-border-warm);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-xs);
+}
+
+[data-cta="call"][data-cta]:hover:not(:disabled):not([aria-disabled="true"]),
+[data-cta="call"][data-cta]:active:not(:disabled):not([aria-disabled="true"]) {
+    border-color: var(--color-gray-300);
+    background-color: var(--color-gray-50);
+    color: var(--color-ink);
+}
+
+/* Icon-only buttons paint from their own custom properties; set those with a
+   higher-specificity selector so the result never depends on CSS load order. */
+[data-cta="whatsapp"][data-cta][data-icon-button] {
+    --icon-button-color: var(--color-whatsapp-ink);
+    --icon-button-fill: var(--color-whatsapp);
+    --icon-button-border: transparent;
+    --icon-button-hover: var(--color-whatsapp-hover);
+    --icon-button-hover-border: transparent;
+}
+
+[data-cta="call"][data-cta][data-icon-button] {
+    --icon-button-color: var(--color-ink);
+    --icon-button-fill: var(--color-surface);
+    --icon-button-border: var(--color-border-warm);
+    --icon-button-hover: var(--color-gray-50);
+    --icon-button-hover-border: var(--color-gray-300);
+}
+
+/* The outlined WhatsApp mark reads best a little heavier than UI icons. */
+[data-cta="whatsapp"][data-cta] svg {
+    stroke-width: 2;
+}
+
+/* Icons follow the button, even when a call site tints them. */
+[data-cta][data-cta] svg {
+    color: inherit;
 }

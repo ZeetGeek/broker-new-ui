@@ -95,6 +95,7 @@ export const RequestRow = memo(function RequestRow({
                 <PropertyCoverImage
                     src={request.property.coverUrl}
                     alt=""
+                    propertyType={request.property.propertyType || request.property.title}
                     size={80}
                     sizes="(min-width: 640px) 96px, 80px"
                     className="sm:[--property-cover-size:96px]"
@@ -211,6 +212,7 @@ export const RequestRow = memo(function RequestRow({
                     ) : null}
                     {action === "pending" ? (
                         <Button
+                            data-cta="whatsapp"
                             type="button"
                             variant="outline"
                             size="md"
@@ -313,6 +315,7 @@ export const RequestRow = memo(function RequestRow({
                                 <Trash2 aria-hidden /> Cancel request
                             </Button>
                             <Button
+                                data-cta="whatsapp"
                                 type="button"
                                 variant="ghost"
                                 size="sm"

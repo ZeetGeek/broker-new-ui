@@ -3,8 +3,6 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 
-import { addCollection, Icon } from "@iconify/react/offline";
-
 import { formatPhoneIn, formatWhatsAppUrl } from "@/lib/format/phone";
 import { ownerBrokerProfileHref } from "@/lib/routes/owner";
 import { cn } from "@/lib/utils";
@@ -13,7 +11,7 @@ import { useMobileMenu } from "@/hooks/use-mobile-menu";
 import { CardLink } from "@/components/shared/card-link";
 import { ContactName } from "@/components/shared/contact-name";
 import { IconButton } from "@/components/shared/icon-button";
-import { MapPin, MoreHorizontal, Phone, UserMinus } from "@/components/shared/icons";
+import { MapPin, MoreHorizontal, Phone, UserMinus, WhatsAppIcon } from "@/components/shared/icons";
 import { mobileActionClass, MobileActionDrawer } from "@/components/shared/mobile-action-drawer";
 import { PriceWithCommission } from "@/components/shared/price-with-commission";
 import { PropertyCoverImage } from "@/components/shared/property-cover-image";
@@ -29,10 +27,7 @@ import {
 import { FEATURE_RERA_VERIFICATION } from "@/config/index";
 import { ownerRequestDetailHref } from "@/features/owner-requests/map-owner-request";
 import type { OwnerRequestCardItem } from "@/features/owner-requests/types";
-import whatsappIcons from "@/features/properties/my-requests/bi-whatsapp.json";
 import { CancelRepresentationDialog } from "@/features/representation/cancel-representation-dialog";
-
-addCollection(whatsappIcons as Parameters<typeof addCollection>[0]);
 
 function listingPlace(item: OwnerRequestCardItem): string {
     return [item.locality, item.city].filter(Boolean).join(", ") || "India";
@@ -203,7 +198,13 @@ export function ActiveBrokerCard({
                     "
                 >
                     <span className="flex items-center gap-2 min-inline-0">
-                        <PropertyCoverImage src={item.imageSrc} alt="" sizes="36px" size={36} />
+                        <PropertyCoverImage
+                            src={item.imageSrc}
+                            propertyType={item.propertyTypeLabel}
+                            alt=""
+                            sizes="36px"
+                            size={36}
+                        />
                         <span className="body-sm truncate font-medium text-ink">1 property</span>
                     </span>
                     <span className="body-xs shrink-0 font-semibold text-brand">View</span>
@@ -213,6 +214,26 @@ export function ActiveBrokerCard({
                     {hasPhone ? (
                         <>
                             <Button
+                                data-cta="whatsapp"
+                                size="md"
+                                variant="accent"
+                                type="button"
+                                className="inline-full"
+                                nativeButton={false}
+                                render={
+                                    <a
+                                        href={formatWhatsAppUrl(item.brokerPhoneDigits!)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={`Message ${item.brokerName} on WhatsApp`}
+                                    />
+                                }
+                            >
+                                <WhatsAppIcon aria-hidden className="block-4 inline-4" />
+                                WhatsApp
+                            </Button>
+                            <Button
+                                data-cta="call"
                                 size="md"
                                 variant="outline"
                                 type="button"
@@ -231,30 +252,6 @@ export function ActiveBrokerCard({
                                     strokeWidth={1.75}
                                 />
                                 Call
-                            </Button>
-                            <Button
-                                size="md"
-                                variant="accent"
-                                type="button"
-                                className="inline-full"
-                                nativeButton={false}
-                                render={
-                                    <a
-                                        href={formatWhatsAppUrl(item.brokerPhoneDigits!)}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label={`Message ${item.brokerName} on WhatsApp`}
-                                    />
-                                }
-                            >
-                                <Icon
-                                    icon="bi:whatsapp"
-                                    width={16}
-                                    height={16}
-                                    className="block-4 inline-4"
-                                    aria-hidden
-                                />
-                                WhatsApp
                             </Button>
                         </>
                     ) : (

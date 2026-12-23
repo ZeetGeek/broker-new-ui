@@ -41,7 +41,8 @@
 }
 .select {
     flex: 1;
-    min-inline-size: min(100%, 7rem);
+    /* Room for the label + count, so a long label wraps the row instead of "O…". */
+    min-inline-size: min(100%, 10rem);
 }
 .trigger {
     inline-size: 100%;

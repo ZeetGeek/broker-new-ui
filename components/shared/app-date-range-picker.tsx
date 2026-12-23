@@ -229,7 +229,7 @@ export function AppDateRangePicker({
         !open && value.from == null
             ? `Up to ${formatTriggerDate(displayRange.to, locale)}`
             : `${formatTriggerDate(displayRange.from, locale)}${
-                  displayRange.to ? ` - ${formatTriggerDate(displayRange.to, locale)}` : ""
+                  displayRange.to ? ` – ${formatTriggerDate(displayRange.to, locale)}` : ""
               }`;
 
     const presetSelectItems = presets?.map((p) => ({ value: p.value, label: p.label })) ?? [];
@@ -444,7 +444,7 @@ export function AppDateRangePicker({
                                 <span className="body-xs text-ink-muted">
                                     vs. {formatTriggerDate(rangeCompare.from, locale)}
                                     {rangeCompare.to
-                                        ? ` - ${formatTriggerDate(rangeCompare.to, locale)}`
+                                        ? ` – ${formatTriggerDate(rangeCompare.to, locale)}`
                                         : ""}
                                 </span>
                             ) : null}

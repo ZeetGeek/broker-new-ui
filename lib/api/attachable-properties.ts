@@ -15,6 +15,8 @@ export type AttachableProperty = {
     isDraft?: boolean;
     /** Cover photo (first listing photo), when the property has one. */
     imageUrl?: string;
+    /** Listing type (`PROPERTY_TYPES` value), for placeholder art. */
+    propertyType?: string | null;
 };
 
 function toNumber(value: string | number | null | undefined): number {
@@ -41,6 +43,7 @@ function mapListing(item: PropertyListing): AttachableProperty {
         commissionAmount: toNumber(item.commissionAmount) || null,
         isDraft: item.isDraft === true || item.publishStatus === "draft",
         imageUrl: item.photos?.find((photo) => photo?.trim()) || undefined,
+        propertyType: item.subtype || item.propertyType || null,
     };
 }
 
@@ -56,6 +59,8 @@ function mapRepresentation(item: RepresentationItem): AttachableProperty {
         commissionPercent: item.propertyCommissionPercent,
         commissionAmount: item.propertyCommissionAmount,
         photos: item.propertyPhotos,
+        propertyType: item.propertyType,
+        subtype: item.propertySubtype,
     });
 }
 

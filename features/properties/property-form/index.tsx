@@ -36,7 +36,7 @@ import {
     QUICK_ADD_VALIDATION_FIELDS,
     quickAddValidationIssues,
 } from "@/lib/properties/form-validation";
-import { resolveFullAddress } from "@/lib/properties/full-address";
+import { buildFullAddress, resolveFullAddress } from "@/lib/properties/full-address";
 import { scrollPropertyFormField } from "@/lib/properties/scroll-form-field";
 import { unsupportedPropertyClears } from "@/lib/properties/unsupported-property-clears";
 import { BROKER_YOUR_LISTINGS_HREF, brokerPropertyDetailHref } from "@/lib/routes/broker";
@@ -219,6 +219,10 @@ export function PropertyForm({
                 ? "sold"
                 : initialListing.status
             : "draft";
+
+    // Brokers say "listing" everywhere (Quick add, My listings); owners add a property.
+    const formTitle =
+        mode === "edit" ? "Edit property" : portal === "owner" ? "Add property" : "Add listing";
 
     const defaultValues = useMemo(
         () => (initialListing ? listingToDraft(initialListing, portal) : cloneDefaultDraft(portal)),
@@ -430,7 +434,10 @@ export function PropertyForm({
     }, [entryMode, step]);
 
     async function startFreshListing(confirmed = false) {
-        if ((isDirty || savedAt !== null) && !confirmed) {
+        // Auto-filled fields (country, generated address) mark the form dirty and
+        // trigger autosave, so only ask when the broker has entered something.
+        const hasEnteredData = draftHasEnteredData(methods.getValues(), defaultValues);
+        if (hasEnteredData && !confirmed) {
             setConfirmation({
                 action: "fresh",
                 description: "This removes the current draft and its photos from this device.",
@@ -940,7 +947,9 @@ export function PropertyForm({
                 new Map(),
             );
         } catch {
-            toast.error("Listing saved, but this device couldn't keep its device-only details.");
+            toast.error(
+                "Listing saved, but some details kept only on this phone couldn't be saved.",
+            );
         }
         await removePropertyDraft(localStorageKey).catch(() => {});
         if (mode === "create") {
@@ -1021,7 +1030,7 @@ export function PropertyForm({
         if (saving || persistInFlightRef.current || confirmation) return;
         closeDraftSaved.current = false;
         if (attachmentRetry) {
-            toast.error("Try attaching clients again before you close this form.");
+            toast.error("Couldn't attach clients. Try again before you close this form.");
             return;
         }
         let locallySaved = false;
@@ -1099,7 +1108,7 @@ export function PropertyForm({
                         className="contents"
                     >
                         <MobileFormHeader
-                            title={mode === "edit" ? "Edit property" : "Add property"}
+                            title={formTitle}
                             isDialog={isDialog}
                             entryMode={entryMode}
                             saved={Boolean(savedAt) && !draftSavePending && !storageError}
@@ -1116,6 +1125,7 @@ export function PropertyForm({
                         <div className="hidden sm:contents">
                             <PropertyFormHeader
                                 mode={mode}
+                                title={formTitle}
                                 entryMode={entryMode}
                                 onEntryModeChange={setEntryMode}
                                 isSaved={Boolean(savedAt) && !draftSavePending && !storageError}
@@ -1442,7 +1452,7 @@ export function PropertyForm({
     return (
         <AppModal
             open={open}
-            title={mode === "edit" ? "Edit property" : "Add property"}
+            title={formTitle}
             showHeader={false}
             scrollBody={false}
             bodyClassName="min-inline-0"
@@ -1479,6 +1489,7 @@ const ENTRY_MODE_TABS = [
 
 function PropertyFormHeader({
     mode,
+    title,
     entryMode,
     onEntryModeChange,
     isSaved,
@@ -1489,6 +1500,7 @@ function PropertyFormHeader({
     restoring,
 }: {
     mode: "create" | "edit";
+    title: string;
     entryMode: "full" | "quick";
     onEntryModeChange: (mode: "full" | "quick") => void;
     isSaved: boolean;
@@ -1498,7 +1510,6 @@ function PropertyFormHeader({
     showClose: boolean;
     restoring: boolean;
 }) {
-    const title = mode === "edit" ? "Edit property" : "Add property";
     const isBusy = savingIntent != null;
     // Edits are not kept on the device, so only a new listing shows the draft badge.
     const savedHint =
@@ -2030,6 +2041,48 @@ function mergeDraft(
     merged.commission.rent.mode = "flat";
     merged.commission.rent.paidBy = "owner";
     return merged;
+}
+
+/**
+ * True when the broker has entered something worth confirming before Start
+ * fresh. Country is fixed to the account's market and the full address is
+ * generated from the other fields, so neither counts unless the address was
+ * written by hand.
+ */
+function draftHasEnteredData(values: PropertyDraftValues, defaults: PropertyDraftValues): boolean {
+    const comparable = (draft: PropertyDraftValues) => {
+        const copy = structuredClone(draft);
+        const autoAddress = resolveFullAddress(copy.location) === buildFullAddress(copy.location);
+        copy.location.country = "";
+        if (autoAddress) copy.location.fullAddress = "";
+        return copy;
+    };
+    return !valuesMatch(comparable(values), comparable(defaults));
+}
+
+/** Deep equality that treats `undefined`, `null` and `""` as the same blank. */
+function valuesMatch(a: unknown, b: unknown): boolean {
+    const blank = (value: unknown) => value === undefined || value === null || value === "";
+    if (blank(a) && blank(b)) return true;
+    if (Array.isArray(a) || Array.isArray(b)) {
+        const left = Array.isArray(a) ? a : [];
+        const right = Array.isArray(b) ? b : [];
+        return left.length === right.length && left.every((item, i) => valuesMatch(item, right[i]));
+    }
+    if (typeof a === "object" && a !== null && typeof b === "object" && b !== null) {
+        const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+        for (const key of keys) {
+            if (
+                !valuesMatch(
+                    (a as Record<string, unknown>)[key],
+                    (b as Record<string, unknown>)[key],
+                )
+            )
+                return false;
+        }
+        return true;
+    }
+    return a === b;
 }
 
 /** Local-only extras must never overwrite newer server prices, photos or contacts. */

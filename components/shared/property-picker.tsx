@@ -33,7 +33,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 // Header (search, tabs, count) + footer + viewport margin ≈ 22rem (30rem on a phone,
 // where the footer takes two rows); the list takes what is left so the modal never double-scrolls.
 const LIST_SCROLL_CLASS =
-    "max-block-[max(12rem,min(calc(100dvh-22rem),32rem))] max-sm:max-block-[max(10rem,calc(100dvh-30rem))] pbe-(--dialog-pad)";
+    "max-block-[max(12rem,min(calc(100dvh-22rem),32rem))] max-sm:max-block-[max(10rem,calc(100dvh-30rem))] pbs-3 pbe-(--dialog-pad)";
 export type {
     PropertyPickerLookingFor,
     PropertyPickerProperty,
@@ -121,7 +121,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
         errorText,
         onRetry,
         onCreate,
-        createLabel = "Add property",
+        createLabel = "Add listing",
         headerExtra,
         listFooter,
         searchValue,
@@ -372,7 +372,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
         >
             {listBusy ? (
                 <div
-                    className="flex flex-col gap-2"
+                    className="flex flex-col gap-2 pbs-3"
                     aria-busy="true"
                     aria-label="Loading properties"
                 >
@@ -661,6 +661,7 @@ export function PropertyPickerField(props: PropertyPickerFieldProps) {
                 {face ? (
                     <PropertyCoverImage
                         src={face.imageUrl}
+                        propertyType={face.propertyType ?? face.propertyTypeLabel}
                         alt=""
                         size={triggerSize === "md" ? 24 : 28}
                     />

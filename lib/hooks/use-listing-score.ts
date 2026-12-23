@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 
 import { isUsablePropertyPhoto } from "@/lib/properties/form-media";
+import { DETAILED_PROPERTY_DESCRIPTION_LENGTH } from "@/lib/properties/form-limits";
 import type { PropertyDraftValues } from "@/lib/schemas/property";
 import { isVisible } from "@/lib/visibility/rules";
 
@@ -51,9 +52,9 @@ export function calculateListingScore(values: PropertyDraftValues): {
             step: "media",
         },
         {
-            done: values.basics.description.trim().length >= 150,
+            done: values.basics.description.trim().length >= DETAILED_PROPERTY_DESCRIPTION_LENGTH,
             points: 10,
-            label: "Write a detailed description",
+            label: `Write a description of ${DETAILED_PROPERTY_DESCRIPTION_LENGTH}+ characters`,
             step: "details",
         },
         {

@@ -110,13 +110,14 @@ export function NotificationsPage() {
                     unread: !item.isRead,
                     action: !item.isRead ? (
                         <Button
-                            size="sm"
-                            variant="ghost"
-                            className="text-ink-muted"
+                            size="icon-sm"
+                            variant="outline"
+                            aria-label="Mark as read"
+                            title="Mark as read"
+                            className="relative z-2 border-brand/30 bg-brand-soft text-brand hover:border-brand/50 hover:bg-brand-soft hover:text-brand"
                             onClick={() => void handleMarkRead(item.id)}
                         >
                             <CheckCheck aria-hidden />
-                            Mark read
                         </Button>
                     ) : null,
                 };

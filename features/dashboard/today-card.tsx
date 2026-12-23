@@ -93,6 +93,15 @@ function EmptyToday({
     );
 }
 
+/** "2 of 5 items done today. 3 still to go." without "1 items" or a bare 0. */
+function agendaProgress(done: number, remaining: number): string {
+    const total = done + remaining;
+    if (remaining === 0) return "Everything for today is done.";
+    const left = `${remaining} still to go.`;
+    if (done === 0) return `${total} ${total === 1 ? "item" : "items"} today. ${left}`;
+    return `${done} of ${total} ${total === 1 ? "item" : "items"} done today. ${left}`;
+}
+
 export function TodayCard({ agenda, now, className, portal = "broker" }: TodayCardProps) {
     if (agenda.items.length === 0) {
         return <EmptyToday now={now} className={className} portal={portal} />;
@@ -123,23 +132,22 @@ export function TodayCard({ agenda, now, className, portal = "broker" }: TodayCa
                         render={
                             <button
                                 type="button"
-                                aria-label={
-                                    `${agenda.doneCount} of ${agenda.doneCount + agenda.remainingCount} ` +
-                                    `items done today, ${agenda.remainingCount} still to go`
-                                }
+                                aria-label={agendaProgress(agenda.doneCount, agenda.remainingCount)}
                                 className="
                                   eyebrow shrink-0 rounded-sm text-ink-muted outline-none
                                   focus-visible:ring-2 focus-visible:ring-ring
                                 "
                             >
-                                {agenda.doneCount} done
-                                <span aria-hidden> · </span>
-                                {agenda.remainingCount} left
+                                {agenda.remainingCount === 0
+                                    ? "All done"
+                                    : agenda.doneCount === 0
+                                      ? `${agenda.remainingCount} to go`
+                                      : `${agenda.doneCount} done · ${agenda.remainingCount} left`}
                             </button>
                         }
                     />
                     <InfoTipContent side="top" align="center" className="text-pretty max-inline-64">
-                        {`${agenda.doneCount} of ${agenda.doneCount + agenda.remainingCount} items today are done. ${agenda.remainingCount} still to go.`}
+                        {agendaProgress(agenda.doneCount, agenda.remainingCount)}
                     </InfoTipContent>
                 </InfoTip>
             </div>

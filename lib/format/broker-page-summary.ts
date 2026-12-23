@@ -36,17 +36,21 @@ export function dashboardSummary(data: {
         );
     if (data.visitsToday != null)
         rows.push(
-            line(
-                `${count(data.visitsToday, "site visit")} scheduled for today.`,
-                `${count(data.visitsToday, "visit")} today`,
-            ),
+            data.visitsToday > 0
+                ? line(
+                      `${count(data.visitsToday, "site visit")} scheduled for today.`,
+                      `${count(data.visitsToday, "visit")} today`,
+                  )
+                : line("No site visits scheduled for today.", "No visits today"),
         );
     if (data.activeDeals != null)
         rows.push(
-            line(
-                `${count(data.activeDeals, "active deal")} in your pipeline.`,
-                `${count(data.activeDeals, "active deal")}`,
-            ),
+            data.activeDeals > 0
+                ? line(
+                      `${count(data.activeDeals, "active deal")} in your pipeline.`,
+                      `${count(data.activeDeals, "active deal")}`,
+                  )
+                : line("No active deals in your pipeline yet.", "No active deals yet"),
         );
     if (data.visitsToUpdate != null && data.visitsToUpdate > 0)
         rows.push(
@@ -57,10 +61,12 @@ export function dashboardSummary(data: {
         );
     if (data.listings) {
         rows.push(
-            line(
-                `${count(data.listings.published, "listing")} published in your inventory.`,
-                `${count(data.listings.published, "published listing")}`,
-            ),
+            data.listings.published > 0
+                ? line(
+                      `${count(data.listings.published, "listing")} published in your inventory.`,
+                      `${count(data.listings.published, "published listing")}`,
+                  )
+                : line("No published listings yet.", "No published listings"),
         );
         if (data.listings.draft > 0)
             rows.push(
@@ -166,13 +172,21 @@ export function listingsSummary(data: {
         ? resultTotal
             ? `${count(resultTotal, "match", "matches")} found`
             : "No matching listings"
-        : status === "draft"
-          ? `${count(resultTotal, "draft")} to publish`
-          : status === "deleted"
-            ? `${count(resultTotal, "deleted listing")}`
-            : status === "sold"
-              ? `${count(resultTotal, "sold property", "sold properties")}`
-              : `${count(resultTotal, noun)}${status ? ` ${status}` : " in inventory"}`;
+        : resultTotal === 0
+          ? status === "draft"
+              ? "No drafts to publish"
+              : status === "deleted"
+                ? "No deleted listings"
+                : status === "sold"
+                  ? "No sold properties yet"
+                  : `No ${status ? `${status} ` : ""}listings yet`
+          : status === "draft"
+            ? `${count(resultTotal, "draft")} to publish`
+            : status === "deleted"
+              ? `${count(resultTotal, "deleted listing")}`
+              : status === "sold"
+                ? `${count(resultTotal, "sold property", "sold properties")}`
+                : `${count(resultTotal, noun)}${status ? ` ${status}` : " in inventory"}`;
     const texts = buildMyListingsSummaryLines(data);
     const rows = [line(texts[0], compact)];
     if (
@@ -369,10 +383,12 @@ export function tasksSummary(
     );
     if (filtered)
         return [
-            line(
-                `${count(visibleCount, "task")} ${visibleCount === 1 ? "matches" : "match"} your filters.`,
-                visibleCount ? `${count(visibleCount, "matching task")}` : "No matching tasks",
-            ),
+            visibleCount
+                ? line(
+                      `${count(visibleCount, "task")} ${visibleCount === 1 ? "matches" : "match"} your filters.`,
+                      `${count(visibleCount, "matching task")}`,
+                  )
+                : line("No tasks match your filters.", "No matching tasks"),
         ];
     const state =
         tab === "completed"
@@ -509,10 +525,15 @@ export function earningsSummary(report: EarningsReport): PageSummaryLine[] {
         );
     if (report.avgDaysToClose != null && report.closedCount > 0)
         rows.push(
-            line(
-                `${count(report.avgDaysToClose, "day")} on average from new client to close.`,
-                `${count(report.avgDaysToClose, "day")} to close on average`,
-            ),
+            report.avgDaysToClose > 0
+                ? line(
+                      `${count(report.avgDaysToClose, "day")} on average from new client to close.`,
+                      `${count(report.avgDaysToClose, "day")} to close on average`,
+                  )
+                : line(
+                      "Deals close within a day of adding the client, on average.",
+                      "Closes within a day on average",
+                  ),
         );
     if (report.unvaluedClosedCount > 0)
         rows.push(
@@ -572,7 +593,8 @@ export function profileSummary(
             );
     }
     const years = profile.broker?.experienceYears ?? profile.experienceYears;
-    if (years != null && Number.isFinite(years) && years >= 0)
+    // "0 years of experience" reads as a flaw; leave the line out instead.
+    if (years != null && Number.isFinite(years) && years > 0)
         rows.push(
             line(
                 `${count(years, "year")} of experience on your profile.`,
@@ -592,15 +614,19 @@ export function historySummary(data: {
 }): PageSummaryLine[] {
     const { entries, notifications, total, unreadCount, filtered, now } = data;
     const noun = notifications ? "notification" : "update";
+    const plural = `${noun}s`;
     const rows: PageSummaryLine[] = [];
-    if (filtered)
+    if (filtered) {
+        // Filters only see the entries on screen, so say nothing about totals.
         rows.push(
-            line(
-                `${count(entries.length, `loaded ${noun}`)} ${entries.length === 1 ? "matches" : "match"} your filters.`,
-                `${count(entries.length, "loaded match", "loaded matches")}`,
-            ),
+            entries.length
+                ? line(
+                      `${count(entries.length, noun)} ${entries.length === 1 ? "matches" : "match"} your filters.`,
+                      `${count(entries.length, "match", "matches")} found`,
+                  )
+                : line(`No ${plural} match your filters.`, `No matching ${plural}`),
         );
-    else {
+    } else {
         if (notifications && unreadCount != null)
             rows.push(
                 unreadCount
@@ -610,17 +636,25 @@ export function historySummary(data: {
                       )
                     : line("All your notifications are marked as read.", "You're up to date"),
             );
-        if (total != null)
-            rows.push(
-                line(`${count(total, noun)} in your history.`, `${count(total, noun)} in total`),
-            );
-        else
-            rows.push(
-                line(
-                    `${count(entries.length, `recent ${noun}`)} available to review.`,
-                    `${count(entries.length, `recent ${noun}`)}`,
-                ),
-            );
+        const known = total ?? entries.length;
+        rows.push(
+            known
+                ? total != null
+                    ? line(
+                          `${count(total, noun)} in your history.`,
+                          `${count(total, noun)} in total`,
+                      )
+                    : line(
+                          `${count(entries.length, `recent ${noun}`)} to review.`,
+                          `${count(entries.length, `recent ${noun}`)}`,
+                      )
+                : line(
+                      notifications
+                          ? "No notifications yet. We'll let you know when something needs you."
+                          : "No updates yet. Changes to your work will show here.",
+                      `No ${plural} yet`,
+                  ),
+        );
     }
     const today = entries.filter(
         (entry) =>
@@ -628,21 +662,15 @@ export function historySummary(data: {
             Number.isFinite(Date.parse(entry.createdAt)) &&
             isSameCalendarDay(new Date(entry.createdAt), now),
     ).length;
-    if (today)
-        rows.push(
-            line(
-                `${count(today, `loaded ${noun}`)} from today.`,
-                `${count(today, noun)} loaded from today`,
-            ),
-        );
+    if (today) rows.push(line(`${count(today, noun)} from today.`, `${count(today, noun)} today`));
     const categories = new Map<string, number>();
     for (const entry of entries)
         categories.set(entry.category, (categories.get(entry.category) ?? 0) + 1);
     for (const [category, n] of [...categories].sort((a, b) => b[1] - a[1]).slice(0, 3))
         rows.push(
             line(
-                `${count(n, `loaded ${noun}`)} in ${category.toLowerCase()}.`,
-                `${category}: ${count(n, "loaded item")}`,
+                `${count(n, noun)} about ${category.toLowerCase()}.`,
+                `${category}: ${count(n, noun)}`,
             ),
         );
     return rows;

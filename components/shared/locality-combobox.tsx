@@ -4,7 +4,7 @@ import { type Ref, useMemo, useState } from "react";
 
 import { formatPlaceName } from "@/lib/format/owner-listings-labels";
 import { useDebouncedValue, useLocalitySearch } from "@/hooks/use-locations";
-import { useMobileMenu } from "@/hooks/use-mobile-menu";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 
 import { MapPinned } from "@/components/shared/icons";
 import {
@@ -49,7 +49,7 @@ export function LocalityCombobox({
     ...props
 }: LocalityComboboxProps) {
     const [open, setOpen] = useState(false);
-    const mobile = useMobileMenu();
+    const mobile = useTouchLayout();
     const [search, setSearch] = useState("");
     const debouncedSearch = useDebouncedValue(search);
 

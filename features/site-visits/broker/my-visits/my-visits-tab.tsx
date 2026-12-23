@@ -180,7 +180,7 @@ export function MyVisitsTab({
                     key: "lead",
                     label: visit
                         ? `${visit.buyers[0]?.name ?? "Client"} · ${visit.property.title}`
-                        : "Selected lead",
+                        : "Selected deal",
                     clear: () => onClearPeople("leadId"),
                 });
             }

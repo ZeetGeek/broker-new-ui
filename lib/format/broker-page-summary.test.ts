@@ -177,7 +177,7 @@ test("completed and deleted task tabs do not announce unrelated overdue work", (
     );
 });
 
-test("history summaries label partial category and date counts as loaded records", () => {
+test("history summaries read as plain counts and never show a bare zero", () => {
     const rows = historySummary({
         entries: [{ category: "Visits", createdAt: now.toISOString() }],
         notifications: true,
@@ -186,8 +186,8 @@ test("history summaries label partial category and date counts as loaded records
         filtered: false,
     });
     assert.ok(rows.some((row) => row.text === "100 notifications in your history."));
-    assert.ok(rows.some((row) => row.text === "1 loaded notification from today."));
-    assert.ok(rows.some((row) => row.text === "1 loaded notification in visits."));
+    assert.ok(rows.some((row) => row.text === "1 notification from today."));
+    assert.ok(rows.some((row) => row.text === "1 notification about visits."));
     assert.ok(rows.every((row) => !/read|up to date/.test(row.text)));
     const filtered = historySummary({
         entries: [],
@@ -198,6 +198,46 @@ test("history summaries label partial category and date counts as loaded records
         filtered: true,
     });
     assert.ok(filtered.every((row) => !/100|42/.test(row.text)));
+    assert.equal(filtered[0].text, "No notifications match your filters.");
+    assert.ok(filtered.every((row) => !/\b0 |loaded/.test(`${row.text} ${row.mobile}`)));
+    const empty = historySummary({
+        entries: [],
+        notifications: true,
+        total: 0,
+        now,
+        filtered: false,
+    });
+    assert.ok(empty.every((row) => !/\b0 /.test(`${row.text} ${row.mobile}`)));
+});
+
+test("dashboard and listing summaries never lead with a bare zero", () => {
+    const rows = [
+        ...dashboardSummary({
+            overdue: 0,
+            activeDeals: 0,
+            visitsToday: 0,
+            visitsToUpdate: 0,
+            listings: {
+                total: 0,
+                published: 0,
+                draft: 0,
+                unpublished: 0,
+                sale: 0,
+                rent: 0,
+            } as never,
+        }),
+        ...listingsSummary({
+            summary: null,
+            resultTotal: 0,
+            status: "draft",
+            hasActiveFilters: false,
+        }),
+        ...tasksSummary([], "all", now.getTime(), true, 0),
+    ];
+    assert.ok(
+        rows.every((row) => !/\b0 /.test(`${row.text} ${row.mobile}`)),
+        JSON.stringify(rows),
+    );
 });
 
 test("profile summaries omit absent metrics and reflect unsaved or saving state", () => {

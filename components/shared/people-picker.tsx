@@ -380,17 +380,14 @@ export function PeoplePicker(props: PeoplePickerProps) {
     const countLabel = (() => {
         // Never a count of 0 before the list has arrived — it reads as "no one".
         if (loading) return `Loading ${nounPlural}…`;
-        if (kinds === "both" && roleFilter === "all") {
-            return `People · ${scopedPeople.length}`;
-        }
-        if (kinds === "both" && roleFilter === "client") {
-            return `Clients · ${clientCount}`;
-        }
-        if (kinds === "both" && roleFilter === "owner") {
-            return `Owners · ${ownerCount}`;
-        }
-        if (kinds === "owner") return `Owners · ${scopedPeople.length}`;
-        return `Clients · ${scopedPeople.length}`;
+        // …and never a bare "· 0" after it has: say there is no one instead.
+        const label = (noun: string, n: number) =>
+            n ? `${noun} · ${n}` : `No ${noun.toLowerCase()}`;
+        if (kinds === "both" && roleFilter === "all") return label("People", scopedPeople.length);
+        if (kinds === "both" && roleFilter === "client") return label("Clients", clientCount);
+        if (kinds === "both" && roleFilter === "owner") return label("Owners", ownerCount);
+        if (kinds === "owner") return label("Owners", scopedPeople.length);
+        return label("Clients", scopedPeople.length);
     })();
 
     function isSelected(id: string): boolean {

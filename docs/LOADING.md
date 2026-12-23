@@ -7,8 +7,8 @@ Single source of truth for telling the user something is happening.
 
 ## Why this matters more here than elsewhere
 
-On a development laptop, loading states barely appear. On a ₹9,000 Android
-phone on congested 4G in India, they are a **significant share of the actual
+On a development laptop, loading states barely appear. On a cheap Android
+phone on congested 4G, they are a **significant share of the actual
 experience**. A screen that flashes blank for two seconds does not read as
 "slow" to a non-technical user — it reads as **broken**, and their next move is
 to tap again or close the app.
@@ -136,7 +136,7 @@ appears if navigation exceeds the delay.
 ```
 
 Note: there is also an experimental `useOffline` hook that keeps prefetched
-routes navigable during connectivity drops. Given Indian mobile data, worth
+routes navigable during connectivity drops. Given patchy mobile data, worth
 watching — but experimental, so not a Phase 1 dependency.
 
 ---

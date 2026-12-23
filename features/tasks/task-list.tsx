@@ -25,7 +25,7 @@ import {
 import {
     sortTasks,
     type Task,
-    taskDateLabel,
+    taskDatePhrase,
     taskDueLabel,
     taskGroup,
     type TaskSort,
@@ -174,7 +174,7 @@ export function TaskLine({
                         <Calendar aria-hidden size={12} />
                         <span>
                             {task.dueDate ? "Due" : "Starts"}{" "}
-                            <time dateTime={date}>{taskDateLabel(date, now)}</time>
+                            <time dateTime={date}>{taskDatePhrase(date, now)}</time>
                         </span>
                     </small>
                 )}
