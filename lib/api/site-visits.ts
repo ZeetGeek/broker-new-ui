@@ -19,7 +19,7 @@ import { withTestNetwork } from "@/lib/testing/test-network";
 export type VisitTab =
     "upcoming" | "running" | "needs_update" | "completed" | "not_attended" | "cancelled";
 export type VisitSort = "start_asc" | "start_desc" | "booked_desc";
-export type VisitDuration = 30 | 45 | 60;
+export type VisitDuration = 15 | 30 | 45 | 60;
 export type VisitApiStatus = "scheduled" | "confirmed" | "completed" | "no_show" | "cancelled";
 
 export type BrokerVisit = {

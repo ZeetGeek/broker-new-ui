@@ -37,6 +37,7 @@ export const VISIT_REMINDERS = [
 ];
 
 export const DURATION_CHIPS: { value: VisitDuration; label: string }[] = [
+    { value: 15, label: "15 min" },
     { value: 30, label: "30 min" },
     { value: 45, label: "45 min" },
     { value: 60, label: "1 hour" },

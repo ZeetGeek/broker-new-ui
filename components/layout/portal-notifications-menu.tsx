@@ -20,11 +20,12 @@ import {
     type NotificationTab,
 } from "@/lib/notifications/classify";
 import {
+    getNotificationDetail,
     getNotificationDisplayContent,
-    getReminderParts,
 } from "@/lib/notifications/display-content";
 import { cn } from "@/lib/utils";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
+import { useNow } from "@/hooks/use-now";
 
 import { EmptyState } from "@/components/empty-state";
 import toast from "@/components/shared/app-toast";
@@ -383,14 +384,13 @@ function NotificationRowContent({
     onRespond: RespondHandler;
 }) {
     const occurredAt = item.createdAt ? new Date(item.createdAt) : null;
-    const { title, body } = getNotificationDisplayContent(item);
-    const reminder = getReminderParts(item);
+    const { title } = getNotificationDisplayContent(item);
     const propertyLabel = getPropertyLabel(item);
     const showActions = isActionableRequest(item, userRole);
     const decisionLabel = getRepresentationDecisionLabel(item);
     // Same shape as the Notifications page: the type leads ("Task reminder"),
     // and the task or visit plus its timing sit on the line below.
-    const detail = reminder ? [reminder.line, reminder.detail].filter(Boolean).join(" · ") : body;
+    const detail = getNotificationDetail(item, now);
 
     return (
         <>
@@ -608,7 +608,7 @@ export function PortalNotificationsMenu({
     );
     const userRole = useAppSelector((state) => state.auth.user?.role);
     const [activeTab, setActiveTab] = useState<NotificationTab>("all");
-    const now = new Date();
+    const now = useNow();
     const hasUnread = unreadCount > 0;
     const label = hasUnread ? `Notifications, ${unreadCount} unread` : "Notifications";
     // Tab badges count what is new, so "All 1 · Visits 1" means the same thing everywhere.

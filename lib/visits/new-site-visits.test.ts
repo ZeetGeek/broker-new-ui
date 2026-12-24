@@ -156,10 +156,11 @@ test("reschedule starts from the visit's own length and time", () => {
     assert.equal(draft.leadId, "lead-1");
 });
 
-test("length chips are 30 min, 45 min and 1 hour", () => {
+test("length chips are 15 min, 30 min, 45 min and 1 hour", () => {
     assert.deepEqual(
         DURATION_CHIPS.map((chip) => [chip.value, chip.label]),
         [
+            [15, "15 min"],
             [30, "30 min"],
             [45, "45 min"],
             [60, "1 hour"],

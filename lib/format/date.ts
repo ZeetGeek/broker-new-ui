@@ -124,6 +124,36 @@ export function formatShowingWhen(scheduledAt: Date, now: Date): string {
     return `${formatDateShort(scheduledAt)}, ${time}`;
 }
 
+/**
+ * When-line for a list that keeps old entries: `Today, 1:30 PM` / `Yesterday, 6:00 PM` /
+ * `21 Dec, 6:00 PM`, with the year once it differs from now.
+ */
+export function formatEventWhen(at: Date, now: Date): string {
+    if (isSameCalendarDay(at, addCalendarDays(now, -1))) return `Yesterday, ${formatTimeIn(at)}`;
+    if (formatInUserTz(at, "yyyy") !== formatInUserTz(now, "yyyy")) {
+        const nearby = isSameCalendarDay(at, addCalendarDays(now, 1));
+        if (!nearby) return `${formatInUserTz(at, "d MMM yyyy")}, ${formatTimeIn(at)}`;
+    }
+    return formatShowingWhen(at, now);
+}
+
+/** Wait until an event in words: `In 27 min`, `In 1 day 2 hours`, `Starting now`; null once past. */
+export function formatStartsIn(at: Date, now: Date): string | null {
+    const leftMs = at.getTime() - now.getTime();
+    if (leftMs <= -60_000) return null;
+    const minutes = Math.max(0, Math.round(leftMs / 60_000));
+    if (minutes === 0) return "Starting now";
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor((minutes % 1440) / 60);
+    const rest = minutes % 60;
+    const parts = [
+        days ? `${days} ${days === 1 ? "day" : "days"}` : "",
+        hours ? `${hours} ${hours === 1 ? "hour" : "hours"}` : "",
+        rest ? `${rest} min` : "",
+    ].filter(Boolean);
+    return `In ${parts.join(" ")}`;
+}
+
 export type DurationUntil = {
     label: string;
     minutesRemaining: number;
