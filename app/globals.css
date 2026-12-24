@@ -42,8 +42,11 @@
     cursor: not-allowed;
 }
 
-/* App-wide route progress: the transparent tail grows into a focused green beam. */
+/* App-wide route progress: the transparent tail grows into a focused green beam.
+   viewport-fit=cover runs the page under the notch, so sit the bar just below
+   the status bar instead of behind it. */
 .bprogress.bprogress .bar {
+    inset-block-start: env(safe-area-inset-top, 0px);
     background: linear-gradient(90deg, rgba(27, 122, 90, 0) 0%, rgba(27, 122, 90, 1) 100%);
     box-shadow:
         0 0 8px rgba(27, 122, 90, 0.5),

@@ -528,6 +528,7 @@ export const Monitor = IconDeviceDesktop;
 export const Moon = IconMoon;
 export const MoreHorizontal = IconDots;
 export const MoreHorizontalIcon = IconDots;
+export const MoreVertical = IconDotsVertical;
 export const Move3d = IconArrowsMove;
 export const MoveRight = IconArrowRight;
 export const MoveVertical = IconArrowsVertical;

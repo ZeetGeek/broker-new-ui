@@ -402,6 +402,14 @@ export function PeoplePicker(props: PeoplePickerProps) {
         }
     }
 
+    // Tapping the chosen row again clears it, unless the pick is required and
+    // commits on tap (then a cleared pick has no way to be saved).
+    const canDeselectSingle = allowClear || !commitOnSelect;
+
+    function toggleSingle(id: string) {
+        selectSingle(canDeselectSingle && draftSingle === id ? null : id);
+    }
+
     function toggleMulti(id: string) {
         if (lockedIds.has(id)) return;
         setDraftMulti((current) =>
@@ -419,7 +427,7 @@ export function PeoplePicker(props: PeoplePickerProps) {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
         if (multiple) toggleMulti(id);
-        else selectSingle(id);
+        else toggleSingle(id);
     }
 
     const showRoleBadge = kinds === "both";
@@ -653,7 +661,16 @@ export function PeoplePicker(props: PeoplePickerProps) {
                                 renderItem={(person) => {
                                     const selected = isSelected(person.id);
                                     return (
-                                        <label className="block cursor-pointer">
+                                        <label
+                                            className="block cursor-pointer"
+                                            onClick={(event) => {
+                                                // A radio never fires a change when its own
+                                                // row is tapped again; clear it here instead.
+                                                if (!selected || !canDeselectSingle) return;
+                                                event.preventDefault();
+                                                selectSingle(null);
+                                            }}
+                                        >
                                             <RadioGroupItem
                                                 value={person.id}
                                                 className="sr-only"

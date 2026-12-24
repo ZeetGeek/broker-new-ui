@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/lib/api/client";
 import type { NotificationItem } from "@/lib/api/notifications";
 import { formatCompactRelative, formatNotificationDayTime } from "@/lib/format/date";
+import { useProgress } from "@/lib/navigation";
 import { NOTIFICATION_CATEGORY_STYLE } from "@/lib/notifications/category-style";
 import {
     countByTab,
@@ -481,6 +482,7 @@ function NotificationRow({
     const navigate = useDialogNavigate();
     const openWorkflow = useWorkflow();
     const openPerson = usePersonDetails();
+    const { stop: stopProgress } = useProgress();
 
     if (mobile) {
         if (isActionableRequest(item, userRole)) {
@@ -505,7 +507,10 @@ function NotificationRow({
                     // since the drawer's Back entry would undo a plain link.
                     const href = item.href || viewAllHref;
                     event.preventDefault();
-                    if (!openWorkflow?.(href) && !openPerson?.(href, "Profile")) navigate(href);
+                    // A panel opened in place: no route change will ever finish the
+                    // progress bar the click started, so stop it here.
+                    if (openWorkflow?.(href) || openPerson?.(href, "Profile")) stopProgress();
+                    else navigate(href);
                 }}
             >
                 {content}

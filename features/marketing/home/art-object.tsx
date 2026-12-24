@@ -11,11 +11,13 @@ type ArtObjectProps = {
     /** Shown in place of the 3D object until its image is added. */
     icon: AppIcon;
     sizes: string;
+    /** Set to `false` when the caller shows the slot badge itself (small tiles). */
+    badge?: boolean;
     className?: string;
 };
 
 /** A 3D object on a soft green stage. Falls back to a large icon while the image is missing. */
-export function ArtObject({ art, icon: Icon, sizes, className }: ArtObjectProps) {
+export function ArtObject({ art, icon: Icon, sizes, badge = true, className }: ArtObjectProps) {
     return (
         <div
             className={cn(
@@ -43,7 +45,7 @@ export function ArtObject({ art, icon: Icon, sizes, className }: ArtObjectProps)
                     <Icon className="block-1/2 inline-1/2" stroke={1.5} />
                 </span>
             )}
-            <ArtBadge art={art} className="absolute inset-s-3 inset-bs-3" />
+            {badge && <ArtBadge art={art} className="absolute inset-s-3 inset-bs-3" />}
         </div>
     );
 }

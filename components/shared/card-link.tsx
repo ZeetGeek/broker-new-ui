@@ -2,6 +2,8 @@
 
 import type { ComponentProps } from "react";
 
+import { useProgress } from "@/lib/navigation";
+
 import { WorkflowLink as Link } from "@/components/shared/workflow-link";
 
 type CardLinkProps = Omit<ComponentProps<typeof Link>, "children"> & {
@@ -12,6 +14,7 @@ type CardLinkProps = Omit<ComponentProps<typeof Link>, "children"> & {
 
 /** A sibling link, never a wrapper around the card's buttons or other links. */
 export function CardLink({ label, onOpen, onNavigate, ...props }: CardLinkProps) {
+    const { stop } = useProgress();
     return (
         <Link
             {...props}
@@ -23,6 +26,8 @@ export function CardLink({ label, onOpen, onNavigate, ...props }: CardLinkProps)
                 onNavigate?.(event);
                 if (onOpen) {
                     event.preventDefault();
+                    // Opens a panel instead of a page, so finish the click's progress bar.
+                    stop();
                     onOpen();
                 }
             }}
