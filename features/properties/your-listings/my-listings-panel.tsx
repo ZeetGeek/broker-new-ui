@@ -293,6 +293,10 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                 filters={filters}
                 onFiltersChange={setFilters}
                 summary={summary}
+                hasActiveFilters={hasActiveFilters}
+                // The previous filters' total stays on screen while new results
+                // load; hide it rather than show a stale number.
+                resultTotal={loading || showingPreviousResults ? undefined : query.total}
                 isLoading={summaryQuery.isPending}
                 isInitialLoading={!scopeReady && summaryQuery.isPending}
                 onAddProperty={isFirstRunEmpty ? undefined : () => setAddOpen(true)}

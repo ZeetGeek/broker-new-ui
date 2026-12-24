@@ -19,10 +19,7 @@ import { LogoutMenuItem } from "@/components/layout/logout-menu-item";
 import { useDayPartGreeting } from "@/components/layout/portal-mobile-app-bar";
 import toast from "@/components/shared/app-toast";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import {
-    AccountMenuTriggerIcon,
-    PropertyMenuIcon as AccountMenuIcon,
-} from "@/components/shared/icons";
+import { PropertyMenuIcon as AccountMenuIcon } from "@/components/shared/icons";
 import {
     mobileActionClass,
     MobileActionDrawer,
@@ -283,9 +280,11 @@ function DesktopProfileDropdown({
                     />
                 }
             >
-                <AccountMenuTriggerIcon
+                {/* Tablet: menu glyph before the avatar. Desktop swaps it for a chevron after the name. */}
+                <AccountMenuIcon
+                    name="account-menu"
                     aria-hidden="true"
-                    className="shrink-0 text-ink block-5 inline-5 lg:hidden"
+                    className="shrink-0 text-ink block-5! inline-5! lg:hidden"
                 />
                 {/* Keyboard focus shows on the avatar only — no pill outline. */}
                 <UserAvatar
@@ -300,6 +299,14 @@ function DesktopProfileDropdown({
                     </span>
                     <span className="body-xs leading-tight text-ink-muted">{roleLabel}</span>
                 </span>
+                <AccountMenuIcon
+                    name="chevron-down"
+                    aria-hidden="true"
+                    className="
+                      hidden transition-transform duration-160 block-3.5 inline-3.5 group-data-popup-open:rotate-180
+                      lg:block
+                    "
+                />
             </DropdownMenuTrigger>
         </div>
     );
@@ -398,9 +405,10 @@ export function PortalProfileMenu({
                             "
                             aria-label={`Account menu for ${userName}`}
                         >
-                            <AccountMenuTriggerIcon
+                            <AccountMenuIcon
+                                name="account-menu"
                                 aria-hidden="true"
-                                className="shrink-0 text-ink block-5 inline-5"
+                                className="shrink-0 text-ink block-5! inline-5!"
                             />
                             <UserAvatar
                                 name={userName}

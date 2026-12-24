@@ -8,7 +8,7 @@ import type { ArtSlot } from "./images";
 
 type ArtObjectProps = {
     art: ArtSlot;
-    /** Shown in place of the 3D object until its image is added. */
+    /** Shown in place of the artwork until it is added. */
     icon: AppIcon;
     sizes: string;
     /** Set to `false` when the caller shows the slot badge itself (small tiles). */
@@ -16,7 +16,7 @@ type ArtObjectProps = {
     className?: string;
 };
 
-/** A 3D object on a soft green stage. Falls back to a large icon while the image is missing. */
+/** Artwork on a soft green stage. Falls back to a large icon while the image is missing. */
 export function ArtObject({ art, icon: Icon, sizes, badge = true, className }: ArtObjectProps) {
     return (
         <div

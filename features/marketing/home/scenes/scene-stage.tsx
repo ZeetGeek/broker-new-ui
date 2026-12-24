@@ -1,0 +1,111 @@
+"use client";
+
+import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+
+import { cn } from "@/lib/utils";
+
+import type { AppIcon } from "@/components/shared/icons";
+import { UserAvatar } from "@/components/shared/user-avatar";
+
+import styles from "./scene.module.css";
+
+/** Size the scenes are drawn at. Must match `.canvas` in `scene.module.css`. */
+const CANVAS = { inline: 440, block: 330 };
+
+/** What every scene receives from the slide that shows it. */
+export type SceneProps = {
+    /** The slide is the one on screen. The loop restarts each time this turns on. */
+    active: boolean;
+    /** Hold the loop where it is (hover, or scrolled out of view). */
+    paused: boolean;
+    className?: string;
+};
+
+type SceneStageProps = {
+    playing: boolean;
+    /** Goes on the canvas, so a scene can animate everything drawn on it. */
+    canvasRef?: Ref<HTMLDivElement>;
+    className?: string;
+    children: ReactNode;
+};
+
+/**
+ * The backdrop every scene sits on: a green gradient with slow drifting light and film
+ * grain. Children are drawn on a fixed canvas that scales to cover the slot, so a scene
+ * looks the same at any size.
+ */
+export function SceneStage({ playing, canvasRef, className, children }: SceneStageProps) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [scale, setScale] = useState(1);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const observer = new ResizeObserver(([entry]) => {
+            const { width, height } = entry.contentRect;
+            if (width && height) {
+                setScale(Math.max(width / CANVAS.inline, height / CANVAS.block));
+            }
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <div
+            ref={ref}
+            aria-hidden="true"
+            data-playing={playing}
+            className={cn(styles.stage, className)}
+        >
+            <span className={cn(styles.glow, styles.glowDeep)} />
+            <span className={cn(styles.glow, styles.glowMid)} />
+            <span className={cn(styles.glow, styles.glowLime)} />
+            <span className={styles.grain} />
+            <div
+                ref={canvasRef}
+                className={styles.canvas}
+                style={{ "--scene-scale": scale } as CSSProperties}
+            >
+                {children}
+            </div>
+        </div>
+    );
+}
+
+type SceneToastProps = {
+    /** Name used in `data-scene`, so the scene can animate it (`<id>` and `<id>-move`). */
+    id: string;
+    title: string;
+    detail: string;
+    /** Shows this person's avatar. Leave out to show `icon` instead. */
+    person?: string;
+    icon?: AppIcon;
+    style?: CSSProperties;
+};
+
+/**
+ * The small card that floats over the corner of the panel: what the slip ends up
+ * costing the broker. Every scene finishes on one.
+ */
+export function SceneToast({ id, title, detail, person, icon: Icon, style }: SceneToastProps) {
+    return (
+        <div data-scene={id} className={styles.toastSlot} style={style}>
+            <div data-scene={`${id}-move`} className={styles.toast}>
+                {person ? (
+                    <UserAvatar name={person} size="xs" framed={false} />
+                ) : (
+                    Icon && (
+                        <span className={styles.toastIcon}>
+                            <Icon stroke={2} />
+                        </span>
+                    )
+                )}
+                <span className={styles.rowText}>
+                    <span className={styles.name}>{title}</span>
+                    <span className={styles.preview}>{detail}</span>
+                </span>
+            </div>
+        </div>
+    );
+}

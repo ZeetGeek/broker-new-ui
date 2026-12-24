@@ -251,7 +251,6 @@ import {
     IconFlame,
     IconGasStation,
     IconGift,
-    IconGridDots,
     IconGripVertical,
     IconHash,
     IconHeartHandshake,
@@ -529,8 +528,6 @@ export const Monitor = IconDeviceDesktop;
 export const Moon = IconMoon;
 export const MoreHorizontal = IconDots;
 export const MoreHorizontalIcon = IconDots;
-/** Account menu trigger (dot grid), shown beside the profile avatar on phone and tablet. */
-export const AccountMenuTriggerIcon = IconGridDots;
 export const Move3d = IconArrowsMove;
 export const MoveRight = IconArrowRight;
 export const MoveVertical = IconArrowsVertical;

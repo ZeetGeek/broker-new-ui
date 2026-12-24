@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, type TouchEvent, useRef, useState } from "react";
+import { type ComponentType, type KeyboardEvent, type TouchEvent, useRef, useState } from "react";
 
 import { motion, useInView, useReducedMotion } from "motion/react";
 
@@ -21,6 +21,13 @@ import {
 } from "@/components/shared/icons";
 import { Button } from "@/components/ui/button";
 
+import { ClientBypassScene } from "./scenes/client-bypass-scene";
+import { DoubleBookingScene } from "./scenes/double-booking-scene";
+import { LostNumberScene } from "./scenes/lost-number-scene";
+import { MissedFollowUpScene } from "./scenes/missed-follow-up-scene";
+import { OwnerUpdatesScene } from "./scenes/owner-updates-scene";
+import type { SceneProps } from "./scenes/scene-stage";
+import { UnclearEarningsScene } from "./scenes/unclear-earnings-scene";
 import { ArtObject } from "./art-object";
 import { type ArtSlot, LANDING_ART } from "./images";
 
@@ -29,6 +36,8 @@ type Slip = {
     tab: string;
     art: ArtSlot;
     icon: AppIcon;
+    /** Coded motion scene. Shown in place of the artwork slot when set. */
+    scene?: ComponentType<SceneProps>;
     problem: string;
     cost: string;
     fix: string;
@@ -40,6 +49,7 @@ const SLIPS: Slip[] = [
         tab: "Lost number",
         art: LANDING_ART.slipChats,
         icon: MessageCircle,
+        scene: LostNumberScene,
         problem: "A client's number is buried somewhere in your chats.",
         cost: "By the time you find it, they have called another broker.",
         fix: "Every client sits on one card.",
@@ -49,6 +59,7 @@ const SLIPS: Slip[] = [
         tab: "Double booking",
         art: LANDING_ART.slipDoubleBooked,
         icon: CalendarClock,
+        scene: DoubleBookingScene,
         problem: "Two site visits end up booked for the same time.",
         cost: "One client waits at the gate while you are across town.",
         fix: "You only pick from free times.",
@@ -58,6 +69,7 @@ const SLIPS: Slip[] = [
         tab: "Client bypass",
         art: LANDING_ART.slipShared,
         icon: Share2,
+        scene: ClientBypassScene,
         problem: "You share a listing and the client goes straight to the owner.",
         cost: "The deal closes without you, and so does your commission.",
         fix: "Shared listings hide the address.",
@@ -67,6 +79,7 @@ const SLIPS: Slip[] = [
         tab: "Owner updates",
         art: LANDING_ART.slipOwnerCalls,
         icon: PhoneCall,
+        scene: OwnerUpdatesScene,
         problem: "The owner calls again to ask if there is any news.",
         cost: "You scroll through old chats to remember who saw the place.",
         fix: "Each listing's progress in one place.",
@@ -76,6 +89,7 @@ const SLIPS: Slip[] = [
         tab: "Missed follow-up",
         art: LANDING_ART.slipFollowUp,
         icon: ListChecks,
+        scene: MissedFollowUpScene,
         problem: "You promise to call back, then the day gets away from you.",
         cost: "The client hears from someone else first.",
         fix: "Follow-ups land on the right day.",
@@ -85,6 +99,7 @@ const SLIPS: Slip[] = [
         tab: "Unclear earnings",
         art: LANDING_ART.slipEarnings,
         icon: Wallet,
+        scene: UnclearEarningsScene,
         problem: "The month ends and you are not sure what you earned.",
         cost: "Your commission lives in your head and a few old messages.",
         fix: "See your estimated commission.",
@@ -185,7 +200,7 @@ export function SlipsShowcase({ header }: { header: React.ReactNode }) {
                   lg:p-4
                 "
             >
-                {SLIPS.map(({ art, icon, problem, cost, fix, how }, i) => {
+                {SLIPS.map(({ art, icon, scene: Scene, problem, cost, fix, how }, i) => {
                     const on = i === active;
                     return (
                         <motion.div
@@ -209,15 +224,26 @@ export function SlipsShowcase({ header }: { header: React.ReactNode }) {
                                 !on && "pointer-events-none",
                             )}
                         >
-                            <ArtObject
-                                art={art}
-                                icon={icon}
-                                sizes="(min-width: 1024px) 680px, 92vw"
-                                className="
-                                  aspect-4/3 rounded-inner
-                                  lg:order-last lg:aspect-auto lg:flex-1
-                                "
-                            />
+                            {Scene ? (
+                                <Scene
+                                    active={on}
+                                    paused={paused}
+                                    className="
+                                      aspect-4/3 rounded-inner
+                                      lg:order-last lg:aspect-auto lg:flex-1
+                                    "
+                                />
+                            ) : (
+                                <ArtObject
+                                    art={art}
+                                    icon={icon}
+                                    sizes="(min-width: 1024px) 680px, 92vw"
+                                    className="
+                                      aspect-4/3 rounded-inner
+                                      lg:order-last lg:aspect-auto lg:flex-1
+                                    "
+                                />
+                            )}
 
                             <div
                                 className="
@@ -279,8 +305,7 @@ export function SlipsShowcase({ header }: { header: React.ReactNode }) {
                             className="
                               group flex flex-1 cursor-pointer flex-col justify-center gap-3 rounded-control text-start
                               min-block-11 min-inline-0
-                              focus-visible:outline-2 focus-visible:outline-offset-4
-                              focus-visible:outline-brand
+                              focus-visible:outline-none
                               lg:justify-start lg:min-block-0
                             "
                         >
@@ -316,6 +341,8 @@ export function SlipsShowcase({ header }: { header: React.ReactNode }) {
                                     on
                                         ? "font-semibold text-ink"
                                         : "text-ink-subtle group-hover:text-ink",
+                                    // Keyboard focus shows as an underline, not a box.
+                                    "group-focus-visible:text-ink group-focus-visible:underline group-focus-visible:underline-offset-4",
                                 )}
                             >
                                 {tab}

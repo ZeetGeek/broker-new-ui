@@ -156,7 +156,6 @@ const MAP = {
     Moon: "IconMoon",
     MoreHorizontal: "IconDots",
     MoreHorizontalIcon: "IconDots",
-    AccountMenuTriggerIcon: "IconGridDots",
     Move3d: "IconArrowsMove",
     MoveRight: "IconArrowRight",
     MoveVertical: "IconArrowsVertical",

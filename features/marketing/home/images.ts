@@ -1,10 +1,9 @@
 /**
  * Landing artwork slots. Each slot starts with `src: null` and renders a
- * fallback until the generated image is added under `public/landing/art/`.
- * Prompts for every slot live in `docs/landing-image-prompts.md`.
+ * fallback until the artwork is added under `public/landing/art/`.
  *
  * Photos: WebP, about 2400px wide, under 250 KB.
- * 3D objects: WebP with transparency, 1200×1200, under 120 KB.
+ * Illustrations: flat, built from the design system, 4:3, SVG or WebP.
  */
 export type ArtSlot = {
     src: string | null;
