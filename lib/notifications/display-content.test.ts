@@ -72,8 +72,18 @@ test("a visit reminder's timing follows the clock, not the send time", () => {
     assert.equal(at("2026-12-24T08:00:30Z"), `${line} · Starting now · Today, 1:30 PM`);
     assert.equal(at("2026-12-24T09:00:00Z"), `${line} · Today, 1:30 PM`);
     assert.equal(at("2026-12-25T09:00:00Z"), `${line} · Yesterday, 1:30 PM`);
-    assert.equal(at("2026-12-27T09:00:00Z"), `${line} · 24 Dec, 1:30 PM`);
+    assert.equal(at("2026-12-26T07:00:00Z"), `${line} · 2 days ago, 1:30 PM`);
+    assert.equal(at("2026-12-31T09:00:00Z"), `${line} · 7 days ago, 1:30 PM`);
+    assert.equal(at("2027-01-01T09:00:00Z"), `${line} · 24 Dec 2026, 1:30 PM`);
     assert.equal(at("2027-01-05T09:00:00Z"), `${line} · 24 Dec 2026, 1:30 PM`);
+});
+
+test("a reminder older than 7 days shows its date", () => {
+    const older = { ...visitReminder, metadata: { startsAt: "2026-12-10T08:00:00.000Z" } };
+    assert.equal(
+        getNotificationDetail(older, new Date("2026-12-18T06:00:00Z")),
+        "1 BHK · Nanpura with Asac Trader · 10 Dec, 1:30 PM",
+    );
 });
 
 test("a task reminder keeps its lead and shows the real start or due day", () => {
@@ -88,7 +98,7 @@ test("a task reminder keeps its lead and shows the real start or due day", () =>
             },
             now,
         ),
-        "Call Aarav · At task start · 22 Dec, 12:06 PM",
+        "Call Aarav · At task start · 2 days ago, 12:06 PM",
     );
     assert.equal(
         getNotificationDetail(

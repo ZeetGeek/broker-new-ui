@@ -126,10 +126,12 @@ export function formatShowingWhen(scheduledAt: Date, now: Date): string {
 
 /**
  * When-line for a list that keeps old entries: `Today, 1:30 PM` / `Yesterday, 6:00 PM` /
- * `21 Dec, 6:00 PM`, with the year once it differs from now.
+ * `3 days ago, 6:00 PM` up to 7 days, then `21 Dec, 6:00 PM` (with the year once it differs).
  */
 export function formatEventWhen(at: Date, now: Date): string {
-    if (isSameCalendarDay(at, addCalendarDays(now, -1))) return `Yesterday, ${formatTimeIn(at)}`;
+    const daysAgo = calendarDaysBetween(at, now);
+    if (daysAgo === 1) return `Yesterday, ${formatTimeIn(at)}`;
+    if (daysAgo > 1 && daysAgo <= 7) return `${daysAgo} days ago, ${formatTimeIn(at)}`;
     if (formatInUserTz(at, "yyyy") !== formatInUserTz(now, "yyyy")) {
         const nearby = isSameCalendarDay(at, addCalendarDays(now, 1));
         if (!nearby) return `${formatInUserTz(at, "d MMM yyyy")}, ${formatTimeIn(at)}`;
