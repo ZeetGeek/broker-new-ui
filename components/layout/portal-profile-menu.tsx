@@ -19,7 +19,10 @@ import { LogoutMenuItem } from "@/components/layout/logout-menu-item";
 import { useDayPartGreeting } from "@/components/layout/portal-mobile-app-bar";
 import toast from "@/components/shared/app-toast";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { PropertyMenuIcon as AccountMenuIcon } from "@/components/shared/icons";
+import {
+    AccountMenuTriggerIcon,
+    PropertyMenuIcon as AccountMenuIcon,
+} from "@/components/shared/icons";
 import {
     mobileActionClass,
     MobileActionDrawer,
@@ -280,6 +283,10 @@ function DesktopProfileDropdown({
                     />
                 }
             >
+                <AccountMenuTriggerIcon
+                    aria-hidden="true"
+                    className="shrink-0 text-ink block-5 inline-5 lg:hidden"
+                />
                 {/* Keyboard focus shows on the avatar only — no pill outline. */}
                 <UserAvatar
                     name={userName}
@@ -293,14 +300,6 @@ function DesktopProfileDropdown({
                     </span>
                     <span className="body-xs leading-tight text-ink-muted">{roleLabel}</span>
                 </span>
-                <AccountMenuIcon
-                    name="chevron-down"
-                    aria-hidden="true"
-                    className="
-                      hidden transition-transform duration-160 block-3.5 inline-3.5 group-data-popup-open:rotate-180
-                      lg:block
-                    "
-                />
             </DropdownMenuTrigger>
         </div>
     );
@@ -399,6 +398,10 @@ export function PortalProfileMenu({
                             "
                             aria-label={`Account menu for ${userName}`}
                         >
+                            <AccountMenuTriggerIcon
+                                aria-hidden="true"
+                                className="shrink-0 text-ink block-5 inline-5"
+                            />
                             <UserAvatar
                                 name={userName}
                                 imageUrl={userAvatarUrl}
@@ -413,14 +416,6 @@ export function PortalProfileMenu({
                                     {userName}
                                 </span>
                             </span>
-                            <AccountMenuIcon
-                                name="chevron-down"
-                                aria-hidden="true"
-                                className="
-                                  -ms-1 shrink-0 self-center text-ink-subtle transition-transform
-                                  duration-160 block-3.5 inline-3.5 group-aria-expanded:rotate-180
-                                "
-                            />
                         </Button>
                     }
                 >

@@ -351,7 +351,7 @@ function RecentSoldRow({ row, isBest }: { row: ValuedDeal; isBest: boolean }) {
         // thumb never has to hit the 20px title.
         <li
             data-linked-card=""
-            className="relative flex items-start gap-3 rounded-inner border border-border-warm bg-surface p-3 transition-colors duration-160 has-[a:hover]:bg-surface-muted/40 @sm:items-center @sm:p-3.5"
+            className="relative flex items-center gap-3.5 rounded-inner border border-border-warm bg-surface p-3.5 transition-colors duration-160 has-[a:hover]:bg-surface-muted/40 @sm:p-4"
         >
             <CardLink
                 href={`/broker/pipeline/${encodeURIComponent(deal.id)}`}
@@ -396,10 +396,10 @@ function RecentSoldRow({ row, isBest }: { row: ValuedDeal; isBest: boolean }) {
                             <DealKind isRent={deal.property.isRent} />
                         </p>
                     </div>
-                    {/* Wide cards only (container ≥ 28rem): how long the deal took,
+                    {/* Wide cards only (container ≥ 42rem): how long the deal took,
                             filling the gap between title and amount with real info. Fixed
                             width + divider keep the columns straight down the card. */}
-                    <p className="hidden shrink-0 flex-col gap-1 self-stretch border-s border-border-warm ps-4 whitespace-nowrap inline-40 @md:flex @md:justify-center">
+                    <p className="hidden shrink-0 flex-col gap-1 self-stretch border-s border-border-warm ps-4 whitespace-nowrap inline-40 @2xl:flex @2xl:justify-center">
                         <span className="body-sm font-semibold text-ink tabular-nums">
                             {daysToClose == null
                                 ? "—"

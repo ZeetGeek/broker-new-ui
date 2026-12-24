@@ -380,9 +380,11 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                       : "Task updated"
                 : "Task created",
             () =>
+                // New task: close the panel; the toast confirms it. Edits return to the
+                // task's detail view they were opened from.
                 updateWorkspace({
-                    view: "detail",
-                    task: id,
+                    view: editing ? "detail" : undefined,
+                    task: editing ? id : undefined,
                     visitClient: undefined,
                     visitProperty: undefined,
                     visitTitle: undefined,

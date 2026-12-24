@@ -5,6 +5,7 @@ import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 
 import { cn } from "@/lib/utils";
 
+import { IconButtonFace } from "@/components/shared/icon-button-face";
 import { type AppIcon, Camera, ChevronDown, ListChecks, MapPin } from "@/components/shared/icons";
 import { Accordion, AccordionContent, AccordionItem } from "@/components/ui/accordion";
 
@@ -121,7 +122,7 @@ export function SupportFaq() {
                         value={faq.question}
                         className="border-border-warm data-open:bg-transparent"
                     >
-                        {/* Plain rotating chevron: the boxed icon button read as a second control. */}
+                        {/* Boxed chevron: the same icon-button face as the design-system accordion. */}
                         <AccordionPrimitive.Header className="flex">
                             <AccordionPrimitive.Trigger
                                 className="
@@ -133,15 +134,16 @@ export function SupportFaq() {
                                 "
                             >
                                 {faq.question}
-                                <ChevronDown
-                                    aria-hidden
-                                    className="
-                                      shrink-0 text-ink-subtle transition-transform duration-200
-                                      block-4.5 inline-4.5
-                                      group-aria-expanded/faq:rotate-180
-                                      motion-reduce:transition-none
-                                    "
-                                />
+                                <IconButtonFace>
+                                    <ChevronDown
+                                        aria-hidden
+                                        className="
+                                          shrink-0 transition-transform duration-200
+                                          group-aria-expanded/faq:rotate-180
+                                          motion-reduce:transition-none
+                                        "
+                                    />
+                                </IconButtonFace>
                             </AccordionPrimitive.Trigger>
                         </AccordionPrimitive.Header>
                         <AccordionContent className="sm:px-2">
