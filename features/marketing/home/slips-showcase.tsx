@@ -229,7 +229,7 @@ export function SlipsShowcase({ header }: { header: React.ReactNode }) {
                                     active={on}
                                     paused={paused}
                                     className="
-                                      aspect-4/3 rounded-inner
+                                      aspect-square rounded-inner sm:aspect-4/3
                                       lg:order-last lg:aspect-auto lg:flex-1
                                     "
                                 />
@@ -239,7 +239,7 @@ export function SlipsShowcase({ header }: { header: React.ReactNode }) {
                                     icon={icon}
                                     sizes="(min-width: 1024px) 680px, 92vw"
                                     className="
-                                      aspect-4/3 rounded-inner
+                                      aspect-square rounded-inner sm:aspect-4/3
                                       lg:order-last lg:aspect-auto lg:flex-1
                                     "
                                 />
@@ -303,7 +303,7 @@ export function SlipsShowcase({ header }: { header: React.ReactNode }) {
                             tabIndex={on ? 0 : -1}
                             onClick={() => setActive(i)}
                             className="
-                              group flex flex-1 cursor-pointer flex-col justify-center gap-3 rounded-control text-start
+                              group touch-target flex flex-1 cursor-pointer flex-col justify-center gap-3 rounded-control text-start
                               min-block-11 min-inline-0
                               focus-visible:outline-none
                               lg:justify-start lg:min-block-0

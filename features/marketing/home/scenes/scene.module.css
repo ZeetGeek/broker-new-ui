@@ -96,7 +96,7 @@
     inset-inline-start: 50%;
     inline-size: 440px;
     block-size: 330px;
-    transform: translate(-50%, -50%) scale(var(--scene-scale, 1));
+    transform: translate(calc(-50% - var(--scene-shift, 0px)), -50%) scale(var(--scene-scale, 1));
     transform-origin: center;
 }
 

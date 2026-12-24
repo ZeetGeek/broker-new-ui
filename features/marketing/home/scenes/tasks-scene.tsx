@@ -116,7 +116,7 @@ export function TasksScene({ active, paused, className }: SceneProps) {
     const shown = reduceMotion ? { opacity: 1 } : undefined;
 
     return (
-        <SceneStage playing={playing} canvasRef={scope} className={className}>
+        <SceneStage playing={playing} canvasRef={scope} focus="card" className={className}>
             <div className={cn(styles.panel, styles.panelWhole)}>
                 <div className={styles.head}>
                     <ListChecks stroke={2} />

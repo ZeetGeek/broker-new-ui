@@ -101,7 +101,7 @@ export function ClientsScene({ active, paused, className }: SceneProps) {
     const hidden = reduceMotion ? { opacity: 0 } : undefined;
 
     return (
-        <SceneStage playing={playing} canvasRef={scope} className={className}>
+        <SceneStage playing={playing} canvasRef={scope} focus="card" className={className}>
             <div className={cn(styles.panel, styles.panelWhole)}>
                 <div className={styles.tabs}>
                     <span data-scene="tab-pill" className={styles.tabPill} />

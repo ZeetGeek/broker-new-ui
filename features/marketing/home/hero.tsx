@@ -152,7 +152,7 @@ function LandingHeader() {
                   bg-brand-ink/50 py-2 ps-5 pe-2 shadow-lg backdrop-blur-lg
                 "
             >
-                <Logo variant="accent" className="min-block-11" />
+                <Logo variant="accent" className="touch-target min-block-11" />
 
                 <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
                     {NAV_LINKS.map((link) => (

@@ -802,8 +802,10 @@
     .touch-target::after {
         content: "";
         position: absolute;
-        inset-block: min(0px, calc((100% - var(--touch-target-min)) / 2));
-        inset-inline: min(0px, calc((100% - var(--touch-target-min)) / 2));
+        /* Written with max() and no bare zero: the build shortens `min(0px, …)` to
+           `min(0, …)`, which browsers reject, and the tap area then never grows. */
+        inset-block: calc((100% - max(100%, var(--touch-target-min))) / 2);
+        inset-inline: calc((100% - max(100%, var(--touch-target-min))) / 2);
     }
 }
 

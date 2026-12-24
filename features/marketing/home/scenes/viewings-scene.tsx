@@ -78,7 +78,7 @@ export function ViewingsScene({ active, paused, className }: SceneProps) {
     const hidden = reduceMotion ? { opacity: 0 } : undefined;
 
     return (
-        <SceneStage playing={playing} canvasRef={scope} className={className}>
+        <SceneStage playing={playing} canvasRef={scope} focus="card" className={className}>
             <div className={cn(styles.panel, styles.panelWhole)}>
                 <div className={styles.head}>
                     <CalendarClock stroke={2} />

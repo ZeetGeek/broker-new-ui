@@ -10,11 +10,10 @@ import { SUPPORT_EMAIL } from "@/config/constants";
 
 const SHARE_TEXT = `I'm using ${APP_NAME} to keep my property listings, clients and viewings in one place. A free CRM for real estate agents and brokers that works on any phone:`;
 
-// Terms and Privacy pages do not exist yet; "#" keeps their place until they do.
 const LINKS = [
     { label: "Log in", href: "/login" },
-    { label: "Terms", href: "#" },
-    { label: "Privacy", href: "#" },
+    { label: "Terms", href: "/terms" },
+    { label: "Privacy", href: "/privacy" },
     { label: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
 ];
 
@@ -43,7 +42,7 @@ const SHARE_TARGETS: {
 ];
 
 const ICON_BUTTON = `
-  grid place-items-center rounded-control text-canvas transition-colors duration-150
+  touch-target grid place-items-center rounded-control text-canvas transition-colors duration-150
   block-11 inline-11 hover:bg-canvas/10
   focus-visible:outline-2 focus-visible:outline-highlight
 `;
@@ -90,7 +89,7 @@ export function LandingFooter() {
                                 href={link.href}
                                 prefetch={false}
                                 className="
-                                  body-sm flex items-center rounded-control px-3 text-canvas/80
+                                  touch-target body-sm flex items-center rounded-control px-3 text-canvas/80
                                   underline-offset-4 min-block-11
                                   hover:text-canvas hover:underline
                                 "

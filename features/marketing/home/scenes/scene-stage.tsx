@@ -12,6 +12,16 @@ import styles from "./scene.module.css";
 /** Size the scenes are drawn at. Must match `.canvas` in `scene.module.css`. */
 const CANVAS = { inline: 440, block: 330 };
 
+/**
+ * The part of the canvas that must stay in view when the slot is narrower than the
+ * canvas: the card alone, or the card with the small card floating off its corner.
+ * `inline` is its width and `end` its right edge, both in canvas px.
+ */
+const FOCUS = {
+    card: { inline: 284, end: 362 },
+    cardAndToast: { inline: 344, end: 430 },
+};
+
 /** What every scene receives from the slide that shows it. */
 export type SceneProps = {
     /** The slide is the one on screen. The loop restarts each time this turns on. */
@@ -25,6 +35,8 @@ type SceneStageProps = {
     playing: boolean;
     /** Goes on the canvas, so a scene can animate everything drawn on it. */
     canvasRef?: Ref<HTMLDivElement>;
+    /** What to keep in view on a narrow slot. Scenes with a floating card need both. */
+    focus?: keyof typeof FOCUS;
     className?: string;
     children: ReactNode;
 };
@@ -32,24 +44,36 @@ type SceneStageProps = {
 /**
  * The backdrop every scene sits on: a green gradient with slow drifting light and film
  * grain. Children are drawn on a fixed canvas that scales to cover the slot, so a scene
- * looks the same at any size.
+ * looks the same at any size. A slot taller than the canvas zooms in on the card, which
+ * is how phones get a card big enough to read.
  */
-export function SceneStage({ playing, canvasRef, className, children }: SceneStageProps) {
+export function SceneStage({
+    playing,
+    canvasRef,
+    focus = "cardAndToast",
+    className,
+    children,
+}: SceneStageProps) {
     const ref = useRef<HTMLDivElement>(null);
-    const [scale, setScale] = useState(1);
+    const [fit, setFit] = useState({ scale: 1, shift: 0 });
 
     useEffect(() => {
         const el = ref.current;
         if (!el) return;
         const observer = new ResizeObserver(([entry]) => {
             const { width, height } = entry.contentRect;
-            if (width && height) {
-                setScale(Math.max(width / CANVAS.inline, height / CANVAS.block));
-            }
+            if (!width || !height) return;
+            const { inline, end } = FOCUS[focus];
+            // Cover the slot, but never zoom so far that the card is cut off.
+            const cover = Math.max(width / CANVAS.inline, height / CANVAS.block);
+            const scale = Math.min(cover, width / inline);
+            // If the right edge of the focus area would fall outside, slide the canvas left.
+            const visibleEnd = CANVAS.inline / 2 + width / scale / 2;
+            setFit({ scale, shift: Math.max(0, end - visibleEnd) * scale });
         });
         observer.observe(el);
         return () => observer.disconnect();
-    }, []);
+    }, [focus]);
 
     return (
         <div
@@ -65,7 +89,12 @@ export function SceneStage({ playing, canvasRef, className, children }: SceneSta
             <div
                 ref={canvasRef}
                 className={styles.canvas}
-                style={{ "--scene-scale": scale } as CSSProperties}
+                style={
+                    {
+                        "--scene-scale": fit.scale,
+                        "--scene-shift": `${fit.shift}px`,
+                    } as CSSProperties
+                }
             >
                 {children}
             </div>

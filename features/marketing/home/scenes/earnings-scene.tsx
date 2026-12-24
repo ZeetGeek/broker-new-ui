@@ -118,7 +118,7 @@ export function EarningsScene({ active, paused, className }: SceneProps) {
     const shown = reduceMotion ? { opacity: 1 } : undefined;
 
     return (
-        <SceneStage playing={playing} canvasRef={scope} className={className}>
+        <SceneStage playing={playing} canvasRef={scope} focus="card" className={className}>
             <div className={cn(styles.panel, styles.panelWhole)}>
                 <div className={styles.head}>
                     <Wallet stroke={2} />

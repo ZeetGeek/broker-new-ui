@@ -133,7 +133,7 @@ export function LandingDay() {
                                 <InViewScene
                                     name={row.scene}
                                     className={cn(
-                                        "aspect-4/3 md:aspect-5/4",
+                                        "aspect-4/5 sm:aspect-4/3 md:aspect-5/4",
                                         i % 2 === 1 && "md:order-2",
                                     )}
                                 />
