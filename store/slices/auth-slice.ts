@@ -10,6 +10,7 @@ import {
     getStoredUser,
     setSession,
 } from "@/lib/auth/session";
+import { releasePushDevice } from "@/lib/push/device";
 import { getTestLabSettings, isTestSampleMode } from "@/lib/testing/test-lab";
 
 type AuthState = {
@@ -77,6 +78,8 @@ export const login = createAsyncThunk(
 );
 
 export const logout = createAsyncThunk("auth/logout", async () => {
+    // This device must stop showing the account's notifications.
+    void releasePushDevice(getAccessToken()).catch(() => undefined);
     // Logout uses the refresh cookie, so drop private access immediately.
     clearSession();
     await authApi.logout();

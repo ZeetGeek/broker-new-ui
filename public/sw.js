@@ -7,6 +7,9 @@
  * - Everything else (API calls, user data, uploads, other origins): untouched.
  *   Client lists, contacts and representation state must never be cached.
  *
+ * - Push: shows the notification even with the app closed, and opens its page
+ *   when tapped. The payload is written by the backend's PushService.
+ *
  * Bump CACHE_VERSION to drop every old cache on the next activation.
  */
 const CACHE_VERSION = "v1";
@@ -70,4 +73,52 @@ self.addEventListener("fetch", (event) => {
             ),
         );
     }
+});
+
+self.addEventListener("push", (event) => {
+    let notice = {};
+    try {
+        notice = event.data?.json() ?? {};
+    } catch {
+        // Fall through to the generic text below.
+    }
+    // Always show something: Safari cancels the subscription after silent pushes.
+    event.waitUntil(
+        self.registration.showNotification(notice.title || "New notification", {
+            body: notice.body || undefined,
+            icon: "/pwa/icon-192.png",
+            tag: notice.id,
+            data: { href: notice.href },
+        }),
+    );
+});
+
+/** Only pages of this app; anything else opens the notifications list. */
+function noticeUrl(href) {
+    const fallback = new URL("/broker/notifications", self.location.origin);
+    if (typeof href !== "string") return fallback.href;
+    try {
+        const url = new URL(href, self.location.origin);
+        return url.origin === self.location.origin ? url.href : fallback.href;
+    } catch {
+        return fallback.href;
+    }
+}
+
+self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+    const url = noticeUrl(event.notification.data?.href);
+    event.waitUntil(
+        (async () => {
+            const windows = await self.clients.matchAll({ type: "window" });
+            const open = windows.find((client) => client.focused) ?? windows[0];
+            if (!open) return self.clients.openWindow(url);
+            try {
+                await open.focus();
+                await open.navigate(url);
+            } catch {
+                await self.clients.openWindow(url);
+            }
+        })(),
+    );
 });

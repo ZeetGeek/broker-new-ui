@@ -12,6 +12,7 @@ import {
 import { useInfiniteItems } from "@/hooks/use-infinite-items";
 import { useNow } from "@/hooks/use-now";
 
+import { PushNotificationsCard } from "@/components/layout/push-notifications-card";
 import toast from "@/components/shared/app-toast";
 import { CheckCheck } from "@/components/shared/icons";
 import { InfiniteListStatus } from "@/components/shared/infinite-list-status";
@@ -133,6 +134,7 @@ export function NotificationsPage() {
             error={query.isError}
             refreshing={query.isRefetching}
             onRefresh={() => void handleRefresh()}
+            banner={<PushNotificationsCard />}
             primaryAction={
                 <Button
                     size="sm"

@@ -28,6 +28,7 @@ import { useMobileMenu } from "@/hooks/use-mobile-menu";
 import { useNow } from "@/hooks/use-now";
 
 import { EmptyState } from "@/components/empty-state";
+import { PushNotificationsCard } from "@/components/layout/push-notifications-card";
 import toast from "@/components/shared/app-toast";
 import { IconButton } from "@/components/shared/icon-button";
 import { Bell, CheckCheck, NotificationIcon, Trash2 } from "@/components/shared/icons";
@@ -733,6 +734,7 @@ export function PortalNotificationsMenu({
                     mobile ? "border-(--dialog-divider)" : "border-border-warm",
                 )}
             />
+            <PushNotificationsCard compact />
             {error ? (
                 <div className="flex shrink-0 flex-col items-center gap-3 p-6 text-center">
                     <p className="body-sm text-ink-muted" role="alert">
