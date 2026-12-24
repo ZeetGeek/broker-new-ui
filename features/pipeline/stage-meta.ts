@@ -54,6 +54,11 @@ export type StageMeta = {
     pinnedBorderClass: string;
     /** Pin badge fill/ink when the deal is pinned in this stage. */
     pinnedBadgeClass: string;
+    /**
+     * Empty-column icon tile in the stage tone. `!` because the shared
+     * EmptyState CSS Module is unlayered and beats Tailwind utilities.
+     */
+    emptyIconClass: string;
 };
 
 export const DEAL_STAGE_META: Record<DealStage, StageMeta> = {
@@ -69,6 +74,8 @@ export const DEAL_STAGE_META: Record<DealStage, StageMeta> = {
         labelClass: "text-stage-1",
         pinnedBorderClass: "text-stage-1",
         pinnedBadgeClass: "border-stage-1/35 bg-surface text-stage-1",
+        emptyIconClass:
+            "size-10! rounded-full! border-stage-1/30! bg-stage-1-soft! text-stage-1! [&>svg]:size-5!",
     },
     contacted: {
         label: "Contacted",
@@ -82,6 +89,8 @@ export const DEAL_STAGE_META: Record<DealStage, StageMeta> = {
         labelClass: "text-stage-2",
         pinnedBorderClass: "text-stage-2",
         pinnedBadgeClass: "border-stage-2/35 bg-surface text-stage-2",
+        emptyIconClass:
+            "size-10! rounded-full! border-stage-2/30! bg-stage-2-soft! text-stage-2! [&>svg]:size-5!",
     },
     visit: {
         label: "Site visit",
@@ -95,6 +104,8 @@ export const DEAL_STAGE_META: Record<DealStage, StageMeta> = {
         labelClass: "text-stage-3",
         pinnedBorderClass: "text-stage-3",
         pinnedBadgeClass: "border-stage-3/35 bg-surface text-stage-3",
+        emptyIconClass:
+            "size-10! rounded-full! border-stage-3/30! bg-stage-3-soft! text-stage-3! [&>svg]:size-5!",
     },
     negotiation: {
         label: "Negotiation",
@@ -108,6 +119,8 @@ export const DEAL_STAGE_META: Record<DealStage, StageMeta> = {
         labelClass: "text-stage-4",
         pinnedBorderClass: "text-stage-4",
         pinnedBadgeClass: "border-stage-4/35 bg-surface text-stage-4",
+        emptyIconClass:
+            "size-10! rounded-full! border-stage-4/30! bg-stage-4-soft! text-stage-4! [&>svg]:size-5!",
     },
 };
 

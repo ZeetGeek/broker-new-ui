@@ -44,7 +44,7 @@ const SLIPS: { art: ArtSlot; icon: AppIcon; problem: string; fix: string }[] = [
 /** "Where deals slip" — four everyday problems, each with its fix. */
 export function LandingSlips() {
     return (
-        <section id="slips" aria-labelledby="slips-title" className="bg-canvas py-20 md:py-32">
+        <section id="slips" aria-labelledby="slips-title" className="bg-canvas py-14 md:py-32">
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
                 <SectionHeader
                     id="slips-title"
@@ -56,21 +56,21 @@ export function LandingSlips() {
 
                 <RevealList
                     as="ul"
-                    className="mbs-12 grid gap-4 sm:grid-cols-2 md:mbs-16 md:gap-6 lg:grid-cols-4"
+                    className="mbs-8 grid gap-3 sm:grid-cols-2 sm:gap-4 md:mbs-16 md:gap-6 lg:grid-cols-4"
                 >
                     {SLIPS.map(({ art, icon, problem, fix }) => (
                         <RevealItem
                             key={problem}
-                            className="flex overflow-clip rounded-card border border-border-warm bg-surface shadow-xs transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md sm:flex-col"
+                            className="flex flex-col overflow-clip rounded-card border border-border-warm bg-surface shadow-xs transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md"
                         >
                             <ArtObject
                                 art={art}
                                 icon={icon}
                                 sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw"
-                                className="shrink-0 rounded-none inline-28 sm:aspect-4/3 sm:inline-full"
+                                className="aspect-5/2 shrink-0 rounded-none inline-full sm:aspect-4/3"
                             />
                             <div className="flex flex-1 flex-col gap-3 p-4 sm:gap-4 sm:p-6">
-                                <p className="h5 text-ink">{problem}</p>
+                                <p className="h5 text-pretty text-ink">{problem}</p>
                                 <p className="body mbs-auto flex items-start gap-2 font-medium text-brand-text">
                                     <CheckCircle2
                                         aria-hidden="true"

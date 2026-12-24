@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { AppImage } from "@/components/shared/app-image";
 import type { AppIcon } from "@/components/shared/icons";
 
+import { ArtBadge } from "./art-badge";
 import type { ArtSlot } from "./images";
 
 type ArtObjectProps = {
@@ -42,6 +43,7 @@ export function ArtObject({ art, icon: Icon, sizes, className }: ArtObjectProps)
                     <Icon className="block-1/2 inline-1/2" stroke={1.5} />
                 </span>
             )}
+            <ArtBadge art={art} className="absolute inset-s-3 inset-bs-3" />
         </div>
     );
 }

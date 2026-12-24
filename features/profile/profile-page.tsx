@@ -1028,9 +1028,9 @@ export function ProfilePage() {
                         />
                     ) : null}
 
-                    {/* Phone: pinned above the bottom nav. md+: sticks to the foot of the form column. */}
+                    {/* Phone: flush on top of the 72px bottom nav. md+: sticks to the foot of the form column. */}
                     {isDirty ? (
-                        <div className="fixed inset-x-0 inset-be-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] z-30 flex items-center gap-2 border-bs border-border-warm bg-surface/95 p-3 shadow-md backdrop-blur-sm md:sticky md:inset-x-auto md:inset-be-4 md:rounded-card md:border md:px-4">
+                        <div className="fixed inset-x-0 inset-be-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-2 border-bs border-border-warm bg-surface/95 p-3 shadow-md backdrop-blur-sm md:sticky md:inset-x-auto md:inset-be-4 md:rounded-card md:border md:px-4">
                             <p className="body-sm hidden flex-1 font-medium text-ink md:block">
                                 You have unsaved changes
                             </p>

@@ -186,15 +186,15 @@ function RescheduleVisitSummary({ visit }: { visit: BrokerVisit }) {
     const owner = formatPersonName(visit.ownerName);
 
     return (
-        <div className="flex flex-col gap-3.5 rounded-inner bg-surface-muted/70 p-3.5">
-            <div className="flex items-center gap-3 min-inline-0">
+        <div className="overflow-hidden rounded-card border border-border-warm shadow-xs">
+            <div className="flex items-center gap-3 p-3.5 min-inline-0">
                 <PropertyCoverImage
                     src={visit.coverImage}
                     propertyType={visit.propertyType || visit.propertyTitle}
                     alt=""
                     size={56}
                 />
-                <div className="flex flex-col gap-0.5 min-inline-0">
+                <div className="flex flex-col gap-1 min-inline-0">
                     <p className="body-sm line-clamp-2 font-semibold text-ink">
                         {visit.propertyTitle}
                     </p>
@@ -206,22 +206,24 @@ function RescheduleVisitSummary({ visit }: { visit: BrokerVisit }) {
                     )}
                 </div>
             </div>
+            {/* Two equal columns split by a hairline, each with its role as a
+                small label above the name, so who is who reads at a glance. */}
             <ul
                 aria-label="Visit contacts"
-                className="flex flex-wrap gap-x-5 gap-y-2 border-bs border-border-warm pbs-3"
+                className="grid grid-cols-2 divide-x divide-border-warm border-bs border-border-warm"
             >
-                <li className="flex items-center gap-2 min-inline-0">
+                <li className="flex items-center gap-2.5 px-3.5 py-3 min-inline-0">
                     <UserAvatar
                         name={visit.clientName}
                         imageUrl={visit.clientAvatarUrl ?? undefined}
                         size="xs"
                     />
-                    <p className="body-sm truncate text-ink">
-                        <span className="text-ink-muted">Client </span>
-                        <span className="font-medium">{client}</span>
-                    </p>
+                    <div className="flex flex-col min-inline-0">
+                        <span className="body-xs text-ink-muted">Client</span>
+                        <span className="body-sm truncate font-semibold text-ink">{client}</span>
+                    </div>
                 </li>
-                <li className="flex items-center gap-2 min-inline-0">
+                <li className="flex items-center gap-2.5 px-3.5 py-3 min-inline-0">
                     {owner ? (
                         <UserAvatar
                             name={visit.ownerName ?? owner}
@@ -231,17 +233,17 @@ function RescheduleVisitSummary({ visit }: { visit: BrokerVisit }) {
                     ) : (
                         <span
                             aria-hidden
-                            className="grid shrink-0 place-items-center rounded-full bg-surface text-ink-muted block-6 inline-6"
+                            className="grid shrink-0 place-items-center rounded-full bg-surface-muted text-ink-muted block-8 inline-8"
                         >
-                            <Building2 className="block-3.5 inline-3.5" />
+                            <Building2 className="block-4 inline-4" />
                         </span>
                     )}
-                    <p className="body-sm truncate text-ink">
-                        <span className="text-ink-muted">Owner </span>
-                        <span className="font-medium">
+                    <div className="flex flex-col min-inline-0">
+                        <span className="body-xs text-ink-muted">Owner</span>
+                        <span className="body-sm truncate font-semibold text-ink">
                             {owner || (visit.isExclusive ? "Your listing" : "Not available")}
                         </span>
-                    </p>
+                    </div>
                 </li>
             </ul>
         </div>

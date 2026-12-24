@@ -8,7 +8,6 @@ import {
     Check,
     Eye,
     FileText,
-    LayoutGrid,
     List,
     MoreHorizontal,
     RotateCcw,
@@ -19,8 +18,14 @@ import {
     MobileActionDrawer,
     mobileActionGroupClass,
 } from "@/components/shared/mobile-action-drawer";
+import { SlidingTabs } from "@/components/shared/sliding-tabs";
 
 import styles from "./property-form.module.css";
+
+const ENTRY_MODE_OPTIONS = [
+    { value: "full" as const, label: "Full details" },
+    { value: "quick" as const, label: "Quick add" },
+];
 
 export function MobileFormHeader({
     title,
@@ -98,18 +103,6 @@ export function MobileFormHeader({
                     <List aria-hidden /> Listing score
                 </button>
             </div>
-            <div className={mobileActionGroupClass}>
-                <button
-                    type="button"
-                    className={mobileActionClass}
-                    onClick={() =>
-                        choose(() => onModeChange(entryMode === "full" ? "quick" : "full"))
-                    }
-                >
-                    <LayoutGrid aria-hidden />{" "}
-                    {entryMode === "full" ? "Switch to quick add" : "Switch to full details"}
-                </button>
-            </div>
             {showStartFresh ? (
                 <div className={mobileActionGroupClass}>
                     <button
@@ -135,7 +128,20 @@ export function MobileFormHeader({
                     : "Changes stay on this device"}
         </span>
     );
-    return isDialog ? (
+    // Both ways to add sit in plain sight under the title, not behind the ⋯ menu.
+    const modeTabs = (
+        <div className={styles.mobileModeRow}>
+            <SlidingTabs
+                value={entryMode}
+                onValueChange={onModeChange}
+                label="How to add"
+                height={40}
+                stretch
+                options={ENTRY_MODE_OPTIONS}
+            />
+        </div>
+    );
+    const header = isDialog ? (
         <AppModalHeader
             title={title}
             titleExtra={status}
@@ -167,5 +173,11 @@ export function MobileFormHeader({
                 </div>
             </div>
         </header>
+    );
+    return (
+        <>
+            {header}
+            {modeTabs}
+        </>
     );
 }

@@ -112,8 +112,12 @@ export function PipelineColumn({
             ) : (
                 // Same empty state as the phone board, so a stage reads the
                 // same on every screen: what is missing, then how deals arrive.
+                // flex-none keeps it at the top of the column (where the first
+                // card would land) instead of floating in the middle.
                 <EmptyState
                     size="card"
+                    className="flex-none!"
+                    visualClassName={meta.emptyIconClass}
                     icon={meta.icon}
                     heading="No deals here yet"
                     description={meta.emptyHint + "."}

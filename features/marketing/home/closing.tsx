@@ -4,6 +4,7 @@ import { AppImage } from "@/components/shared/app-image";
 import { UserPlus } from "@/components/shared/icons";
 import { buttonVariants } from "@/components/ui/button";
 
+import { ArtBadge } from "./art-badge";
 import { LANDING_ART, PHOTO_FALLBACK } from "./images";
 import { ParallaxLayer, Reveal } from "./reveal";
 
@@ -15,7 +16,7 @@ export function LandingClosing() {
         <section
             id="register"
             aria-labelledby="closing-title"
-            className="relative isolate overflow-clip bg-brand-ink py-24 md:py-40"
+            className="relative isolate overflow-clip bg-brand-ink pbs-16 pbe-12 md:py-40"
         >
             <ParallaxLayer className="-z-10">
                 <AppImage
@@ -33,7 +34,9 @@ export function LandingClosing() {
                 className="absolute inset-x-0 inset-be-0 -z-10 bg-linear-to-t from-brand-ink to-transparent block-1/3"
             />
 
-            <Reveal className="mx-auto flex flex-col items-center gap-6 px-4 text-center inline-full max-inline-3xl md:px-8">
+            <ArtBadge art={LANDING_ART.closing} className="absolute inset-s-4 inset-bs-4" />
+
+            <Reveal className="mx-auto flex flex-col items-center gap-5 px-4 text-center inline-full max-inline-3xl md:gap-6 md:px-8">
                 <p className="eyebrow text-highlight">Ready when you are</p>
                 <h2 id="closing-title" className="display-1 text-balance">
                     <span className="text-canvas">Bring your first listing.</span>{" "}

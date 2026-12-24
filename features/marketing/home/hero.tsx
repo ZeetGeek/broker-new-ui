@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { HeroBg } from "../hero-bg";
 import { RotatingBrokerHeadline } from "../rotating-broker-headline";
 
+import { ArtBadge } from "./art-badge";
 import { LANDING_ART } from "./images";
 import { ParallaxLayer } from "./reveal";
 
@@ -58,11 +59,12 @@ export function LandingHero() {
             />
 
             <LandingHeader />
+            <ArtBadge art={LANDING_ART.hero} className="absolute inset-s-4 inset-be-4 z-10" />
 
             <div
                 className={cn(
                     CONTAINER,
-                    "flex flex-1 flex-col items-center justify-center py-16 text-center md:py-24",
+                    "flex flex-1 flex-col items-center justify-center py-12 text-center md:py-24",
                 )}
             >
                 <p

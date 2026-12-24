@@ -266,6 +266,7 @@ export function QuickAdd({
                         <TextField
                             name="basics.title"
                             label="Property title"
+                            mobileTextarea
                             placeholder={
                                 suggestedTitle || "e.g. 3 BHK Apartment in Green Park, Mumbai"
                             }

@@ -101,7 +101,7 @@ const ROWS: {
 /** "Your day, sorted" — the product in six rows. Replaces the old app-screenshot tour. */
 export function LandingDay() {
     return (
-        <section id="day" aria-labelledby="day-title" className="bg-surface py-20 md:py-32">
+        <section id="day" aria-labelledby="day-title" className="bg-surface py-14 md:py-32">
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
                 <SectionHeader
                     id="day-title"

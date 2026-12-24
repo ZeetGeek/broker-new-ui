@@ -78,7 +78,7 @@ export function RotatingBrokerHeadline({
                 One place for your property listings, client records, site visits and ongoing deals.
             </span>
             <span aria-hidden="true">
-                <span className="block">One place for your</span>
+                <span className="block text-balance">One place for your</span>
                 {/* All phrases share a grid cell, reserving space for the longest at every width. */}
                 <span ref={containerRef} className="grid text-highlight">
                     {BROKER_FEATURES.map((feature, index) => (
