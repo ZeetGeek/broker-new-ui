@@ -7,8 +7,9 @@ import { ArrowRight, Check, UserPlus } from "@/components/shared/icons";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 
+import { APP_NAME } from "@/config";
+
 import { HeroBg } from "../hero-bg";
-import { RotatingBrokerHeadline } from "../rotating-broker-headline";
 
 import { LANDING_ART } from "./images";
 import { ParallaxLayer } from "./reveal";
@@ -16,11 +17,14 @@ import { ParallaxLayer } from "./reveal";
 const BROKER_SIGNUP_HREF = "/register?portal=broker";
 const CONTAINER = "mx-auto inline-full px-4 max-inline-7xl md:px-8";
 
-const FACTS = ["Made for phones", "Nothing to install", "Built for brokers"];
+const HERO_LEDE = `${APP_NAME} is a free CRM for real estate agents and brokers. Add your listings, keep each client on one card, book viewings and follow every deal to closing. It opens in your phone's browser, so there is nothing to install.`;
+
+const FACTS = ["Free to use", "Nothing to install", "Works on phone and computer"];
 
 const NAV_LINKS = [
     { label: "Why it helps", href: "#slips" },
-    { label: "How it works", href: "#day" },
+    { label: "Features", href: "#day" },
+    { label: "How to start", href: "#how" },
     { label: "Questions", href: "#faq" },
 ];
 
@@ -77,22 +81,20 @@ export function LandingHero() {
                         aria-hidden="true"
                         className="rounded-full bg-highlight block-2 inline-2"
                     />
-                    For real estate brokers
+                    For real estate agents and brokers
                 </p>
 
                 <div style={riseDelay(60)} className="animate-landing-rise">
-                    <RotatingBrokerHeadline
-                        size="display-1"
-                        className="text-center max-inline-4xl"
-                    />
+                    <h1 className="display-1 text-center text-balance text-canvas [text-shadow:0_2px_24px_var(--color-brand-ink)] max-inline-4xl">
+                        Real estate CRM for agents and brokers, made for your phone
+                    </h1>
                 </div>
 
                 <p
                     style={riseDelay(120)}
                     className="body-lg mbs-6 animate-landing-rise text-canvas/90 max-inline-2xl"
                 >
-                    Add listings, keep every client on one card and book site visits. Track each
-                    deal to a close, right from your phone.
+                    {HERO_LEDE}
                 </p>
 
                 <div
@@ -106,7 +108,7 @@ export function LandingHero() {
                         render={<Link href={BROKER_SIGNUP_HREF} prefetch={false} />}
                     >
                         <UserPlus aria-hidden="true" data-icon="inline-start" />
-                        Create broker account
+                        Create free account
                     </Button>
                     <Button
                         size="lg"
@@ -183,7 +185,7 @@ function LandingHeader() {
                         render={<Link href={BROKER_SIGNUP_HREF} prefetch={false} />}
                         className="min-block-11"
                     >
-                        Get started
+                        Start free
                     </Button>
                 </nav>
             </div>

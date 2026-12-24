@@ -155,9 +155,9 @@
 .name {
     overflow: hidden;
     color: var(--color-ink);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
-    line-height: 1.15;
+    line-height: 1.2;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -248,7 +248,7 @@
 /* The card that floats over the panel's corner: what the slip cost. */
 .toastSlot {
     position: absolute;
-    inset-block-start: 264px;
+    inset-block-start: 272px;
     inset-inline-start: 226px;
     inline-size: 198px;
     opacity: 0;
@@ -502,9 +502,9 @@
 .listing {
     display: flex;
     align-items: center;
-    gap: 10px;
-    block-size: 66px;
-    padding-inline: 7px 10px;
+    gap: 12px;
+    block-size: 76px;
+    padding-inline: 9px 12px;
     border-radius: var(--radius-control);
     background: var(--color-surface);
     box-shadow: var(--scene-line);
@@ -513,8 +513,8 @@
 .thumb {
     position: relative;
     flex: none;
-    inline-size: 52px;
-    block-size: 52px;
+    inline-size: 58px;
+    block-size: 58px;
     overflow: clip;
     border-radius: 8px;
     background: var(--color-brand-soft);
@@ -531,7 +531,7 @@
     align-items: center;
     align-self: flex-start;
     gap: 3px;
-    margin-block-start: 2px;
+    margin-block-start: 4px;
     color: var(--color-ink-muted);
     font-size: 11px;
     line-height: 1.15;
@@ -799,6 +799,1074 @@
     line-height: 1;
     white-space: nowrap;
     transform-origin: right center;
+}
+
+/* ---------- Feature scenes: the app doing the job ---------- */
+
+/* Feature scenes show a whole card: sized to its content, no fade, sitting in the middle. */
+.panelWhole {
+    inset-block-start: 50%;
+    block-size: auto;
+    mask-image: none;
+    transform: translateY(-50%);
+}
+
+.toastIconGood {
+    background: var(--color-brand-soft);
+    color: var(--color-brand);
+}
+
+/* Green wash: the moment the app gets it right. */
+.goodWash {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-highlight);
+    opacity: 0;
+}
+
+/* Green marker behind a detail the app is protecting. */
+.goodMark {
+    position: absolute;
+    inset: -3px -5px;
+    z-index: -1;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-highlight) 55%, var(--color-surface));
+    opacity: 0;
+}
+
+/* ---------- F1 Listings: add once, share anywhere ---------- */
+
+/* Large cover photo: the listing is the star of this card. */
+.cover {
+    position: relative;
+    block-size: 90px;
+    overflow: clip;
+    border-radius: var(--radius-control);
+    background: var(--color-brand-soft);
+}
+
+.coverPhoto {
+    position: absolute;
+    inset: 0;
+}
+
+.coverPhoto img {
+    object-fit: cover;
+}
+
+.coverTag,
+.coverCount {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    block-size: 20px;
+    padding-inline: 7px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.coverTag {
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-sm);
+    transform-origin: top left;
+}
+
+.coverCount {
+    inset-block-end: 8px;
+    inset-inline-end: 8px;
+    background: color-mix(in srgb, var(--color-ink) 72%, transparent);
+    color: var(--color-surface);
+    transform-origin: bottom right;
+}
+
+.coverCount svg {
+    inline-size: 11px;
+    block-size: 11px;
+}
+
+.info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 4px 0;
+}
+
+/* "Address hidden": turns green when the app locks it. */
+.lockPill {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    block-size: 24px;
+    padding-inline: 8px;
+    overflow: clip;
+    border-radius: 8px;
+    background: var(--scene-fill);
+    color: var(--color-ink);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.lockPill > :not(.goodWash) {
+    position: relative;
+}
+
+/* The client the listing goes to. */
+.sendTo {
+    margin-block-start: 10px;
+}
+
+.sentPill {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    block-size: 22px;
+    padding-inline: 7px 8px;
+    border-radius: 8px;
+    background: var(--color-highlight);
+    color: var(--color-highlight-ink);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    transform-origin: right center;
+}
+
+.sentPill svg {
+    inline-size: 12px;
+    block-size: 12px;
+}
+
+.lockPill svg {
+    inline-size: 11px;
+    block-size: 11px;
+}
+
+.cta {
+    position: relative;
+    display: grid;
+    place-items: center;
+    block-size: 36px;
+    margin-block-start: 10px;
+    overflow: clip;
+    border-radius: var(--radius-control);
+    background: var(--color-brand);
+    color: var(--color-surface);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.cta > * {
+    grid-area: 1 / 1;
+}
+
+.ctaLabel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ctaLabel svg {
+    inline-size: 14px;
+    block-size: 14px;
+}
+
+.ctaDone {
+    color: var(--color-highlight-ink);
+    opacity: 0;
+}
+
+/* A fingertip tapping the button. */
+.tapSlot {
+    position: absolute;
+    inset-block-start: 15px;
+    inset-inline-end: 44px;
+    opacity: 0;
+}
+
+/* ---------- F2 Clients and owners: one card each ---------- */
+
+.tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    block-size: 34px;
+    padding: 3px;
+    border-radius: var(--radius-control);
+    background: var(--scene-fill);
+    color: var(--color-ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+}
+
+.tabs > :not(.tabPill) {
+    position: relative;
+}
+
+/* The white pill that slides under the chosen tab. */
+.tabPill {
+    position: absolute;
+    inset-block: 3px;
+    inset-inline-start: 3px;
+    inline-size: calc(50% - 3px);
+    border-radius: 9px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Both cards share one spot and take turns. */
+.views {
+    display: grid;
+    margin-block-start: 8px;
+}
+
+.views > * {
+    grid-area: 1 / 1;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    block-size: 48px;
+    padding-inline: 4px;
+}
+
+.profileName {
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.rolePill {
+    flex: none;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--color-brand-soft);
+    color: var(--color-brand-text);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-block-start: 8px;
+    padding: 6px 10px;
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    box-shadow: var(--scene-line);
+}
+
+.field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    block-size: 22px;
+    font-size: 11px;
+    line-height: 1;
+}
+
+.field svg {
+    flex: none;
+    inline-size: 13px;
+    block-size: 13px;
+    color: var(--color-brand);
+}
+
+.fieldLabel {
+    color: var(--color-ink-subtle);
+}
+
+.fieldValue {
+    margin-inline-start: auto;
+    color: var(--color-ink);
+    font-weight: 600;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-block-start: 10px;
+}
+
+.actions .cta {
+    margin-block-start: 0;
+}
+
+.actionGhost {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    block-size: 36px;
+    border-radius: var(--radius-control);
+    background: var(--scene-fill);
+    color: var(--color-ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.actionGhost svg {
+    inline-size: 14px;
+    block-size: 14px;
+}
+
+.actions .tapSlot {
+    inset-inline-end: 12px;
+}
+
+/* Individual, builder or company. */
+.types {
+    display: flex;
+    gap: 5px;
+    margin-block-start: 8px;
+}
+
+.type {
+    position: relative;
+    display: grid;
+    flex: 1;
+    place-items: center;
+    block-size: 26px;
+    overflow: clip;
+    border-radius: 8px;
+    background: var(--scene-fill);
+    color: var(--color-ink);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.type > :not(.goodWash) {
+    position: relative;
+}
+
+.linked {
+    margin-block-start: 8px;
+}
+
+.linkThumb {
+    position: relative;
+    flex: none;
+    inline-size: 30px;
+    block-size: 30px;
+    overflow: clip;
+    border-radius: 8px;
+    background: var(--color-brand-soft);
+}
+
+.linkThumb img {
+    object-fit: cover;
+}
+
+.linkIcon {
+    display: grid;
+    flex: none;
+    color: var(--color-brand);
+}
+
+.linkIcon svg {
+    inline-size: 15px;
+    block-size: 15px;
+}
+
+/* ---------- F3 Viewings: pick a free time ---------- */
+
+.tabsThree {
+    grid-template-columns: repeat(3, 1fr);
+    margin-block-start: 8px;
+    font-size: 11px;
+}
+
+.tabsThree .tabPill {
+    inline-size: calc((100% - 6px) / 3);
+}
+
+.slotsLabel {
+    display: block;
+    margin: 10px 4px 0;
+    color: var(--color-ink-subtle);
+    font-size: 10px;
+    line-height: 1;
+}
+
+.slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-block-start: 7px;
+}
+
+.slot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    block-size: 30px;
+    overflow: clip;
+    border-radius: 8px;
+    background: var(--scene-fill);
+    color: var(--color-ink);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.slot > :not(.goodWash, .tapSlot) {
+    position: relative;
+}
+
+/* A time that is already taken: shown, but not offered. */
+.slotBusy {
+    background: none;
+    box-shadow: var(--scene-line);
+    color: var(--color-ink-subtle);
+    font-weight: 500;
+    text-decoration: line-through;
+}
+
+.slot .tapSlot {
+    inset-block-start: 10px;
+    inset-inline-end: 6px;
+}
+
+.metaGood {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-brand-text);
+    font-weight: 600;
+}
+
+.metaGood svg {
+    inline-size: 12px;
+    block-size: 12px;
+}
+
+/* ---------- F4 Deals: one deal moving through the stages ---------- */
+
+/* The app's four stage colours. */
+.tone1 {
+    --tone: var(--color-stage-1);
+    --tone-soft: var(--color-stage-1-soft);
+}
+
+.tone2 {
+    --tone: var(--color-stage-2);
+    --tone-soft: var(--color-stage-2-soft);
+}
+
+.tone3 {
+    --tone: var(--color-stage-3);
+    --tone-soft: var(--color-stage-3-soft);
+}
+
+.tone4 {
+    --tone: var(--color-stage-4);
+    --tone-soft: var(--color-stage-4-soft);
+}
+
+.stages {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-block-start: 4px;
+    padding-inline: 2px;
+}
+
+.stageStep {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-inline-size: 0;
+}
+
+.stageBar {
+    position: relative;
+    block-size: 4px;
+    overflow: clip;
+    border-radius: 2px;
+    background: var(--tone-soft);
+}
+
+.stageFill {
+    position: absolute;
+    inset: 0;
+    background: var(--tone);
+    opacity: 0;
+}
+
+.stageLabel {
+    color: var(--color-ink-muted);
+    font-size: 9px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.dealCard {
+    position: relative;
+    margin-block-start: 10px;
+    padding: 8px;
+    overflow: clip;
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    box-shadow: var(--scene-line), var(--shadow-sm);
+}
+
+.dealCard > :not(.goodWashSoft) {
+    position: relative;
+}
+
+/* A softer green wash, for a whole card. */
+.goodWashSoft {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-highlight) 42%, var(--color-surface));
+    opacity: 0;
+}
+
+.dealTop {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stagePill {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 7px;
+    border-radius: 8px;
+    background: var(--tone-soft);
+    color: var(--tone);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.stagePill svg {
+    inline-size: 10px;
+    block-size: 10px;
+}
+
+.stagePillClosed {
+    background: var(--color-highlight);
+    color: var(--color-highlight-ink);
+}
+
+/* Client and owner, side by side on the deal. */
+.parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-block-start: 8px;
+}
+
+.party {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-inline-size: 0;
+    padding: 5px 6px;
+    border-radius: 8px;
+    background: var(--scene-fill);
+}
+
+.partyName {
+    overflow: hidden;
+    color: var(--color-ink);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.partyRole {
+    color: var(--color-ink-subtle);
+    font-size: 9px;
+    line-height: 1;
+}
+
+.dealRows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-block-start: 8px;
+}
+
+.dealRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    block-size: 34px;
+    padding-inline: 10px 6px;
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    box-shadow: var(--scene-line);
+}
+
+/* ---------- F5 Tasks: type it the way you say it ---------- */
+
+.composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    block-size: 38px;
+    padding-inline: 12px 5px;
+    overflow: clip;
+    border-radius: var(--radius-control);
+    background: var(--scene-fill);
+    font-size: 12px;
+    line-height: 1;
+}
+
+.composerText {
+    flex: 1;
+    align-items: center;
+    min-inline-size: 0;
+}
+
+.placeholder {
+    color: var(--color-ink-subtle);
+}
+
+/* The window slides open to uncover the line; the caret rides its right edge. */
+.typeWindow {
+    position: relative;
+    display: inline-block;
+    padding-block: 4px;
+    padding-inline-end: 3px;
+    overflow: clip;
+    vertical-align: middle;
+}
+
+.typeText {
+    display: inline-block;
+    color: var(--color-ink);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.caret {
+    position: absolute;
+    inset-block: 3px;
+    inset-inline-end: 0;
+    inline-size: 1.5px;
+    border-radius: 1px;
+    background: var(--color-brand);
+}
+
+.word {
+    position: relative;
+    isolation: isolate;
+}
+
+/* Green marker behind a word the app understood. */
+.wordMark {
+    position: absolute;
+    inset: -2px -2px;
+    z-index: -1;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-highlight) 70%, var(--color-surface));
+    opacity: 0;
+}
+
+.addBtn {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 9px;
+    background: var(--color-brand);
+    color: var(--color-surface);
+}
+
+.addBtn > svg {
+    inline-size: 14px;
+    block-size: 14px;
+}
+
+.addBtn .tapSlot {
+    inset-block-start: 8px;
+    inset-inline-end: -4px;
+}
+
+.parsedRow {
+    display: flex;
+    gap: 6px;
+    block-size: 24px;
+    margin-block-start: 6px;
+}
+
+.parsed {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    block-size: 24px;
+    padding-inline: 7px 9px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-highlight) 55%, var(--color-surface));
+    color: var(--color-ink);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transform-origin: left center;
+}
+
+/* One chip's place in the row. It is as wide as the empty chip; the filled chip lies over it. */
+.chipSlot {
+    position: relative;
+    display: block;
+}
+
+.chipOver {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    opacity: 0;
+}
+
+/* A chip waiting for its value. */
+.parsedIdle {
+    background: none;
+    box-shadow: var(--scene-line);
+    color: var(--color-ink-subtle);
+    font-weight: 500;
+}
+
+.parsed svg {
+    inline-size: 11px;
+    block-size: 11px;
+}
+
+.week {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-block-start: 8px;
+}
+
+.dayTile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding-block: 6px 5px;
+    overflow: clip;
+    border-radius: 10px;
+    background: var(--color-surface);
+    box-shadow: var(--scene-line);
+}
+
+.dayTile > :not(.goodWashSoft) {
+    position: relative;
+}
+
+.dayToday {
+    background: var(--scene-fill);
+    box-shadow: none;
+}
+
+.dayName {
+    color: var(--color-ink-subtle);
+    font-size: 9px;
+    line-height: 1;
+}
+
+.dayDate {
+    color: var(--color-ink);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.dayDots {
+    display: flex;
+    gap: 2px;
+    block-size: 4px;
+}
+
+.dayDot {
+    display: block;
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: 50%;
+    background: var(--color-brand);
+}
+
+.dayList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-block-start: 7px;
+}
+
+.dayList .task {
+    block-size: 38px;
+    padding-inline: 5px 10px;
+}
+
+.dayList .taskIcon {
+    inline-size: 28px;
+    block-size: 28px;
+}
+
+/* The empty slot and the task that fills it share one spot. */
+.landing {
+    display: grid;
+}
+
+.landing > * {
+    grid-area: 1 / 1;
+}
+
+.dayList .taskFree {
+    padding-inline-start: 12px;
+    background: none;
+    box-shadow: none;
+    outline: 1px dashed color-mix(in srgb, var(--color-brand) 28%, var(--color-surface));
+    outline-offset: -1px;
+}
+
+/* The task that just landed. */
+.taskNew {
+    background: color-mix(in srgb, var(--color-highlight) 42%, var(--color-surface));
+    box-shadow: none;
+}
+
+.taskNew .taskIcon {
+    background: var(--color-surface);
+}
+
+/* ---------- F6 Earnings: the month adds itself up ---------- */
+
+.earned {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    margin-block-start: 4px;
+    padding: 11px 10px 10px 12px;
+    overflow: clip;
+    border-radius: var(--radius-control);
+    background: var(--scene-fill);
+    line-height: 1;
+}
+
+.earned > :not(.goodWashSoft) {
+    position: relative;
+}
+
+.earnedText {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+/* The total, as a row of rolling digits. */
+.amount {
+    display: flex;
+    color: var(--color-ink);
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.digitWindow {
+    display: block;
+    block-size: 24px;
+    overflow: clip;
+}
+
+.digitReel {
+    display: flex;
+    flex-direction: column;
+}
+
+.digit {
+    display: block;
+    block-size: 24px;
+    line-height: 24px;
+    text-align: center;
+}
+
+.earnedChip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-brand-text);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    transform-origin: right bottom;
+}
+
+.earnedChip svg {
+    inline-size: 11px;
+    block-size: 11px;
+}
+
+.chart {
+    margin-block-start: 8px;
+    padding: 10px 12px 9px;
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    box-shadow: var(--scene-line);
+    line-height: 1;
+}
+
+.chartLabel {
+    display: block;
+    color: var(--color-ink-subtle);
+    font-size: 10px;
+    line-height: 1;
+}
+
+.bars {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 9px;
+    margin-block-start: 8px;
+}
+
+.month {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.barArea {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    inline-size: 100%;
+    block-size: 52px;
+}
+
+.bar {
+    inline-size: 100%;
+    block-size: var(--bar);
+    border-radius: 6px 6px 2px 2px;
+    background: color-mix(in srgb, var(--color-brand) 26%, var(--color-surface));
+    transform-origin: center bottom;
+}
+
+.monthNow .bar {
+    background: var(--color-brand);
+}
+
+/* This month's figure, sitting on top of its bar. */
+.barTip {
+    position: absolute;
+    inset-block-end: calc(var(--bar) + 4px);
+    inset-inline: -8px;
+    display: flex;
+    justify-content: center;
+}
+
+.barTip > span {
+    padding: 3px 5px;
+    border-radius: 6px;
+    background: var(--color-ink);
+    color: var(--color-surface);
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.monthLabel {
+    color: var(--color-ink-subtle);
+    font-size: 9px;
+}
+
+.monthNow .monthLabel {
+    color: var(--color-ink);
+    font-weight: 600;
+}
+
+.areas {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-block-start: 10px;
+    padding: 0 4px 4px;
+}
+
+.areas > span {
+    display: block;
+    margin-block-end: 2px;
+}
+
+.area {
+    display: grid;
+    grid-template-columns: 62px 1fr 40px;
+    align-items: center;
+    gap: 8px;
+    block-size: 20px;
+    line-height: 1;
+}
+
+.areaName {
+    color: var(--color-ink);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.areaTrack {
+    display: block;
+    block-size: 6px;
+    overflow: clip;
+    border-radius: 3px;
+    background: var(--scene-fill);
+}
+
+.areaFill {
+    display: block;
+    inline-size: var(--bar);
+    block-size: 100%;
+    border-radius: 3px;
+    background: var(--color-brand);
+    transform-origin: left center;
+}
+
+.areaValue {
+    color: var(--color-ink);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
 }
 
 /* ---------- Holding still ---------- */

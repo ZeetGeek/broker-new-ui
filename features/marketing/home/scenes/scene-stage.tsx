@@ -81,14 +81,24 @@ type SceneToastProps = {
     /** Shows this person's avatar. Leave out to show `icon` instead. */
     person?: string;
     icon?: AppIcon;
+    /** `alert` (amber) for what a slip cost; `good` (green) for what the app did. */
+    tone?: "alert" | "good";
     style?: CSSProperties;
 };
 
 /**
- * The small card that floats over the corner of the panel: what the slip ends up
- * costing the broker. Every scene finishes on one.
+ * The small card that floats over the corner of the panel: what the slip cost the
+ * broker, or what the app just did for them. Every scene finishes on one.
  */
-export function SceneToast({ id, title, detail, person, icon: Icon, style }: SceneToastProps) {
+export function SceneToast({
+    id,
+    title,
+    detail,
+    person,
+    icon: Icon,
+    tone = "alert",
+    style,
+}: SceneToastProps) {
     return (
         <div data-scene={id} className={styles.toastSlot} style={style}>
             <div data-scene={`${id}-move`} className={styles.toast}>
@@ -96,7 +106,12 @@ export function SceneToast({ id, title, detail, person, icon: Icon, style }: Sce
                     <UserAvatar name={person} size="xs" framed={false} />
                 ) : (
                     Icon && (
-                        <span className={styles.toastIcon}>
+                        <span
+                            className={cn(
+                                styles.toastIcon,
+                                tone === "good" && styles.toastIconGood,
+                            )}
+                        >
                             <Icon stroke={2} />
                         </span>
                     )

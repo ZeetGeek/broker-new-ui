@@ -6,14 +6,16 @@ import Link from "next/link";
 import { Check, FacebookIcon, Link2, LinkedInIcon, WhatsAppIcon } from "@/components/shared/icons";
 
 import { APP_NAME } from "@/config";
+import { SUPPORT_EMAIL } from "@/config/constants";
 
-const SHARE_TEXT = `I'm using ${APP_NAME} to keep my property listings, clients and site visits in one place. Built for real estate brokers, works on any phone:`;
+const SHARE_TEXT = `I'm using ${APP_NAME} to keep my property listings, clients and viewings in one place. A free CRM for real estate agents and brokers that works on any phone:`;
 
 // Terms and Privacy pages do not exist yet; "#" keeps their place until they do.
 const LINKS = [
     { label: "Log in", href: "/login" },
     { label: "Terms", href: "#" },
     { label: "Privacy", href: "#" },
+    { label: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
 ];
 
 /** Share targets. Instagram has no web share link, so it is not offered. */

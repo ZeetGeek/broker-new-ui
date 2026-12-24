@@ -2,16 +2,16 @@ import { Reveal, RevealItem, RevealList } from "./reveal";
 
 const STEPS = [
     {
-        title: "Create your account",
-        body: "Sign up as a broker. It opens in your phone's browser, so there is nothing to install.",
+        title: "Create your free account",
+        body: "Choose your country, then sign up with your email or Google.",
     },
     {
         title: "Add your first listing",
         body: "Photos, price and details. The last step asks for the owner, so you can add them right there.",
     },
     {
-        title: "Attach a client, book a visit",
-        body: "A deal starts in your pipeline. Pick a free time and the visit lands in your day.",
+        title: "Add a client and book a viewing",
+        body: "The deal starts in your pipeline, and the viewing goes into your day.",
     },
 ];
 

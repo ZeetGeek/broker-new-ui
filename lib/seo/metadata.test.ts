@@ -12,7 +12,7 @@ import { pageMetadata } from "./metadata";
 import { PUBLIC_PAGES, SITE_LANGUAGE, SOCIAL_IMAGE_SIZE } from "./public-pages";
 
 const origin = "https://broker.example.com";
-const landingTitle = `Real Estate CRM for Brokers · ${APP_NAME}`;
+const landingTitle = `Real Estate CRM for Agents and Brokers · ${APP_NAME}`;
 
 test("published landing metadata uses the global positioning, brand and official origin", () => {
     const metadata = pageMetadata({ ...PUBLIC_PAGES.home, origin, indexable: true });

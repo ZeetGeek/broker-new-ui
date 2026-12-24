@@ -2,9 +2,9 @@
 export const PUBLIC_PAGES = {
     home: {
         path: "/",
-        title: "Real Estate CRM for Brokers",
+        title: "Real Estate CRM for Agents and Brokers",
         description:
-            "Manage property listings, client records, site visits and deals from your phone with a real estate CRM built for brokers.",
+            "A free CRM for real estate agents and brokers. Add listings, keep each client on one card, book viewings and follow every deal to closing, right from your phone.",
     },
 } as const satisfies Record<string, { path: `/${string}`; title: string; description: string }>;
 

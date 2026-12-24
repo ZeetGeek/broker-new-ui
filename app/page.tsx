@@ -6,6 +6,7 @@ import { getProductionOrigin } from "@/lib/seo/request";
 
 import { HomeStructuredData } from "@/components/seo/home-structured-data";
 
+import { LandingAudience } from "@/features/marketing/home/audience";
 import { LandingClosing } from "@/features/marketing/home/closing";
 import { LandingDay } from "@/features/marketing/home/day";
 import { LandingFaq } from "@/features/marketing/home/faq";
@@ -13,6 +14,7 @@ import { LandingFooter } from "@/features/marketing/home/footer";
 import { LandingHero } from "@/features/marketing/home/hero";
 import { LandingSlips } from "@/features/marketing/home/slips";
 import { LandingSteps } from "@/features/marketing/home/steps";
+import { LandingTryCta } from "@/features/marketing/home/try-cta";
 import { HomeEntry } from "@/features/marketing/home-entry";
 import { LandingCurrencyProvider } from "@/features/marketing/landing/landing-currency";
 
@@ -37,7 +39,9 @@ export default async function Page() {
                     <main className="overflow-x-clip bg-canvas text-ink">
                         <LandingSlips />
                         <LandingDay />
+                        <LandingTryCta />
                         <LandingSteps />
+                        <LandingAudience />
                         <LandingFaq />
                         <LandingClosing />
                     </main>
