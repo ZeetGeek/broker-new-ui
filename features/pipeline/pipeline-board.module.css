@@ -34,6 +34,8 @@
     scroll-snap-type: x proximity;
     scroll-padding-inline: 2rem;
     padding: 0.25rem 2rem 1rem;
+    /* Set by PipelineBoard: the space left down to the bottom of the screen. */
+    min-block-size: var(--rail-fill, auto);
     scrollbar-width: thin;
     scrollbar-color: var(--color-ink-subtle) var(--color-surface-muted);
 }
@@ -41,6 +43,15 @@
 .column {
     min-inline-size: 0;
     scroll-snap-align: start;
+}
+
+/*
+ * Edge auto-scroll during a card drag would fight snapping: the rail scrolls,
+ * snap pulls it back to a column, and the card judders on a tablet. Same rule
+ * as the phone board.
+ */
+.rail[data-dragging] {
+    scroll-snap-type: none;
 }
 
 @media (max-width: 47.999rem) {

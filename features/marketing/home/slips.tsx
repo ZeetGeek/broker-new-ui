@@ -11,6 +11,7 @@ import { APP_NAME } from "@/config";
 
 import { ArtObject } from "./art-object";
 import { type ArtSlot, LANDING_ART } from "./images";
+import { RevealItem, RevealList } from "./reveal";
 import { SectionHeader } from "./section-header";
 
 const SLIPS: { art: ArtSlot; icon: AppIcon; problem: string; fix: string }[] = [
@@ -53,11 +54,14 @@ export function LandingSlips() {
                     lede={`Four everyday gaps that cost brokers clients, and how ${APP_NAME} closes each one.`}
                 />
 
-                <ul className="mbs-12 grid gap-4 sm:grid-cols-2 md:mbs-16 md:gap-6 lg:grid-cols-4">
+                <RevealList
+                    as="ul"
+                    className="mbs-12 grid gap-4 sm:grid-cols-2 md:mbs-16 md:gap-6 lg:grid-cols-4"
+                >
                     {SLIPS.map(({ art, icon, problem, fix }) => (
-                        <li
+                        <RevealItem
                             key={problem}
-                            className="flex overflow-clip rounded-card border border-border-warm bg-surface sm:flex-col"
+                            className="flex overflow-clip rounded-card border border-border-warm bg-surface shadow-xs transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md sm:flex-col"
                         >
                             <ArtObject
                                 art={art}
@@ -75,9 +79,9 @@ export function LandingSlips() {
                                     {fix}
                                 </p>
                             </div>
-                        </li>
+                        </RevealItem>
                     ))}
-                </ul>
+                </RevealList>
             </div>
         </section>
     );

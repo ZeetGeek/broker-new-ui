@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils";
 
+import { Reveal } from "./reveal";
+
 type SectionHeaderProps = {
     id: string;
     eyebrow: string;
@@ -22,7 +24,8 @@ export function SectionHeader({
 }: SectionHeaderProps) {
     const centered = align === "center";
     return (
-        <header
+        <Reveal
+            as="header"
             className={cn(
                 "flex flex-col gap-4",
                 centered && "mx-auto items-center text-center max-inline-3xl",
@@ -36,6 +39,6 @@ export function SectionHeader({
                 <span className="text-brand">{accent}</span>
             </h2>
             {lede && <p className="body-lg text-ink-muted max-inline-2xl">{lede}</p>}
-        </header>
+        </Reveal>
     );
 }

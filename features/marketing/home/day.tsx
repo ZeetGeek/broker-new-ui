@@ -13,6 +13,7 @@ import {
 
 import { ArtObject } from "./art-object";
 import { type ArtSlot, LANDING_ART } from "./images";
+import { RevealItem } from "./reveal";
 import { SectionHeader } from "./section-header";
 
 const ROWS: {
@@ -112,7 +113,8 @@ export function LandingDay() {
 
                 <ol className="mbs-12 flex flex-col gap-16 md:mbs-20 md:gap-28">
                     {ROWS.map((row, i) => (
-                        <li
+                        <RevealItem
+                            standalone
                             key={row.label}
                             className="grid items-center gap-8 md:grid-cols-2 md:gap-16"
                         >
@@ -154,7 +156,7 @@ export function LandingDay() {
                                     ))}
                                 </ul>
                             </div>
-                        </li>
+                        </RevealItem>
                     ))}
                 </ol>
             </div>

@@ -32,7 +32,12 @@ export function PipelineStageHeader({
                         </span>
                     ) : null}
                     {!totals.sale && !totals.rent ? (
-                        <span className="h6 text-ink-subtle">—</span>
+                        // Holds the value row's height so an empty column's
+                        // header lines up with its neighbours. The column body
+                        // says it is empty; a dash here only read as broken.
+                        <span aria-hidden className="h6 invisible">
+                            &nbsp;
+                        </span>
                     ) : null}
                 </div>
                 {deals.length > 0 ? (

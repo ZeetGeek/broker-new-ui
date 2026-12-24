@@ -7,6 +7,7 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 
 import { cn } from "@/lib/utils";
 
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
@@ -104,18 +105,19 @@ export function PipelineColumn({
                         ))}
                     </div>
                 </SortableContext>
-            ) : (
-                <p
-                    className={cn(
-                        `
-                          body-sm rounded-card border border-dashed border-border-warm px-3 py-8
-                          text-center text-ink-muted
-                        `,
-                        highlighted && "border-brand text-brand-text",
-                    )}
-                >
-                    {highlighted ? "Drop here" : meta.emptyHint}
+            ) : highlighted ? (
+                <p className="body-sm rounded-card border border-dashed border-brand px-3 py-8 text-center font-semibold text-brand-text">
+                    Drop here
                 </p>
+            ) : (
+                // Same empty state as the phone board, so a stage reads the
+                // same on every screen: what is missing, then how deals arrive.
+                <EmptyState
+                    size="card"
+                    icon={meta.icon}
+                    heading="No deals here yet"
+                    description={meta.emptyHint + "."}
+                />
             )}
             {remaining > 0 ? (
                 <Button

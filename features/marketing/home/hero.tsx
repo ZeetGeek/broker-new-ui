@@ -11,6 +11,7 @@ import { HeroBg } from "../hero-bg";
 import { RotatingBrokerHeadline } from "../rotating-broker-headline";
 
 import { LANDING_ART } from "./images";
+import { ParallaxLayer } from "./reveal";
 
 const BROKER_SIGNUP_HREF = "/register?portal=broker";
 const CONTAINER = "mx-auto inline-full px-4 max-inline-7xl md:px-8";
@@ -23,25 +24,32 @@ const NAV_LINKS = [
     { label: "Questions", href: "#faq" },
 ];
 
+/** Stagger step for the CSS `animate-landing-rise` entrance (60ms apart, 240ms total). */
+function riseDelay(ms: number) {
+    return { "--rise-delay": `${ms}ms` } as React.CSSProperties;
+}
+
 /** Full-bleed photo hero. One headline, one lede, two actions. No app mock-ups here. */
 export function LandingHero() {
     return (
         <section className="relative isolate flex flex-col overflow-clip bg-brand-ink text-canvas min-block-svh">
-            <div aria-hidden="true" className="absolute inset-0 -z-10">
-                {LANDING_ART.hero.src ? (
-                    <AppImage
-                        src={LANDING_ART.hero.src}
-                        alt=""
-                        fill
-                        priority
-                        sizes="100vw"
-                        className="object-cover"
-                    />
-                ) : (
-                    // Looping aerial video; phones and reduced-motion get the still poster.
-                    <HeroBg />
-                )}
-            </div>
+            <ParallaxLayer className="-z-10">
+                <div className="absolute inset-0 animate-landing-settle">
+                    {LANDING_ART.hero.src ? (
+                        <AppImage
+                            src={LANDING_ART.hero.src}
+                            alt=""
+                            fill
+                            priority
+                            sizes="100vw"
+                            className="object-cover"
+                        />
+                    ) : (
+                        // Looping aerial video; phones and reduced-motion get the still poster.
+                        <HeroBg />
+                    )}
+                </div>
+            </ParallaxLayer>
             {/* Even dark wash, deeper at the top and bottom, so text reads on any photo. */}
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-ink/55" />
             <div
@@ -58,8 +66,10 @@ export function LandingHero() {
                 )}
             >
                 <p
+                    style={riseDelay(0)}
                     className="
-                      body-sm mbe-6 inline-flex items-center gap-2 rounded-full border border-canvas/20
+                      body-sm
+                      mbe-6 inline-flex animate-landing-rise items-center gap-2 rounded-full border border-canvas/20
                       bg-canvas/10 px-4 py-1.5 font-medium text-canvas backdrop-blur-md
                     "
                 >
@@ -70,14 +80,25 @@ export function LandingHero() {
                     For real estate brokers
                 </p>
 
-                <RotatingBrokerHeadline size="display-1" className="text-center max-inline-4xl" />
+                <div style={riseDelay(60)} className="animate-landing-rise">
+                    <RotatingBrokerHeadline
+                        size="display-1"
+                        className="text-center max-inline-4xl"
+                    />
+                </div>
 
-                <p className="body-lg mbs-6 text-canvas/90 max-inline-2xl">
+                <p
+                    style={riseDelay(120)}
+                    className="body-lg mbs-6 animate-landing-rise text-canvas/90 max-inline-2xl"
+                >
                     Add listings, keep every client on one card and book site visits. Track each
                     deal to a close, right from your phone.
                 </p>
 
-                <div className="mbs-10 flex flex-col gap-3 inline-full sm:flex-row sm:justify-center">
+                <div
+                    style={riseDelay(180)}
+                    className="mbs-10 flex animate-landing-rise flex-col gap-3 inline-full sm:flex-row sm:justify-center"
+                >
                     <Button
                         size="lg"
                         variant="highlight"
@@ -103,7 +124,10 @@ export function LandingHero() {
                     </Button>
                 </div>
 
-                <ul className="mbs-10 flex flex-wrap justify-center gap-x-6 gap-y-2">
+                <ul
+                    style={riseDelay(240)}
+                    className="mbs-10 flex animate-landing-rise flex-wrap justify-center gap-x-6 gap-y-2"
+                >
                     {FACTS.map((fact) => (
                         <li key={fact} className="body-sm flex items-center gap-2 text-canvas/85">
                             <Check aria-hidden="true" className="text-highlight block-4 inline-4" />
@@ -119,7 +143,7 @@ export function LandingHero() {
 /** Floating glass bar: logo, section links (desktop), account actions. */
 function LandingHeader() {
     return (
-        <header className={cn(CONTAINER, "relative z-20 pbs-4 md:pbs-6")}>
+        <header className={cn(CONTAINER, "relative z-20 animate-landing-rise pbs-4 md:pbs-6")}>
             <div
                 className="
                   flex items-center justify-between gap-4 rounded-card border border-canvas/15

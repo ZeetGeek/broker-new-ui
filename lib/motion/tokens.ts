@@ -29,3 +29,15 @@ export const scale = {
     /** Photo zoom inside a clipped card frame — small enough not to read as a layout shift. */
     imageHover: 1.04,
 } as const;
+
+/**
+ * Landing-page reveals (marketing only, not app chrome).
+ * transitions-dev text reveal: 500ms, `--distance-medium` 12px, smooth-out.
+ * Stagger 80ms (`--duration-micro`, large items); keep items × stagger under ~300ms.
+ */
+export const reveal = {
+    duration: 0.5,
+    distance: 12,
+    stagger: 0.08,
+    ease: ease.smoothOut,
+} as const;

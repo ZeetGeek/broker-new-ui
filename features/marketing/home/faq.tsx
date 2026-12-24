@@ -1,5 +1,6 @@
 import { Plus } from "@/components/shared/icons";
 
+import { Reveal } from "./reveal";
 import { SectionHeader } from "./section-header";
 
 const FAQS = [
@@ -42,7 +43,7 @@ export function LandingFaq() {
                     className="lg:sticky lg:inset-bs-24 lg:col-span-4 lg:self-start"
                 />
 
-                <div className="flex flex-col lg:col-span-8">
+                <Reveal className="flex flex-col lg:col-span-8">
                     {FAQS.map(({ q, a }, i) => (
                         <details
                             key={q}
@@ -71,7 +72,7 @@ export function LandingFaq() {
                             <p className="body-lg pe-14 pbe-6 text-ink-muted">{a}</p>
                         </details>
                     ))}
-                </div>
+                </Reveal>
             </div>
         </section>
     );

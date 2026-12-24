@@ -521,6 +521,38 @@
     animation: accordion-up 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Landing hero: content rises in on first paint (CSS, so it runs before JS on slow phones).
+   Text reveal tokens: 500ms, 12px, smooth-out. Stagger via --rise-delay. */
+@keyframes landing-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+/* Landing hero background: settles from a slight zoom. */
+@keyframes landing-settle {
+    from {
+        transform: scale(1.06);
+    }
+}
+
+@utility animate-landing-rise {
+    animation: landing-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--rise-delay, 0ms) both;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@utility animate-landing-settle {
+    animation: landing-settle 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
 /* Landing "Where deals slip": autoplay progress bar on the active row. */
 @keyframes slip-progress {
     from {

@@ -623,6 +623,8 @@ function SortableLine({
             onKeyDown={(event) => {
                 if (event.target === event.currentTarget) listeners?.onKeyDown?.(event);
             }}
+            // A native drag of the title link would cancel the touch the planner tracks.
+            onDragStart={(event) => event.preventDefault()}
             className={cn(styles.sortableLine, isDragging && styles.taskPlaceholder)}
             style={{
                 transform: isDragging
