@@ -89,17 +89,16 @@ const NAV_ICONS: Record<string, AppIcon> = {
     "/owner/profile": UserRound,
 };
 
-/** White bump that lifts the active tab's lime bubble above the bar. */
-const BUMP_RISE_PX = 24;
-
 function NavIcon({
     href,
     size = "sm",
     icon,
+    isActive = false,
 }: {
     href: string;
     size?: "sm" | "md";
     icon?: AppIcon;
+    isActive?: boolean;
 }) {
     const Icon = icon ?? NAV_ICONS[href] ?? LayoutDashboard;
 
@@ -107,15 +106,19 @@ function NavIcon({
         <Icon
             aria-hidden
             className={size === "md" ? "block-6 inline-6" : "block-5 inline-5"}
-            strokeWidth={1.75}
+            strokeWidth={isActive ? 2 : 1.75}
         />
     );
 }
 
+/**
+ * The dock is dark (`brand-ink`), so the focus ring is lime — a `brand` ring
+ * would not show against it.
+ */
 const tabClass = `
-  flex flex-col items-center justify-end gap-1 rounded-inner px-0.5 pbe-2 text-center
-  outline-none block-16 inline-full min-inline-0
-  focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset
+  group flex flex-col items-center gap-0.5 rounded-inner pbs-2 text-center outline-none
+  block-16 inline-full min-inline-0
+  focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-inset
 `;
 
 function TabContent({
@@ -131,19 +134,23 @@ function TabContent({
 }) {
     return (
         <>
-            {/* The bubble shows the active icon; keep this one for layout only. */}
+            {/* Same box as the lime indicator behind it, so the icon sits dead centre. */}
             <span
                 className={cn(
-                    "transition-opacity duration-160",
-                    isActive ? "opacity-0" : "text-ink-subtle",
+                    `
+                      grid place-items-center transition-[color,transform] duration-160 block-8
+                      inline-full
+                      group-active:scale-90
+                    `,
+                    isActive ? "text-highlight-ink" : "text-surface/70",
                 )}
             >
-                <NavIcon href={href} icon={icon} />
+                <NavIcon href={href} icon={icon} isActive={isActive} />
             </span>
             <span
                 className={cn(
-                    "body-xs truncate inline-full",
-                    isActive ? "font-semibold text-brand-ink" : "font-medium text-ink-subtle",
+                    "body-xs truncate transition-colors duration-160 inline-full",
+                    isActive ? "font-semibold text-surface" : "font-medium text-surface/70",
                 )}
             >
                 {label}
@@ -165,7 +172,7 @@ function TabLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
 }
 
 const fabClassName = `
-  grid shrink-0 place-items-center rounded-full bg-brand text-surface shadow-brand-glow
+  grid shrink-0 place-items-center rounded-card bg-brand text-surface shadow-brand-glow
   transition-[transform,filter] duration-160 block-16 inline-16
   hover:brightness-105
   focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2
@@ -234,22 +241,22 @@ function pickPrimaryItems(
     return { primary: items.slice(0, 3), overflow: items.slice(3) };
 }
 
-/** Lime bubble over the active tab. Glides between tabs with transform only. */
-function useActiveBubble(activeIndex: number) {
+/** Lime indicator behind the active tab's icon. Glides between tabs with transform only. */
+function useActiveIndicator(activeIndex: number) {
     const reduceMotion = useReducedMotion();
-    const bubbleX = useMotionValue(Math.max(activeIndex, 0) * 100);
+    const indicatorX = useMotionValue(Math.max(activeIndex, 0) * 100);
 
     useEffect(() => {
         if (activeIndex < 0) return;
         const controls = animate(
-            bubbleX,
+            indicatorX,
             activeIndex * 100,
             reduceMotion ? { duration: 0 } : { duration: duration.tabs, ease: ease.smoothOut },
         );
         return () => controls.stop();
-    }, [activeIndex, bubbleX, reduceMotion]);
+    }, [activeIndex, indicatorX, reduceMotion]);
 
-    return useMotionTemplate`translateX(${bubbleX}%)`;
+    return useMotionTemplate`translateX(${indicatorX}%)`;
 }
 
 export function PortalMobileNav({
@@ -285,135 +292,126 @@ export function PortalMobileNav({
     const primaryIndex = primary.findIndex((item) => item.href === activeHref);
     const activeIndex =
         primaryIndex >= 0 ? primaryIndex : activeOverflow && hasMore ? primary.length : -1;
-    const bubbleTransform = useActiveBubble(activeIndex);
-    const ActiveIcon =
-        activeIndex < 0
-            ? null
-            : activeIndex < primary.length
-              ? (NAV_ICONS[primary[activeIndex].href] ?? LayoutDashboard)
-              : activeOverflow
-                ? (NAV_ICONS[activeOverflow.href] ?? MoreHorizontal)
-                : MoreHorizontal;
+    const indicatorTransform = useActiveIndicator(activeIndex);
+    /** On a page from the More menu, the last tab shows that page's icon and name. */
+    const moreIcon = (activeOverflow && NAV_ICONS[activeOverflow.href]) || MoreHorizontal;
 
     return (
         <nav
             className="
-              pointer-events-none fixed inset-x-0 inset-be-0 z-40 px-3
+              pointer-events-none fixed inset-x-0 inset-be-0 z-40 bg-linear-to-t from-canvas
+              via-canvas/85 to-transparent px-3 pbs-6
               pbe-[max(0.75rem,env(safe-area-inset-bottom))]
               md:hidden
             "
             aria-label="Portal"
         >
             <div className="flex items-end gap-2">
-                <div className="pointer-events-auto relative flex-1 block-16 min-inline-0">
-                    <div
-                        aria-hidden
-                        className="absolute inset-0 rounded-full border border-border-warm bg-surface shadow-lg"
-                    />
-                    {ActiveIcon ? (
-                        <motion.div
-                            aria-hidden
-                            className="pointer-events-none absolute inset-s-0 z-10 flex justify-center"
-                            style={{
-                                inlineSize: `${100 / slotCount}%`,
-                                insetBlockStart: -BUMP_RISE_PX,
-                                transform: bubbleTransform,
-                            }}
-                        >
-                            <span className="grid rounded-full bg-surface p-1.5">
-                                <motion.span
-                                    key={activeIndex}
-                                    initial={{ scale: 0.7, opacity: 0 }}
-                                    animate={{ scale: 1, opacity: 1 }}
-                                    transition={{ duration: duration.base, ease: ease.out }}
-                                    className="grid place-items-center rounded-full bg-highlight text-highlight-ink shadow-sm block-12 inline-12"
-                                >
-                                    <ActiveIcon
-                                        aria-hidden
-                                        className="block-5 inline-5"
-                                        strokeWidth={2}
-                                    />
-                                </motion.span>
-                            </span>
-                        </motion.div>
-                    ) : null}
-                    <ul
-                        className="relative grid block-full"
-                        style={{ gridTemplateColumns: `repeat(${slotCount}, minmax(0, 1fr))` }}
-                    >
-                        {primary.map((item) => (
-                            <li key={item.href} className="min-inline-0">
-                                <TabLink item={item} isActive={item.href === activeHref} />
-                            </li>
-                        ))}
-                        {hasMore ? (
-                            <li className="min-inline-0">
-                                <MobileActionDrawer
-                                    open={moreOpen}
-                                    onOpenChange={setMoreOpen}
-                                    title="More"
-                                    trigger={
-                                        <button
-                                            type="button"
-                                            className={tabClass}
-                                            aria-label="More pages"
-                                        >
-                                            <TabContent
-                                                href="more"
-                                                icon={MoreHorizontal}
-                                                label={
-                                                    activeOverflow?.mobileLabel ??
-                                                    activeOverflow?.label ??
-                                                    "More"
-                                                }
-                                                isActive={Boolean(activeOverflow)}
-                                            />
-                                        </button>
-                                    }
-                                >
-                                    <div className={mobileActionGroupClass}>
-                                        {overflow.map((item) => (
-                                            <Link
-                                                key={item.href}
-                                                href={item.href}
-                                                onNavigate={(event) =>
-                                                    navigateFromMore(item.href, event)
-                                                }
-                                                className={cn(
-                                                    mobileActionClass,
-                                                    item.href === activeHref &&
-                                                        "bg-brand-soft text-brand-text",
-                                                )}
-                                                aria-current={
-                                                    item.href === activeHref ? "page" : undefined
-                                                }
-                                            >
-                                                <NavIcon href={item.href} size="md" />
-                                                {item.mobileLabel ?? item.label}
-                                            </Link>
-                                        ))}
-                                        {profileHref ? (
-                                            <Link
-                                                href={profileHref}
-                                                onNavigate={(event) =>
-                                                    navigateFromMore(profileHref, event)
-                                                }
-                                                className={cn(
-                                                    mobileActionClass,
-                                                    profileActive &&
-                                                        "bg-brand-soft text-brand-text",
-                                                )}
-                                                aria-current={profileActive ? "page" : undefined}
-                                            >
-                                                <NavIcon href={profileHref} size="md" />
-                                                Profile
-                                            </Link>
-                                        ) : null}
-                                    </div>
-                                </MobileActionDrawer>
-                            </li>
+                <div
+                    className="
+                      pointer-events-auto relative flex-1 rounded-card bg-brand-ink px-1 shadow-lg
+                      block-16 min-inline-0
+                    "
+                >
+                    {/* Tabs and indicator share this box, so slot widths line up. */}
+                    <div className="relative block-full">
+                        {activeIndex >= 0 ? (
+                            <motion.div
+                                aria-hidden
+                                className="
+                              pointer-events-none absolute inset-s-0 inset-bs-0 flex justify-center
+                              px-1 pbs-2
+                            "
+                                style={{
+                                    inlineSize: `${100 / slotCount}%`,
+                                    transform: indicatorTransform,
+                                }}
+                            >
+                                <span className="rounded-inner bg-highlight block-8 inline-full max-inline-14" />
+                            </motion.div>
                         ) : null}
-                    </ul>
+                        <ul
+                            className="relative grid block-full"
+                            style={{ gridTemplateColumns: `repeat(${slotCount}, minmax(0, 1fr))` }}
+                        >
+                            {primary.map((item) => (
+                                <li key={item.href} className="min-inline-0">
+                                    <TabLink item={item} isActive={item.href === activeHref} />
+                                </li>
+                            ))}
+                            {hasMore ? (
+                                <li className="min-inline-0">
+                                    <MobileActionDrawer
+                                        open={moreOpen}
+                                        onOpenChange={setMoreOpen}
+                                        title="More"
+                                        trigger={
+                                            <button
+                                                type="button"
+                                                className={tabClass}
+                                                aria-label="More pages"
+                                            >
+                                                <TabContent
+                                                    href="more"
+                                                    icon={moreIcon}
+                                                    label={
+                                                        activeOverflow?.mobileLabel ??
+                                                        activeOverflow?.label ??
+                                                        "More"
+                                                    }
+                                                    isActive={Boolean(activeOverflow)}
+                                                />
+                                            </button>
+                                        }
+                                    >
+                                        <div className={mobileActionGroupClass}>
+                                            {overflow.map((item) => (
+                                                <Link
+                                                    key={item.href}
+                                                    href={item.href}
+                                                    onNavigate={(event) =>
+                                                        navigateFromMore(item.href, event)
+                                                    }
+                                                    className={cn(
+                                                        mobileActionClass,
+                                                        item.href === activeHref &&
+                                                            "bg-brand-soft text-brand-text",
+                                                    )}
+                                                    aria-current={
+                                                        item.href === activeHref
+                                                            ? "page"
+                                                            : undefined
+                                                    }
+                                                >
+                                                    <NavIcon href={item.href} size="md" />
+                                                    {item.mobileLabel ?? item.label}
+                                                </Link>
+                                            ))}
+                                            {profileHref ? (
+                                                <Link
+                                                    href={profileHref}
+                                                    onNavigate={(event) =>
+                                                        navigateFromMore(profileHref, event)
+                                                    }
+                                                    className={cn(
+                                                        mobileActionClass,
+                                                        profileActive &&
+                                                            "bg-brand-soft text-brand-text",
+                                                    )}
+                                                    aria-current={
+                                                        profileActive ? "page" : undefined
+                                                    }
+                                                >
+                                                    <NavIcon href={profileHref} size="md" />
+                                                    Profile
+                                                </Link>
+                                            ) : null}
+                                        </div>
+                                    </MobileActionDrawer>
+                                </li>
+                            ) : null}
+                        </ul>
+                    </div>
                 </div>
                 {centerAction ? (
                     <div className="pointer-events-auto">

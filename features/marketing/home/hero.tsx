@@ -1,0 +1,168 @@
+import Link from "next/link";
+
+import { cn } from "@/lib/utils";
+
+import { AppImage } from "@/components/shared/app-image";
+import { ArrowRight, Check, UserPlus } from "@/components/shared/icons";
+import { Logo } from "@/components/shared/logo";
+import { Button } from "@/components/ui/button";
+
+import { HeroBg } from "../hero-bg";
+import { RotatingBrokerHeadline } from "../rotating-broker-headline";
+
+import { LANDING_ART } from "./images";
+
+const BROKER_SIGNUP_HREF = "/register?portal=broker";
+const CONTAINER = "mx-auto inline-full px-4 max-inline-7xl md:px-8";
+
+const FACTS = ["Made for phones", "Nothing to install", "Built for brokers"];
+
+const NAV_LINKS = [
+    { label: "Why it helps", href: "#slips" },
+    { label: "How it works", href: "#day" },
+    { label: "Questions", href: "#faq" },
+];
+
+/** Full-bleed photo hero. One headline, one lede, two actions. No app mock-ups here. */
+export function LandingHero() {
+    return (
+        <section className="relative isolate flex flex-col overflow-clip bg-brand-ink text-canvas min-block-svh">
+            <div aria-hidden="true" className="absolute inset-0 -z-10">
+                {LANDING_ART.hero.src ? (
+                    <AppImage
+                        src={LANDING_ART.hero.src}
+                        alt=""
+                        fill
+                        priority
+                        sizes="100vw"
+                        className="object-cover"
+                    />
+                ) : (
+                    // Looping aerial video; phones and reduced-motion get the still poster.
+                    <HeroBg />
+                )}
+            </div>
+            {/* Even dark wash, deeper at the top and bottom, so text reads on any photo. */}
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-ink/55" />
+            <div
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 bg-linear-to-b from-brand-ink/80 via-transparent to-brand-ink"
+            />
+
+            <LandingHeader />
+
+            <div
+                className={cn(
+                    CONTAINER,
+                    "flex flex-1 flex-col items-center justify-center py-16 text-center md:py-24",
+                )}
+            >
+                <p
+                    className="
+                      body-sm mbe-6 inline-flex items-center gap-2 rounded-full border border-canvas/20
+                      bg-canvas/10 px-4 py-1.5 font-medium text-canvas backdrop-blur-md
+                    "
+                >
+                    <span
+                        aria-hidden="true"
+                        className="rounded-full bg-highlight block-2 inline-2"
+                    />
+                    For real estate brokers
+                </p>
+
+                <RotatingBrokerHeadline size="display-1" className="text-center max-inline-4xl" />
+
+                <p className="body-lg mbs-6 text-canvas/90 max-inline-2xl">
+                    Add listings, keep every client on one card and book site visits. Track each
+                    deal to a close, right from your phone.
+                </p>
+
+                <div className="mbs-10 flex flex-col gap-3 inline-full sm:flex-row sm:justify-center">
+                    <Button
+                        size="lg"
+                        variant="highlight"
+                        nativeButton={false}
+                        render={<Link href={BROKER_SIGNUP_HREF} prefetch={false} />}
+                    >
+                        <UserPlus aria-hidden="true" data-icon="inline-start" />
+                        Create broker account
+                    </Button>
+                    <Button
+                        size="lg"
+                        variant="highlight-outline"
+                        nativeButton={false}
+                        render={<a href="#day" />}
+                        className="group sm:order-first"
+                    >
+                        See how it works
+                        <ArrowRight
+                            aria-hidden="true"
+                            data-icon="inline-end"
+                            className="transition-transform duration-150 group-hover:translate-x-0.5"
+                        />
+                    </Button>
+                </div>
+
+                <ul className="mbs-10 flex flex-wrap justify-center gap-x-6 gap-y-2">
+                    {FACTS.map((fact) => (
+                        <li key={fact} className="body-sm flex items-center gap-2 text-canvas/85">
+                            <Check aria-hidden="true" className="text-highlight block-4 inline-4" />
+                            {fact}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+    );
+}
+
+/** Floating glass bar: logo, section links (desktop), account actions. */
+function LandingHeader() {
+    return (
+        <header className={cn(CONTAINER, "relative z-20 pbs-4 md:pbs-6")}>
+            <div
+                className="
+                  flex items-center justify-between gap-4 rounded-card border border-canvas/15
+                  bg-brand-ink/50 py-2 ps-5 pe-2 shadow-lg backdrop-blur-lg
+                "
+            >
+                <Logo variant="accent" className="min-block-11" />
+
+                <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
+                    {NAV_LINKS.map((link) => (
+                        <a
+                            key={link.href}
+                            href={link.href}
+                            className="
+                              body-sm flex items-center rounded-control px-4 font-medium text-canvas/80
+                              transition-colors duration-150 min-block-11
+                              hover:bg-canvas/10 hover:text-canvas
+                            "
+                        >
+                            {link.label}
+                        </a>
+                    ))}
+                </nav>
+
+                <nav aria-label="Account" className="flex items-center gap-1">
+                    <Button
+                        variant="ghost"
+                        nativeButton={false}
+                        render={<Link href="/login" prefetch={false} />}
+                        className="text-canvas min-block-11 hover:bg-canvas/10 hover:text-canvas"
+                    >
+                        Log in
+                    </Button>
+                    <Button
+                        variant="highlight"
+                        nativeButton={false}
+                        render={<Link href={BROKER_SIGNUP_HREF} prefetch={false} />}
+                        className="min-block-11"
+                    >
+                        Get started
+                    </Button>
+                </nav>
+            </div>
+        </header>
+    );
+}

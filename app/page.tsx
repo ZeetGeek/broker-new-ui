@@ -6,16 +6,15 @@ import { getProductionOrigin } from "@/lib/seo/request";
 
 import { HomeStructuredData } from "@/components/seo/home-structured-data";
 
+import { LandingClosing } from "@/features/marketing/home/closing";
+import { LandingDay } from "@/features/marketing/home/day";
+import { LandingFaq } from "@/features/marketing/home/faq";
+import { LandingFooter } from "@/features/marketing/home/footer";
+import { LandingHero } from "@/features/marketing/home/hero";
+import { LandingSlips } from "@/features/marketing/home/slips";
+import { LandingSteps } from "@/features/marketing/home/steps";
 import { HomeEntry } from "@/features/marketing/home-entry";
-import { HomeHero } from "@/features/marketing/home-hero";
-import { LandingClosing } from "@/features/marketing/landing/closing";
-import { LandingDetails } from "@/features/marketing/landing/details";
-import { LandingFaq } from "@/features/marketing/landing/faq";
-import { LandingFooter } from "@/features/marketing/landing/footer";
-import { LandingHow } from "@/features/marketing/landing/how";
 import { LandingCurrencyProvider } from "@/features/marketing/landing/landing-currency";
-import { LandingSlips } from "@/features/marketing/landing/slips";
-import { LandingTour } from "@/features/marketing/landing/tour";
 
 export async function generateMetadata() {
     const origin = await getProductionOrigin();
@@ -34,22 +33,11 @@ export default async function Page() {
             <div className="bg-canvas">
                 {origin && <HomeStructuredData origin={origin} />}
                 <HomeEntry>
-                    <HomeHero />
-                    <main
-                        className="lp"
-                        style={{
-                            background: "var(--color-canvas)",
-                            color: "var(--color-ink)",
-                            fontFamily: "var(--font-sans), 'DM Sans', system-ui, sans-serif",
-                            lineHeight: 1.55,
-                            fontSize: 16,
-                            overflowX: "clip",
-                        }}
-                    >
+                    <LandingHero />
+                    <main className="overflow-x-clip bg-canvas text-ink">
                         <LandingSlips />
-                        <LandingTour />
-                        <LandingDetails />
-                        <LandingHow />
+                        <LandingDay />
+                        <LandingSteps />
                         <LandingFaq />
                         <LandingClosing />
                     </main>

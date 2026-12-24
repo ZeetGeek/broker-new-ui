@@ -6,7 +6,14 @@ import { cn } from "@/lib/utils";
 
 const BROKER_FEATURES = ["property listings.", "client records.", "site visits.", "ongoing deals."];
 
-export function RotatingBrokerHeadline({ className }: { className?: string }) {
+export function RotatingBrokerHeadline({
+    className,
+    size = "display-2",
+}: {
+    className?: string;
+    /** Type step from app/common.scss. */
+    size?: "display-1" | "display-2";
+}) {
     const containerRef = useRef<HTMLSpanElement>(null);
     const indexRef = useRef(0);
 
@@ -62,7 +69,8 @@ export function RotatingBrokerHeadline({ className }: { className?: string }) {
     return (
         <h1
             className={cn(
-                "display-2 relative text-canvas [text-shadow:0_2px_24px_var(--color-brand-ink)]",
+                size,
+                "relative text-canvas [text-shadow:0_2px_24px_var(--color-brand-ink)]",
                 className,
             )}
         >

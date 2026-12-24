@@ -1061,9 +1061,14 @@ Content max-width 1280px, centred, 16px page gutter on mobile and 32px on deskto
 
 ### 5.3 Bottom navigation
 
-Five items, fixed, `surface` background with a top `border`. Home · Properties ·
-Contacts · Visits · Profile. Active item is `brand`; inactive is `ink-subtle`. Icon
-above a 11px label. Height 56px plus `env(safe-area-inset-bottom)`.
+A floating dock (`components/layout/portal-mobile-nav.tsx`), fixed above
+`env(safe-area-inset-bottom)`: a `brand-ink` bar, `rounded-card`, 64px tall, with three
+primary tabs plus **More**, and a 64px `brand` quick-add button beside it. Icon above a
+12px label. The active tab gets a `highlight` (lime) indicator behind its icon, a
+`highlight-ink` icon, and a `surface` semibold label; inactive tabs are `surface` at
+70%. The indicator slides between tabs with `transform` only. Focus ring is
+`highlight`, because a `brand` ring does not show on the dark bar. A `canvas` fade
+behind the dock keeps scrolling content from crowding it.
 
 Owners and brokers get different middle items. The bar itself never changes shape
 between roles.

@@ -175,8 +175,7 @@
     /* Separate + spacing so every listing row reads as its own bordered box. */
     border-collapse: separate;
     border-spacing: 0 0.75rem;
-    /* border-spacing also pads above the header row; cancel that gap under the tabs. */
-    margin-block-start: -0.75rem;
+    /* The spacing above the header row is the gap under the tabs; cancel the one below the last row. */
     margin-block-end: -0.75rem;
     text-align: start;
 }
@@ -209,31 +208,30 @@
     background: var(--color-surface);
     isolation: isolate;
 }
-.table thead::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline: calc(-1 * var(--listings-inset));
-    z-index: -1;
-    background: var(--color-surface);
-}
 /*
-  Sticky header extras, anchored to the header box itself:
-  ::before masks the 12px gap under it so rows scroll out of sight there;
-  first cell ::after is a card-wide divider shown only once the list scrolls
+  Sticky header extras, anchored to the first header cell — never to thead.
+  Safari does not use a sticky thead as the containing block for an absolute
+  child, so a mask hung on thead stretches over the whole table and hides
+  every row. A cell is a containing block in every browser.
+  ::before is a card-wide mask behind the header cells and through the 12px
+  gaps above and under them, so rows scroll out of sight there (Safari keeps
+  the gap above the header while it is stuck; other browsers scroll it away);
+  ::after is a card-wide divider shown only once the list scrolls
   (same cue as the Today's visits tabs bar).
 */
 .table th {
     position: relative;
 }
-.table th::before {
+.table th:first-child::before {
     content: "";
     position: absolute;
-    inset-inline: -1px;
-    /* Start below the 1px bottom border (100% = padding box) so it isn't painted over. */
-    inset-block-start: calc(100% + 1px);
-    block-size: 0.75rem;
-    z-index: 0;
+    /* Offsets are from the padding box: step out over the 1px borders. */
+    inset-block-start: calc(-1px - 0.75rem);
+    inset-inline-start: calc(-1 * var(--listings-inset) - 1px);
+    inline-size: calc(100cqi + 2 * var(--listings-inset));
+    block-size: calc(100% + 2px + 1.5rem);
+    /* Behind every header cell, still inside thead's stacking context (above rows). */
+    z-index: -1;
     background: var(--color-surface);
     pointer-events: none;
 }
@@ -243,7 +241,6 @@
     inset-inline-start: calc(-1 * var(--listings-inset) - 1px);
     inset-block-start: calc(100% + 0.75rem);
     inline-size: calc(100cqi + 2 * var(--listings-inset));
-    /* Above the later cells' gap masks, which would otherwise paint over it. */
     z-index: 1;
     block-size: 1px;
     background: var(--color-border-warm);
@@ -749,6 +746,7 @@
 @container dashboard-listings (max-width: 44rem) {
     .table {
         display: block;
+        margin-block-start: -0.75rem;
         margin-block-end: 0;
     }
     .table tbody {
