@@ -176,6 +176,16 @@ export const sampleVisits = {
                 clientAvatarUrl: deal.buyer.avatarUrl ?? null,
                 propertyId: deal.property.id,
                 propertyTitle: deal.property.title,
+                property: {
+                    ...EMPTY_PROPERTY_FACTS,
+                    id: deal.property.id,
+                    title: deal.property.title,
+                    locality: deal.property.locality,
+                    city: deal.property.city,
+                    imageUrl: deal.property.imageSrc,
+                    saleAmountInr: deal.property.isRent ? null : (deal.property.amountInr ?? null),
+                    rentAmountInr: deal.property.isRent ? (deal.property.amountInr ?? null) : null,
+                },
             }),
         );
     },

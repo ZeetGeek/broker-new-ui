@@ -98,6 +98,8 @@ export type BookableLead = {
     clientAvatarUrl?: string | null;
     propertyId: string;
     propertyTitle: string;
+    /** Listing details for the property picker; unset when the API omits them. */
+    property?: VisitPropertyOption;
 };
 
 /** Counts and options come on page 1 only; later pages send null. */
@@ -111,6 +113,7 @@ type ApiVisitListPage = Paged<ApiShowing> & {
 type ApiExclusiveOpen = {
     items?: Array<{ property: { id: string }; slots: Array<{ startAt: string }> }>;
     leadOptions?: ApiLeadOption[];
+    propertyOptions?: ApiVisitPropertyOption[];
 };
 
 const EMPTY_COUNTS: Record<VisitTab, number> = {
@@ -321,6 +324,12 @@ export const siteVisitsApi = withTestNetwork({
         const response = await apiFetch<ApiExclusiveOpen>(
             "/slots/broker/exclusive/open?leadsOnly=true",
         );
+        const properties = new Map(
+            (response.propertyOptions ?? []).map((option) => [
+                option.id,
+                mapVisitPropertyOption(option),
+            ]),
+        );
         return (response.leadOptions ?? [])
             .filter((lead) => lead.clientId)
             .map((lead) => ({
@@ -330,6 +339,7 @@ export const siteVisitsApi = withTestNetwork({
                 clientAvatarUrl: lead.clientAvatarUrl ?? null,
                 propertyId: lead.propertyId,
                 propertyTitle: lead.propertyTitle,
+                property: properties.get(lead.propertyId),
             }));
     },
 
