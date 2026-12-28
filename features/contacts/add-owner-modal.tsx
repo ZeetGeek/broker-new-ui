@@ -18,7 +18,7 @@ import { CallIcon, UserRound } from "@/components/shared/icons";
 import { LocalityCombobox } from "@/components/shared/locality-combobox";
 
 import { FEATURE_RERA_VERIFICATION } from "@/config/index";
-import { SOURCE_OPTIONS } from "@/features/contacts/buyer-options";
+import { PICKABLE_SOURCE_OPTIONS } from "@/features/contacts/buyer-options";
 import {
     CHECK_FIELDS_ERROR,
     ComboboxField,
@@ -486,7 +486,7 @@ export function AddOwnerModal({
                                 value={values.source ?? ""}
                                 placeholder="Choose a source"
                                 emptyText="No source matches"
-                                options={SOURCE_OPTIONS.map((option) => ({
+                                options={PICKABLE_SOURCE_OPTIONS.map((option) => ({
                                     value: option.value,
                                     label: option.label,
                                 }))}

@@ -31,7 +31,7 @@ import { LocalityCombobox } from "@/components/shared/locality-combobox";
 import { WorkflowLink } from "@/components/shared/workflow-link";
 import { Button } from "@/components/ui/button";
 
-import { SOURCE_OPTIONS } from "@/features/contacts/buyer-options";
+import { PICKABLE_SOURCE_OPTIONS } from "@/features/contacts/buyer-options";
 import {
     BudgetRangeField,
     CHECK_FIELDS_ERROR,
@@ -698,7 +698,7 @@ export function AddBuyerModal({
                                 value={values.source ?? "walk_in"}
                                 placeholder="Choose a source"
                                 emptyText="No source matches"
-                                options={SOURCE_OPTIONS.map((option) => ({
+                                options={PICKABLE_SOURCE_OPTIONS.map((option) => ({
                                     value: option.value,
                                     label: option.label,
                                 }))}

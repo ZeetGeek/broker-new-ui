@@ -1,20 +1,12 @@
 "use client";
 
-import { Bar, BarChart, Cell, LabelList, XAxis, YAxis } from "recharts";
-
 import { formatCommission } from "@/lib/format/commission";
 import { plural } from "@/lib/format/plural";
 import { BROKER_PIPELINE_HREF } from "@/lib/routes/broker";
 import { cn } from "@/lib/utils";
 
 import { EmptyState } from "@/components/empty-state";
-import { ChartBar, Info, Wallet } from "@/components/shared/icons";
-import {
-    type ChartConfig,
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-} from "@/components/ui/chart";
+import { ChartBar, Info, TrendingUp, Wallet } from "@/components/shared/icons";
 
 import { DeltaPill } from "@/features/earnings/earnings-card";
 import { type EarningsReport, percentChange } from "@/features/earnings/earnings-math";
@@ -23,17 +15,12 @@ const SALE_COLOR = "#7dd3fc";
 const RENT_COLOR = "#fdba74";
 
 const HERO_CLASS_NAME =
-    "@container flex flex-col justify-center gap-4 rounded-card bg-linear-to-br from-[#1b7a5a] to-[#16664d] p-5 text-surface shadow-[0_4px_12px_rgb(16_59_45/0.12)] block-full min-inline-0 sm:gap-5 sm:p-6";
-
-const CHART_CONFIG = {
-    amount: { label: "Commission" },
-    sale: { label: "Sale", color: SALE_COLOR },
-    rent: { label: "Rent", color: RENT_COLOR },
-} satisfies ChartConfig;
+    "@container flex flex-col justify-between gap-5 rounded-card bg-linear-to-br from-[#1b7a5a] to-[#16664d] p-5 text-surface shadow-[0_4px_12px_rgb(16_59_45/0.12)] block-full min-inline-0 sm:gap-5 sm:p-6";
 
 /**
- * Dark attention card: period total, labelled sale/rent bars, then breakdown.
- * Spacing uses one rhythm (gap-4) so stretched grid height does not leave uneven bands.
+ * Dark attention card: period total and comparison on top, sale/rent split
+ * anchored to the bottom. The split only shows when both kinds earned money;
+ * otherwise one line says where it all came from, so the total never repeats.
  */
 export function EarningsHero({
     report,
@@ -92,34 +79,23 @@ export function EarningsHero({
         },
     ];
 
-    const chartData = rows.map((row) => ({
-        kind: row.label,
-        key: row.key,
-        amount: row.amount,
-        pct: row.pct,
-        fill: row.color,
-    }));
-
-    const hasMix = earnedInr > 0 && rows.some((row) => row.amount > 0);
+    // One kind only (all sale or all rent): the split would just repeat the total.
+    const hasMix = rows.every((row) => row.amount > 0);
+    const onlyRow = hasMix ? null : rows.find((row) => row.amount > 0);
 
     return (
         <section aria-labelledby="earnings-hero-heading" className={cn(HERO_CLASS_NAME, className)}>
-            <div className="flex flex-col gap-2.5 min-inline-0">
+            <div className="flex flex-col gap-3 min-inline-0">
                 <h2 id="earnings-hero-heading" className="sr-only">
                     Estimated earnings
                 </h2>
 
                 <div className="flex flex-col items-start gap-y-3 min-inline-0 @sm:flex-row @sm:flex-wrap @sm:items-center @sm:gap-x-4 @sm:gap-y-2">
-                    <p
-                        className={cn(
-                            "leading-none tabular-nums",
-                            earnedInr > 0 ? "h1 text-highlight" : "h2 text-surface",
-                        )}
-                    >
-                        {earnedInr > 0 ? formatCommission(earnedInr) : "Nothing yet"}
+                    <p className="h1 leading-none text-highlight tabular-nums">
+                        {formatCommission(earnedInr)}
                     </p>
 
-                    {earnedInr > 0 && perBucketInr ? (
+                    {perBucketInr ? (
                         <>
                             <span
                                 aria-hidden
@@ -141,7 +117,7 @@ export function EarningsHero({
                     ) : null}
                 </div>
 
-                {earnedInr > 0 && comparison && previousEarnedInr != null ? (
+                {comparison && previousEarnedInr != null ? (
                     change != null ? (
                         <DeltaPill
                             tone="dark"
@@ -149,73 +125,45 @@ export function EarningsHero({
                             label={`vs ${comparison.phrase} (${formatCommission(previousEarnedInr, true)})`}
                         />
                     ) : (
-                        <p className="body-sm text-brand-soft">
-                            Nothing earned in {comparison.phrase}
+                        <p
+                            className="
+                              body-xs inline-flex items-center gap-1.5 self-start rounded-full bg-surface/12 px-2.5 py-1
+                              font-medium text-surface
+                            "
+                        >
+                            <TrendingUp aria-hidden className="shrink-0 block-3.5 inline-3.5" />
+                            Up from nothing in {comparison.phrase}
                         </p>
                     )
                 ) : null}
-
-                {earnedInr === 0 ? (
-                    <p className="body-sm text-brand-soft max-inline-xs">
-                        Mark a deal as sold in your pipeline and its commission shows up here.
-                    </p>
-                ) : null}
             </div>
 
-            {hasMix ? (
-                <div className="flex flex-col gap-4 min-inline-0">
-                    <ChartContainer
-                        config={CHART_CONFIG}
-                        className="aspect-auto block-28 inline-full sm:block-32"
-                        aria-label={`Sale ${salePct}%, rent ${rentPct}%`}
-                    >
-                        <BarChart
-                            accessibilityLayer
-                            layout="vertical"
-                            data={chartData}
-                            margin={{ top: 4, left: 4, right: 40, bottom: 4 }}
-                            barCategoryGap="28%"
-                        >
-                            <XAxis type="number" hide />
-                            {/* Category axis kept for layout; ticks hidden — Sale/Rent is in the breakdown. */}
-                            <YAxis dataKey="kind" type="category" hide />
-                            <ChartTooltip
-                                cursor={false}
-                                content={
-                                    <ChartTooltipContent
-                                        hideLabel
-                                        formatter={(value) => (
-                                            <span className="font-semibold tabular-nums">
-                                                {formatCommission(Number(value))}
-                                            </span>
-                                        )}
-                                    />
-                                }
-                            />
-                            <Bar dataKey="amount" radius={8} isAnimationActive={false}>
-                                {chartData.map((entry) => (
-                                    <Cell key={entry.key} fill={entry.fill} />
-                                ))}
-                                <LabelList
-                                    dataKey="pct"
-                                    position="right"
-                                    offset={8}
-                                    fontSize={12}
-                                    fill="white"
-                                    formatter={(value) => `${Number(value)}%`}
-                                />
-                            </Bar>
-                        </BarChart>
-                    </ChartContainer>
-
+            <div className="mbs-auto flex flex-col gap-4 min-inline-0">
+                {hasMix ? (
                     <div
-                        aria-hidden
-                        className="
-                          bg-[color-mix(in_srgb,var(--color-brand-soft)_22%,transparent)]
-                          block-px
-                        "
-                    />
+                        role="img"
+                        aria-label={`Sale ${salePct}%, rent ${rentPct}%`}
+                        className="flex gap-1 overflow-hidden rounded-full block-2.5"
+                    >
+                        {rows.map((row) => (
+                            <span
+                                key={row.key}
+                                className="rounded-full block-full"
+                                style={{ backgroundColor: row.color, flexGrow: row.pct }}
+                            />
+                        ))}
+                    </div>
+                ) : null}
 
+                <div
+                    aria-hidden
+                    className="
+                      bg-[color-mix(in_srgb,var(--color-brand-soft)_22%,transparent)]
+                      block-px
+                    "
+                />
+
+                {hasMix ? (
                     <dl className="grid grid-cols-2 gap-4">
                         {rows.map((row) => (
                             <div
@@ -233,27 +181,34 @@ export function EarningsHero({
                                         className="rounded-full block-2 inline-2"
                                         style={{ backgroundColor: row.color }}
                                     />
-                                    {row.label}
+                                    {row.label} · {row.pct}%
                                 </dt>
                                 <dd className="h5 text-surface tabular-nums">
                                     {formatCommission(row.amount, true)}
                                 </dd>
-                                <dd>
-                                    <span
-                                        className="
-                                          body-xs inline-flex items-center rounded-full bg-[color-mix(in_srgb,var(--color-surface)_12%,transparent)] px-2
-                                          py-0.5 font-medium
-                                          text-brand-soft
-                                        "
-                                    >
-                                        {row.count > 0 ? plural(row.count, "deal") : "No deals"}
-                                    </span>
+                                <dd className="body-xs text-brand-soft">
+                                    {plural(row.count, "deal")}
                                 </dd>
                             </div>
                         ))}
                     </dl>
-                </div>
-            ) : null}
+                ) : onlyRow ? (
+                    <p className="body-sm flex flex-wrap items-center gap-x-2 gap-y-1 text-brand-soft">
+                        <span
+                            aria-hidden
+                            className="rounded-full block-2 inline-2"
+                            style={{ backgroundColor: onlyRow.color }}
+                        />
+                        <span className="font-medium text-surface">
+                            All from {onlyRow.key === "sale" ? "sales" : "rentals"}
+                        </span>
+                        <span aria-hidden>·</span>
+                        <span>
+                            {plural(onlyRow.count, onlyRow.key === "sale" ? "sale" : "rental")}
+                        </span>
+                    </p>
+                ) : null}
+            </div>
 
             {report.unvaluedClosedCount > 0 ? (
                 <p

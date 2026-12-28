@@ -5,7 +5,7 @@ import { StatusTabs } from "@/components/shared/status-tabs";
 
 import type { DealsView } from "@/features/pipeline/types";
 
-export type OutcomeView = Exclude<DealsView, "board">;
+export type OutcomeView = Exclude<DealsView, "board" | "all">;
 
 const PIPELINE_TABS: {
     view: DealsView;
@@ -13,6 +13,12 @@ const PIPELINE_TABS: {
     compactLabel: string;
     dotClassName: string;
 }[] = [
+    {
+        view: "all",
+        label: "All deals",
+        compactLabel: "All",
+        dotClassName: "bg-ink-subtle",
+    },
     {
         view: "board",
         label: "Active deals",
