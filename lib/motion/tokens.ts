@@ -39,5 +39,11 @@ export const reveal = {
     duration: 0.5,
     distance: 12,
     stagger: 0.08,
+    /** Tighter step for short lines (list points, heading parts): 50ms. */
+    staggerTight: 0.05,
+    /** Start size of a card that settles into place as it rises. */
+    settleScale: 0.96,
+    /** How far a scroll-linked layer starts below its resting place, in px. */
+    drift: 48,
     ease: ease.smoothOut,
 } as const;

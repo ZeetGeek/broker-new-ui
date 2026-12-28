@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from "motion/react";
 
 import { spring } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
@@ -21,20 +21,24 @@ const WORD_MS = 2600;
 export function HeroHeadline({ className }: { className?: string }) {
     const reduceMotion = useReducedMotion();
     const [index, setIndex] = useState(0);
+    const ref = useRef<HTMLHeadingElement>(null);
+    // Scrolled past, the headline holds its word: nothing animates off screen.
+    const inView = useInView(ref);
 
     useEffect(() => {
-        if (reduceMotion) return;
+        if (reduceMotion || !inView) return;
         const timer = setInterval(() => {
             // A hidden tab keeps its word, so it never catches up in a burst.
             if (!document.hidden) setIndex((current) => (current + 1) % WORDS.length);
         }, WORD_MS);
         return () => clearInterval(timer);
-    }, [reduceMotion]);
+    }, [reduceMotion, inView]);
 
     const word = WORDS[index];
 
     return (
         <h1
+            ref={ref}
             className={cn(
                 "display-2 text-center text-canvas [text-shadow:0_2px_24px_var(--color-brand-ink)]",
                 className,

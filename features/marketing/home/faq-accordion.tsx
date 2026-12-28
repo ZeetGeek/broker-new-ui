@@ -29,7 +29,14 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                               md:gap-6 md:py-6
                             "
                         >
-                            <span className="h6 text-ink">{q}</span>
+                            <span
+                                className="
+                                  h6 text-ink transition-colors duration-160 ease-out
+                                  group-hover:text-brand-text motion-reduce:transition-none
+                                "
+                            >
+                                {q}
+                            </span>
                             <IconButtonFace>
                                 <ChevronDownIcon
                                     className="

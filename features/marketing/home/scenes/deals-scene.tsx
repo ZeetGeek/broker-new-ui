@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Check, Handshake } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
+import { samplePhoto } from "./sample-people";
 import { type SceneProps, SceneStage } from "./scene-stage";
 import {
     appear,
@@ -170,16 +171,26 @@ export function DealsScene({ active, paused, className }: SceneProps) {
 
                                 <div className={styles.parties}>
                                     <span className={styles.party}>
-                                        <UserAvatar name="Priya S." size="2xs" framed={false} />
+                                        <UserAvatar
+                                            name="Rohan M."
+                                            imageUrl={samplePhoto("Rohan M.")}
+                                            size="2xs"
+                                            framed={false}
+                                        />
                                         <span className={styles.rowText}>
-                                            <span className={styles.partyName}>Priya S.</span>
+                                            <span className={styles.partyName}>Rohan M.</span>
                                             <span className={styles.partyRole}>Client</span>
                                         </span>
                                     </span>
                                     <span className={styles.party}>
-                                        <UserAvatar name="Sam Carter" size="2xs" framed={false} />
+                                        <UserAvatar
+                                            name="Emma Clarke"
+                                            imageUrl={samplePhoto("Emma Clarke")}
+                                            size="2xs"
+                                            framed={false}
+                                        />
                                         <span className={styles.rowText}>
-                                            <span className={styles.partyName}>Sam Carter</span>
+                                            <span className={styles.partyName}>Emma Clarke</span>
                                             <span className={styles.partyRole}>Owner</span>
                                         </span>
                                     </span>

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Bell, CalendarClock, Check } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
+import { samplePhoto } from "./sample-people";
 import { type SceneProps, SceneStage } from "./scene-stage";
 import {
     appear,
@@ -102,9 +103,14 @@ export function ViewingsScene({ active, paused, className }: SceneProps) {
                         <span className={styles.linkThumb}></span>
                         <span className={styles.rowText}>
                             <span className={styles.name}>Greenview flat</span>
-                            <span className={styles.preview}>with Priya S.</span>
+                            <span className={styles.preview}>with Daniel R.</span>
                         </span>
-                        <UserAvatar name="Priya S." size="2xs" framed={false} />
+                        <UserAvatar
+                            name="Daniel R."
+                            imageUrl={samplePhoto("Daniel R.")}
+                            size="2xs"
+                            framed={false}
+                        />
                     </div>
                 </div>
 

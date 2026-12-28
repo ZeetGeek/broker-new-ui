@@ -16,7 +16,7 @@ import { APP_NAME } from "@/config";
 import { InViewScene, type InViewSceneName } from "./scenes/in-view-scene";
 import { ArtObject } from "./art-object";
 import { type ArtSlot, LANDING_ART } from "./images";
-import { RevealItem } from "./reveal";
+import { Pop, Reveal, RevealItem, RevealList, RevealPart } from "./reveal";
 import { SectionHeader } from "./section-header";
 
 const ROWS: {
@@ -120,7 +120,7 @@ const ROWS: {
 /** Six everyday slips and the feature that fixes each one. One row per feature. */
 export function LandingDay() {
     return (
-        <section id="day" aria-labelledby="day-title" className="bg-surface py-14 md:py-24">
+        <section id="day" aria-labelledby="day-title" className="bg-canvas py-14 md:py-24">
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
                 <SectionHeader
                     id="day-title"
@@ -133,47 +133,55 @@ export function LandingDay() {
 
                 <ol className="mbs-10 flex flex-col gap-14 md:mbs-16 md:gap-24">
                     {ROWS.map((row, i) => (
-                        <RevealItem
-                            standalone
+                        // The picture, the copy and the points each reveal when they
+                        // reach the screen: on a phone they are stacked and arrive in turn.
+                        <li
                             key={row.label}
                             className="grid items-center gap-8 md:grid-cols-2 md:gap-16"
                         >
-                            {row.scene ? (
-                                <InViewScene
-                                    name={row.scene}
-                                    className={cn(
-                                        "aspect-4/5 sm:aspect-4/3 md:aspect-5/4",
-                                        i % 2 === 1 && "md:order-2",
-                                    )}
-                                />
-                            ) : (
-                                <ArtObject
-                                    art={row.art}
-                                    icon={row.icon}
-                                    sizes="(min-width: 768px) 560px, 90vw"
-                                    className={cn(
-                                        "aspect-video md:aspect-5/4",
-                                        i % 2 === 1 && "md:order-2",
-                                    )}
-                                />
-                            )}
+                            <Reveal effect="settle" className={cn(i % 2 === 1 && "md:order-2")}>
+                                {row.scene ? (
+                                    <InViewScene
+                                        name={row.scene}
+                                        className="aspect-4/5 sm:aspect-4/3 md:aspect-5/4"
+                                    />
+                                ) : (
+                                    <ArtObject
+                                        art={row.art}
+                                        icon={row.icon}
+                                        sizes="(min-width: 768px) 560px, 90vw"
+                                        className="aspect-video md:aspect-5/4"
+                                    />
+                                )}
+                            </Reveal>
                             <div className="flex flex-col gap-5">
-                                <p className="eyebrow text-brand-text">
-                                    {String(i + 1).padStart(2, "0")} · {row.label}
-                                </p>
-                                <p className="body border-s-2 border-border-warm ps-3 text-pretty text-ink-muted">
-                                    “{row.slip}”
-                                </p>
-                                <h3 className="h2 text-ink">{row.title}</h3>
-                                <p className="body-lg text-ink-muted">{row.body}</p>
-                                <ul className="flex flex-col gap-3 border-bs border-border-warm pbs-5">
+                                <Reveal stagger="tight" className="flex flex-col gap-5">
+                                    <RevealPart as="p" className="eyebrow text-brand-text">
+                                        {String(i + 1).padStart(2, "0")} · {row.label}
+                                    </RevealPart>
+                                    <RevealPart
+                                        as="p"
+                                        className="body border-s-2 border-border-warm ps-3 text-pretty text-ink-muted"
+                                    >
+                                        “{row.slip}”
+                                    </RevealPart>
+                                    <RevealPart as="h3" className="h2 text-ink">
+                                        {row.title}
+                                    </RevealPart>
+                                    <RevealPart as="p" className="body-lg text-ink-muted">
+                                        {row.body}
+                                    </RevealPart>
+                                </Reveal>
+                                <RevealList
+                                    tight
+                                    className="flex flex-col gap-3 border-bs border-border-warm pbs-5"
+                                >
                                     {row.points.map((point) => (
-                                        <li
+                                        <RevealItem
                                             key={point}
                                             className="body flex items-start gap-3 text-ink"
                                         >
-                                            <span
-                                                aria-hidden="true"
+                                            <Pop
                                                 className="
                                                   mbs-0.5 grid shrink-0 place-items-center rounded-full
                                                   bg-highlight text-highlight-ink block-5 inline-5
@@ -183,13 +191,13 @@ export function LandingDay() {
                                                     className="block-3.5 inline-3.5"
                                                     stroke={3}
                                                 />
-                                            </span>
+                                            </Pop>
                                             {point}
-                                        </li>
+                                        </RevealItem>
                                     ))}
-                                </ul>
+                                </RevealList>
                             </div>
-                        </RevealItem>
+                        </li>
                     ))}
                 </ol>
             </div>

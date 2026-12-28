@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 
 import { AnimatePresence, motion } from "motion/react";
 
@@ -26,7 +25,6 @@ import {
     TrendingDown,
 } from "@/components/shared/icons";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 import { SUPPORT_EMAIL } from "@/config/constants";
 import {
@@ -38,10 +36,10 @@ import {
 
 import { useLandingCurrency } from "../landing/landing-currency";
 
-import { Reveal } from "./reveal";
+import { ActionLink } from "./action-link";
+import { BROKER_SIGNUP_HREF } from "./links";
+import { Pop, Reveal, RevealItem, RevealList } from "./reveal";
 import { SectionHeader } from "./section-header";
-
-const SIGNUP_HREF = "/register?portal=broker";
 
 const INCLUDED = [
     "Unlimited listings",
@@ -234,7 +232,7 @@ export function LandingPricing() {
     const monthlyStandard = formatPlanPrice(monthly.standard, price.currency);
 
     return (
-        <section id="pricing" aria-labelledby="pricing-title" className="bg-canvas py-14 md:py-24">
+        <section id="pricing" aria-labelledby="pricing-title" className="bg-surface py-14 md:py-24">
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
                 <SectionHeader
                     id="pricing-title"
@@ -272,7 +270,8 @@ export function LandingPricing() {
                                     </span>
                                     <span aria-hidden="true"> · </span>
                                     <span className="sr-only">: </span>
-                                    The first {FOUNDING_PLACES} brokers keep this price for life.
+                                    The first {FOUNDING_PLACES} brokers keep this price for as long
+                                    as they stay subscribed.
                                 </p>
                             </div>
                             <FoundingProgress />
@@ -313,15 +312,14 @@ export function LandingPricing() {
                                 </div>
 
                                 <div className="mbs-auto flex flex-col gap-3">
-                                    <Button
+                                    <ActionLink
+                                        href={BROKER_SIGNUP_HREF}
                                         size="lg"
                                         variant="highlight"
-                                        nativeButton={false}
-                                        render={<Link href={SIGNUP_HREF} prefetch={false} />}
                                         className="inline-full"
                                     >
                                         Start your {TRIAL_DAYS} days free
-                                    </Button>
+                                    </ActionLink>
                                     <p className="body-xs flex items-center justify-center gap-1.5 text-canvas/65">
                                         <ShieldCheck
                                             aria-hidden="true"
@@ -341,14 +339,16 @@ export function LandingPricing() {
                             >
                                 <div className="flex flex-col gap-4">
                                     <p className="eyebrow text-highlight">Everything is included</p>
-                                    <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                                    <RevealList
+                                        tight
+                                        className="grid gap-x-6 gap-y-3 sm:grid-cols-2"
+                                    >
                                         {INCLUDED.map((item) => (
-                                            <li
+                                            <RevealItem
                                                 key={item}
                                                 className="body flex items-start gap-3 text-canvas"
                                             >
-                                                <span
-                                                    aria-hidden="true"
+                                                <Pop
                                                     className="
                                                       mbs-0.5 grid shrink-0 place-items-center rounded-full
                                                       bg-highlight/15 text-highlight block-5 inline-5
@@ -358,20 +358,20 @@ export function LandingPricing() {
                                                         className="block-3 inline-3"
                                                         stroke={3}
                                                     />
-                                                </span>
+                                                </Pop>
                                                 {item}
-                                            </li>
+                                            </RevealItem>
                                         ))}
-                                    </ul>
+                                    </RevealList>
                                 </div>
 
                                 <div className="flex flex-col gap-4">
                                     <p className="eyebrow text-canvas/60">
                                         How the {TRIAL_DAYS} days work
                                     </p>
-                                    <ol className="grid gap-3 sm:grid-cols-3">
+                                    <RevealList as="ol" className="grid gap-3 sm:grid-cols-3">
                                         {TRIAL_STEPS.map(({ icon: Icon, when, what }) => (
-                                            <li
+                                            <RevealItem
                                                 key={when}
                                                 className="flex gap-3 rounded-inner border border-canvas/10 bg-canvas/5 p-3 sm:flex-col sm:gap-2"
                                             >
@@ -389,9 +389,9 @@ export function LandingPricing() {
                                                         {what}
                                                     </span>
                                                 </span>
-                                            </li>
+                                            </RevealItem>
                                         ))}
-                                    </ol>
+                                    </RevealList>
                                 </div>
                             </div>
                         </div>
@@ -457,7 +457,7 @@ export function LandingPricing() {
                         Questions about plans? Email{" "}
                         <a
                             href={`mailto:${SUPPORT_EMAIL}`}
-                            className="font-medium text-brand-text underline-offset-4 hover:underline"
+                            className="touch-target font-medium text-brand-text underline-offset-4 hover:underline"
                         >
                             {SUPPORT_EMAIL}
                         </a>

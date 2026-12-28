@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
 import { motion } from "motion/react";
 
@@ -9,17 +8,27 @@ import { spring } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
 import { Logo } from "@/components/shared/logo";
-import { Button } from "@/components/ui/button";
 
-const BROKER_SIGNUP_HREF = "/register?portal=broker";
+import { ActionLink } from "./action-link";
+import { BROKER_SIGNUP_HREF, LOGIN_HREF, SECTION_LINKS } from "./links";
 
-const NAV_LINKS = [
-    { label: "Features", id: "day" },
-    { label: "How to start", id: "how" },
-    { label: "Pricing", id: "pricing" },
-    { label: "Questions", id: "faq" },
-];
+/**
+ * Over the hero the logo and the account buttons sit inside the glass bar's padding
+ * (`ps-3 pe-1.5` on phones, `ps-5 pe-3` from `sm`). Once the bar is solid there is no glass bar, so they slide
+ * out by that same padding and line up with the page container below.
+ */
+const EDGE_SLIDE = "transition-transform duration-300 ease-out motion-reduce:transition-none";
+const EDGE_START = `
+    group-data-[solid=true]/bar:-translate-x-3 sm:group-data-[solid=true]/bar:-translate-x-5
+    rtl:group-data-[solid=true]/bar:translate-x-3 sm:rtl:group-data-[solid=true]/bar:translate-x-5
+`;
+const EDGE_END = `
+    group-data-[solid=true]/bar:translate-x-1.5 sm:group-data-[solid=true]/bar:translate-x-3
+    rtl:group-data-[solid=true]/bar:-translate-x-1.5 sm:rtl:group-data-[solid=true]/bar:-translate-x-3
+`;
 
+/** From this width (`lg`) the bar has room for every section link. */
+const WIDE_BAR_QUERY = "(min-width: 64rem)";
 /** Past this many pixels the bar turns solid. */
 const SOLID_AFTER_PX = 24;
 /** A section counts as current once its top passes this line (just under the bar). */
@@ -34,17 +43,20 @@ function useScrollState() {
 
     useEffect(() => {
         let frame = 0;
+        const wide = window.matchMedia(WIDE_BAR_QUERY);
         const read = () => {
             frame = 0;
             let active = "";
-            for (const { id } of NAV_LINKS) {
+            for (const { id, wideOnly } of SECTION_LINKS) {
+                // A link the bar is not showing cannot be current; the one before it stays lit.
+                if (wideOnly && !wide.matches) continue;
                 const section = document.getElementById(id);
                 if (section && section.getBoundingClientRect().top <= ACTIVE_LINE_PX) active = id;
             }
             // At the very bottom the last section is current, even if it is short.
             const atEnd =
                 window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-            if (atEnd) active = NAV_LINKS.at(-1)?.id ?? active;
+            if (atEnd) active = SECTION_LINKS.at(-1)?.id ?? active;
             // Past the FAQ (closing and footer) nothing in the bar is current.
             const faq = document.getElementById("faq");
             if (!atEnd && faq && faq.getBoundingClientRect().bottom < ACTIVE_LINE_PX) active = "";
@@ -101,9 +113,9 @@ export function LandingHeader() {
             <div className="mx-auto px-4 py-2 inline-full max-inline-7xl md:px-8">
                 <div
                     className="
-                      relative flex items-center justify-between gap-4 py-1.5 ps-5 pe-3
-                      transition-transform duration-300 ease-out
-                      group-data-[solid=false]/bar:translate-y-2 md:group-data-[solid=false]/bar:translate-y-3
+                      relative flex items-center justify-between gap-2 py-1.5 ps-3 pe-1.5 transition-transform duration-300 ease-out
+                      group-data-[solid=false]/bar:translate-y-2 sm:gap-4 sm:ps-5
+                      sm:pe-3 md:group-data-[solid=false]/bar:translate-y-3
                     "
                 >
                     {/* Glass bar over the hero. It fades out as the frosted bar fades in. */}
@@ -118,11 +130,11 @@ export function LandingHeader() {
 
                     <Logo
                         variant={solid ? "default" : "accent"}
-                        className="touch-target min-block-11"
+                        className={cn("touch-target min-block-11", EDGE_SLIDE, EDGE_START)}
                     />
 
                     <nav aria-label="Sections" className="hidden items-center gap-0.5 md:flex">
-                        {NAV_LINKS.map(({ label, id }) => {
+                        {SECTION_LINKS.map(({ label, id, wideOnly }) => {
                             const current = active === id;
                             return (
                                 <a
@@ -135,6 +147,7 @@ export function LandingHeader() {
                                           text-control font-semibold transition-colors duration-150 block-control-md
                                           focus-visible:outline-2 focus-visible:outline-brand
                                         `,
+                                        wideOnly && "max-lg:hidden",
                                         solid
                                             ? current
                                                 ? "text-ink"
@@ -161,11 +174,13 @@ export function LandingHeader() {
                         })}
                     </nav>
 
-                    <nav aria-label="Account" className="flex items-center gap-1">
-                        <Button
+                    <nav
+                        aria-label="Account"
+                        className={cn("flex items-center gap-1", EDGE_SLIDE, EDGE_END)}
+                    >
+                        <ActionLink
+                            href={LOGIN_HREF}
                             variant="ghost"
-                            nativeButton={false}
-                            render={<Link href="/login" prefetch={false} />}
                             className={
                                 solid
                                     ? "text-ink hover:bg-ink/5 hover:text-ink"
@@ -173,14 +188,13 @@ export function LandingHeader() {
                             }
                         >
                             Log in
-                        </Button>
-                        <Button
+                        </ActionLink>
+                        <ActionLink
+                            href={BROKER_SIGNUP_HREF}
                             variant={solid ? "accent" : "highlight"}
-                            nativeButton={false}
-                            render={<Link href={BROKER_SIGNUP_HREF} prefetch={false} />}
                         >
                             Start free
-                        </Button>
+                        </ActionLink>
                     </nav>
                 </div>
             </div>

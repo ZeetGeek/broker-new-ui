@@ -18,14 +18,12 @@ import { APP_NAME } from "@/config";
 import { SUPPORT_EMAIL } from "@/config/constants";
 import { TRIAL_DAYS } from "@/config/pricing";
 
+import { SECTION_LINKS } from "./links";
+import { Reveal, RevealPart } from "./reveal";
+
 const SHARE_TEXT = `I'm using ${APP_NAME} to keep my property listings, clients and viewings in one place. A real estate CRM for agents and brokers, free to start, that works on any phone:`;
 
-const PRODUCT_LINKS = [
-    { label: "Features", href: "#day" },
-    { label: "How to start", href: "#how" },
-    { label: "Pricing", href: "#pricing" },
-    { label: "Questions", href: "#faq" },
-];
+const PRODUCT_LINKS = SECTION_LINKS.map(({ label, id }) => ({ label, href: `#${id}` }));
 
 const LEGAL_LINKS = [
     { label: "Terms", href: "/terms" },
@@ -70,7 +68,7 @@ function siteUrl() {
 }
 
 /**
- * Landing footer: a dark rounded card on the canvas page. Brand and contact on
+ * Landing footer: a full-width dark band. Brand and contact on
  * the left, three short link columns on the right, and the name set huge
  * across the bottom, cut off by the card's edge.
  */
@@ -92,8 +90,8 @@ export function LandingFooter() {
     }
 
     return (
-        <footer className="bg-canvas p-2 md:p-4">
-            <div className="relative isolate overflow-clip rounded-card bg-brand-ink text-canvas">
+        <footer className="bg-canvas">
+            <div className="relative isolate overflow-clip bg-brand-ink text-canvas">
                 {/* Two soft glows, so the dark card has depth. */}
                 <span
                     aria-hidden="true"
@@ -104,10 +102,10 @@ export function LandingFooter() {
                     className="absolute -inset-e-24 inset-be-0 -z-10 rounded-full bg-highlight/10 blur-3xl block-96 inline-96"
                 />
 
-                <div className="mx-auto px-6 pbs-12 inline-full max-inline-7xl md:px-12 md:pbs-20">
-                    <div className="grid gap-12 md:grid-cols-12 md:gap-8">
+                <div className="mx-auto px-4 pbs-12 inline-full max-inline-7xl md:px-8 md:pbs-20">
+                    <Reveal stagger className="grid gap-12 md:grid-cols-12 md:gap-8">
                         {/* Brand and contact. */}
-                        <div className="flex flex-col gap-6 md:col-span-5">
+                        <RevealPart className="flex flex-col gap-6 md:col-span-5">
                             <Logo variant="accent" className="touch-target self-start" />
                             <p className="body text-pretty text-canvas/70 max-inline-sm">
                                 The real estate CRM for agents and brokers. Listings, clients,
@@ -136,10 +134,10 @@ export function LandingFooter() {
                                     />
                                 </a>
                             </div>
-                        </div>
+                        </RevealPart>
 
                         {/* Link columns. */}
-                        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:col-span-7">
+                        <RevealPart className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:col-span-7">
                             <nav aria-labelledby="footer-product" className="flex flex-col gap-3">
                                 <h2 id="footer-product" className={COLUMN_TITLE}>
                                     Product
@@ -220,10 +218,10 @@ export function LandingFooter() {
                                     </li>
                                 </ul>
                             </div>
-                        </div>
-                    </div>
+                        </RevealPart>
+                    </Reveal>
 
-                    <div
+                    <Reveal
                         className="
                           mbs-12 flex flex-col gap-2 border-bs border-canvas/10 pbs-6
                           sm:flex-row sm:items-center sm:justify-between md:mbs-16
@@ -235,16 +233,17 @@ export function LandingFooter() {
                         <p className="body-sm text-canvas/60">
                             Free for {TRIAL_DAYS} days. No card needed.
                         </p>
-                    </div>
+                    </Reveal>
                 </div>
 
                 {/* The name set huge across the card, cut off by its bottom edge. Decorative. */}
-                <div
-                    aria-hidden="true"
-                    className="mx-auto mbs-8 px-6 inline-full max-inline-7xl md:mbs-12 md:px-12"
-                >
-                    {/* The viewBox stops just under the baseline, so "g" and "y" are cut by the edge. */}
-                    <svg viewBox="0 0 1000 214" className="block block-auto inline-full">
+                <Reveal className="mx-auto mbs-8 px-4 inline-full max-inline-7xl md:mbs-12 md:px-8">
+                    {/* Tall enough for the "g" and "y" descenders, so no letter is cut. */}
+                    <svg
+                        aria-hidden="true"
+                        viewBox="0 0 1000 272"
+                        className="block overflow-visible block-auto inline-full"
+                    >
                         <defs>
                             <linearGradient id="footer-wordmark-fill" x1="0" y1="0" x2="0" y2="1">
                                 <stop
@@ -260,10 +259,12 @@ export function LandingFooter() {
                             </linearGradient>
                         </defs>
                         <text
-                            x="500"
+                            // A little wider than the box, so the letters' ink (not their side
+                            // spacing) meets the page container's edges.
+                            x="499"
                             y="200"
                             textAnchor="middle"
-                            textLength="1000"
+                            textLength="1024"
                             lengthAdjust="spacingAndGlyphs"
                             fill="url(#footer-wordmark-fill)"
                             className="font-display font-bold tracking-tight"
@@ -272,7 +273,7 @@ export function LandingFooter() {
                             {APP_NAME}
                         </text>
                     </svg>
-                </div>
+                </Reveal>
             </div>
         </footer>
     );

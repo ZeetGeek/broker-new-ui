@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import type { AppIcon } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
+import { samplePhoto } from "./sample-people";
+
 import styles from "./scene.module.css";
 
 /** Size the scenes are drawn at. Must match `.canvas` in `scene.module.css`. */
@@ -139,7 +141,12 @@ export function SceneToast({
         <div data-scene={id} className={styles.toastSlot} style={style}>
             <div data-scene={`${id}-move`} className={styles.toast}>
                 {person ? (
-                    <UserAvatar name={person} size="xs" framed={false} />
+                    <UserAvatar
+                        name={person}
+                        imageUrl={samplePhoto(person)}
+                        size="xs"
+                        framed={false}
+                    />
                 ) : (
                     Icon && (
                         <span

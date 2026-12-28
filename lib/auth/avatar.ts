@@ -9,6 +9,10 @@ export function normalizeAvatarUrl(avatarUrl?: string | null): string | undefine
     if (!trimmed) {
         return undefined;
     }
+    // A file served by this site (sample faces in /public). "//" would be another host.
+    if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+        return trimmed;
+    }
 
     try {
         const parsed = new URL(trimmed);

@@ -16,6 +16,7 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 
 import { useLandingCurrency } from "../../landing/landing-currency";
 
+import { samplePhoto } from "./sample-people";
 import { type SceneProps, SceneStage } from "./scene-stage";
 import {
     appear,
@@ -126,7 +127,12 @@ export function ClientsScene({ active, paused, className }: SceneProps) {
                     <div data-scene="client-view" className={styles.hiddenSlot} style={shown}>
                         <div data-scene="client-view-move">
                             <div className={styles.profile}>
-                                <UserAvatar name="Priya S." size="md" framed={false} />
+                                <UserAvatar
+                                    name="Priya S."
+                                    imageUrl={samplePhoto("Priya S.")}
+                                    size="md"
+                                    framed={false}
+                                />
                                 <span className={styles.rowText}>
                                     <span className={styles.profileName}>Priya S.</span>
                                     <span className={styles.preview}>Looking for a 2 bed</span>
@@ -196,7 +202,12 @@ export function ClientsScene({ active, paused, className }: SceneProps) {
                     <div data-scene="owner-view" className={styles.hiddenSlot}>
                         <div data-scene="owner-view-move">
                             <div className={styles.profile}>
-                                <UserAvatar name="Sam Carter" size="md" framed={false} />
+                                <UserAvatar
+                                    name="Sam Carter"
+                                    imageUrl={samplePhoto("Sam Carter")}
+                                    size="md"
+                                    framed={false}
+                                />
                                 <span className={styles.rowText}>
                                     <span className={styles.profileName}>Sam Carter</span>
                                     <span className={styles.preview}>555 0178</span>

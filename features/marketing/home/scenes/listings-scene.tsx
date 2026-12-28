@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Check, Home, ImageIcon, Lock, Share2, WhatsAppIcon } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
+import { samplePhoto } from "./sample-people";
 import { type SceneProps, SceneStage } from "./scene-stage";
 import { appear, at, GLIDE, LOOP, type SceneAnimate, swap, useSceneLoop } from "./use-scene-loop";
 
@@ -119,9 +120,14 @@ export function ListingsScene({ active, paused, className }: SceneProps) {
 
                 <div data-scene="client" className={styles.hiddenSlot} style={shown}>
                     <div data-scene="client-move" className={cn(styles.task, styles.sendTo)}>
-                        <UserAvatar name="Priya S." size="xs" framed={false} />
+                        <UserAvatar
+                            name="Aisha K."
+                            imageUrl={samplePhoto("Aisha K.")}
+                            size="xs"
+                            framed={false}
+                        />
                         <span className={styles.rowText}>
-                            <span className={styles.name}>Priya S.</span>
+                            <span className={styles.name}>Aisha K.</span>
                             <span className={styles.preview}>Looking for a 2 bed</span>
                         </span>
                         <span className={styles.swap}>

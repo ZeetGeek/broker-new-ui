@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { cn } from "@/lib/utils";
 
 import { AppImage } from "@/components/shared/app-image";
@@ -11,12 +9,13 @@ import { TRIAL_DAYS } from "@/config/pricing";
 
 import { HeroBg } from "../hero-bg";
 
+import { ActionLink } from "./action-link";
 import { HeroHeadline } from "./hero-headline";
 import { LANDING_ART } from "./images";
 import { LandingHeader } from "./landing-header";
-import { ParallaxLayer } from "./reveal";
+import { BROKER_SIGNUP_HREF } from "./links";
+import { ParallaxLayer, ScrollProgress, ScrollRise } from "./reveal";
 
-const BROKER_SIGNUP_HREF = "/register?portal=broker";
 const CONTAINER = "mx-auto inline-full px-4 max-inline-7xl md:px-8";
 
 const HERO_LEDE = `Listings, clients, viewings and deals in one place, right on your phone. ${APP_NAME} opens in your browser, so there is nothing to install.`;
@@ -38,6 +37,7 @@ export function LandingHero() {
         <>
             {/* Outside the section: the hero's own stacking would trap the fixed bar under later sections. */}
             <LandingHeader />
+            <ScrollProgress />
             <section className="relative isolate flex flex-col overflow-clip bg-brand-ink text-canvas min-block-svh">
                 <ParallaxLayer className="-z-10">
                     <div className="absolute inset-0 animate-landing-settle">
@@ -105,15 +105,14 @@ export function LandingHero() {
                         style={riseDelay(180)}
                         className="mbs-8 flex animate-landing-rise flex-col gap-3 inline-full sm:flex-row sm:justify-center"
                     >
-                        <Button
+                        <ActionLink
+                            href={BROKER_SIGNUP_HREF}
                             size="lg"
                             variant="highlight"
-                            nativeButton={false}
-                            render={<Link href={BROKER_SIGNUP_HREF} prefetch={false} />}
+                            icon={<UserPlus aria-hidden="true" />}
                         >
-                            <UserPlus aria-hidden="true" data-icon="inline-start" />
                             Create free account
-                        </Button>
+                        </ActionLink>
                         <Button
                             size="lg"
                             variant="highlight-outline"
@@ -152,7 +151,8 @@ export function LandingHero() {
                 {/* Safari window, pushed past the hero's bottom edge so the section clips its
                     rounded lower corners. Empty until the app screenshot is ready. */}
                 <div style={riseDelay(300)} className={cn(CONTAINER, "animate-landing-rise")}>
-                    <div className="relative mx-auto -mbe-3 max-inline-6xl md:-mbe-10">
+                    {/* Starts a little low and rises as the page scrolls, like a window sliding up. */}
+                    <ScrollRise className="relative mx-auto -mbe-3 max-inline-6xl md:-mbe-10">
                         <AppImage
                             src="/landing/browser-safari.svg"
                             alt=""
@@ -169,7 +169,7 @@ export function LandingHero() {
                         >
                             <span className="body-xs font-medium text-ink/80">{APP_NAME}</span>
                         </div>
-                    </div>
+                    </ScrollRise>
                 </div>
             </section>
         </>

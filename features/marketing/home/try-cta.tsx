@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { cn } from "@/lib/utils";
 
 import { ArrowRight, Check, UserPlus } from "@/components/shared/icons";
@@ -7,7 +5,9 @@ import { buttonVariants } from "@/components/ui/button";
 
 import { TRIAL_DAYS } from "@/config/pricing";
 
-import { Reveal } from "./reveal";
+import { ActionLink } from "./action-link";
+import { BROKER_SIGNUP_HREF } from "./links";
+import { Pop, Reveal, RevealPart } from "./reveal";
 import { SectionEyebrow } from "./section-eyebrow";
 
 const FACTS = ["No card needed", `${TRIAL_DAYS} days free`];
@@ -18,7 +18,7 @@ const FACTS = ["No card needed", `${TRIAL_DAYS} days free`];
  */
 export function LandingTryCta() {
     return (
-        <section aria-labelledby="try-title" className="bg-surface pbs-14 md:pbs-24">
+        <section aria-labelledby="try-title" className="bg-canvas pbe-14 md:pbe-24">
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
                 <Reveal
                     className="
@@ -26,54 +26,69 @@ export function LandingTryCta() {
                       md:grid-cols-2
                     "
                 >
-                    <div className="flex flex-col items-start gap-5 p-6 sm:p-10 md:gap-6 lg:p-16">
-                        <SectionEyebrow tone="dark">Start small</SectionEyebrow>
-                        <h2 id="try-title" className="display-3 text-balance">
+                    <Reveal
+                        stagger="tight"
+                        className="flex flex-col items-start gap-5 p-6 sm:p-10 md:gap-6 lg:p-16"
+                    >
+                        <RevealPart>
+                            <SectionEyebrow tone="dark">Start small</SectionEyebrow>
+                        </RevealPart>
+                        <RevealPart as="h2" id="try-title" className="display-3 text-balance">
                             <span className="text-canvas">Try the free CRM</span>{" "}
                             <span className="text-highlight">with one listing.</span>
-                        </h2>
-                        <p className="body-lg text-pretty text-canvas/80 max-inline-md">
+                        </RevealPart>
+                        <RevealPart
+                            as="p"
+                            className="body-lg text-pretty text-canvas/80 max-inline-md"
+                        >
                             Add one property, share it with a client and book the viewing. Bring the
                             rest over when you are ready.
-                        </p>
+                        </RevealPart>
 
-                        <div className="flex flex-wrap items-center gap-3 pbs-1">
-                            <Link
-                                href="/register?portal=broker"
-                                prefetch={false}
-                                className={buttonVariants({ size: "lg", variant: "highlight" })}
+                        <RevealPart className="flex flex-wrap items-center gap-3 pbs-1">
+                            <ActionLink
+                                href={BROKER_SIGNUP_HREF}
+                                size="lg"
+                                variant="highlight"
+                                icon={<UserPlus aria-hidden="true" />}
                             >
-                                <UserPlus aria-hidden="true" data-icon="inline-start" />
                                 Create free account
-                            </Link>
+                            </ActionLink>
                             <a
                                 href="#pricing"
                                 className={cn(
                                     buttonVariants({ size: "lg", variant: "link" }),
-                                    "text-canvas",
+                                    "group text-canvas",
                                 )}
                             >
                                 See pricing
-                                <ArrowRight aria-hidden="true" data-icon="inline-end" />
+                                <ArrowRight
+                                    aria-hidden="true"
+                                    data-icon="inline-end"
+                                    className="transition-transform duration-160 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none"
+                                />
                             </a>
-                        </div>
+                        </RevealPart>
 
-                        <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                            {FACTS.map((fact) => (
-                                <li
-                                    key={fact}
-                                    className="body-sm flex items-center gap-2 text-canvas/75"
-                                >
-                                    <Check
-                                        aria-hidden="true"
-                                        className="text-highlight block-4 inline-4"
-                                        stroke={3}
-                                    />
-                                    {fact}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+                        <RevealPart>
+                            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                                {FACTS.map((fact) => (
+                                    <li
+                                        key={fact}
+                                        className="body-sm flex items-center gap-2 text-canvas/75"
+                                    >
+                                        <Pop className="grid place-items-center">
+                                            <Check
+                                                className="text-highlight block-4 inline-4"
+                                                stroke={3}
+                                            />
+                                        </Pop>
+                                        {fact}
+                                    </li>
+                                ))}
+                            </ul>
+                        </RevealPart>
+                    </Reveal>
 
                     {/* Photo slot on the right, empty for now. The card's green fades over it from the text side.
                         Hidden on phones while empty; remove `max-md:hidden` once a photo is added. */}

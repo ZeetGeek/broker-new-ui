@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils";
 
+import { Pop } from "./reveal";
+
 type SectionEyebrowProps = {
     children: React.ReactNode;
     /** `light` on cream and white sections, `dark` on brand-ink sections. */
@@ -26,8 +28,7 @@ export function SectionEyebrow({ children, tone = "light", className }: SectionE
                 className,
             )}
         >
-            <span
-                aria-hidden="true"
+            <Pop
                 className={cn(
                     "shrink-0 rounded-full block-2 inline-2",
                     dark ? "bg-highlight" : "bg-brand",

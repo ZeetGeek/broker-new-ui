@@ -6,6 +6,8 @@ import { getProductionOrigin } from "@/lib/seo/request";
 
 import { HomeStructuredData } from "@/components/seo/home-structured-data";
 
+import { LandingAudience } from "@/features/marketing/home/audience";
+import { LandingCompare } from "@/features/marketing/home/compare";
 import { LandingDay } from "@/features/marketing/home/day";
 import { LandingFaq } from "@/features/marketing/home/faq";
 import { LANDING_FAQS } from "@/features/marketing/home/faq-data";
@@ -13,6 +15,7 @@ import { LandingFooter } from "@/features/marketing/home/footer";
 import { LandingHero } from "@/features/marketing/home/hero";
 import { LandingPhone } from "@/features/marketing/home/phone";
 import { LandingPricing } from "@/features/marketing/home/pricing";
+import { LandingPrivacy } from "@/features/marketing/home/privacy";
 import { LandingSteps } from "@/features/marketing/home/steps";
 import { LandingTryCta } from "@/features/marketing/home/try-cta";
 import { HomeEntry } from "@/features/marketing/home-entry";
@@ -37,12 +40,16 @@ export default async function Page() {
                 <HomeEntry>
                     <LandingHero />
                     <main className="overflow-x-clip bg-canvas text-ink [&_section[id]]:scroll-mbs-20">
+                        <LandingAudience />
                         <LandingDay />
                         <LandingSteps />
-                        <LandingTryCta />
+                        <LandingCompare />
                         <LandingPhone />
+                        <LandingPrivacy />
                         <LandingPricing />
                         <LandingFaq />
+                        {/* Last ask before the footer, now that the closing section is gone. */}
+                        <LandingTryCta />
                     </main>
                     <LandingFooter />
                 </HomeEntry>
