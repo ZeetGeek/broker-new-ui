@@ -759,9 +759,14 @@ export const propertiesApi = withTestNetwork({
         return apiFetch<PropertyListingOptions>("/properties/options");
     },
 
-    /** My listings tab and headline counts in one request (server-side scope). */
-    inventoryCounts() {
-        return apiFetch<PropertyInventoryCounts>("/properties/counts");
+    /**
+     * My listings tab and headline counts in one request (server-side scope).
+     * Search and filters narrow each count; leave the tab params out.
+     */
+    inventoryCounts(params?: PropertyListQuery, signal?: AbortSignal) {
+        return apiFetch<PropertyInventoryCounts>(`/properties/counts${buildListQuery(params)}`, {
+            signal,
+        });
     },
 
     async get(id: string, signal?: AbortSignal) {

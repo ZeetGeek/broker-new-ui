@@ -95,7 +95,11 @@ function filterMyListings(filters: MyListingsFilters, source = mockMyListings): 
         if (
             !matchesPeopleFilters(
                 item.exclusiveOwnerId ?? item.ownerId,
-                item.attachedClients ?? [],
+                // A sold listing has no active clients left; match its buyer.
+                [
+                    ...(item.attachedClients ?? []),
+                    ...(item.isSold ? (item.soldToClients ?? []) : []),
+                ],
                 filters,
             )
         )
@@ -129,15 +133,32 @@ function matchesListingCriteria(item: MyListingItem, filters: MyListingsFilters)
     );
 }
 
-function mockMyListingsSummary(): MyListingsSummary {
-    const live = mockMyListings.filter((item) => !item.deletedAt);
+async function mockMyListingsSummary(filters?: MyListingsFilters): Promise<MyListingsSummary> {
+    let rows = mockMyListings;
+    if (filters) {
+        const ids = rows.map((item) => item.id);
+        const [attached, soldTo] = await Promise.all([
+            attachedClientsForProperties(ids),
+            soldToClientsForProperties(ids),
+        ]);
+        const source = rows.map((item) => ({
+            ...item,
+            attachedClients: attached.get(item.id) ?? [],
+            soldToClients: soldTo.get(item.id) ?? [],
+        }));
+        rows = [
+            ...filterMyListings({ ...filters, status: "" }, source),
+            ...filterMyListings({ ...filters, status: "deleted" }, source),
+        ];
+    }
+    const live = rows.filter((item) => !item.deletedAt);
     return {
         total: live.length,
         published: live.filter((item) => item.status === "published" && !item.isSold).length,
         draft: live.filter((item) => item.status === "draft" && !item.isSold).length,
         unpublished: live.filter((item) => item.status === "unpublished").length,
         sold: live.filter((item) => item.isSold).length,
-        deleted: mockMyListings.length - live.length,
+        deleted: rows.length - live.length,
         sale: live.filter((item) => !item.isSold && item.transactionType !== "rent").length,
         rent: live.filter((item) => !item.isSold && item.transactionType !== "sale").length,
     };
@@ -189,13 +210,22 @@ function filtersToQuery(filters: MyListingsFilters, pinnedFirst = false): Proper
 }
 
 export const myListingsApi = withTestNetwork({
-    async summary(): Promise<MyListingsSummary> {
+    /** Whole inventory, or with `filters` only what matches them (the tab is ignored). */
+    async summary(filters?: MyListingsFilters, signal?: AbortSignal): Promise<MyListingsSummary> {
         if (isMockMode()) {
-            return mockMyListingsSummary();
+            return mockMyListingsSummary(filters);
         }
         // One request: this used to be six list calls (plus six preflights)
         // on every My listings load and refresh.
-        const counts = await propertiesApi.inventoryCounts();
+        const counts = await propertiesApi.inventoryCounts(
+            filters && {
+                ...filtersToQuery({ ...filters, status: "" }),
+                sort: undefined,
+                page: undefined,
+                limit: undefined,
+            },
+            signal,
+        );
         return {
             total: counts.total,
             published: counts.published,
@@ -316,7 +346,13 @@ export const myListingsApi = withTestNetwork({
     /** Owner and Client choices for the filter sheet, built by the API. */
     async peopleOptions(signal?: AbortSignal): Promise<PeopleFilterOptions> {
         if (isMockMode()) {
-            const attached = await attachedClientsByProperty(signal);
+            const [attached, soldTo] = await Promise.all([
+                attachedClientsByProperty(signal),
+                soldToClientsForProperties(
+                    mockMyListings.filter((item) => item.isSold).map((item) => item.id),
+                    signal,
+                ),
+            ]);
             return collectPeopleFilterOptions(
                 mockMyListings.map((item) => {
                     const id = item.exclusiveOwnerId ?? item.ownerId;
@@ -330,7 +366,7 @@ export const myListingsApi = withTestNetwork({
                                       ownerType: item.ownerType,
                                   }
                                 : null,
-                        clients: attached.get(item.id) ?? [],
+                        clients: [...(attached.get(item.id) ?? []), ...(soldTo.get(item.id) ?? [])],
                     };
                 }),
             );
