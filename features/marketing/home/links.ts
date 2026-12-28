@@ -11,9 +11,9 @@ export const LOGIN_HREF = "/login";
  */
 export const SECTION_LINKS: { label: string; id: string; wideOnly?: boolean }[] = [
     { label: "Features", id: "day" },
-    { label: "How to start", id: "how" },
-    { label: "Why switch", id: "compare", wideOnly: true },
     { label: "Private sharing", id: "privacy", wideOnly: true },
+    { label: "Why switch", id: "compare", wideOnly: true },
+    { label: "How to start", id: "how" },
     { label: "Pricing", id: "pricing" },
     { label: "Questions", id: "faq" },
 ];

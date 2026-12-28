@@ -11,8 +11,19 @@ import {
 
 import { ease } from "@/lib/motion/tokens";
 
-/** One full loop. Matches the slide timer, so the scene and the slide turn together. */
+/** The story a scene tells. Every scene writes its keyframe times against this length. */
 export const LOOP_S = 7;
+
+/**
+ * Once the story is told, the finished card rests this long before it clears and
+ * replays. Without the rest a card is complete for only half a second in seven, so
+ * a visitor scrolling past mostly sees it half built.
+ */
+const REST_S = 5;
+/** One full turn: the story, then the rest. */
+const CYCLE_S = LOOP_S + REST_S;
+/** The rest goes in here: after every scene has finished building, just before `CLEAR`. */
+const REST_AT = 0.9;
 
 /** Options every looping keyframe animation shares. */
 export const LOOP = { duration: LOOP_S, repeat: Infinity } as const;
@@ -101,9 +112,39 @@ export function swap(animate: SceneAnimate, from: string, to: string, when: numb
     ];
 }
 
+/** Moves a moment written against the story onto the full turn, with the rest in the middle. */
+function withRest(moment: number) {
+    const share = LOOP_S / CYCLE_S;
+    return moment <= REST_AT ? moment * share : 1 - (1 - moment) * share;
+}
+
+type LoopOptions = { duration?: number; times?: number[] } & Record<string, unknown>;
+
+/**
+ * Wraps `animate` so every looping animation a scene starts gets the rest added. Scenes
+ * keep writing plain story times; nothing in them changes.
+ */
+function restingAnimate(animate: SceneAnimate): SceneAnimate {
+    const run = animate as unknown as (
+        target: unknown,
+        keyframes: unknown,
+        options?: LoopOptions,
+    ) => AnimationPlaybackControls;
+    const wrapped = (target: unknown, keyframes: unknown, options?: LoopOptions) =>
+        run(
+            target,
+            keyframes,
+            options?.duration === LOOP_S
+                ? { ...options, duration: CYCLE_S, times: options.times?.map(withRest) }
+                : options,
+        );
+    return wrapped as unknown as SceneAnimate;
+}
+
 /**
  * Runs a scene's looping animations. `build` starts every animation (each one `LOOP_S`
- * long, so they stay in step) and returns their controls. It is also handed the scene's
+ * long, so they stay in step) and returns their controls. Each then gets the same rest
+ * added, so a finished card stays on screen before the loop restarts. It is also handed the scene's
  * root element, for the rare scene that has to measure a part first. The loop restarts whenever the
  * slide comes on screen and holds while it is paused.
  *
@@ -121,7 +162,7 @@ export function useSceneLoop<T extends Element>(
 
     useEffect(() => {
         if (reduceMotion) return;
-        const all = build(animate, scope.current);
+        const all = build(restingAnimate(animate), scope.current);
         all.forEach((control) => control.pause());
         controls.current = all;
         return () => {
@@ -154,8 +195,8 @@ export function useSceneLoop<T extends Element>(
         const sync = () => {
             const now = (performance.now() - startedAt) / 1000;
             controls.current.forEach((control) => {
-                const drift = Math.abs((((control.time - now) % LOOP_S) + LOOP_S) % LOOP_S);
-                if (Math.min(drift, LOOP_S - drift) > SYNC_TOLERANCE_S) control.time = now;
+                const drift = Math.abs((((control.time - now) % CYCLE_S) + CYCLE_S) % CYCLE_S);
+                if (Math.min(drift, CYCLE_S - drift) > SYNC_TOLERANCE_S) control.time = now;
             });
         };
         const id = window.setInterval(sync, SYNC_EVERY_MS);

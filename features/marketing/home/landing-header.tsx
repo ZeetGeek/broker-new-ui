@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "@/components/shared/logo";
 
 import { ActionLink } from "./action-link";
+import { LandingMenu } from "./landing-menu";
 import { BROKER_SIGNUP_HREF, LOGIN_HREF, SECTION_LINKS } from "./links";
 
 /**
@@ -39,33 +40,41 @@ const ACTIVE_LINE_PX = 120;
  * frame at most, from section positions, so it stays right through fast scrolls and jumps.
  */
 function useScrollState() {
-    const [state, setState] = useState({ solid: false, active: "" });
+    const [state, setState] = useState({ solid: false, active: "", barActive: "" });
 
     useEffect(() => {
         let frame = 0;
         const wide = window.matchMedia(WIDE_BAR_QUERY);
         const read = () => {
             frame = 0;
+            // `active` is the section being read (the phone menu marks it). `barActive` is
+            // the link lit in the bar: a link the bar is not showing cannot be lit, so the
+            // one before it stays lit.
             let active = "";
+            let barActive = "";
             for (const { id, wideOnly } of SECTION_LINKS) {
-                // A link the bar is not showing cannot be current; the one before it stays lit.
-                if (wideOnly && !wide.matches) continue;
                 const section = document.getElementById(id);
-                if (section && section.getBoundingClientRect().top <= ACTIVE_LINE_PX) active = id;
+                if (!section || section.getBoundingClientRect().top > ACTIVE_LINE_PX) continue;
+                active = id;
+                if (!wideOnly || wide.matches) barActive = id;
             }
             // At the very bottom the last section is current, even if it is short.
             const atEnd =
                 window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-            if (atEnd) active = SECTION_LINKS.at(-1)?.id ?? active;
+            if (atEnd) active = barActive = SECTION_LINKS.at(-1)?.id ?? active;
             // Past the FAQ (closing and footer) nothing in the bar is current.
             const faq = document.getElementById("faq");
-            if (!atEnd && faq && faq.getBoundingClientRect().bottom < ACTIVE_LINE_PX) active = "";
+            if (!atEnd && faq && faq.getBoundingClientRect().bottom < ACTIVE_LINE_PX) {
+                active = barActive = "";
+            }
 
             const solid = window.scrollY > SOLID_AFTER_PX;
             setState((previous) =>
-                previous.solid === solid && previous.active === active
+                previous.solid === solid &&
+                previous.active === active &&
+                previous.barActive === barActive
                     ? previous
-                    : { solid, active },
+                    : { solid, active, barActive },
             );
         };
         const schedule = () => {
@@ -96,7 +105,7 @@ function useScrollState() {
  * is reading, so the bar doubles as a map of the page.
  */
 export function LandingHeader() {
-    const { solid, active } = useScrollState();
+    const { solid, active, barActive } = useScrollState();
 
     return (
         <header data-solid={solid} className="group/bar fixed inset-x-0 inset-bs-0 isolate z-50">
@@ -135,7 +144,7 @@ export function LandingHeader() {
 
                     <nav aria-label="Sections" className="hidden items-center gap-0.5 md:flex">
                         {SECTION_LINKS.map(({ label, id, wideOnly }) => {
-                            const current = active === id;
+                            const current = barActive === id;
                             return (
                                 <a
                                     key={id}
@@ -178,14 +187,16 @@ export function LandingHeader() {
                         aria-label="Account"
                         className={cn("flex items-center gap-1", EDGE_SLIDE, EDGE_END)}
                     >
+                        {/* On phones Log in moves into the menu, so the bar has room for it. */}
                         <ActionLink
                             href={LOGIN_HREF}
                             variant="ghost"
-                            className={
+                            className={cn(
+                                "max-md:hidden",
                                 solid
                                     ? "text-ink hover:bg-ink/5 hover:text-ink"
-                                    : "text-canvas hover:bg-canvas/10 hover:text-canvas"
-                            }
+                                    : "text-canvas hover:bg-canvas/10 hover:text-canvas",
+                            )}
                         >
                             Log in
                         </ActionLink>
@@ -195,6 +206,7 @@ export function LandingHeader() {
                         >
                             Start free
                         </ActionLink>
+                        <LandingMenu solid={solid} active={active} />
                     </nav>
                 </div>
             </div>

@@ -16,6 +16,7 @@ import { LandingHero } from "@/features/marketing/home/hero";
 import { LandingPhone } from "@/features/marketing/home/phone";
 import { LandingPricing } from "@/features/marketing/home/pricing";
 import { LandingPrivacy } from "@/features/marketing/home/privacy";
+import { LandingProof } from "@/features/marketing/home/proof";
 import { LandingSteps } from "@/features/marketing/home/steps";
 import { LandingTryCta } from "@/features/marketing/home/try-cta";
 import { HomeEntry } from "@/features/marketing/home-entry";
@@ -42,10 +43,13 @@ export default async function Page() {
                     <main className="overflow-x-clip bg-canvas text-ink [&_section[id]]:scroll-mbs-20">
                         <LandingAudience />
                         <LandingDay />
-                        <LandingSteps />
+                        {/* The promise the hero makes, shown straight after the features. */}
+                        <LandingPrivacy />
                         <LandingCompare />
                         <LandingPhone />
-                        <LandingPrivacy />
+                        <LandingSteps />
+                        {/* Shows only once there is a real broker quote to show. */}
+                        <LandingProof />
                         <LandingPricing />
                         <LandingFaq />
                         {/* Last ask before the footer, now that the closing section is gone. */}

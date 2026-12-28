@@ -2,7 +2,7 @@ import {
     type AppIcon,
     CalendarCheck,
     Check,
-    EyeOff,
+    Handshake,
     Images,
     ListChecks,
     Users,
@@ -15,12 +15,16 @@ import { APP_NAME } from "@/config";
 import { Pop, Reveal, RevealItem, RevealList } from "./reveal";
 import { SectionHeader } from "./section-header";
 
-/** Each row: how it goes today, and what the app does instead. Only shipped features. */
+/**
+ * Each row: where that part of the work lives today, and where it lives in the app.
+ * Only shipped features. The wording stays different from the Features section's
+ * problem lines, and what a shared listing hides is left to the Private sharing section.
+ */
 const ROWS: { topic: string; icon: AppIcon; before: string; after: string }[] = [
     {
         topic: "Clients",
         icon: Users,
-        before: "A client's number is buried somewhere in your chats",
+        before: "Names and numbers are saved across chats and contacts",
         after: "One card per client, with areas, budget and phone together",
     },
     {
@@ -30,16 +34,16 @@ const ROWS: { topic: string; icon: AppIcon; before: string; after: string }[] = 
         after: "Photos, price and details saved once, shared as one link",
     },
     {
-        topic: "Privacy",
-        icon: EyeOff,
-        before: "You forward the details and the client calls the owner directly",
-        after: "The exact address, the owner's lowest price and your commission stay hidden",
-    },
-    {
         topic: "Viewings",
         icon: CalendarCheck,
-        before: "Two site visits end up booked for the same time",
+        before: "Visit times are kept in your head or a diary",
         after: "Viewings are booked only into times you are free",
+    },
+    {
+        topic: "Deals",
+        icon: Handshake,
+        before: "You try to remember where each deal stands",
+        after: "Every deal in a pipeline, stage by stage",
     },
     {
         topic: "Tasks",

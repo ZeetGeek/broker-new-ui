@@ -41,8 +41,7 @@ const ROWS: {
         body: "Photos, price and details stay together, linked to the owner. Send the link on WhatsApp or paste it into any message.",
         points: [
             "Add a listing quickly, or save a draft and finish it later",
-            "Clients see the photos, details and asking price",
-            "The exact address, the owner's lowest price and your commission stay hidden",
+            "Private details stay hidden when you share it",
             "See which clients are interested in each listing",
         ],
     },

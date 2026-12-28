@@ -18,7 +18,8 @@ import { ParallaxLayer, ScrollProgress, ScrollRise } from "./reveal";
 
 const CONTAINER = "mx-auto inline-full px-4 max-inline-7xl md:px-8";
 
-const HERO_LEDE = `Listings, clients, viewings and deals in one place, right on your phone. ${APP_NAME} opens in your browser, so there is nothing to install.`;
+const HERO_LEDE =
+    "Listings, clients, viewings and deals in one place, right on your phone. Share a listing with any client and keep the deal yours.";
 
 const FACTS = [`${TRIAL_DAYS} days free`, "No card needed", "Works on any phone"];
 

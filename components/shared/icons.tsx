@@ -284,6 +284,7 @@ import {
     IconMapPin,
     IconMapPinOff,
     IconMaximize,
+    IconMenu2,
     IconMessage,
     IconMessageCircle,
     IconMicrophone,
@@ -661,3 +662,6 @@ export const NoConnectionIcon = IconWifiOff;
 export const BrowserSidebarIcon = IconLayoutSidebar;
 /** Downloads button in a browser toolbar. */
 export const BrowserDownloadsIcon = IconCircleArrowDown;
+
+/** Opens a navigation menu (three lines). */
+export const MenuIcon = IconMenu2;
