@@ -17,6 +17,10 @@ export const LOOP_S = 7;
 /** Options every looping keyframe animation shares. */
 export const LOOP = { duration: LOOP_S, repeat: Infinity } as const;
 
+/** How often the parts of a scene are pulled back into step, and how far apart they may get. */
+const SYNC_EVERY_MS = 250;
+const SYNC_TOLERANCE_S = 0.04;
+
 /** Eases as plain arrays, the shape Motion's `animate()` wants. */
 export const GLIDE: Easing = [...ease.smoothOut];
 export const SWAY: Easing = [...ease.inOut];
@@ -81,17 +85,19 @@ export function tap(animate: SceneAnimate, target: string, pressed: string, when
 }
 
 /**
- * Swaps one label for another at moment `when`: `<from>` fades out and `<to>` fades in,
+ * Swaps one label for another at moment `when`: `<from>` fades out, then `<to>` fades in,
  * then they swap back as the loop restarts.
  */
 export function swap(animate: SceneAnimate, from: string, to: string, when: number) {
+    // One label leaves before the other arrives: they share a spot, so a crossfade
+    // would print both on top of each other.
     return [
         animate(
             at(from),
             { opacity: [1, 1, 0, 0, 1, 1] },
-            { ...LOOP, times: [0, when, when + 0.03, 0.96, 0.98, 1], ease: "linear" },
+            { ...LOOP, times: [0, when, when + 0.025, 0.955, 0.98, 1], ease: "linear" },
         ),
-        ...appear(animate, to, [when + 0.01, when + 0.05], [0.94, 0.97]),
+        ...appear(animate, to, [when + 0.025, when + 0.05], [0.93, 0.955]),
     ];
 }
 
@@ -124,9 +130,13 @@ export function useSceneLoop<T extends Element>(
         };
     }, [animate, build, reduceMotion, scope]);
 
+    // Loop time when the scene was last held, so play resumes where it stopped.
+    const heldAt = useRef(0);
+
     // Start from the top whenever the slide comes on screen.
     useEffect(() => {
         if (!active) return;
+        heldAt.current = 0;
         controls.current.forEach((control) => {
             control.time = 0;
         });
@@ -134,6 +144,25 @@ export function useSceneLoop<T extends Element>(
 
     useEffect(() => {
         controls.current.forEach((control) => (playing ? control.play() : control.pause()));
+        if (!playing) return;
+
+        // Fades run on the browser's compositor clock, but slides and presses (x, y,
+        // scale) run on Motion's frame loop, which slows down when frames drop on a busy
+        // phone. Left alone, a tab pill drifts away from the card it belongs to within a
+        // loop or two. One wall clock keeps every part in step.
+        const startedAt = performance.now() - heldAt.current * 1000;
+        const sync = () => {
+            const now = (performance.now() - startedAt) / 1000;
+            controls.current.forEach((control) => {
+                const drift = Math.abs((((control.time - now) % LOOP_S) + LOOP_S) % LOOP_S);
+                if (Math.min(drift, LOOP_S - drift) > SYNC_TOLERANCE_S) control.time = now;
+            });
+        };
+        const id = window.setInterval(sync, SYNC_EVERY_MS);
+        return () => {
+            window.clearInterval(id);
+            heldAt.current = (performance.now() - startedAt) / 1000;
+        };
     }, [playing]);
 
     return { scope, playing, reduceMotion: Boolean(reduceMotion) };

@@ -64,7 +64,7 @@ export const LOGO_COLOR_VARIANTS: LogoColorVariant[] = [
         fillClass: "text-canvas",
         surfaceClass: "bg-brand-deep",
         token: "canvas",
-        hex: "#EFEAE0",
+        hex: "#FAF8F3",
         usage: "On dark attention cards. Canvas cream, not pure white.",
     },
     {
@@ -108,7 +108,7 @@ export const LOGO_SOURCE_FILES = [
     },
     {
         file: "public/logo/ogently-logo-inverse.svg",
-        fill: "canvas #EFEAE0",
+        fill: "canvas #FAF8F3",
         usage: "Static inverse for dark fields.",
     },
     {
@@ -123,7 +123,7 @@ export const LOGO_SOURCE_FILES = [
     },
     {
         file: "public/logo/favicon-on-dark.svg",
-        fill: "canvas #EFEAE0, no tile",
+        fill: "canvas #FAF8F3, no tile",
         usage: "Favicon for a dark browser. Full mark at box size, cream. Wired in app/layout.tsx under prefers-color-scheme: dark.",
     },
     {

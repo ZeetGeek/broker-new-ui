@@ -22,6 +22,13 @@ const FOCUS = {
     cardAndToast: { inline: 344, end: 430 },
 };
 
+/**
+ * Largest zoom on a wide slot. Covering a desktop slot would blow the card up to about
+ * 1.4x, so the text read bigger than the page copy beside it; past this the card stays
+ * put and the green stage shows around it.
+ */
+const MAX_SCALE = 1.22;
+
 /** What every scene receives from the slide that shows it. */
 export type SceneProps = {
     /** The slide is the one on screen. The loop restarts each time this turns on. */
@@ -64,9 +71,9 @@ export function SceneStage({
             const { width, height } = entry.contentRect;
             if (!width || !height) return;
             const { inline, end } = FOCUS[focus];
-            // Cover the slot, but never zoom so far that the card is cut off.
+            // Cover the slot, but never zoom so far that the card is cut off or oversized.
             const cover = Math.max(width / CANVAS.inline, height / CANVAS.block);
-            const scale = Math.min(cover, width / inline);
+            const scale = Math.min(cover, width / inline, MAX_SCALE);
             // If the right edge of the focus area would fall outside, slide the canvas left.
             const visibleEnd = CANVAS.inline / 2 + width / scale / 2;
             setFit({ scale, shift: Math.max(0, end - visibleEnd) * scale });

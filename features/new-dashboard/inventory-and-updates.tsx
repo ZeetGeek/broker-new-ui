@@ -30,6 +30,7 @@ import {
     ImagePlus,
     List,
     MapPin,
+    MoreHorizontal,
     Pencil,
     Plus,
     RefreshCw,
@@ -120,11 +121,7 @@ function AskingPrice({ listing }: { listing: MyListingItem }) {
                 const tip = listingCommissionTip(input);
                 return (
                     <div key={String(isRent)} className={styles.price}>
-                        <PriceWithCommission
-                            {...input}
-                            size="md"
-                            className={`font-bold ${styles.askingPrice}`}
-                        />
+                        <PriceWithCommission {...input} size="md" />
                         {tip && !tip.plain && !isRent ? (
                             <span className={styles.commission}>
                                 You get{" "}
@@ -249,8 +246,8 @@ function ListingRow({
                         src={listing.imageSrc}
                         propertyType={listing.subtype ?? listing.propertyTypeLabel}
                         alt=""
-                        size={72}
-                        sizes="72px"
+                        size={64}
+                        sizes="64px"
                         className={styles.thumbnail}
                     />
                     <span className={styles.propertyText}>
@@ -265,14 +262,15 @@ function ListingRow({
                             <MapPin aria-hidden />
                             {[listing.locality, listing.city].filter(Boolean).join(", ")}
                         </span>
+                        {/* Dot labels, same sale/rent colours as Earnings. */}
                         <span className={styles.listingType}>
                             {listing.transactionType !== "rent" ? (
-                                <span className={styles.transactionBadge} data-type="sale">
+                                <span className={styles.transactionType} data-type="sale">
                                     For sale
                                 </span>
                             ) : null}
                             {listing.transactionType !== "sale" ? (
-                                <span className={styles.transactionBadge} data-type="rent">
+                                <span className={styles.transactionType} data-type="rent">
                                     For rent
                                 </span>
                             ) : null}
@@ -329,6 +327,175 @@ function ListingRow({
                 </div>
             </td>
         </tr>
+    );
+}
+
+/** Phone prices: one wrapping line per kind, dark ink, "You get" after the sale. */
+function CompactPrices({ listing }: { listing: MyListingItem }) {
+    const prices = [
+        ...(listing.transactionType !== "rent"
+            ? [{ amount: listing.saleAmountInr, isRent: false }]
+            : []),
+        ...(listing.transactionType !== "sale"
+            ? [{ amount: listing.rentAmountInr, isRent: true }]
+            : []),
+    ];
+    return (
+        <div className={styles.compactPrices}>
+            {prices.map(({ amount, isRent }) => {
+                if (amount == null || amount <= 0)
+                    return (
+                        <span key={String(isRent)} className={styles.compactNote}>
+                            Price on request
+                        </span>
+                    );
+                const input = {
+                    amountInr: amount,
+                    isRent,
+                    commissionPercent: listing.commissionPercent,
+                    commissionAmountInr: listing.commissionAmount,
+                    audience: "broker" as const,
+                };
+                const tip = listingCommissionTip(input);
+                return (
+                    <span key={String(isRent)} className={styles.compactPrice}>
+                        <PriceWithCommission {...input} size="sm" />
+                        {tip && !tip.plain && !isRent ? (
+                            <span className={styles.compactNote}>
+                                · You get{" "}
+                                <span className={styles.commissionAmount}>
+                                    {tip.headline.slice("You get ".length)}
+                                </span>
+                            </span>
+                        ) : null}
+                    </span>
+                );
+            })}
+        </div>
+    );
+}
+
+/**
+ * Phone row, same anatomy as Earnings "Recently sold": square photo, title
+ * (two lines, then "…"), price, then one muted meta line. Edit / Delete move
+ * into a "⋯" drawer so the row stays two-to-three lines tall.
+ */
+function ListingCompactRow({
+    listing,
+    now,
+    onDelete,
+}: {
+    listing: MyListingItem;
+    now: Date;
+    onDelete: (listing: MyListingItem) => void;
+}) {
+    const [menuOpen, setMenuOpen] = useState(false);
+    // Run the chosen action after the drawer has closed, so focus and the
+    // delete dialog do not fight the closing drawer.
+    const afterClose = useRef<(() => void) | null>(null);
+    const updated = new Date(listing.updatedAt);
+    const validDate = Number.isFinite(updated.getTime());
+    const href =
+        listing.status === "draft"
+            ? brokerPropertyEditHref(listing.id)
+            : brokerPropertyDetailHref(listing.id);
+    const clientCount = listing.attachedClients?.length || listing.interestedBuyerIds?.length || 0;
+    const location = [listing.locality, listing.city].filter(Boolean).join(", ");
+
+    return (
+        <li data-linked-card className={styles.compactRow}>
+            <CardLink href={href} label={`Open ${listing.title}`} />
+            <PropertyCoverImage
+                src={listing.imageSrc}
+                propertyType={listing.subtype ?? listing.propertyTypeLabel}
+                alt=""
+                size={48}
+                sizes="48px"
+                className={styles.compactThumb}
+            />
+            <div className={styles.compactMain}>
+                <span data-card-title className={styles.compactTitle} title={listing.title}>
+                    {listing.title}
+                </span>
+                <CompactPrices listing={listing} />
+                {location ? (
+                    <p className={styles.compactLocation}>
+                        <MapPin aria-hidden />
+                        <span>{location}</span>
+                    </p>
+                ) : null}
+                {/* Spaced items with icon/dot leads, no "·" — a wrapped line never starts with a separator. */}
+                <p className={styles.compactMeta}>
+                    {listing.transactionType !== "rent" ? (
+                        <span className={styles.transactionType} data-type="sale">
+                            Sale
+                        </span>
+                    ) : null}
+                    {listing.transactionType !== "sale" ? (
+                        <span className={styles.transactionType} data-type="rent">
+                            Rent
+                        </span>
+                    ) : null}
+                    <span>
+                        {listing.status === "draft"
+                            ? "Not published"
+                            : clientCount
+                              ? `${clientCount} ${clientCount === 1 ? "client" : "clients"}`
+                              : "No clients yet"}
+                    </span>
+                    {validDate ? (
+                        <time dateTime={updated.toISOString()}>
+                            <Clock aria-hidden />
+                            {formatRelativePast(updated, now)}
+                        </time>
+                    ) : null}
+                </p>
+            </div>
+            <MobileActionDrawer
+                open={menuOpen}
+                onOpenChange={setMenuOpen}
+                onOpenChangeComplete={(open) => {
+                    if (open) return;
+                    const action = afterClose.current;
+                    afterClose.current = null;
+                    action?.();
+                }}
+                title={listing.title}
+                trigger={
+                    <IconButton
+                        size="sm"
+                        aria-label={`More actions for ${listing.title}`}
+                        className={styles.compactMenu}
+                    >
+                        <MoreHorizontal aria-hidden />
+                    </IconButton>
+                }
+            >
+                <Link
+                    href={brokerPropertyEditHref(listing.id)}
+                    className={mobileActionClass}
+                    onClick={() => setMenuOpen(false)}
+                >
+                    <Pencil aria-hidden />
+                    Edit listing
+                </Link>
+                {/* A sold property is a record of a closed sale: it can't be deleted. */}
+                {!listing.isSold ? (
+                    <button
+                        type="button"
+                        data-destructive="true"
+                        className={mobileActionClass}
+                        onClick={() => {
+                            afterClose.current = () => onDelete(listing);
+                            setMenuOpen(false);
+                        }}
+                    >
+                        <Trash2 aria-hidden />
+                        Delete listing
+                    </button>
+                ) : null}
+            </MobileActionDrawer>
+        </li>
     );
 }
 
@@ -813,6 +980,17 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                                     ))}
                                                 </tbody>
                                             </table>
+                                            {/* Narrow cards (phone) swap the table for this list; CSS picks one. */}
+                                            <ol className={styles.compactList}>
+                                                {items.map((listing) => (
+                                                    <ListingCompactRow
+                                                        key={listing.id}
+                                                        listing={listing}
+                                                        now={now}
+                                                        onDelete={setDeletingListing}
+                                                    />
+                                                ))}
+                                            </ol>
                                         </>
                                     )}
                                 </div>

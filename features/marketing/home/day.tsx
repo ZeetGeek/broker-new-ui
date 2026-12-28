@@ -25,6 +25,8 @@ const ROWS: {
     /** Coded motion scene. Shown in place of the artwork slot when set. */
     scene?: InViewSceneName;
     label: string;
+    /** The everyday problem this feature fixes. Shown above the title. */
+    slip: string;
     title: string;
     body: string;
     points: string[];
@@ -34,6 +36,7 @@ const ROWS: {
         icon: Home,
         scene: "listings",
         label: "Listings",
+        slip: "You share a listing and the client goes straight to the owner.",
         title: "Add a listing once. Share it anywhere.",
         body: "Photos, price and details stay together, linked to the owner. Send the link on WhatsApp or paste it into any message.",
         points: [
@@ -48,8 +51,9 @@ const ROWS: {
         icon: Users,
         scene: "clients",
         label: "Clients and owners",
+        slip: "A client's number is buried somewhere in your chats.",
         title: "Every client and owner on one card",
-        body: "Areas, budget and contact details sit together, so you don't have to search old chats.",
+        body: "Each lead becomes a client card. Areas, budget and contact details sit together, so you don't have to search old chats.",
         points: [
             "Call or open WhatsApp in one tap",
             "Keep each owner linked to their listing",
@@ -61,6 +65,7 @@ const ROWS: {
         icon: CalendarClock,
         scene: "viewings",
         label: "Viewings",
+        slip: "Two site visits end up booked for the same time.",
         title: "Book a viewing without double-booking yourself",
         body: "Pick the property, the client and a time. The viewing goes straight into your day.",
         points: [
@@ -74,8 +79,9 @@ const ROWS: {
         icon: Handshake,
         scene: "deals",
         label: "Deals",
+        slip: "The owner calls again to ask if there is any news.",
         title: "Know where every deal stands",
-        body: "Each deal sits in one stage. Move it along as things progress.",
+        body: "Your sales pipeline at a glance. Each deal sits in one stage, and you move it along as things progress.",
         points: [
             "See all your deals by stage",
             `Open ${APP_NAME} to today's viewings, overdue tasks and active deals`,
@@ -87,6 +93,7 @@ const ROWS: {
         icon: ListChecks,
         scene: "tasks",
         label: "Tasks",
+        slip: "You promise to call back, then the day gets away from you.",
         title: "Write a task the way you say it",
         body: "Type “Call Maria tomorrow at 5pm” and it lands on the right day and time.",
         points: [
@@ -99,6 +106,7 @@ const ROWS: {
         icon: Wallet,
         scene: "earnings",
         label: "Earnings",
+        slip: "The month ends and you are not sure what you earned.",
         title: "See what you earn",
         body: `${APP_NAME} estimates your commission from the commission you set on each listing.`,
         points: [
@@ -109,20 +117,21 @@ const ROWS: {
     },
 ];
 
-/** "Your day, sorted" — the product in six rows. Replaces the old app-screenshot tour. */
+/** Six everyday slips and the feature that fixes each one. One row per feature. */
 export function LandingDay() {
     return (
-        <section id="day" aria-labelledby="day-title" className="bg-surface py-14 md:py-32">
+        <section id="day" aria-labelledby="day-title" className="bg-surface py-14 md:py-24">
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
                 <SectionHeader
                     id="day-title"
                     eyebrow="Features"
-                    lead="From first listing"
-                    accent="to closed deal"
+                    lead="Small slips cost deals."
+                    accent="One real estate CRM fixes each one."
+                    lede={`Six everyday gaps that cost agents and brokers their clients, and how ${APP_NAME} closes each one.`}
                     align="center"
                 />
 
-                <ol className="mbs-12 flex flex-col gap-16 md:mbs-20 md:gap-28">
+                <ol className="mbs-10 flex flex-col gap-14 md:mbs-16 md:gap-24">
                     {ROWS.map((row, i) => (
                         <RevealItem
                             standalone
@@ -152,7 +161,10 @@ export function LandingDay() {
                                 <p className="eyebrow text-brand-text">
                                     {String(i + 1).padStart(2, "0")} · {row.label}
                                 </p>
-                                <h3 className="h1 text-ink">{row.title}</h3>
+                                <p className="body border-s-2 border-border-warm ps-3 text-pretty text-ink-muted">
+                                    “{row.slip}”
+                                </p>
+                                <h3 className="h2 text-ink">{row.title}</h3>
                                 <p className="body-lg text-ink-muted">{row.body}</p>
                                 <ul className="flex flex-col gap-3 border-bs border-border-warm pbs-5">
                                     {row.points.map((point) => (

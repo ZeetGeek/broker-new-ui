@@ -108,7 +108,8 @@ re-check owner and broker routes. Backend policy lives in the separate API repo.
 Do not build, scaffold, or design for these. Flag the request instead.
 
 - WhatsApp Business API automation
-- Payments, subscriptions, or pricing tiers
+- In-app payments and billing (checkout, invoices, plan enforcement). The Broker
+  plan and its prices are decided; see "Plans and pricing" in `AGENTS.md`
 - In-app chat or messaging between users
 - Ratings, reviews, and public reputation scores
 - Team management UI (the data model supports teams; the screens wait)

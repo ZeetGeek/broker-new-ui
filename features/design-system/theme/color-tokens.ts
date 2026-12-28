@@ -22,7 +22,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
             {
                 name: "Canvas",
                 variable: "--color-canvas",
-                hex: "#EFEAE0",
+                hex: "#FAF8F3",
                 className: "bg-canvas",
                 usage: "Page background",
             },

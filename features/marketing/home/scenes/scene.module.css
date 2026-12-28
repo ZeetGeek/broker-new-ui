@@ -400,7 +400,9 @@
     opacity: 0;
 }
 
+/* Fingertip. A block, so the size applies: as an empty inline span it shrank to a dot. */
 .touch {
+    display: block;
     inline-size: 26px;
     block-size: 26px;
     border-radius: 50%;
@@ -1318,7 +1320,7 @@
 
 .stageLabel {
     color: var(--color-ink-muted);
-    font-size: 9px;
+    font-size: 10px;
     line-height: 1;
     white-space: nowrap;
 }
@@ -1406,7 +1408,7 @@
 
 .partyRole {
     color: var(--color-ink-subtle);
-    font-size: 9px;
+    font-size: 10px;
     line-height: 1;
 }
 
@@ -1502,7 +1504,7 @@
     place-items: center;
     inline-size: 28px;
     block-size: 28px;
-    border-radius: 9px;
+    border-radius: 50%;
     background: var(--color-brand);
     color: var(--color-surface);
 }
@@ -1597,7 +1599,7 @@
 
 .dayName {
     color: var(--color-ink-subtle);
-    font-size: 9px;
+    font-size: 10px;
     line-height: 1;
 }
 
@@ -1705,6 +1707,8 @@
     display: block;
     block-size: 24px;
     overflow: clip;
+    /* Soft top and bottom edges, so a rolling digit slides in and out of view. */
+    mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
 }
 
 .digitReel {
@@ -1717,6 +1721,13 @@
     block-size: 24px;
     line-height: 24px;
     text-align: center;
+}
+
+/* The "deals closed" chip sits top right, beside the label, so a long total keeps the row. */
+.earned > .earnedChipSlot {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
 }
 
 .earnedChip {
@@ -1808,7 +1819,7 @@
 
 .monthLabel {
     color: var(--color-ink-subtle);
-    font-size: 9px;
+    font-size: 10px;
 }
 
 .monthNow .monthLabel {
@@ -1831,7 +1842,7 @@
 
 .area {
     display: grid;
-    grid-template-columns: 62px 1fr 40px;
+    grid-template-columns: 62px 1fr auto;
     align-items: center;
     gap: 8px;
     block-size: 20px;

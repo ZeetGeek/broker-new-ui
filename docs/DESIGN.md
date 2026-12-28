@@ -88,7 +88,7 @@ the design does not read as a default shadcn scaffold. Do not replace `--color-c
 with `#FFFFFF` or a `gray-50`.
 
 ```
-canvas          #EFEAE0   page background (warm cream)
+canvas          #FAF8F3   page background (warm cream)
 surface         #FFFFFF   cards, sitting on canvas
 surface-muted   #EFECE4   inset strips inside a card
 border          #E4DED2   hairline dividers, 1px

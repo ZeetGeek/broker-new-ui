@@ -2,9 +2,14 @@
 
 import type { CSSProperties } from "react";
 
+import { type Currency, usesIndianNumbering } from "@/lib/format/currency";
+import { formatMoney } from "@/lib/format/money";
+import { formatSampleAmount } from "@/lib/format/sample-amount";
 import { cn } from "@/lib/utils";
 
 import { Check, Wallet } from "@/components/shared/icons";
+
+import { useLandingCurrency } from "../../landing/landing-currency";
 
 import { type SceneProps, SceneStage } from "./scene-stage";
 import { appear, at, CLEAR, GLIDE, LOOP, type SceneAnimate, useSceneLoop } from "./use-scene-loop";
@@ -22,14 +27,25 @@ const MONTHS = [
 ];
 const THIS_MONTH = MONTHS.length - 1;
 
-/** Sample areas. Together they add up to the month's total. */
+/**
+ * Sample amounts, written in rupees like every landing sample and shown in the
+ * visitor's currency. The two areas add up to the month's total.
+ */
+const TOTAL_INR = 250_000;
 const TOP_AREAS = [
-    { name: "Lake Road", value: "14,200", share: "100%" },
-    { name: "Greenview", value: "10,400", share: "73%" },
+    { name: "Lake Road", inr: 150_000, share: "100%" },
+    { name: "Greenview", inr: 100_000, share: "67%" },
 ];
 
-/** The month's total, one character at a time, so each digit can roll on its own. */
-const TOTAL = ["2", "4", ",", "6", "0", "0"];
+/**
+ * The total written out in full (`₹2,50,000`, `$25,000`). Rupees keep their amount;
+ * other currencies keep the scale a listing has in their market, as in `formatSampleAmount`.
+ */
+function fullSampleAmount(amountInr: number, currency: Currency) {
+    const amount = usesIndianNumbering(currency) ? amountInr : amountInr / 10;
+    return formatMoney(amount, currency).replace(/ /g, "\u00a0");
+}
+
 /** The digits a column rolls through: 0 to 9 once, then on to its own digit. */
 function reel(digit: string) {
     const last = Number(digit);
@@ -46,17 +62,18 @@ const CHART = 0.29;
 const AREAS = 0.55;
 const EARNED = 0.78;
 
-function build(animate: SceneAnimate) {
+function build(animate: SceneAnimate, root: HTMLDivElement) {
+    // Each digit's reel says how many steps it rolls; other characters stay still.
+    const reels = Array.from(root.querySelectorAll<HTMLElement>("[data-reel]"));
     return [
         // The total rolls up like a counter, each digit settling a beat after the last.
         ...appear(animate, "total", [0.02, 0.06], CLEAR, { y: 8 }),
-        ...TOTAL.flatMap((char, i) => {
-            if (char === ",") return [];
+        ...reels.map((element, i) => {
             // A share of the reel's own height, so it lands on the last digit at any size.
-            const steps = reel(char).length;
+            const steps = Number(element.dataset.reel);
             const travel = `${(-(steps - 1) / steps) * 100}%`;
             return animate(
-                at(`digit-${i}`),
+                element,
                 { y: ["0%", "0%", travel, travel, "0%", "0%"] },
                 {
                     ...LOOP,
@@ -116,6 +133,8 @@ export function EarningsScene({ active, paused, className }: SceneProps) {
 
     // With reduced motion the scene is a still of the finished month.
     const shown = reduceMotion ? { opacity: 1 } : undefined;
+    const currency = useLandingCurrency();
+    const total = Array.from(fullSampleAmount(TOTAL_INR, currency));
 
     return (
         <SceneStage playing={playing} canvasRef={scope} focus="card" className={className}>
@@ -137,11 +156,11 @@ export function EarningsScene({ active, paused, className }: SceneProps) {
                             <span className={styles.earnedText}>
                                 <span className={styles.totalLabel}>Estimated commission</span>
                                 <span className={styles.amount}>
-                                    {TOTAL.map((char, i) => {
-                                        if (char === ",") {
+                                    {total.map((char, i) => {
+                                        if (!/\d/.test(char)) {
                                             return (
                                                 <span key={i} className={styles.digit}>
-                                                    ,
+                                                    {char}
                                                 </span>
                                             );
                                         }
@@ -150,7 +169,7 @@ export function EarningsScene({ active, paused, className }: SceneProps) {
                                         return (
                                             <span key={i} className={styles.digitWindow}>
                                                 <span
-                                                    data-scene={`digit-${i}`}
+                                                    data-reel={digits.length}
                                                     className={styles.digitReel}
                                                 >
                                                     {digits.map((digit, n) => (
@@ -164,7 +183,11 @@ export function EarningsScene({ active, paused, className }: SceneProps) {
                                     })}
                                 </span>
                             </span>
-                            <span data-scene="closed" className={styles.hiddenSlot} style={shown}>
+                            <span
+                                data-scene="closed"
+                                className={cn(styles.hiddenSlot, styles.earnedChipSlot)}
+                                style={shown}
+                            >
                                 <span data-scene="closed-move" className={styles.earnedChip}>
                                     <Check stroke={3} />3 deals closed
                                 </span>
@@ -193,7 +216,9 @@ export function EarningsScene({ active, paused, className }: SceneProps) {
                                                 className={cn(styles.barTip, styles.hiddenSlot)}
                                                 style={shown}
                                             >
-                                                <span data-scene="tip-move">24.6k</span>
+                                                <span data-scene="tip-move">
+                                                    {formatSampleAmount(TOTAL_INR, currency)}
+                                                </span>
                                             </span>
                                         ) : null}
                                         <span data-scene={`bar-${i}`} className={styles.bar} />
@@ -211,7 +236,7 @@ export function EarningsScene({ active, paused, className }: SceneProps) {
                             Top areas
                         </span>
                     </span>
-                    {TOP_AREAS.map(({ name, value, share }, i) => (
+                    {TOP_AREAS.map(({ name, inr, share }, i) => (
                         <div
                             key={name}
                             data-scene={`area-${i}`}
@@ -227,7 +252,9 @@ export function EarningsScene({ active, paused, className }: SceneProps) {
                                         style={{ "--bar": share } as CSSProperties}
                                     />
                                 </span>
-                                <span className={styles.areaValue}>{value}</span>
+                                <span className={styles.areaValue}>
+                                    {formatSampleAmount(inr, currency)}
+                                </span>
                             </div>
                         </div>
                     ))}

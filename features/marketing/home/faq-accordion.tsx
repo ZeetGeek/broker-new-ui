@@ -2,7 +2,8 @@
 
 import { Accordion } from "@base-ui/react/accordion";
 
-import { Plus } from "@/components/shared/icons";
+import { IconButtonFace } from "@/components/shared/icon-button-face";
+import { ChevronDownIcon } from "@/components/shared/icons";
 
 type FaqAccordionProps = {
     items: { q: string; a: string }[];
@@ -17,11 +18,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
     return (
         <Accordion.Root defaultValue={[0]} hiddenUntilFound className="flex flex-col">
             {items.map(({ q, a }, i) => (
-                <Accordion.Item
-                    key={q}
-                    value={i}
-                    className="border-be border-border-warm first:border-bs"
-                >
+                <Accordion.Item key={q} value={i} className="border-be border-border-warm">
                     <Accordion.Header className="m-0">
                         <Accordion.Trigger
                             className="
@@ -32,20 +29,17 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                               md:gap-6 md:py-6
                             "
                         >
-                            <span className="h5 text-ink">{q}</span>
-                            <span
-                                aria-hidden="true"
-                                className="
-                                  grid shrink-0 place-items-center rounded-full bg-surface text-ink
-                                  transition-[rotate,background-color] duration-(--duration-fast)
-                                  ease-(--ease-smooth-out) block-10 inline-10
-                                  group-hover:bg-highlight/60
-                                  group-data-panel-open:rotate-45 group-data-panel-open:bg-highlight
-                                  motion-reduce:transition-none
-                                "
-                            >
-                                <Plus className="block-5 inline-5" />
-                            </span>
+                            <span className="h6 text-ink">{q}</span>
+                            <IconButtonFace>
+                                <ChevronDownIcon
+                                    className="
+                                      text-ink-muted transition-transform duration-(--duration-fast) ease-(--ease-smooth-out) block-4
+                                      inline-4
+                                      group-data-panel-open:rotate-180
+                                      motion-reduce:transition-none
+                                    "
+                                />
+                            </IconButtonFace>
                         </Accordion.Trigger>
                     </Accordion.Header>
                     <Accordion.Panel

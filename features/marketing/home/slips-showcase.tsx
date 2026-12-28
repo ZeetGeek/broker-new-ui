@@ -126,13 +126,12 @@ export function SlipsShowcase({ header }: { header: React.ReactNode }) {
     const rootRef = useRef<HTMLDivElement>(null);
     const inView = useInView(rootRef, { amount: 0.3 });
     const [active, setActive] = useState(0);
-    const [hovered, setHovered] = useState(false);
     const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
     const touchStartX = useRef<number | null>(null);
 
-    // Moves on by itself. Hover pauses it, and so does being scrolled out of view.
+    // Moves on by itself, hover or not. It only waits while scrolled out of view.
     const autoplay = !reduceMotion;
-    const paused = hovered || !inView;
+    const paused = !inView;
 
     function go(index: number) {
         setActive((index + SLIPS.length) % SLIPS.length);
@@ -160,11 +159,7 @@ export function SlipsShowcase({ header }: { header: React.ReactNode }) {
     }
 
     return (
-        <div
-            ref={rootRef}
-            onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
-            onPointerLeave={() => setHovered(false)}
-        >
+        <div ref={rootRef}>
             <div className="flex items-end justify-between gap-6">
                 {header}
                 <div className="hidden shrink-0 gap-2 md:flex">
@@ -196,7 +191,7 @@ export function SlipsShowcase({ header }: { header: React.ReactNode }) {
                 className="
                   mbs-6 grid touch-pan-y rounded-card bg-surface p-3 shadow-sm ring-1
                   ring-border-warm/50
-                  md:mbs-12
+                  md:mbs-10
                   lg:p-4
                 "
             >

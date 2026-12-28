@@ -1,8 +1,8 @@
 "use client";
 
+import { formatSampleAmount } from "@/lib/format/sample-amount";
 import { cn } from "@/lib/utils";
 
-import { AppImage } from "@/components/shared/app-image";
 import {
     type AppIcon,
     CallIcon,
@@ -13,6 +13,8 @@ import {
     WhatsAppIcon,
 } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
+
+import { useLandingCurrency } from "../../landing/landing-currency";
 
 import { type SceneProps, SceneStage } from "./scene-stage";
 import {
@@ -29,11 +31,14 @@ import {
 import styles from "./scene.module.css";
 
 /** What the broker keeps on a client, all in one place. */
-const CLIENT_FIELDS: { key: string; icon: AppIcon; label: string; value: string }[] = [
-    { key: "areas", icon: MapPin, label: "Areas", value: "Lake Road, Greenview" },
-    { key: "budget", icon: Wallet, label: "Budget", value: "250k – 300k" },
-    { key: "phone", icon: CallIcon, label: "Phone", value: "555 0142" },
+const CLIENT_FIELDS: { key: string; icon: AppIcon; label: string }[] = [
+    { key: "areas", icon: MapPin, label: "Areas" },
+    { key: "budget", icon: Wallet, label: "Budget" },
+    { key: "phone", icon: CallIcon, label: "Phone" },
 ];
+
+/** The client's budget, written in rupees like every landing sample amount. */
+const BUDGET_INR = { from: 2_500_000, to: 3_000_000 };
 
 const OWNER_TYPES = ["Individual", "Builder", "Company"];
 /** The type the owner gets marked as. */
@@ -95,6 +100,13 @@ function build(animate: SceneAnimate) {
  */
 export function ClientsScene({ active, paused, className }: SceneProps) {
     const { scope, playing, reduceMotion } = useSceneLoop<HTMLDivElement>(active, paused, build);
+    // Sample values; the budget shows in the visitor's currency.
+    const currency = useLandingCurrency();
+    const values: Record<string, string> = {
+        areas: "Lake Road, Greenview",
+        budget: `${formatSampleAmount(BUDGET_INR.from, currency)} – ${formatSampleAmount(BUDGET_INR.to, currency)}`,
+        phone: "555 0142",
+    };
 
     // With reduced motion the scene is a still of the finished client card.
     const shown = reduceMotion ? { opacity: 1 } : undefined;
@@ -123,7 +135,7 @@ export function ClientsScene({ active, paused, className }: SceneProps) {
                             </div>
 
                             <div className={styles.fields}>
-                                {CLIENT_FIELDS.map(({ key, icon: Icon, label, value }) => (
+                                {CLIENT_FIELDS.map(({ key, icon: Icon, label }) => (
                                     <div
                                         key={key}
                                         data-scene={key}
@@ -133,7 +145,7 @@ export function ClientsScene({ active, paused, className }: SceneProps) {
                                         <div data-scene={`${key}-move`} className={styles.field}>
                                             <Icon stroke={2} />
                                             <span className={styles.fieldLabel}>{label}</span>
-                                            <span className={styles.fieldValue}>{value}</span>
+                                            <span className={styles.fieldValue}>{values[key]}</span>
                                         </div>
                                     </div>
                                 ))}
@@ -213,15 +225,7 @@ export function ClientsScene({ active, paused, className }: SceneProps) {
                                     data-scene="owner-listing-move"
                                     className={cn(styles.task, styles.linked)}
                                 >
-                                    <span className={styles.linkThumb}>
-                                        <AppImage
-                                            src="/properties/1.jpg"
-                                            alt=""
-                                            fill
-                                            sizes="72px"
-                                            fallbackSrc={null}
-                                        />
-                                    </span>
+                                    <span className={styles.linkThumb}></span>
                                     <span className={styles.rowText}>
                                         <span className={styles.name}>Greenview flat</span>
                                         <span className={styles.preview}>Linked listing</span>

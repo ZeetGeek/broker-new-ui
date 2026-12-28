@@ -4,6 +4,8 @@ import { type ComponentType, useRef } from "react";
 
 import { useInView } from "motion/react";
 
+import { useLandingCurrency } from "../../landing/landing-currency";
+
 import { ClientsScene } from "./clients-scene";
 import { DealsScene } from "./deals-scene";
 import { EarningsScene } from "./earnings-scene";
@@ -32,10 +34,17 @@ export function InViewScene({ name, className }: { name: InViewSceneName; classN
     const ref = useRef<HTMLDivElement>(null);
     const inView = useInView(ref, { amount: 0.4 });
     const Scene = SCENES[name];
+    // A currency found after first paint changes the sample amounts; start the scene afresh.
+    const { code } = useLandingCurrency();
 
     return (
         <div ref={ref} className={className}>
-            <Scene active={inView} paused={false} className="rounded-card block-full inline-full" />
+            <Scene
+                key={code}
+                active={inView}
+                paused={false}
+                className="rounded-card block-full inline-full"
+            />
         </div>
     );
 }

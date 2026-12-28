@@ -1,11 +1,11 @@
 /**
  * PWA constants shared by the manifest, the root viewport and the install sheet.
  * Colours mirror tokens in app/globals.css (manifest JSON cannot read CSS vars):
- * canvas #EFEAE0 behind the splash, and the same cream for the status bar so
+ * canvas #FAF8F3 behind the splash, and the same cream for the status bar so
  * the installed app's header blends into the system bar.
  */
-export const PWA_BACKGROUND_COLOR = "#EFEAE0";
-export const PWA_THEME_COLOR = "#EFEAE0";
+export const PWA_BACKGROUND_COLOR = "#FAF8F3";
+export const PWA_THEME_COLOR = "#FAF8F3";
 
 /** Installed app opens straight into the broker workspace; AuthGuard sends signed-out users to login. */
 export const PWA_START_URL = "/broker/dashboard?source=pwa";

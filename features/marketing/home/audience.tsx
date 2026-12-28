@@ -11,7 +11,7 @@ export function LandingAudience() {
                     id="audience-title"
                     eyebrow="Who it's for"
                     align="center"
-                    lead="Made for agents"
+                    lead="A CRM for agents"
                     accent="who run their own business"
                     lede={`${APP_NAME} is for agents and brokers who look after their own listings and clients. Each account is one person's own workspace. Team accounts are not available yet.`}
                 />

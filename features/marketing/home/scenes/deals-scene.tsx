@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils";
 
-import { AppImage } from "@/components/shared/app-image";
 import { Check, Handshake } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
@@ -135,15 +134,7 @@ export function DealsScene({ active, paused, className }: SceneProps) {
                                     style={shown}
                                 />
                                 <div className={styles.dealTop}>
-                                    <span className={styles.linkThumb}>
-                                        <AppImage
-                                            src="/properties/1.jpg"
-                                            alt=""
-                                            fill
-                                            sizes="72px"
-                                            fallbackSrc={null}
-                                        />
-                                    </span>
+                                    <span className={styles.linkThumb}></span>
                                     <span className={styles.rowText}>
                                         <span className={styles.name}>Greenview flat</span>
                                         <span className={styles.preview}>For sale</span>

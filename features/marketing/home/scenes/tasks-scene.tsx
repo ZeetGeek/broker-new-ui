@@ -34,6 +34,8 @@ const TYPING: Span = [0.12, 0.36];
 const SEES_DAY: Span = [0.29, 0.33];
 const SEES_TIME: Span = [0.37, 0.41];
 const SEND = 0.5;
+/** Time an empty chip takes to fade before its filled-in twin arrives. */
+const CHIP_STEP = 0.015;
 /** Typed text and its chips leave once the task is sent. */
 const SENT_OUT: Span = [SEND + 0.01, SEND + 0.05];
 
@@ -47,13 +49,20 @@ function build(animate: SceneAnimate, root: HTMLDivElement) {
     // "Day" chip it replaces. The time chip slides along by the difference.
     const grown = widthOf(root, "chip-day-move") - widthOf(root, "idle-day");
     const typeTimes = [0, ...TYPING, 0.96, 0.98, 1];
-    // An empty chip steps aside while its filled-in twin is showing.
+    // An empty chip steps aside while its filled-in twin is showing. They share a spot,
+    // so one leaves before the other arrives: a crossfade would print both words at once.
     const idle = (target: string, seen: Span) =>
         animate(
             at(target),
             { opacity: [1, 1, 0, 0, 1, 1] },
-            { ...LOOP, times: [0, seen[0], seen[1], SENT_OUT[0], SENT_OUT[1], 1], ease: "linear" },
+            {
+                ...LOOP,
+                times: [0, seen[0], seen[0] + CHIP_STEP, SENT_OUT[1], SENT_OUT[1] + CHIP_STEP, 1],
+                ease: "linear",
+            },
         );
+    /** When the filled-in chip comes in: right after its empty twin has gone. */
+    const filled = (seen: Span): Span => [seen[0] + CHIP_STEP, seen[1]];
     return [
         ...appear(animate, "composer", [0.03, 0.08], undefined, { y: 6 }),
         ...appear(animate, "week", [0.05, 0.11], undefined, { y: 6 }),
@@ -86,7 +95,7 @@ function build(animate: SceneAnimate, root: HTMLDivElement) {
 
         // The day and the time are picked out of the sentence.
         ...appear(animate, "mark-day", SEES_DAY, SENT_OUT),
-        ...appear(animate, "chip-day", SEES_DAY, SENT_OUT, { scale: 0.8 }),
+        ...appear(animate, "chip-day", filled(SEES_DAY), SENT_OUT, { scale: 0.8 }),
         idle("idle-day", SEES_DAY),
         animate(
             at("time-shift"),
@@ -95,7 +104,7 @@ function build(animate: SceneAnimate, root: HTMLDivElement) {
         ),
         ...appear(animate, "target-day", SEES_DAY),
         ...appear(animate, "mark-time", SEES_TIME, SENT_OUT),
-        ...appear(animate, "chip-time", SEES_TIME, SENT_OUT, { scale: 0.8 }),
+        ...appear(animate, "chip-time", filled(SEES_TIME), SENT_OUT, { scale: 0.8 }),
         idle("idle-time", SEES_TIME),
 
         // Sent: the task drops into Wednesday and the day gains a dot.

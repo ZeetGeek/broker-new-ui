@@ -4,7 +4,6 @@ import { useId } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { AppImage } from "@/components/shared/app-image";
 import { AlertTriangle, MapPin, Share2 } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
@@ -74,15 +73,7 @@ export function ClientBypassScene({ active, paused, className }: SceneProps) {
                 <div data-scene="share" className={styles.shareSlot} style={shown}>
                     <div data-scene="share-move">
                         <div className={styles.listing}>
-                            <span className={styles.thumb}>
-                                <AppImage
-                                    src="/properties/1.jpg"
-                                    alt=""
-                                    fill
-                                    sizes="96px"
-                                    fallbackSrc={null}
-                                />
-                            </span>
+                            <span className={styles.thumb}></span>
                             <span className={styles.rowText}>
                                 <span className={styles.name}>Greenview flat</span>
                                 <span className={styles.preview}>2 bed · 1,150 sq ft</span>

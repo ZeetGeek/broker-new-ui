@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { internalPagesAvailable, isInternalPath } from "@/lib/internal-pages";
 import {
     getSeoConfig,
     isIndexablePage,
@@ -10,6 +11,13 @@ import { SITEMAP_PATH } from "@/lib/seo/public-pages";
 
 export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
+
+    // Team-only pages answer "page not found" on the live site.
+    if (isInternalPath(pathname) && !internalPagesAvailable()) {
+        return NextResponse.rewrite(new URL("/_internal-page-not-found", request.url), {
+            headers: { "X-Robots-Tag": NO_INDEX_HEADER },
+        });
+    }
     const production = isProductionRequest(
         getSeoConfig(),
         request.headers.get("host"),

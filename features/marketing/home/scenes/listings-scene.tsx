@@ -2,12 +2,11 @@
 
 import { cn } from "@/lib/utils";
 
-import { AppImage } from "@/components/shared/app-image";
 import { Check, Home, ImageIcon, Lock, Share2, WhatsAppIcon } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
 import { type SceneProps, SceneStage } from "./scene-stage";
-import { appear, at, GLIDE, LOOP, type SceneAnimate, useSceneLoop } from "./use-scene-loop";
+import { appear, at, GLIDE, LOOP, type SceneAnimate, swap, useSceneLoop } from "./use-scene-loop";
 
 import styles from "./scene.module.css";
 
@@ -30,12 +29,7 @@ function build(animate: SceneAnimate) {
         ...appear(animate, "client", [0.24, 0.3], undefined, { y: 8 }),
         ...appear(animate, "share", [0.3, 0.36], undefined, { y: 8 }),
         // "Draft" becomes "Saved" once everything is in.
-        animate(
-            at("draft"),
-            { opacity: [1, 1, 0, 0, 1, 1] },
-            { ...LOOP, times: [0, SAVED, SAVED + 0.03, 0.96, 0.98, 1], ease: "linear" },
-        ),
-        ...appear(animate, "saved", [SAVED, SAVED + 0.03], [0.96, 0.98]),
+        ...swap(animate, "draft", "saved", SAVED),
         ...appear(animate, "locked", [0.38, 0.43]),
         // The fingertip comes in, presses, and the button answers.
         ...appear(animate, "tap", [TAP - 0.08, TAP - 0.04], [TAP + 0.04, TAP + 0.08]),
@@ -95,15 +89,7 @@ export function ListingsScene({ active, paused, className }: SceneProps) {
 
                 <div data-scene="cover" className={styles.shareSlot} style={shown}>
                     <div className={styles.cover}>
-                        <span data-scene="cover-move" className={styles.coverPhoto}>
-                            <AppImage
-                                src="/properties/1.jpg"
-                                alt=""
-                                fill
-                                sizes="480px"
-                                fallbackSrc={null}
-                            />
-                        </span>
+                        <span data-scene="cover-move" className={styles.coverPhoto}></span>
                         <span data-scene="tag" className={styles.hiddenSlot} style={shown}>
                             <span data-scene="tag-move" className={styles.coverTag}>
                                 For sale

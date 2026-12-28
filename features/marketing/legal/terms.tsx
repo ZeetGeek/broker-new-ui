@@ -1,5 +1,6 @@
 import { APP_NAME } from "@/config";
 import { SUPPORT_EMAIL } from "@/config/constants";
+import { FOUNDING_PLACES, PLAN_PRICES, TRIAL_DAYS, YEARLY_FREE_MONTHS } from "@/config/pricing";
 
 import { LegalPage, type LegalSection } from "./legal-page";
 
@@ -49,9 +50,12 @@ const SECTIONS: LegalSection[] = [
         ],
     },
     {
-        title: "Price",
+        title: "Plans and price",
         body: [
-            `${APP_NAME} is free to use at the moment. If we add paid plans in the future, we will tell you before anything changes, and you will be able to choose whether to continue.`,
+            `${APP_NAME} has one paid plan. It costs ₹${PLAN_PRICES.INR.standard} a month for accounts billed in India and US$${PLAN_PRICES.USD.standard} a month everywhere else. A yearly subscription costs the monthly price times ${12 - YEARLY_FREE_MONTHS}.`,
+            `The first ${FOUNDING_PLACES} brokers who subscribe pay a founding price of ₹${PLAN_PRICES.INR.founding} or US$${PLAN_PRICES.USD.founding} a month. They keep that price for as long as their subscription stays active.`,
+            `Every new account gets the whole product free for its first ${TRIAL_DAYS} days, with no card needed. When those days end, everything you added stays and you can still read it; you need a subscription to add or change anything.`,
+            "If we change a plan or its price, we will tell you before the change applies to you.",
         ],
     },
     {

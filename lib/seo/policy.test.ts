@@ -83,7 +83,9 @@ test("missing, malformed, preview, and staging settings fail closed", () => {
 });
 
 test("only explicitly published pages are candidates for indexing", () => {
-    assert.equal(isIndexablePage("/"), true);
+    for (const path of ["/", "/terms", "/privacy"]) {
+        assert.equal(isIndexablePage(path), true, path);
+    }
     for (const path of [
         "/login",
         "/register",
@@ -106,7 +108,11 @@ test("the robots and sitemap payloads advertise only approved production URLs", 
         rules: { userAgent: "*", allow: "/", disallow: "/api/" },
         sitemap: `${origin}/sitemap.xml`,
     });
-    assert.deepEqual(buildSitemap(productionOrigin), [{ url: `${origin}/` }]);
+    assert.deepEqual(buildSitemap(productionOrigin), [
+        { url: `${origin}/` },
+        { url: `${origin}/terms` },
+        { url: `${origin}/privacy` },
+    ]);
 
     const protectedOrigin = getSeoConfig({ ...production, APP_ENV: "preview" }).productionOrigin;
     assert.deepEqual(buildRobots(protectedOrigin), { rules: { userAgent: "*", allow: "/" } });

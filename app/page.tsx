@@ -6,13 +6,13 @@ import { getProductionOrigin } from "@/lib/seo/request";
 
 import { HomeStructuredData } from "@/components/seo/home-structured-data";
 
-import { LandingAudience } from "@/features/marketing/home/audience";
-import { LandingClosing } from "@/features/marketing/home/closing";
 import { LandingDay } from "@/features/marketing/home/day";
 import { LandingFaq } from "@/features/marketing/home/faq";
+import { LANDING_FAQS } from "@/features/marketing/home/faq-data";
 import { LandingFooter } from "@/features/marketing/home/footer";
 import { LandingHero } from "@/features/marketing/home/hero";
-import { LandingSlips } from "@/features/marketing/home/slips";
+import { LandingPhone } from "@/features/marketing/home/phone";
+import { LandingPricing } from "@/features/marketing/home/pricing";
 import { LandingSteps } from "@/features/marketing/home/steps";
 import { LandingTryCta } from "@/features/marketing/home/try-cta";
 import { HomeEntry } from "@/features/marketing/home-entry";
@@ -33,17 +33,16 @@ export default async function Page() {
     return (
         <LandingCurrencyProvider serverCurrency={serverCurrency} geoCountryIso2={geoCountryIso2}>
             <div className="bg-canvas">
-                {origin && <HomeStructuredData origin={origin} />}
+                {origin && <HomeStructuredData origin={origin} faqs={LANDING_FAQS} />}
                 <HomeEntry>
                     <LandingHero />
-                    <main className="overflow-x-clip bg-canvas text-ink">
-                        <LandingSlips />
+                    <main className="overflow-x-clip bg-canvas text-ink [&_section[id]]:scroll-mbs-20">
                         <LandingDay />
-                        <LandingTryCta />
                         <LandingSteps />
-                        <LandingAudience />
+                        <LandingTryCta />
+                        <LandingPhone />
+                        <LandingPricing />
                         <LandingFaq />
-                        <LandingClosing />
                     </main>
                     <LandingFooter />
                 </HomeEntry>

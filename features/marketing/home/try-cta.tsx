@@ -1,30 +1,99 @@
 import Link from "next/link";
 
-import { UserPlus } from "@/components/shared/icons";
+import { cn } from "@/lib/utils";
+
+import { ArrowRight, Check, UserPlus } from "@/components/shared/icons";
 import { buttonVariants } from "@/components/ui/button";
 
-import { Reveal } from "./reveal";
+import { TRIAL_DAYS } from "@/config/pricing";
 
-/** Mid-page nudge between the features and the start steps: one line, one action. */
+import { Reveal } from "./reveal";
+import { SectionEyebrow } from "./section-eyebrow";
+
+const FACTS = ["No card needed", `${TRIAL_DAYS} days free`];
+
+/**
+ * Nudge right after the three start steps. A dark green card: the ask on the left,
+ * a full-height photo on the right that the green fades into.
+ */
 export function LandingTryCta() {
     return (
-        <section aria-labelledby="try-title" className="bg-canvas py-14 md:py-24">
-            <Reveal className="mx-auto flex flex-col items-center gap-5 px-4 text-center inline-full max-inline-3xl md:gap-6 md:px-8">
-                <h2 id="try-title" className="display-2 text-balance text-ink">
-                    Try it with one listing
-                </h2>
-                <p className="body-lg text-ink-muted max-inline-md">
-                    It&apos;s free, and you can add the rest later.
-                </p>
-                <Link
-                    href="/register?portal=broker"
-                    prefetch={false}
-                    className={buttonVariants({ size: "lg", variant: "default" })}
+        <section aria-labelledby="try-title" className="bg-surface pbs-14 md:pbs-24">
+            <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
+                <Reveal
+                    className="
+                      relative isolate grid overflow-clip rounded-card bg-brand-deep text-canvas
+                      md:grid-cols-2
+                    "
                 >
-                    <UserPlus aria-hidden="true" data-icon="inline-start" />
-                    Create free account
-                </Link>
-            </Reveal>
+                    <div className="flex flex-col items-start gap-5 p-6 sm:p-10 md:gap-6 lg:p-16">
+                        <SectionEyebrow tone="dark">Start small</SectionEyebrow>
+                        <h2 id="try-title" className="display-3 text-balance">
+                            <span className="text-canvas">Try the free CRM</span>{" "}
+                            <span className="text-highlight">with one listing.</span>
+                        </h2>
+                        <p className="body-lg text-pretty text-canvas/80 max-inline-md">
+                            Add one property, share it with a client and book the viewing. Bring the
+                            rest over when you are ready.
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-3 pbs-1">
+                            <Link
+                                href="/register?portal=broker"
+                                prefetch={false}
+                                className={buttonVariants({ size: "lg", variant: "highlight" })}
+                            >
+                                <UserPlus aria-hidden="true" data-icon="inline-start" />
+                                Create free account
+                            </Link>
+                            <a
+                                href="#pricing"
+                                className={cn(
+                                    buttonVariants({ size: "lg", variant: "link" }),
+                                    "text-canvas",
+                                )}
+                            >
+                                See pricing
+                                <ArrowRight aria-hidden="true" data-icon="inline-end" />
+                            </a>
+                        </div>
+
+                        <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                            {FACTS.map((fact) => (
+                                <li
+                                    key={fact}
+                                    className="body-sm flex items-center gap-2 text-canvas/75"
+                                >
+                                    <Check
+                                        aria-hidden="true"
+                                        className="text-highlight block-4 inline-4"
+                                        stroke={3}
+                                    />
+                                    {fact}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* Photo slot on the right, empty for now. The card's green fades over it from the text side.
+                        Hidden on phones while empty; remove `max-md:hidden` once a photo is added. */}
+                    <div
+                        aria-hidden="true"
+                        className="
+                          relative -z-10 aspect-4/3 max-md:hidden md:absolute md:inset-y-0 md:inset-e-0 md:aspect-auto
+                          md:inline-3/5
+                        "
+                    >
+                        <span
+                            className="
+                              absolute inset-x-0 inset-bs-0 bg-linear-to-b from-brand-deep to-transparent block-1/2
+                              md:inset-y-0 md:inset-s-0 md:bg-linear-to-r md:from-brand-deep md:from-0%
+                              md:via-brand-deep/60 md:via-35% md:to-transparent md:to-75% md:block-full
+                            "
+                        />
+                    </div>
+                </Reveal>
+            </div>
         </section>
     );
 }

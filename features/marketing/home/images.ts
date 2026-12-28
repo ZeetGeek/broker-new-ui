@@ -27,6 +27,12 @@ export const LANDING_ART = {
         kind: "image",
         label: "Closing photo",
     },
+    tryCta: {
+        src: null,
+        alt: "",
+        kind: "image",
+        label: "Try CTA photo",
+    },
     slipChats: { src: null, alt: "", kind: "image", label: "Slip 1 · Number lost in chats" },
     slipDoubleBooked: { src: null, alt: "", kind: "image", label: "Slip 2 · Double-booked visits" },
     slipShared: { src: null, alt: "", kind: "image", label: "Slip 3 · Client goes to owner" },
@@ -44,4 +50,5 @@ export const LANDING_ART = {
 /** Shown until the generated photos arrive. */
 export const PHOTO_FALLBACK = {
     closing: "/properties/1.jpg",
+    tryCta: "/properties/2.jpg",
 };

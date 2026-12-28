@@ -6,7 +6,16 @@ import { BROKER_PIPELINE_HREF } from "@/lib/routes/broker";
 import { cn } from "@/lib/utils";
 
 import { EmptyState } from "@/components/empty-state";
-import { ChartBar, Info, TrendingUp, Wallet } from "@/components/shared/icons";
+import {
+    type AppIcon,
+    Award,
+    Calendar,
+    ChartBar,
+    Info,
+    Receipt,
+    TrendingUp,
+    Wallet,
+} from "@/components/shared/icons";
 
 import { DeltaPill } from "@/features/earnings/earnings-card";
 import { type EarningsReport, percentChange } from "@/features/earnings/earnings-math";
@@ -83,6 +92,8 @@ export function EarningsHero({
     const hasMix = rows.every((row) => row.amount > 0);
     const onlyRow = hasMix ? null : rows.find((row) => row.amount > 0);
 
+    const highlights = heroHighlights(report);
+
     return (
         <section aria-labelledby="earnings-hero-heading" className={cn(HERO_CLASS_NAME, className)}>
             <div className="flex flex-col gap-3 min-inline-0">
@@ -90,30 +101,35 @@ export function EarningsHero({
                     Estimated earnings
                 </h2>
 
-                <div className="flex flex-col items-start gap-y-3 min-inline-0 @sm:flex-row @sm:flex-wrap @sm:items-center @sm:gap-x-4 @sm:gap-y-2">
-                    <p className="h1 leading-none text-highlight tabular-nums">
+                {/* Same two columns as the tiles and the split below (gap-3, divider
+                    on the second column's edge), so one vertical line runs down the card. */}
+                <div
+                    className={cn(
+                        "grid grid-cols-1 items-center gap-3 min-inline-0",
+                        perBucketInr && "@sm:grid-cols-2",
+                    )}
+                >
+                    <p
+                        className={cn(
+                            "leading-none text-highlight tabular-nums",
+                            // Half a column next to the average: one step down so
+                            // "₹1.62 lakh" stays on one line.
+                            perBucketInr ? "h2" : "h1",
+                        )}
+                    >
                         {formatCommission(earnedInr)}
                     </p>
 
                     {perBucketInr ? (
-                        <>
-                            <span
-                                aria-hidden
-                                className="
-                                  hidden self-stretch bg-[color-mix(in_srgb,var(--color-brand-soft)_40%,transparent)] inline-px
-                                  min-block-8 @sm:block
-                                "
-                            />
-                            <div className="flex flex-col gap-1 min-inline-0">
-                                <p className="body-xs font-medium text-brand-soft">About</p>
-                                <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                    <span className="h4 leading-none text-surface tabular-nums">
-                                        {formatCommission(perBucketInr, true)}
-                                    </span>
-                                    <span className="body-xs text-brand-soft">Avg / {avgUnit}</span>
-                                </p>
-                            </div>
-                        </>
+                        <div className="flex flex-col gap-1 border-[color-mix(in_srgb,var(--color-brand-soft)_40%,transparent)] min-inline-0 @sm:justify-center @sm:self-stretch @sm:border-s @sm:ps-3">
+                            <p className="body-xs font-medium text-brand-soft">About</p>
+                            <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                <span className="h4 leading-none text-surface tabular-nums">
+                                    {formatCommission(perBucketInr, true)}
+                                </span>
+                                <span className="body-xs text-brand-soft">Avg / {avgUnit}</span>
+                            </p>
+                        </div>
                     ) : null}
                 </div>
 
@@ -137,6 +153,31 @@ export function EarningsHero({
                     )
                 ) : null}
             </div>
+
+            {highlights.length > 0 ? (
+                <dl
+                    className={cn(
+                        "grid gap-3",
+                        highlights.length > 1 ? "grid-cols-2" : "grid-cols-1",
+                    )}
+                >
+                    {highlights.map((item) => (
+                        <div
+                            key={item.key}
+                            className="flex flex-col gap-1 rounded-inner bg-surface/8 p-3 min-inline-0"
+                        >
+                            <dt className="body-xs flex items-center gap-1.5 font-medium text-brand-soft">
+                                <item.icon aria-hidden className="shrink-0 block-3.5 inline-3.5" />
+                                {item.label}
+                            </dt>
+                            <dd className="h6 wrap-anywhere text-surface tabular-nums">
+                                {item.value}
+                            </dd>
+                            <dd className="body-xs wrap-anywhere text-brand-soft">{item.detail}</dd>
+                        </div>
+                    ))}
+                </dl>
+            ) : null}
 
             <div className="mbs-auto flex flex-col gap-4 min-inline-0">
                 {hasMix ? (
@@ -164,7 +205,7 @@ export function EarningsHero({
                 />
 
                 {hasMix ? (
-                    <dl className="grid grid-cols-2 gap-4">
+                    <dl className="grid grid-cols-2 gap-3">
                         {rows.map((row) => (
                             <div
                                 key={row.key}
@@ -172,7 +213,7 @@ export function EarningsHero({
                                   flex flex-col gap-1
                                   not-first:border-s
                                   not-first:border-[color-mix(in_srgb,var(--color-brand-soft)_18%,transparent)]
-                                  not-first:ps-4
+                                  not-first:ps-3
                                 "
                             >
                                 <dt className="body-xs flex items-center gap-1.5 font-medium text-brand-soft">
@@ -227,4 +268,57 @@ export function EarningsHero({
             ) : null}
         </section>
     );
+}
+
+type HeroHighlight = {
+    key: string;
+    icon: AppIcon;
+    label: string;
+    value: string;
+    detail: string;
+};
+
+/**
+ * Two short facts no other card on the page states: the strongest period and
+ * the average commission per sold deal. Each is left out when it would only
+ * repeat the total.
+ */
+function heroHighlights(report: EarningsReport): HeroHighlight[] {
+    const items: HeroHighlight[] = [];
+    const unit = report.bucketUnit;
+
+    const earning = report.buckets.filter((b) => b.totalInr > 0);
+    if (report.buckets.length > 1 && earning.length > 0) {
+        if (earning.length > 1) {
+            const peak = earning.reduce((best, b) => (b.totalInr > best.totalInr ? b : best));
+            items.push({
+                key: "peak",
+                icon: Award,
+                label: `Best ${unit}`,
+                value: formatCommission(peak.totalInr, true),
+                detail: peak.longLabel,
+            });
+        } else {
+            items.push({
+                key: "peak",
+                icon: Calendar,
+                label: "Earned in",
+                value: earning[0].longLabel,
+                detail: `Only ${unit} with a sale`,
+            });
+        }
+    }
+
+    const valuedCount = report.closedCount - report.unvaluedClosedCount;
+    if (valuedCount > 1) {
+        items.push({
+            key: "per-deal",
+            icon: Receipt,
+            label: "Avg per deal",
+            value: formatCommission(report.earnedInr / valuedCount, true),
+            detail: `Across ${plural(valuedCount, "sold deal")}`,
+        });
+    }
+
+    return items;
 }
