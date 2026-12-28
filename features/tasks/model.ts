@@ -453,13 +453,33 @@ export function taskScheduleLabel(
     return `${taskDateLabel(date, now)}${times.length ? `, ${times.join(" – ")} IST` : ""}`;
 }
 
+/** A start with no time counts as passed only once its IST calendar day is over. */
+export function taskHasStarted(
+    task: Pick<Task, "startDate"> & Partial<Pick<Task, "startTime">>,
+    now = Date.now(),
+): boolean {
+    if (!task.startDate || !isTaskDate(task.startDate)) return false;
+    if (task.startTime && isTaskTime(task.startTime))
+        return Date.parse(inputValueToUtc(`${task.startDate}T${task.startTime}`)) <= now;
+    return task.startDate < taskDateKey(now);
+}
+
+/** "Started" once the start has passed, "Starts" until then. */
+export function taskStartVerb(
+    task: Pick<Task, "startDate"> & Partial<Pick<Task, "startTime">>,
+    now = Date.now(),
+): "Started" | "Starts" {
+    return taskHasStarted(task, now) ? "Started" : "Starts";
+}
+
 export function taskDueLabel(task: Task, now = Date.now()): string {
     if (task.completedAt)
         return `Completed ${formatInTimeZone(task.completedAt, TASK_TIME_ZONE, "d MMM, h:mm a")}`;
     if (!task.dueDate) {
         if (!task.startDate) return "No due date";
         const day = taskDatePhrase(task.startDate, now);
-        return taskGroup(task, now) === "overdue" ? `Overdue · Started ${day}` : `Starts ${day}`;
+        const label = `${taskStartVerb(task, now)} ${day}`;
+        return taskGroup(task, now) === "overdue" ? `Overdue · ${label}` : label;
     }
     const day = taskDateLabel(task.dueDate, now);
     const label = task.dueTime ? `${day}, ${taskTimeLabel(task.dueTime)}` : `${day} · Any time`;
