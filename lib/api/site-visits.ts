@@ -84,7 +84,7 @@ export type VisitListPage = {
     page: number;
     totalPages: number;
     counts: Record<VisitTab, number>;
-    clientOptions: { id: string; name: string }[];
+    clientOptions: { id: string; name: string; avatarUrl?: string | null }[];
     propertyOptions: VisitPropertyOption[];
     /** When a visit next starts or ends; refetch then so tabs stay right. */
     nextChangeAt: string | null;
@@ -95,6 +95,7 @@ export type BookableLead = {
     leadId: string;
     clientId: string;
     clientName: string;
+    clientAvatarUrl?: string | null;
     propertyId: string;
     propertyTitle: string;
 };
@@ -102,7 +103,7 @@ export type BookableLead = {
 /** Counts and options come on page 1 only; later pages send null. */
 type ApiVisitListPage = Paged<ApiShowing> & {
     counts?: Partial<Record<VisitTab, number>> | null;
-    clientOptions?: { id: string; name: string }[] | null;
+    clientOptions?: { id: string; name: string; avatarUrl?: string | null }[] | null;
     propertyOptions?: ApiVisitPropertyOption[] | null;
     nextChangeAt?: string | null;
 };
@@ -326,6 +327,7 @@ export const siteVisitsApi = withTestNetwork({
                 leadId: lead.id,
                 clientId: lead.clientId as string,
                 clientName: lead.buyerName,
+                clientAvatarUrl: lead.clientAvatarUrl ?? null,
                 propertyId: lead.propertyId,
                 propertyTitle: lead.propertyTitle,
             }));

@@ -302,7 +302,14 @@ export function ScheduleForm({
                 ).values(),
             ]
                 .map((lead) =>
-                    mapFilterPersonToPicker({ id: lead.clientId, name: lead.clientName }, "client"),
+                    mapFilterPersonToPicker(
+                        {
+                            id: lead.clientId,
+                            name: lead.clientName,
+                            imageUrl: lead.clientAvatarUrl,
+                        },
+                        "client",
+                    ),
                 )
                 .sort((a, b) => a.name.localeCompare(b.name)),
         [leads, rawDraft.propertyId],

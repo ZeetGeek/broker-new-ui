@@ -132,7 +132,11 @@ export const sampleVisits = {
                 ...new Map(
                     scope.map((visit) => [
                         visit.clientId,
-                        { id: visit.clientId, name: visit.clientName },
+                        {
+                            id: visit.clientId,
+                            name: visit.clientName,
+                            avatarUrl: visit.clientAvatarUrl ?? null,
+                        },
                     ]),
                 ).values(),
             ],
@@ -169,6 +173,7 @@ export const sampleVisits = {
                 leadId: deal.id,
                 clientId: deal.buyer.id,
                 clientName: deal.buyer.name,
+                clientAvatarUrl: deal.buyer.avatarUrl ?? null,
                 propertyId: deal.property.id,
                 propertyTitle: deal.property.title,
             }),

@@ -94,6 +94,7 @@ export function mapTaskClientToPicker(client: {
     dealStatus?: string | null;
     requirement?: string;
     phoneDigits?: string;
+    avatarUrl?: string | null;
 }): PeoplePickerPerson {
     return {
         id: client.id,
@@ -102,6 +103,7 @@ export function mapTaskClientToPicker(client: {
         phoneDigits: client.phoneDigits || undefined,
         lookingFor: lookingForFromClientType(client.type),
         dealStatus: dealStatusFromApi(client.dealStatus),
+        imageUrl: client.avatarUrl || undefined,
     };
 }
 
@@ -111,6 +113,7 @@ export function mapTaskOwnerToPicker(owner: {
     name: string;
     type?: string;
     phoneDigits?: string;
+    avatarUrl?: string | null;
 }): PeoplePickerPerson {
     return {
         id: owner.id,
@@ -118,6 +121,7 @@ export function mapTaskOwnerToPicker(owner: {
         role: "owner",
         phoneDigits: owner.phoneDigits || undefined,
         ownerType: ownerTypeFromApi(owner.type),
+        imageUrl: owner.avatarUrl || undefined,
     };
 }
 

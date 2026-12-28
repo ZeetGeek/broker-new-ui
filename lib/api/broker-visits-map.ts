@@ -464,6 +464,8 @@ export type ApiLeadOption = {
     /** Buyer contact id; matches `PersonSummary.id` in the Buyer filter. */
     clientId: string | null;
     buyerName: string;
+    /** Client's photo; missing on older API versions. */
+    clientAvatarUrl?: string | null;
     propertyId: string;
     propertyTitle: string;
     /** Matches an `ApiOwnerOption.id`; null when the listing has no owner. */

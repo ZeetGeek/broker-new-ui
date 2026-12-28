@@ -40,7 +40,7 @@ export function VisitFiltersDialog({
     onClose,
 }: {
     value: VisitFilters;
-    clientOptions: { id: string; name: string }[];
+    clientOptions: { id: string; name: string; avatarUrl?: string | null }[];
     propertyOptions: VisitPropertyOption[];
     onApply: (value: VisitFilters) => void;
     onClose: () => void;
@@ -51,7 +51,7 @@ export function VisitFiltersDialog({
     const clientPeople = useMemo(
         () =>
             clientsForProperty(clientOptions, propertyOptions, draft.property).map((client) =>
-                mapFilterPersonToPicker(client, "client"),
+                mapFilterPersonToPicker({ ...client, imageUrl: client.avatarUrl }, "client"),
             ),
         [clientOptions, propertyOptions, draft.property],
     );
