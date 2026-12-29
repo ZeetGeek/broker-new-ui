@@ -12,6 +12,7 @@ import {
 
 import { APP_NAME } from "@/config";
 
+import { BannerPhoto } from "./art-object";
 import { Pop, Reveal, RevealItem, RevealList } from "./reveal";
 import { SectionHeader } from "./section-header";
 
@@ -139,18 +140,17 @@ export function LandingCompare() {
                 </RevealList>
 
                 {/* The switch is small: WhatsApp stays, the app opens it. */}
-                <Reveal className="relative isolate mbs-3 flex flex-col overflow-clip rounded-card bg-brand text-canvas md:mbs-5">
-                    {/* Photo slot. The image goes in here as `fill`, under the fade. */}
-                    <div
-                        aria-hidden="true"
-                        className="relative -z-10 bg-canvas/10 block-32 md:absolute md:inset-y-0 md:inset-e-0 md:block-auto md:inline-1/2"
-                    >
-                        <span className="absolute inset-0 bg-linear-to-t from-brand to-transparent md:bg-linear-to-r md:via-brand/60" />
-                    </div>
+                <Reveal
+                    className="
+                      relative isolate mbs-3 flex flex-col justify-center overflow-clip rounded-card
+                      bg-brand-deep text-canvas md:mbs-5 md:min-block-44
+                    "
+                >
+                    <BannerPhoto src="/landing/whatsapp-viewing-angle.webp" compact />
 
-                    <div className="flex flex-col gap-4 p-6 md:flex-row md:items-center md:gap-6 md:p-10 md:max-inline-3/5">
-                        <Pop className="grid shrink-0 place-items-center rounded-inner bg-surface text-whatsapp shadow-sm block-14 inline-14">
-                            <WhatsAppIcon className="block-7 inline-7" />
+                    <div className="flex items-start gap-3 p-5 md:items-center md:gap-6 md:px-10 md:py-6 md:max-inline-3/5">
+                        <Pop className="grid shrink-0 place-items-center rounded-inner bg-whatsapp-logo text-whatsapp-ink shadow-sm block-11 inline-11 md:block-14 md:inline-14">
+                            <WhatsAppIcon className="block-8 inline-8 md:block-10 md:inline-10" />
                         </Pop>
                         <div className="flex flex-col gap-2">
                             <p className="h4 text-canvas">You keep WhatsApp.</p>

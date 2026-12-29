@@ -28,7 +28,7 @@ export const LANDING_ART = {
         label: "Closing photo",
     },
     tryCta: {
-        src: null,
+        src: "/landing/key-handoff-poster.webp",
         alt: "",
         kind: "image",
         label: "Try CTA photo",
@@ -47,8 +47,7 @@ export const LANDING_ART = {
     dayEarnings: { src: null, alt: "", kind: "video", label: "06 · Earnings" },
 } satisfies Record<string, ArtSlot>;
 
-/** Shown until the generated photos arrive. */
+/** Fallback for the alternate closing section. */
 export const PHOTO_FALLBACK = {
     closing: "/properties/1.jpg",
-    tryCta: "/properties/2.jpg",
 };

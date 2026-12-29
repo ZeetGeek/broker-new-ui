@@ -1,3 +1,48 @@
+/* Ease the photo into the banner colour, clearing the fade before the first face. */
+.landing-photo-fade {
+    --fade-direction: to bottom;
+    --fade-start: 0%;
+    --fade-end: 25%;
+    --fade-span: calc(var(--fade-end) - var(--fade-start));
+    mask-image: linear-gradient(
+        var(--fade-direction),
+        transparent var(--fade-start),
+        rgb(0 0 0 / 5%) calc(var(--fade-start) + var(--fade-span) * 0.15),
+        rgb(0 0 0 / 20%) calc(var(--fade-start) + var(--fade-span) * 0.3),
+        rgb(0 0 0 / 50%) calc(var(--fade-start) + var(--fade-span) * 0.5),
+        rgb(0 0 0 / 80%) calc(var(--fade-start) + var(--fade-span) * 0.7),
+        rgb(0 0 0 / 95%) calc(var(--fade-start) + var(--fade-span) * 0.85),
+        black var(--fade-end)
+    );
+}
+
+@media (width < 48rem) {
+    .landing-setup-photo {
+        mask-image: none;
+    }
+}
+
+@media (width >= 48rem) {
+    .landing-photo-fade {
+        --fade-direction: to right;
+        --fade-end: 46%;
+    }
+}
+
+@media (48rem <= width < 64rem) {
+    .landing-signup-photo {
+        --fade-end: 30%;
+    }
+}
+
+/* Wide screens: the solid green runs further into the photo before the fade starts. */
+@media (width >= 64rem) {
+    .landing-signup-photo {
+        --fade-start: 8%;
+        --fade-end: 50%;
+    }
+}
+
 .lp {
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }

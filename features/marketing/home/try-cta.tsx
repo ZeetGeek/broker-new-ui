@@ -6,6 +6,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { TRIAL_DAYS } from "@/config/pricing";
 
 import { ActionLink } from "./action-link";
+import { BannerPhoto } from "./art-object";
+import { LANDING_ART } from "./images";
 import { BROKER_SIGNUP_HREF } from "./links";
 import { Pop, Reveal, RevealPart } from "./reveal";
 import { SectionEyebrow } from "./section-eyebrow";
@@ -13,8 +15,7 @@ import { SectionEyebrow } from "./section-eyebrow";
 const FACTS = ["No card needed", `${TRIAL_DAYS} days free`];
 
 /**
- * Nudge right after the three start steps. A dark green card: the ask on the left,
- * a full-height photo on the right that the green fades into.
+ * The last signup prompt before the footer.
  */
 export function LandingTryCta() {
     return (
@@ -28,7 +29,7 @@ export function LandingTryCta() {
                 >
                     <Reveal
                         stagger="tight"
-                        className="flex flex-col items-start gap-5 p-6 sm:p-10 md:gap-6 lg:p-16"
+                        className="flex flex-col items-start gap-5 p-6 sm:p-8 lg:gap-6 lg:p-16"
                     >
                         <RevealPart>
                             <SectionEyebrow tone="dark">Start small</SectionEyebrow>
@@ -90,23 +91,11 @@ export function LandingTryCta() {
                         </RevealPart>
                     </Reveal>
 
-                    {/* Photo slot on the right, empty for now. The card's green fades over it from the text side.
-                        Hidden on phones while empty; remove `max-md:hidden` once a photo is added. */}
-                    <div
-                        aria-hidden="true"
-                        className="
-                          relative -z-10 aspect-4/3 max-md:hidden md:absolute md:inset-y-0 md:inset-e-0 md:aspect-auto
-                          md:inline-3/5
-                        "
-                    >
-                        <span
-                            className="
-                              absolute inset-x-0 inset-bs-0 bg-linear-to-b from-brand-deep to-transparent block-1/2
-                              md:inset-y-0 md:inset-s-0 md:bg-linear-to-r md:from-brand-deep md:from-0%
-                              md:via-brand-deep/60 md:via-35% md:to-transparent md:to-75% md:block-full
-                            "
-                        />
-                    </div>
+                    <BannerPhoto
+                        src={LANDING_ART.tryCta.src}
+                        videoSrc="/video/key-handoff.mp4"
+                        belowCopy
+                    />
                 </Reveal>
             </div>
         </section>

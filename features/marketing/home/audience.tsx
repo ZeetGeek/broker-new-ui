@@ -1,3 +1,5 @@
+import { AppImage } from "@/components/shared/app-image";
+
 import { APP_NAME } from "@/config";
 
 import { RevealItem, RevealList } from "./reveal";
@@ -6,14 +8,17 @@ import { SectionHeader } from "./section-header";
 const FOR = [
     {
         title: "Independent agents",
+        photo: "/landing/independent-agent-keys.webp",
         body: "You find the buyers and tenants, keep the owners close and close the deals yourself.",
     },
     {
         title: "Brokers who run their own business",
+        photo: "/landing/broker-reviewing-plans.webp",
         body: "Your listings, your clients and your commission, kept in one place that is only yours.",
     },
     {
         title: "Agents who work from their phone",
+        photo: "/landing/agent-between-visits.webp",
         body: "Between site visits, on mobile data, on a lower-cost Android phone. It is built for that.",
     },
 ];
@@ -36,34 +41,28 @@ export function LandingAudience() {
                     wide
                 />
 
-                {/* Photo cards. Each slot is empty for now: the photo goes in as a `fill` image
-                    behind the two fade layers. */}
-                <RevealList className="mbs-10 grid gap-4 md:mbs-14 md:grid-cols-3 md:gap-x-6 md:gap-y-0">
-                    {FOR.map(({ title, body }) => (
-                        // Two shared rows (photo space, then the text), so every title starts on the
-                        // same line and every card is the same height, however long the text runs.
+                <RevealList className="mx-auto mbs-10 grid gap-4 max-inline-md md:mbs-14 md:grid-cols-3 md:gap-6 md:max-inline-none">
+                    {FOR.map(({ title, body, photo }) => (
                         <RevealItem
                             key={title}
-                            className="
-                              relative isolate row-span-2 grid grid-rows-subgrid gap-y-0 overflow-clip
-                              rounded-card border border-border-warm bg-canvas
-                            "
+                            className="relative isolate overflow-clip rounded-card bg-brand-ink"
                         >
-                            {/* Blur that grows toward the bottom, then a dark fade, so the text reads on any photo. */}
-                            <span
-                                aria-hidden="true"
-                                className="absolute inset-x-0 inset-be-0 -z-10 mask-t-from-40% backdrop-blur-md block-2/3"
-                            />
-                            <span
-                                aria-hidden="true"
-                                className="absolute inset-x-0 inset-be-0 -z-10 bg-linear-to-t from-brand-ink via-brand-ink/70 to-transparent block-2/3"
-                            />
-
-                            {/* Open space above the text, where the photo shows clearly. */}
-                            <span aria-hidden="true" className="aspect-square md:aspect-5/4" />
-                            <div className="flex flex-col gap-2 px-6 pbe-6 md:px-8 md:pbe-8">
+                            {/* Keep the crop independent of how many lines the caption takes. */}
+                            <div className="absolute inset-x-0 inset-bs-0 -z-10 aspect-4/5">
+                                <AppImage
+                                    src={photo}
+                                    alt=""
+                                    fill
+                                    sizes="(min-width: 1280px) 390px, (min-width: 768px) 31vw, (min-width: 480px) 448px, 100vw"
+                                    fallbackSrc={null}
+                                    placeholder="empty"
+                                />
+                                <span className="absolute inset-0 bg-linear-to-t from-brand-ink via-brand-ink/80 via-32% to-transparent to-52%" />
+                            </div>
+                            <div aria-hidden="true" className="aspect-6/5" />
+                            <div className="flex flex-col gap-2 px-5 pbe-6 lg:px-6 lg:pbe-8">
                                 <h3 className="h4 text-canvas">{title}</h3>
-                                <p className="body text-pretty text-canvas/80">{body}</p>
+                                <p className="body text-pretty text-canvas/90">{body}</p>
                             </div>
                         </RevealItem>
                     ))}

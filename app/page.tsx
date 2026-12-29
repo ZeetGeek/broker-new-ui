@@ -39,22 +39,25 @@ export default async function Page() {
             <div className="bg-canvas">
                 {origin && <HomeStructuredData origin={origin} faqs={LANDING_FAQS} />}
                 <HomeEntry>
-                    <LandingHero />
-                    <main className="overflow-x-clip bg-canvas text-ink [&_section[id]]:scroll-mbs-20">
-                        <LandingAudience />
-                        <LandingDay />
-                        {/* The promise the hero makes, shown straight after the features. */}
-                        <LandingPrivacy />
-                        <LandingCompare />
-                        <LandingPhone />
-                        <LandingSteps />
-                        <LandingPricing />
-                        {/* Shows only once there is a real broker quote. Canvas, so it joins the FAQ block. */}
-                        <LandingProof />
-                        <LandingFaq />
-                        {/* Last ask before the footer, now that the closing section is gone. */}
-                        <LandingTryCta />
-                    </main>
+                    {/* Above the footer, which can pin underneath and be uncovered on scroll. */}
+                    <div className="relative z-10 bg-canvas">
+                        <LandingHero />
+                        <main className="overflow-x-clip bg-canvas text-ink [&_section[id]]:scroll-mbs-20">
+                            <LandingAudience />
+                            <LandingDay />
+                            {/* The promise the hero makes, shown straight after the features. */}
+                            <LandingPrivacy />
+                            <LandingCompare />
+                            <LandingPhone />
+                            <LandingSteps />
+                            <LandingPricing />
+                            {/* Shows only once there is a real broker quote. Canvas, so it joins the FAQ block. */}
+                            <LandingProof />
+                            <LandingFaq />
+                            {/* Last ask before the footer, now that the closing section is gone. */}
+                            <LandingTryCta />
+                        </main>
+                    </div>
                     <LandingFooter />
                 </HomeEntry>
             </div>

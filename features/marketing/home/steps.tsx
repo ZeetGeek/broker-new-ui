@@ -7,6 +7,7 @@ import { SUPPORT_EMAIL } from "@/config/constants";
 import { TRIAL_DAYS } from "@/config/pricing";
 
 import { ActionLink } from "./action-link";
+import { BannerPhoto } from "./art-object";
 import { BROKER_SIGNUP_HREF } from "./links";
 import { Pop, Reveal, RevealItem, RevealList, RevealPart } from "./reveal";
 import { SectionEyebrow } from "./section-eyebrow";
@@ -120,25 +121,13 @@ export function LandingSteps() {
                 {/* Onboarding is done by hand for now, so say so. */}
                 <Reveal
                     className="
-                      relative isolate mbs-8 flex flex-col overflow-clip rounded-card border border-canvas/10
-                      bg-brand-deep md:mbs-10
+                      relative isolate mbs-8 flex flex-col justify-center overflow-clip rounded-card
+                      border border-canvas/10 bg-brand-deep md:mbs-10 md:min-block-56
                     "
                 >
-                    {/* Photo slot, empty for now: the photo goes in as a `fill` image under the fade.
-                        A band on top on phones; the right half of the card from md up. The fade runs
-                        from the card colour on the text side into the photo, so there is no hard edge.
-                        Hidden on phones while empty; remove `max-md:hidden` once the photo is added. */}
-                    <div
-                        aria-hidden="true"
-                        className="
-                          relative -z-10 bg-canvas/10 block-28 max-md:hidden
-                          md:absolute md:inset-y-0 md:inset-e-0 md:block-auto md:inline-1/2
-                        "
-                    >
-                        <span className="absolute inset-0 bg-linear-to-t from-brand-deep to-transparent md:bg-linear-to-r md:via-brand-deep/60" />
-                    </div>
+                    <BannerPhoto src="/landing/broker-setup.webp" />
 
-                    <div className="flex flex-col gap-4 p-5 md:p-8 md:max-inline-3/5">
+                    <div className="flex flex-col gap-4 px-5 pbs-3 pbe-5 md:px-8 md:py-6 md:max-inline-11/20 lg:px-10 lg:max-inline-3/5">
                         <div className="flex flex-col gap-2">
                             <h3 className="h4 text-canvas">
                                 We set up every new broker personally.

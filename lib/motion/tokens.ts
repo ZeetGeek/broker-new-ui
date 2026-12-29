@@ -47,3 +47,16 @@ export const reveal = {
     drift: 48,
     ease: ease.smoothOut,
 } as const;
+
+/**
+ * Footer wordmark: letters rise one after another, slower than a normal reveal
+ * because it is a one-time closing flourish, not content the reader waits on.
+ */
+export const wordmark = {
+    duration: 1.1,
+    stagger: 0.1,
+    /** Start offset below the baseline, in viewBox units (font size is 270). */
+    rise: 90,
+    blur: 12,
+    ease: ease.out,
+} as const;

@@ -79,6 +79,19 @@ export const COLOR_GROUPS: ColorGroup[] = [
         ],
     },
     {
+        title: "WhatsApp",
+        description: "Reserved for the WhatsApp logo and contact buttons.",
+        tokens: [
+            {
+                name: "WhatsApp logo",
+                variable: "--color-whatsapp-logo",
+                hex: "#25D366",
+                className: "bg-whatsapp-logo",
+                usage: "Background behind the white WhatsApp mark only",
+            },
+        ],
+    },
+    {
         title: "Brand green",
         description:
             "One hue family at four pipeline depths plus brand. ~30% combined. No blue, no purple, no second brand colour, ever.",

@@ -4,7 +4,63 @@ import { AppImage } from "@/components/shared/app-image";
 import type { AppIcon } from "@/components/shared/icons";
 
 import { ArtBadge } from "./art-badge";
+import { BannerVideo } from "./banner-video";
 import type { ArtSlot } from "./images";
+
+type BannerPhotoProps = {
+    src: string;
+    videoSrc?: string;
+    belowCopy?: boolean;
+    compact?: boolean;
+};
+
+/** Keep the fade in CSS so the photo can be cropped independently at each breakpoint. */
+export function BannerPhoto({
+    src,
+    videoSrc,
+    belowCopy = false,
+    compact = false,
+}: BannerPhotoProps) {
+    return (
+        <div
+            aria-hidden="true"
+            className={cn(
+                "relative -z-10 overflow-clip md:absolute md:inset-y-0 md:inset-e-0 md:aspect-auto",
+                belowCopy
+                    ? "landing-photo-fade landing-signup-photo aspect-4/3 md:inline-3/5"
+                    : "md:inline-1/2",
+                compact && "aspect-5/2 md:max-inline-120",
+                !compact &&
+                    !belowCopy &&
+                    "landing-photo-fade landing-setup-photo aspect-video md:max-inline-md",
+            )}
+        >
+            <AppImage
+                src={src}
+                alt=""
+                fill
+                sizes={
+                    belowCopy
+                        ? "(min-width: 1280px) 730px, (min-width: 768px) 60vw, 100vw"
+                        : "(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
+                }
+                fallbackSrc={null}
+                placeholder="empty"
+                className="object-right"
+            />
+            {videoSrc && <BannerVideo src={videoSrc} />}
+            <span
+                className={cn(
+                    "absolute inset-0 from-brand-deep to-transparent to-25%",
+                    compact && "md:bg-linear-to-r md:to-30%",
+                    !belowCopy && "max-md:bg-linear-to-t",
+                    !compact && "md:mask-r-from-10% md:mask-r-to-38% md:backdrop-blur-md",
+                    belowCopy && "md:max-lg:mask-r-to-24% lg:mask-r-from-16% lg:mask-r-to-44%",
+                )}
+            />
+        </div>
+    );
+}
 
 type ArtObjectProps = {
     art: ArtSlot;

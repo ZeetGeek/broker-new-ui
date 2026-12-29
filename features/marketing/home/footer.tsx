@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+
+import { cn } from "@/lib/utils";
 
 import {
     ArrowRight,
@@ -18,6 +20,7 @@ import { APP_NAME } from "@/config";
 import { SUPPORT_EMAIL } from "@/config/constants";
 import { TRIAL_DAYS } from "@/config/pricing";
 
+import { FooterWordmark } from "./footer-wordmark";
 import { SECTION_LINKS } from "./links";
 import { Reveal, RevealPart } from "./reveal";
 
@@ -68,12 +71,49 @@ function siteUrl() {
 }
 
 /**
+ * Pin the footer under the page so the page slides up off it (a curtain
+ * reveal), but only while the whole footer fits on screen. A footer taller
+ * than the window would hide its own top links under the page, so on phones
+ * and short laptop screens it scrolls normally.
+ *
+ * The page content before the footer must sit above it (`relative z-10` with
+ * a background); it is also the cover the wordmark waits on.
+ */
+function usePinWhenItFits(
+    footerRef: React.RefObject<HTMLElement | null>,
+    coverRef: React.RefObject<Element | null>,
+) {
+    const [pinned, setPinned] = useState(false);
+
+    useEffect(() => {
+        const footer = footerRef.current;
+        if (!footer) return;
+        coverRef.current = footer.previousElementSibling;
+
+        const measure = () => setPinned(footer.offsetHeight <= window.innerHeight);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(footer);
+        window.addEventListener("resize", measure);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", measure);
+        };
+    }, [coverRef, footerRef]);
+
+    return pinned;
+}
+
+/**
  * Landing footer: a full-width dark band. Brand and contact on
  * the left, three short link columns on the right, and the name set huge
  * across the bottom, cut off by the card's edge.
  */
 export function LandingFooter() {
     const [copied, setCopied] = useState(false);
+    const footerRef = useRef<HTMLElement>(null);
+    const coverRef = useRef<Element | null>(null);
+    const pinned = usePinWhenItFits(footerRef, coverRef);
 
     function share(build: (url: string) => string) {
         window.open(build(siteUrl()), "_blank", "noopener,noreferrer");
@@ -90,7 +130,7 @@ export function LandingFooter() {
     }
 
     return (
-        <footer className="bg-canvas">
+        <footer ref={footerRef} className={cn("bg-canvas", pinned && "sticky inset-be-0 z-0")}>
             <div className="relative isolate overflow-clip bg-brand-ink text-canvas">
                 {/* Two soft glows, so the dark card has depth. */}
                 <span
@@ -237,43 +277,9 @@ export function LandingFooter() {
                 </div>
 
                 {/* The name set huge across the card, cut off by its bottom edge. Decorative. */}
-                <Reveal className="mx-auto mbs-8 px-4 inline-full max-inline-7xl md:mbs-12 md:px-8">
-                    {/* Tall enough for the "g" and "y" descenders, so no letter is cut. */}
-                    <svg
-                        aria-hidden="true"
-                        viewBox="0 0 1000 272"
-                        className="block overflow-visible block-auto inline-full"
-                    >
-                        <defs>
-                            <linearGradient id="footer-wordmark-fill" x1="0" y1="0" x2="0" y2="1">
-                                <stop
-                                    offset="0"
-                                    stopColor="var(--color-canvas)"
-                                    stopOpacity="0.9"
-                                />
-                                <stop
-                                    offset="1"
-                                    stopColor="var(--color-canvas)"
-                                    stopOpacity="0.08"
-                                />
-                            </linearGradient>
-                        </defs>
-                        <text
-                            // A little wider than the box, so the letters' ink (not their side
-                            // spacing) meets the page container's edges.
-                            x="499"
-                            y="200"
-                            textAnchor="middle"
-                            textLength="1024"
-                            lengthAdjust="spacingAndGlyphs"
-                            fill="url(#footer-wordmark-fill)"
-                            className="font-display font-bold tracking-tight"
-                            fontSize="270"
-                        >
-                            {APP_NAME}
-                        </text>
-                    </svg>
-                </Reveal>
+                <div className="mx-auto mbs-8 px-4 inline-full max-inline-7xl md:mbs-12 md:px-8">
+                    <FooterWordmark text={APP_NAME} coverRef={coverRef} />
+                </div>
             </div>
         </footer>
     );

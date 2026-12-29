@@ -125,11 +125,8 @@
     --color-highlight: #c9f24d;
     --color-highlight-ink: #1e3a05;
 
-    /* Third-party brand colour, used ONLY on WhatsApp CTAs so they read as
-       WhatsApp at a glance. Never decoration, never a second brand hue.
-       A mid "chat with us on WhatsApp" green with white text and the
-       outlined logo; a touch deeper than the badge green so white text
-       clears 3:1 for bold control labels. See docs/DESIGN.md. */
+    /* WhatsApp app mark only. Contact buttons use the deeper green for contrast. */
+    --color-whatsapp-logo: #25d366;
     --color-whatsapp: #43a047;
     --color-whatsapp-hover: #388e3c;
     --color-whatsapp-ink: #ffffff;
@@ -310,6 +307,7 @@
     --color-brand-text: var(--color-brand-text);
     --color-highlight: var(--color-highlight);
     --color-highlight-ink: var(--color-highlight-ink);
+    --color-whatsapp-logo: var(--color-whatsapp-logo);
     --color-whatsapp: var(--color-whatsapp);
     --color-whatsapp-hover: var(--color-whatsapp-hover);
     --color-whatsapp-ink: var(--color-whatsapp-ink);
