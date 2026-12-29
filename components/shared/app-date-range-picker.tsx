@@ -12,6 +12,7 @@ import { AppDatePicker } from "@/components/shared/app-date-picker";
 import { Check, ChevronDown, ChevronUpIcon } from "@/components/shared/icons";
 import { MobileActionDrawer } from "@/components/shared/mobile-action-drawer";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -101,7 +102,12 @@ function rangesEqual(a?: AppDateRange | null, b?: AppDateRange | null): boolean 
     return sameDay(a.from, b.from) && sameDay(a.to, b.to);
 }
 
-/** Shared period editor: common start/end date pickers, presets, and Cancel / Update. */
+/** Leftmost month shown, so the last visible month is the one `to` falls in. */
+function visibleMonthFor(range: AppDateRange, monthsShown: number): Date {
+    return new Date(range.to.getFullYear(), range.to.getMonth() - (monthsShown - 1), 1);
+}
+
+/** Shared period editor: start/end date fields, range calendar, presets, and Cancel / Update. */
 export function AppDateRangePicker({
     value,
     triggerLabel,
@@ -140,6 +146,10 @@ export function AppDateRangePicker({
         activePreset ?? undefined,
     );
     const [isSmallScreen, setIsSmallScreen] = useState(false);
+    const monthsShown = mobile || isSmallScreen ? 1 : 2;
+    const [month, setMonth] = useState<Date>(() => visibleMonthFor(committed, 2));
+    /** First day tapped in the calendar; the next tap completes the range. */
+    const [rangeAnchor, setRangeAnchor] = useState<Date | null>(null);
 
     const openedRangeRef = useRef<AppDateRange>(committed);
     const openedCompareRef = useRef<AppDateRange | undefined>(undefined);
@@ -160,6 +170,8 @@ export function AppDateRangePicker({
             to: startOfDay(value.to),
         };
         setRange(next);
+        setRangeAnchor(null);
+        setMonth(visibleMonthFor(next, monthsShown));
         setRangeCompare(initialCompare ?? undefined);
         setSelectedPreset(activePreset ?? undefined);
         openedRangeRef.current = next;
@@ -187,6 +199,8 @@ export function AppDateRangePicker({
         };
         setRange(next);
         setSelectedPreset(presetValue);
+        setRangeAnchor(null);
+        setMonth(visibleMonthFor(next, monthsShown));
         if (rangeCompare) {
             setRangeCompare({
                 from: new Date(
@@ -202,6 +216,23 @@ export function AppDateRangePicker({
     function setDraftRange(next: AppDateRange) {
         setRange(next);
         setSelectedPreset(undefined);
+        setRangeAnchor(null);
+        setMonth(visibleMonthFor(next, monthsShown));
+    }
+
+    // The visible months stay put here, so the grid never moves under the pointer.
+    function pickCalendarDay(day: Date) {
+        const date = startOfDay(day);
+        setSelectedPreset(undefined);
+        if (!rangeAnchor) {
+            setRange({ from: date, to: date });
+            setRangeAnchor(date);
+            return;
+        }
+        setRange(
+            date < rangeAnchor ? { from: date, to: rangeAnchor } : { from: rangeAnchor, to: date },
+        );
+        setRangeAnchor(null);
     }
 
     function handleCancel() {
@@ -318,6 +349,38 @@ export function AppDateRangePicker({
         </div>
     );
 
+    const calendar = (
+        <Calendar
+            mode="range"
+            selected={range}
+            onSelect={(_next, day) => pickCalendarDay(day)}
+            month={month}
+            onMonthChange={setMonth}
+            numberOfMonths={monthsShown}
+            disabled={[
+                ...(upperBound ? [{ after: upperBound }] : []),
+                ...(minDate ? [{ before: minDate }] : []),
+                ...(Array.isArray(disabledDates)
+                    ? disabledDates
+                    : disabledDates
+                      ? [disabledDates]
+                      : []),
+            ]}
+            startMonth={minDate ?? undefined}
+            endMonth={upperBound ?? undefined}
+            showOutsideDays={false}
+            className={cn(
+                "bg-transparent p-0",
+                mobile &&
+                    "[--cell-size:min(--spacing(11),calc((100vw-3rem)/7))] inline-full **:data-[slot=button]:min-inline-0",
+            )}
+            classNames={{
+                months: cn("relative flex gap-8", mobile && "inline-full"),
+                month: cn("flex flex-col gap-3", mobile ? "inline-full" : "inline-77"),
+            }}
+        />
+    );
+
     if (mobile) {
         return (
             <MobileActionDrawer
@@ -388,6 +451,8 @@ export function AppDateRangePicker({
                     ) : null}
 
                     {dateFields}
+
+                    {calendar}
 
                     {hasSidebar ? (sidebar ?? presetList) : null}
 
@@ -463,11 +528,11 @@ export function AppDateRangePicker({
                 align={align}
                 sideOffset={8}
                 className={cn(
-                    // Size the period editor for the shared date fields.
+                    // PopoverContent defaults to a fixed width; let two months and presets fit.
                     `
                       gap-0 overflow-hidden rounded-card border border-border-warm
                       bg-surface p-0 shadow-lg ring-0
-                      inline-[min(36rem,calc(100vw-1.5rem))] max-block-[min(var(--available-height),calc(100dvh-2rem))] max-inline-[calc(100vw-1.5rem)]
+                      inline-auto max-block-[min(var(--available-height),calc(100dvh-2rem))] max-inline-[calc(100vw-1.5rem)]
                       max-sm:inline-[calc(100vw-1.5rem)]
                     `,
                     className,
@@ -513,6 +578,8 @@ export function AppDateRangePicker({
                             ) : null}
                             {dateFields}
                         </div>
+
+                        <div className="px-3 pbe-4 sm:px-5">{calendar}</div>
 
                         {hasSidebar && isSmallScreen && presets && !sidebar ? (
                             <div className="px-3 pbe-3 sm:px-5">
