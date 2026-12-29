@@ -205,6 +205,7 @@ import {
     IconChevronsRight,
     IconChevronUp,
     IconCircle,
+    IconCircleArrowDown,
     IconCircleCheck,
     IconCircleOff,
     IconCircleX,
@@ -266,6 +267,7 @@ import {
     IconLayoutDashboard,
     IconLayoutGrid,
     IconLayoutNavbar,
+    IconLayoutSidebar,
     IconLayoutSidebarRight,
     IconLeaf,
     IconLifebuoy,
@@ -282,6 +284,7 @@ import {
     IconMapPin,
     IconMapPinOff,
     IconMaximize,
+    IconMenu2,
     IconMessage,
     IconMessageCircle,
     IconMicrophone,
@@ -653,3 +656,12 @@ export const AddToHomeScreenIcon = IconSquarePlus;
 export const BrowserMenuIcon = IconDotsVertical;
 export const DeviceMobileIcon = IconDeviceMobile;
 export const NoConnectionIcon = IconWifiOff;
+
+// Browser window mock-up on the landing page (Safari-style toolbar).
+/** Sidebar toggle in a browser toolbar. */
+export const BrowserSidebarIcon = IconLayoutSidebar;
+/** Downloads button in a browser toolbar. */
+export const BrowserDownloadsIcon = IconCircleArrowDown;
+
+/** Opens a navigation menu (three lines). */
+export const MenuIcon = IconMenu2;

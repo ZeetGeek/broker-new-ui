@@ -19,6 +19,8 @@ export type EmptyStateProps = {
     /** Legacy custom content. Prefer action for a single next step. */
     children?: ReactNode;
     className?: string;
+    /** Extra classes for the icon tile, e.g. a pipeline stage tint. */
+    visualClassName?: string;
     headingId?: string;
     /** Controls the surrounding surface; all sizes share the compact visual design. */
     size?: "compact" | "page" | "card";
@@ -38,6 +40,7 @@ export function EmptyState({
     action,
     children,
     className,
+    visualClassName,
     headingId,
     size = "compact",
     variant = "default",
@@ -57,7 +60,7 @@ export function EmptyState({
             role={variant === "error" ? "alert" : "status"}
             aria-live={variant === "error" ? "assertive" : "polite"}
         >
-            <div className={styles.visual} aria-hidden="true">
+            <div className={cn(styles.visual, visualClassName)} aria-hidden="true">
                 <Icon className={styles.icon} strokeWidth={1.5} />
             </div>
             <div className={styles.copy}>

@@ -15,7 +15,7 @@ English, plain and short.
 
 1. **Say what happened**, in words the user would use.
 2. **Say what to do next.** A message with no next step is a dead end.
-3. **Never blame the user.** "Enter a 10-digit mobile number," not "Invalid
+3. **Never blame the user.** "Enter a valid India mobile number," not "Invalid
    input."
 
 Every message answers: _what happened → what now._ If it only does the first,
@@ -105,7 +105,7 @@ Say what's expected, not what's wrong.
 
 | ❌ Don't                 | ✅ Do                                                    |
 | ------------------------ | -------------------------------------------------------- |
-| Invalid input            | Enter a 10-digit mobile number                           |
+| Invalid input            | Enter a valid India mobile number                        |
 | This field is required   | Enter the property's locality                            |
 | Value must match pattern | Enter a valid PIN code, e.g. 400001                      |
 | Error in field           | Price must be more than ₹0                               |
@@ -113,13 +113,13 @@ Say what's expected, not what's wrong.
 
 ### Field validation rules
 
-Some rows below are India-specific (`+91` mobile, RERA, carpet area). They
+Some rows below are India-specific (RERA, carpet area). They
 describe the current code, not the global target — see "Known gaps" in
 `docs/PHASES.md`. New validation must not assume one country.
 
 | Field          | Rule                    | Message                                                               |
 | -------------- | ----------------------- | --------------------------------------------------------------------- |
-| Mobile         | 10 digits, +91          | Enter a 10-digit mobile number                                        |
+| Mobile         | Account's country       | Enter a valid {country} mobile number                                 |
 | PIN code       | 3–10 letters/digits     | Enter a valid PIN code, e.g. 400001                                   |
 | Price          | > 0, sensible range     | Enter a price between ₹1 L and ₹100 Cr                                |
 | Carpet area    | > 0, less than built-up | Carpet area can't be more than built-up area                          |

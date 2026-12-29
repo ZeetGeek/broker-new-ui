@@ -2,7 +2,7 @@
 
 import { type ComponentProps, type SyntheticEvent, useState } from "react";
 
-import { formatTelUrl } from "@/lib/format/phone";
+import { formatTelUrl, hasDialablePhone } from "@/lib/format/phone";
 import { cn } from "@/lib/utils";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
@@ -35,10 +35,6 @@ type CallContactMenuProps = {
     align?: "start" | "center" | "end";
     side?: "top" | "bottom";
 };
-
-function hasPhone(phone?: string | null): phone is string {
-    return (phone?.replace(/\D/g, "").length ?? 0) >= 10;
-}
 
 /** Stop clicks/taps leaking to a clickable or draggable card (portal events bubble in React). */
 function stop(event: SyntheticEvent) {
@@ -90,7 +86,7 @@ export function CallContactMenu({
                 trigger={trigger}
             >
                 {people.map((contact) => {
-                    const callable = hasPhone(contact.phoneDigits);
+                    const callable = hasDialablePhone(contact.phoneDigits);
                     const key = contact.id ?? `${contact.role}-${contact.name}`;
                     const content = (
                         <>
@@ -155,7 +151,7 @@ export function CallContactMenu({
                 onKeyDown={stop}
             >
                 {people.map((contact) => {
-                    const callable = hasPhone(contact.phoneDigits);
+                    const callable = hasDialablePhone(contact.phoneDigits);
                     const text = (
                         <span className="flex flex-col min-inline-0">
                             <span className="truncate font-semibold text-ink">{contact.name}</span>

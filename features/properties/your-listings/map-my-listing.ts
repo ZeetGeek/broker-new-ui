@@ -1,6 +1,6 @@
-import { exclusiveOwnerPhoneDigits } from "@/lib/api/exclusive-owners";
 import type { PropertyListing } from "@/lib/api/properties";
 import { sessionCountryName } from "@/lib/auth/session";
+import { hasDialablePhone, storedPhoneDigits } from "@/lib/format/phone";
 import { buildPropertyTitle } from "@/lib/format/property-title";
 import {
     categoryForPropertyType,
@@ -372,8 +372,7 @@ export function mapPropertyListingToMyItem(listing: PropertyListing): MyListingI
         ownerPhoneDigits: (() => {
             const phone = listing.exclusiveOwner?.phone?.trim();
             if (!phone || listing.ownerDeleted) return null;
-            const digits = exclusiveOwnerPhoneDigits(phone);
-            return digits.length === 10 ? digits : null;
+            return hasDialablePhone(phone) ? storedPhoneDigits(phone) : null;
         })(),
         ownerType: listing.exclusiveOwner?.ownerType ?? null,
         ownerOrigin: listing.exclusiveOwnerId || listing.exclusiveOwner?.id ? "custom" : null,

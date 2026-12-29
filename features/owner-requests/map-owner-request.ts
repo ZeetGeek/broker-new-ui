@@ -1,4 +1,5 @@
 import type { RepresentationItem } from "@/lib/api/representative";
+import { storedPhoneDigits } from "@/lib/format/phone";
 import { ownerPropertyDetailHref } from "@/lib/routes/owner";
 
 import type {
@@ -34,12 +35,6 @@ function toNumber(value: string | number | null | undefined): number {
 
 function titleCase(value: string): string {
     return value.replace(/\b[a-z]/g, (char) => char.toUpperCase());
-}
-
-function digitsOnly(phone: string | null | undefined): string | undefined {
-    if (!phone) return undefined;
-    const digits = phone.replace(/\D/g, "");
-    return digits.length >= 10 ? digits.slice(-10) : digits || undefined;
 }
 
 function configLabel(rep: RepresentationItem): string {
@@ -144,7 +139,8 @@ export function mapRepresentationToOwnerCard(rep: RepresentationItem): OwnerRequ
         brokerName,
         brokerId: rep.brokerId,
         brokerAvatarUrl: rep.brokerAvatarUrl ?? undefined,
-        brokerPhoneDigits: status === "accepted" ? digitsOnly(rep.brokerPhone) : undefined,
+        brokerPhoneDigits:
+            status === "accepted" ? storedPhoneDigits(rep.brokerPhone) || undefined : undefined,
         brokerOrgName: rep.brokerOrgName,
         brokerVerified: Boolean(rep.brokerVerified),
     };

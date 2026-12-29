@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { NewBuyerInput } from "@/lib/api/clients";
 import { contactsApi } from "@/lib/api/contacts";
 import { type DeletedPhoneHolder, deletedPhoneHolderFrom } from "@/lib/contacts/contact-conflict";
+import { toE164Phone } from "@/lib/format/phone";
 import { useRouter } from "@/lib/navigation";
 import { brokerContactHref } from "@/lib/routes/broker";
 import {
@@ -17,21 +18,21 @@ import {
     parseBuyerLocalities,
 } from "@/lib/validation/buyer";
 import {
-    clientCallingCode,
     clientPhoneCountry,
     clientPhoneForStorage,
     parseClientMobile,
+    savableMobile,
 } from "@/lib/validation/client-phone";
 import { useLocationOptions } from "@/hooks/use-locations";
 import { useMarket } from "@/hooks/use-market";
 
 import toast from "@/components/shared/app-toast";
-import { CallIcon, Link2, Tag, UserRound } from "@/components/shared/icons";
+import { Link2, Tag, UserRound } from "@/components/shared/icons";
 import { LocalityCombobox } from "@/components/shared/locality-combobox";
 import { WorkflowLink } from "@/components/shared/workflow-link";
 import { Button } from "@/components/ui/button";
 
-import { SOURCE_OPTIONS } from "@/features/contacts/buyer-options";
+import { PICKABLE_SOURCE_OPTIONS } from "@/features/contacts/buyer-options";
 import {
     BudgetRangeField,
     CHECK_FIELDS_ERROR,
@@ -40,6 +41,7 @@ import {
     type EmbeddedContactForm,
     FormField,
     NotesField,
+    PhoneField,
     TextField,
 } from "@/features/contacts/contact-form-ui";
 import {
@@ -89,7 +91,7 @@ function valuesFromBuyer(
         buyer.lookingFor === "rent" || buyer.lookingFor === "both" ? buyer.lookingFor : "buy";
     return {
         name: buyer.name,
-        phone: buyer.phoneDigits,
+        phone: toE164Phone(buyer.phoneDigits),
         email: buyer.email ?? "",
         lookingFor,
         propertyKind: buyer.propertyKind || "any",
@@ -110,12 +112,16 @@ function amountOrNull(value: string): number | null {
     return digits ? Number(digits) : null;
 }
 
-function toNewBuyerInput(values: BuyerFormValues, countryIso2: string): NewBuyerInput {
+function toNewBuyerInput(
+    values: BuyerFormValues,
+    countryIso2: string,
+    savedPhone?: string,
+): NewBuyerInput {
     const wantsSale = values.lookingFor !== "rent";
     const wantsRent = values.lookingFor !== "buy";
     return {
         name: values.name.trim(),
-        phoneDigits: clientPhoneForStorage(values.phone, countryIso2),
+        phoneDigits: savableMobile(values.phone, countryIso2, savedPhone),
         email: values.email.trim() || null,
         lookingFor: values.lookingFor,
         propertyKind: values.propertyKind || "any",
@@ -190,10 +196,10 @@ export function AddBuyerModal({
     const isEdit = Boolean(buyer);
     const market = useMarket();
     const phoneCountry = clientPhoneCountry(market?.iso2);
-    const callingCode = clientCallingCode(phoneCountry);
+    const savedPhone = toE164Phone(buyer?.phoneDigits);
     const phoneSchema = useMemo(
-        () => createBuyerFormSchema(phoneCountry, market?.name),
-        [phoneCountry, market?.name],
+        () => createBuyerFormSchema(phoneCountry, market?.name, savedPhone),
+        [phoneCountry, market?.name, savedPhone],
     );
     const profile = useAppSelector((state) => state.dashboard.profile);
     const locationDefaults = useMemo(() => contactLocationDefaults(profile), [profile]);
@@ -323,7 +329,7 @@ export function AddBuyerModal({
             setDeletedHolder(null);
             try {
                 const input = {
-                    ...toNewBuyerInput(parsed, phoneCountry!),
+                    ...toNewBuyerInput(parsed, phoneCountry!, savedPhone),
                     avatarKey: await resolveAvatarKey(),
                     ...(releaseDeletedPhone ? { releaseDeletedPhone } : {}),
                 };
@@ -368,7 +374,7 @@ export function AddBuyerModal({
             setDeletedHolder(null);
             try {
                 const input = {
-                    ...toNewBuyerInput(parsed, phoneCountry!),
+                    ...toNewBuyerInput(parsed, phoneCountry!, savedPhone),
                     avatarKey: await resolveAvatarKey(),
                     ...(releaseDeletedPhone ? { releaseDeletedPhone } : {}),
                 };
@@ -478,32 +484,17 @@ export function AddBuyerModal({
                                 error={form.formState.errors.name?.message}
                                 placeholder="e.g. Aarav Shah"
                             />
-                            <TextField
+                            <PhoneField
                                 label="Mobile"
-                                startIcon={CallIcon}
                                 required
-                                inputMode="tel"
-                                autoComplete="tel"
-                                disabled={!phoneCountry}
-                                maxLength={25}
                                 value={values.phone ?? ""}
                                 onValueChange={(phone) =>
-                                    form.setValue(
-                                        "phone",
-                                        phone.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, ""),
-                                        {
-                                            shouldDirty: true,
-                                            shouldValidate: true,
-                                        },
-                                    )
+                                    form.setValue("phone", phone, {
+                                        shouldDirty: true,
+                                        shouldValidate: true,
+                                    })
                                 }
                                 error={form.formState.errors.phone?.message}
-                                placeholder="e.g. 98765 43210"
-                                hint={
-                                    callingCode
-                                        ? `${market?.name} (${callingCode}) mobile number`
-                                        : "Loading your account’s country…"
-                                }
                             />
                         </div>
                     </WizardSection>
@@ -698,7 +689,7 @@ export function AddBuyerModal({
                                 value={values.source ?? "walk_in"}
                                 placeholder="Choose a source"
                                 emptyText="No source matches"
-                                options={SOURCE_OPTIONS.map((option) => ({
+                                options={PICKABLE_SOURCE_OPTIONS.map((option) => ({
                                     value: option.value,
                                     label: option.label,
                                 }))}

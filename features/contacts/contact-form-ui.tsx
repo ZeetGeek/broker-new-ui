@@ -14,6 +14,7 @@ import { CharacterCount } from "@/components/shared/character-count";
 import type { AppIcon } from "@/components/shared/icons";
 import { Check, ChevronDown, MapPin, X } from "@/components/shared/icons";
 import { MobileSelectDrawer } from "@/components/shared/mobile-select-drawer";
+import { PhoneInput, type PhoneInputProps } from "@/components/shared/phone-input";
 import { ShortcutTooltip } from "@/components/shared/shortcut-tooltip";
 import { Skeleton } from "@/components/shared/skeleton";
 import { SmartPriceInput } from "@/components/shared/smart-price-input";
@@ -122,6 +123,28 @@ export function TextField({
             {!error && hint && !hintText ? (
                 <div className="text-xs/5 text-ink-muted">{hint}</div>
             ) : null}
+        </FormField>
+    );
+}
+
+/** `TextField` for a phone number: the account's country code sits at the start. */
+export function PhoneField({
+    label,
+    required,
+    error,
+    size = "lg",
+    ...props
+}: PhoneInputProps & { label: string; required?: boolean; error?: string }) {
+    const id = props.id ?? `field-${label}`;
+    return (
+        <FormField label={label} htmlFor={id} required={required}>
+            <PhoneInput
+                {...props}
+                id={id}
+                size={size}
+                className={cn("text-sm block-control-lg", props.className)}
+                errorText={error}
+            />
         </FormField>
     );
 }

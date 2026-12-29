@@ -1,5 +1,6 @@
 import type { RepresentationItem } from "@/lib/api/representative";
 import { calendarDaysBetween } from "@/lib/format/date";
+import { storedPhoneDigits } from "@/lib/format/phone";
 
 import type { InviteItem, InviteStage } from "@/features/properties/my-requests/invite-types";
 import { representationEndedBy } from "@/features/properties/my-requests/map-my-request";
@@ -32,12 +33,6 @@ function toNumber(value: string | number | null | undefined): number {
 
 function titleCase(value: string): string {
     return value.replace(/\b[a-z]/g, (char) => char.toUpperCase());
-}
-
-function digitsOnly(phone: string | null | undefined): string | undefined {
-    if (!phone) return undefined;
-    const digits = phone.replace(/\D/g, "");
-    return digits.length >= 10 ? digits.slice(-10) : digits || undefined;
 }
 
 function configLabel(rep: RepresentationItem): string {
@@ -156,7 +151,10 @@ export function mapRepresentationToInviteItem(
         commissionAmount: toNumber(rep.propertyCommissionAmount),
         ownerName: rep.propertyOwnerName?.trim() || "Owner",
         ownerAvatarUrl: rep.propertyOwnerAvatarUrl ?? undefined,
-        ownerPhoneDigits: stage === "accepted" ? digitsOnly(rep.propertyOwnerPhone) : undefined,
+        ownerPhoneDigits:
+            stage === "accepted"
+                ? storedPhoneDigits(rep.propertyOwnerPhone) || undefined
+                : undefined,
         message: rep.message?.trim() || null,
         invitedAt,
         respondedAt,

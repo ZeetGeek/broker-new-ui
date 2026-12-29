@@ -150,6 +150,20 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
         queryFn: () => myListingsApi.summary(),
     });
     const summary = summaryQuery.data ?? null;
+    // Sorting changes order, not whether properties match this view.
+    const hasActiveFilters = hasActiveMyListingsFilters({ ...filters, sort: "newest" });
+    // Tab counts follow the filters, so a tab never promises rows it won't show.
+    // The headline and first-run check keep using the whole inventory above.
+    const countFilters = useMemo<typeof filters>(
+        () => ({ ...filters, status: "", sort: "newest", page: 1 }),
+        [filters],
+    );
+    const filteredSummaryQuery = useQuery<MyListingsSummary>({
+        queryKey: ["my-listings-summary", portal, "filtered", countFilters],
+        queryFn: ({ signal }) => myListingsApi.summary(countFilters, signal),
+        enabled: scopeReady && hasActiveFilters,
+    });
+    const tabSummaryQuery = hasActiveFilters ? filteredSummaryQuery : summaryQuery;
     const refreshListings = useCallback(() => {
         void queryClient.invalidateQueries({ queryKey: ["people-filter-options", "my-listings"] });
         void queryClient.invalidateQueries({ queryKey: ["my-listings"] });
@@ -239,6 +253,7 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
     const retryAfterError = () => {
         void query.refetch();
         if (summaryQuery.isError) void summaryQuery.refetch();
+        if (filteredSummaryQuery.isError) void filteredSummaryQuery.refetch();
     };
     // After a filter / search / status change the previous results stay on
     // screen (dimmed) until the new page arrives. Their count and their "no
@@ -249,8 +264,6 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
         !isOwnerPortal &&
         !isDeletedView &&
         (query.data?.pages.some((page) => page.clientsUnavailable) ?? false);
-    // Sorting changes order, not whether properties match this view.
-    const hasActiveFilters = hasActiveMyListingsFilters({ ...filters, sort: "newest" });
     const inventoryTotal = summary?.total ?? 0;
     const isFirstRunEmpty =
         !loading &&
@@ -292,8 +305,8 @@ export function MyListingsPanel({ portal = "broker" }: { portal?: "broker" | "ow
                 showPeopleFilters={!isOwnerPortal}
                 filters={filters}
                 onFiltersChange={setFilters}
-                summary={summary}
-                isLoading={summaryQuery.isPending}
+                summary={tabSummaryQuery.data ?? null}
+                isLoading={tabSummaryQuery.isPending}
                 isInitialLoading={!scopeReady && summaryQuery.isPending}
                 onAddProperty={isFirstRunEmpty ? undefined : () => setAddOpen(true)}
             />

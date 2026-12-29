@@ -10,8 +10,11 @@ export type ReminderToastContent = {
     action: string;
 };
 
-export function reminderToastContent(item: NotificationItem): ReminderToastContent | null {
-    const parts = getReminderParts(item);
+export function reminderToastContent(
+    item: NotificationItem,
+    now = new Date(),
+): ReminderToastContent | null {
+    const parts = getReminderParts(item, now);
     if (!parts) return null;
     const { kind, line, detail } = parts;
     return {

@@ -63,7 +63,7 @@ export function PropertyActionRail({
     const [ownerAttachOpen, setOwnerAttachOpen] = useState(false);
     const isOwner = portal === "owner";
     const isPublished = item.status === "published";
-    const phone = item.ownerPhoneDigits?.replace(/\D/g, "");
+    const phone = item.ownerPhoneDigits;
     return (
         <>
             <section className={styles.actionCard}>

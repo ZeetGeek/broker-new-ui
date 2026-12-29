@@ -21,26 +21,25 @@ export function PipelineStageHeader({
             <h2 id={labelId} className={cn("eyebrow truncate", meta.labelClass)}>
                 {meta.label}
             </h2>
-            <div className="mbs-1 flex items-baseline justify-between gap-2">
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-inline-0">
-                    {totals.sale ? (
-                        <span className="h6 tabular text-ink">{totals.sale}</span>
-                    ) : null}
-                    {totals.rent ? (
-                        <span className="body-sm tabular font-semibold text-ink-muted">
-                            {totals.rent}
-                        </span>
-                    ) : null}
-                    {!totals.sale && !totals.rent ? (
-                        <span className="h6 text-ink-subtle">—</span>
-                    ) : null}
-                </div>
-                {deals.length > 0 ? (
+            {/* No value row on an empty column: the empty slot sits right
+                under the stage name instead of below a blank line. */}
+            {deals.length > 0 ? (
+                <div className="mbs-1 flex items-baseline justify-between gap-2">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-inline-0">
+                        {totals.sale ? (
+                            <span className="h6 tabular text-ink">{totals.sale}</span>
+                        ) : null}
+                        {totals.rent ? (
+                            <span className="body-sm tabular font-semibold text-ink-muted">
+                                {totals.rent}
+                            </span>
+                        ) : null}
+                    </div>
                     <span className="body-sm shrink-0 text-ink-muted tabular-nums">
                         {deals.length} {deals.length === 1 ? "deal" : "deals"}
                     </span>
-                ) : null}
-            </div>
+                </div>
+            ) : null}
         </header>
     );
 }

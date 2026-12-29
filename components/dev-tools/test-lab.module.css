@@ -173,6 +173,10 @@
 .volume {
     align-items: flex-start;
 }
+/* The screenshot account is the one most people want, so it leads the grid. */
+.volume[data-volume="demo"] {
+    grid-column: 1 / -1;
+}
 .volume input {
     margin-top: 0.2rem;
 }
@@ -273,7 +277,7 @@
 }
 @media (width < 48rem) {
     .root {
-        inset: auto 0.75rem calc(7.25rem + env(safe-area-inset-bottom)) auto;
+        inset: auto 0.75rem calc(5.5rem + env(safe-area-inset-bottom)) auto;
     }
     .panel {
         position: fixed;

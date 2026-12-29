@@ -1,384 +1,107 @@
+import { DEMO_DEALS, type DemoDeal, demoDealNextVisitAt } from "@/lib/testing/demo/deals";
+import {
+    demoConfigLabel,
+    type DemoListing,
+    demoListing,
+    demoPropertyTypeLabel,
+} from "@/lib/testing/demo/listings";
+import { demoClient, demoOwner } from "@/lib/testing/demo/people";
 import { testData } from "@/lib/testing/test-data";
 
-import type { DealItem } from "@/features/pipeline/types";
+import type { DealBuyer, DealItem, DealOwner, DealProperty } from "@/features/pipeline/types";
 
-const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
-
-function daysAgo(days: number, hours = 0): string {
-    return new Date(Date.now() - days * DAY_MS - hours * HOUR_MS).toISOString();
+/** The listing as a deal carries it: the ask this client is being quoted. */
+function dealProperty(listing: DemoListing): DealProperty {
+    const isRent = listing.transactionType === "rent";
+    return {
+        id: listing.id,
+        title: listing.title,
+        configLabel: demoConfigLabel(listing),
+        propertyTypeLabel: demoPropertyTypeLabel(listing),
+        locality: listing.locality,
+        city: listing.city,
+        areaSqft: listing.areaSqft,
+        bhk: listing.bhk,
+        amountInr: (isRent ? listing.rentAmountInr : listing.saleAmountInr) ?? 0,
+        isRent,
+        commissionPercent: listing.commissionPercent,
+        commissionAmountInr: listing.commissionAmountInr,
+        imageSrc: listing.photos[0] ?? "",
+        imageSrcs: listing.photos.slice(0, 3),
+        photoCount: listing.photos.length,
+        isExclusiveProperty: true,
+        isBrokerListing: true,
+        isSold: listing.soldDaysAgo != null,
+        isDraft: listing.status === "draft",
+        ...(listing.transactionType === "both" &&
+        listing.saleAmountInr != null &&
+        listing.rentAmountInr != null
+            ? {
+                  saleAndRent: {
+                      salePriceInr: listing.saleAmountInr,
+                      monthlyRentInr: listing.rentAmountInr,
+                  },
+              }
+            : {}),
+    };
 }
 
-function daysAhead(days: number, hours = 0): string {
-    return new Date(Date.now() + days * DAY_MS + hours * HOUR_MS).toISOString();
+function dealBuyer(clientId: string, isRent: boolean): DealBuyer {
+    const client = demoClient(clientId);
+    return {
+        id: client.id,
+        name: client.name,
+        avatarUrl: client.avatarUrl,
+        phoneDigits: client.phoneDigits,
+        // A tenant's budget is a monthly rent; a buyer's is a price.
+        budgetMaxInr: isRent ? client.rentBudgetMaxInr : client.budgetMaxInr,
+    };
+}
+
+/** Every demo owner is the broker's own contact, so the number is always there. */
+function dealOwner(ownerId: string): DealOwner {
+    const owner = demoOwner(ownerId);
+    return {
+        id: owner.id,
+        name: owner.name,
+        avatarUrl: owner.avatarUrl,
+        phoneDigits: owner.phoneDigits,
+        isRepresentationActive: true,
+        origin: "exclusive",
+    };
+}
+
+function toDealItem(deal: DemoDeal): DealItem {
+    const listing = demoListing(deal.listingId);
+    const property = dealProperty(listing);
+    return {
+        id: deal.id,
+        status: deal.status,
+        buyer: dealBuyer(deal.clientId, property.isRent),
+        property,
+        owner: dealOwner(listing.ownerId),
+        stageEnteredAt: deal.stageEnteredAt,
+        lastContactedAt: deal.lastContactedAt,
+        nextVisitAt: demoDealNextVisitAt(deal),
+        note: deal.note,
+        lostReason: deal.lostReason,
+        lostFromStage: deal.lostFromStage,
+        resolvedAt: deal.resolvedAt ?? null,
+        closedAmountInr: deal.closedAmountInr ?? null,
+        offerAmountInr: deal.offerAmountInr ?? null,
+        offerStatus: deal.offerStatus ?? null,
+        createdAt: deal.createdAt,
+        source: deal.source,
+        lastContactMethod: deal.lastContactMethod,
+        nextFollowUpAt: deal.nextFollowUpAt ?? null,
+    };
 }
 
 /**
- * Properties the broker represents. Ids, owners and photos match the fixtures
- * in `mock-requests.ts` on purpose — a deal only exists because a request was
- * approved, so the two sets have to agree about who owns what.
+ * Fixture set for the pipeline board, built from the demo account in
+ * `lib/testing/demo/`. It covers every stage and both outcomes, plus the states
+ * the board has to show honestly: an offer waiting on the owner, an accepted
+ * offer, a visit today, a deal gone quiet for two weeks, two clients on one
+ * listing, and one client on two.
  */
-const PROPERTIES = {
-    andheri3bhk: {
-        id: "pr_108",
-        title: "3 BHK Apartment in Andheri West",
-        configLabel: "3 BHK",
-        propertyTypeLabel: "Apartment",
-        locality: "Andheri West",
-        city: "Mumbai",
-        areaSqft: 1_680,
-        bhk: 3,
-        amountInr: 1_15_00_000,
-        isRent: false,
-        /** Matches the approved request for pr_108. */
-        commissionPercent: 1.5,
-        imageSrc: "/properties/1.jpg",
-        imageSrcs: ["/properties/1.jpg", "/properties/2.jpg", "/properties/3.jpg"],
-        photoCount: 5,
-    },
-    satelliteFlat: {
-        id: "pr_099",
-        title: "1 BHK Apartment in Satellite",
-        configLabel: "1 BHK",
-        propertyTypeLabel: "Apartment",
-        locality: "Satellite",
-        city: "Ahmedabad",
-        areaSqft: 620,
-        bhk: 1,
-        amountInr: 42_00_000,
-        isRent: false,
-        /** Matches the approved request for pr_099 — 2% of ₹42 L. */
-        commissionPercent: 2,
-        imageSrc: "/properties/2.jpg",
-        imageSrcs: ["/properties/2.jpg", "/properties/4.jpg", "/properties/5.jpg"],
-        photoCount: 3,
-    },
-    indiranagarRent: {
-        id: "pr_088",
-        title: "2 BHK Apartment in Indiranagar",
-        configLabel: "2 BHK",
-        propertyTypeLabel: "Apartment",
-        locality: "Indiranagar",
-        city: "Bengaluru",
-        areaSqft: 1_100,
-        bhk: 2,
-        amountInr: 28_000,
-        isRent: true,
-        imageSrc: "/properties/3.jpg",
-        imageSrcs: ["/properties/3.jpg", "/properties/1.jpg", "/properties/5.jpg"],
-        photoCount: 4,
-    },
-    banerRent: {
-        id: "pr_121",
-        title: "2 BHK Apartment in Baner",
-        configLabel: "2 BHK",
-        propertyTypeLabel: "Apartment",
-        locality: "Baner",
-        city: "Pune",
-        areaSqft: 980,
-        bhk: 2,
-        amountInr: 22_000,
-        isRent: true,
-        imageSrc: "/properties/4.jpg",
-        imageSrcs: ["/properties/4.jpg", "/properties/2.jpg", "/properties/1.jpg"],
-        photoCount: 3,
-    },
-    andheriVilla: {
-        id: "pr_130",
-        title: "4 BHK Villa in Andheri West",
-        configLabel: "4 BHK",
-        propertyTypeLabel: "Villa",
-        locality: "Andheri West",
-        city: "Mumbai",
-        areaSqft: 3_200,
-        bhk: 4,
-        amountInr: 1_85_00_000,
-        isRent: false,
-        /** Matches the request for pr_130. */
-        commissionPercent: 1.25,
-        imageSrc: "/properties/5.jpg",
-        imageSrcs: ["/properties/5.jpg", "/properties/3.jpg", "/properties/4.jpg"],
-        photoCount: 6,
-    },
-} as const;
-
-/** Owners, matching the request fixtures. */
-const OWNERS = {
-    rakesh: {
-        id: "mock_owner_rakesh",
-        name: "Rakesh Mehta",
-        phoneDigits: "9825044556",
-        isRepresentationActive: true,
-    },
-    sunita: {
-        id: "mock_owner_sunita",
-        name: "Sunita Desai",
-        phoneDigits: "9898033221",
-        isRepresentationActive: true,
-    },
-    imran: {
-        id: "mock_owner_imran",
-        name: "Imran Shaikh",
-        phoneDigits: "9727011990",
-        isRepresentationActive: true,
-    },
-    bhavesh: {
-        id: "mock_owner_bhavesh",
-        name: "Bhavesh Patel",
-        phoneDigits: "9016022114",
-        isRepresentationActive: true,
-    },
-    /** Representation lapsed — name stays, the phone number goes. */
-    nilesh: { id: "mock_owner_nilesh", name: "Nilesh Trivedi", isRepresentationActive: false },
-} as const;
-
-/** Buyers, matching `features/clients/mock-clients.ts`. */
-const BUYERS = {
-    ankit: {
-        id: "cl_001",
-        name: "Ankit Shah",
-        phoneDigits: "9825011223",
-        budgetMaxInr: 1_30_00_000,
-    },
-    priya: {
-        id: "cl_002",
-        name: "Priya Nair",
-        phoneDigits: "9898044556",
-        budgetMaxInr: 1_20_00_000,
-    },
-    mohit: {
-        id: "cl_003",
-        name: "Mohit Agarwal",
-        phoneDigits: "9727066778",
-        budgetMaxInr: 60_00_000,
-    },
-    sneha: { id: "cl_004", name: "Sneha Bhatt", phoneDigits: "9016077889", budgetMaxInr: 35_000 },
-    rajesh: {
-        id: "cl_005",
-        name: "Rajesh Kumar",
-        phoneDigits: "9825099001",
-        budgetMaxInr: 2_00_00_000,
-    },
-    farida: {
-        id: "cl_006",
-        name: "Farida Contractor",
-        phoneDigits: "9898122334",
-        budgetMaxInr: 95_00_000,
-    },
-    deepak: {
-        id: "cl_007",
-        name: "Deepak Solanki",
-        phoneDigits: "9727144556",
-        budgetMaxInr: 25_000,
-    },
-} as const;
-
-/**
- * Fixture set for the pipeline board. Covers every stage, both outcomes, and
- * the states the UI has to render honestly: a stalled deal, a visit today, a
- * buyer over budget, one buyer on two properties, and a property whose
- * representation lapsed so the owner's number is gone.
- */
-export const MOCK_DEALS: DealItem[] = testData([
-    // Ankit appears twice — keen on the villa, cold on the Andheri flat. This is
-    // the case a buyer-per-card board could not represent.
-    {
-        id: "dl_001",
-        status: "negotiation",
-        buyer: BUYERS.ankit,
-        property: PROPERTIES.andheriVilla,
-        owner: OWNERS.nilesh,
-        stageEnteredAt: daysAgo(3),
-        lastContactedAt: daysAgo(1),
-        nextVisitAt: null,
-        note: "Offered ₹1.72 Cr. Owner wants 1.8. Meeting Thursday to settle.",
-        resolvedAt: null,
-        closedAmountInr: null,
-        offerAmountInr: 1_72_00_000,
-        offerStatus: "pending",
-        createdAt: daysAgo(18),
-        lastContactMethod: "call",
-    },
-    {
-        id: "dl_002",
-        status: "new",
-        buyer: BUYERS.ankit,
-        property: PROPERTIES.andheri3bhk,
-        owner: OWNERS.rakesh,
-        stageEnteredAt: daysAgo(2),
-        lastContactedAt: null,
-        nextVisitAt: null,
-        note: "",
-        resolvedAt: null,
-        closedAmountInr: null,
-        offerAmountInr: null,
-        offerStatus: null,
-        createdAt: daysAgo(2),
-        source: "website",
-    },
-    {
-        id: "dl_003",
-        status: "visit",
-        buyer: BUYERS.priya,
-        property: PROPERTIES.andheri3bhk,
-        owner: OWNERS.rakesh,
-        stageEnteredAt: daysAgo(4),
-        lastContactedAt: daysAgo(0, 6),
-        nextVisitAt: daysAhead(0, 5),
-        note: "Second visit. Bringing her husband this time.",
-        resolvedAt: null,
-        closedAmountInr: null,
-        offerAmountInr: null,
-        offerStatus: null,
-    },
-    {
-        id: "dl_004",
-        status: "contacted",
-        buyer: BUYERS.mohit,
-        property: PROPERTIES.satelliteFlat,
-        owner: OWNERS.sunita,
-        stageEnteredAt: daysAgo(8),
-        lastContactedAt: daysAgo(8),
-        nextVisitAt: null,
-        note: "Wants to see it on a weekend.",
-        resolvedAt: null,
-        closedAmountInr: null,
-        offerAmountInr: null,
-        offerStatus: null,
-        createdAt: daysAgo(12),
-        lastContactMethod: "call",
-        nextFollowUpAt: daysAhead(1, 4),
-        // A teammate is working this one — exercises the "Handled by" line.
-        assignedAgent: { id: "user_milan", name: "Milan Patel" },
-    },
-    // Stalled: no contact in 19 days, well past the 14-day mark.
-    {
-        id: "dl_005",
-        status: "contacted",
-        buyer: BUYERS.farida,
-        property: PROPERTIES.andheriVilla,
-        owner: OWNERS.nilesh,
-        stageEnteredAt: daysAgo(21),
-        lastContactedAt: daysAgo(19),
-        nextVisitAt: null,
-        note: "Said she would call back after Diwali.",
-        createdAt: daysAgo(28),
-        lastContactMethod: "whatsapp",
-        resolvedAt: null,
-        closedAmountInr: null,
-        offerAmountInr: null,
-        offerStatus: null,
-    },
-    {
-        id: "dl_006",
-        status: "visit",
-        buyer: BUYERS.sneha,
-        property: PROPERTIES.indiranagarRent,
-        owner: OWNERS.imran,
-        stageEnteredAt: daysAgo(2),
-        lastContactedAt: daysAgo(2),
-        nextVisitAt: daysAhead(2, 3),
-        note: "",
-        resolvedAt: null,
-        closedAmountInr: null,
-        offerAmountInr: null,
-        offerStatus: null,
-    },
-    {
-        id: "dl_007",
-        status: "new",
-        buyer: BUYERS.deepak,
-        property: PROPERTIES.banerRent,
-        owner: OWNERS.bhavesh,
-        stageEnteredAt: daysAgo(1),
-        lastContactedAt: null,
-        nextVisitAt: null,
-        note: "",
-        resolvedAt: null,
-        closedAmountInr: null,
-        offerAmountInr: null,
-        offerStatus: null,
-        createdAt: daysAgo(1),
-        source: "walk_in",
-    },
-    // Over budget on purpose — the card flags it rather than hiding it.
-    {
-        id: "dl_008",
-        status: "new",
-        buyer: BUYERS.mohit,
-        property: PROPERTIES.andheri3bhk,
-        owner: OWNERS.rakesh,
-        stageEnteredAt: daysAgo(5),
-        lastContactedAt: null,
-        nextVisitAt: null,
-        note: "",
-        resolvedAt: null,
-        closedAmountInr: null,
-        offerAmountInr: null,
-        offerStatus: null,
-        createdAt: daysAgo(5),
-        source: "reference",
-    },
-    {
-        id: "dl_009",
-        status: "negotiation",
-        buyer: BUYERS.rajesh,
-        property: PROPERTIES.andheriVilla,
-        owner: OWNERS.nilesh,
-        stageEnteredAt: daysAgo(8),
-        lastContactedAt: daysAgo(2),
-        nextVisitAt: null,
-        note: "Cash buyer. Wants possession by March.",
-        resolvedAt: null,
-        closedAmountInr: null,
-        offerAmountInr: null,
-        offerStatus: null,
-    },
-    {
-        id: "dl_010",
-        status: "closed",
-        buyer: BUYERS.priya,
-        property: PROPERTIES.satelliteFlat,
-        owner: OWNERS.sunita,
-        stageEnteredAt: daysAgo(30),
-        lastContactedAt: daysAgo(12),
-        nextVisitAt: null,
-        note: "Registry done. Commission received.",
-        resolvedAt: daysAgo(12),
-        closedAmountInr: 40_50_000,
-        offerAmountInr: null,
-        offerStatus: null,
-    },
-    {
-        id: "dl_011",
-        status: "lost",
-        buyer: BUYERS.sneha,
-        property: PROPERTIES.banerRent,
-        owner: OWNERS.bhavesh,
-        stageEnteredAt: daysAgo(40),
-        lastContactedAt: daysAgo(25),
-        nextVisitAt: null,
-        note: "",
-        lostReason: "bought_elsewhere",
-        resolvedAt: daysAgo(25),
-        closedAmountInr: null,
-        offerAmountInr: null,
-        offerStatus: null,
-    },
-    {
-        id: "dl_012",
-        status: "lost",
-        buyer: BUYERS.deepak,
-        property: PROPERTIES.indiranagarRent,
-        owner: OWNERS.imran,
-        stageEnteredAt: daysAgo(35),
-        lastContactedAt: daysAgo(28),
-        nextVisitAt: null,
-        note: "",
-        lostReason: "price",
-        resolvedAt: daysAgo(28),
-        closedAmountInr: null,
-        offerAmountInr: null,
-        offerStatus: null,
-    },
-]);
+export const MOCK_DEALS: DealItem[] = testData(DEMO_DEALS.map(toDealItem));

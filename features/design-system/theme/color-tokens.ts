@@ -22,7 +22,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
             {
                 name: "Canvas",
                 variable: "--color-canvas",
-                hex: "#EFEAE0",
+                hex: "#FAF8F3",
                 className: "bg-canvas",
                 usage: "Page background",
             },
@@ -75,6 +75,19 @@ export const COLOR_GROUPS: ColorGroup[] = [
                 hex: "#61645A",
                 className: "bg-ink-subtle",
                 usage: "Captions, metadata, placeholders — at least 4.5:1 on light app surfaces",
+            },
+        ],
+    },
+    {
+        title: "WhatsApp",
+        description: "Reserved for the WhatsApp logo and contact buttons.",
+        tokens: [
+            {
+                name: "WhatsApp logo",
+                variable: "--color-whatsapp-logo",
+                hex: "#25D366",
+                className: "bg-whatsapp-logo",
+                usage: "Background behind the white WhatsApp mark only",
             },
         ],
     },

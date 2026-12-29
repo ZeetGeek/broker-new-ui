@@ -75,6 +75,10 @@ export function DraggableDealCard({
                 // Keyboard dragging belongs to the focused card, not its nested links/buttons.
                 if (event.target === event.currentTarget) listeners?.onKeyDown?.(event);
             }}
+            // A native HTML drag of a nested link or photo (iPadOS long-press,
+            // desktop browsers) would cancel the touch or pointer the board is
+            // tracking. The board owns dragging inside a card.
+            onDragStart={(event) => event.preventDefault()}
             style={{
                 // Transform and opacity only — docs/MOTION.md §4. dnd-kit
                 // drives both on the compositor, so a column of cards reflows

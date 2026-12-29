@@ -12,6 +12,8 @@ import {
     Trees,
 } from "@/components/shared/icons";
 
+import { FEATURE_REFERRALS } from "@/config";
+
 export type Option<T extends string> = {
     value: T;
     label: string;
@@ -29,6 +31,7 @@ export const PROPERTY_KIND_OPTIONS: Option<BuyerPropertyKind>[] = [
     { value: "office", label: "Office", icon: Building },
 ];
 
+/** Every source, for labelling saved records. Pickers use `PICKABLE_SOURCE_OPTIONS`. */
 export const SOURCE_OPTIONS: Option<BuyerSource>[] = [
     { value: "referral", label: "Referral" },
     { value: "walk_in", label: "Walk-in" },
@@ -37,6 +40,15 @@ export const SOURCE_OPTIONS: Option<BuyerSource>[] = [
     { value: "repeat", label: "Repeat client", icon: Repeat },
     { value: "other", label: "Other" },
 ];
+
+/**
+ * Sources offered in Add / Edit client and owner forms.
+ * "Referral" is hidden until the referral module ships (not in Phase 1);
+ * saved records that already use it still show their label.
+ */
+export const PICKABLE_SOURCE_OPTIONS: Option<BuyerSource>[] = FEATURE_REFERRALS
+    ? SOURCE_OPTIONS
+    : SOURCE_OPTIONS.filter((option) => option.value !== "referral");
 
 export const BHK_OPTIONS = ["1", "2", "3", "4", "5"] as const;
 

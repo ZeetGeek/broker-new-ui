@@ -72,10 +72,6 @@
     block-size: 1.25rem;
 }
 
-.statLink:hover {
-    background: var(--color-surface-muted);
-}
-
 .statLink:focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: -3px;
@@ -199,10 +195,6 @@
         border-radius: var(--radius-control);
     }
 
-    .statLink:hover {
-        background: color-mix(in srgb, var(--color-surface-muted) 40%, transparent);
-    }
-
     .statText {
         gap: 0.25rem;
     }
@@ -279,10 +271,6 @@
         box-shadow: var(--shadow-sm);
     }
 
-    .statLink:hover {
-        background: color-mix(in srgb, var(--color-surface-muted) 40%, var(--color-surface));
-    }
-
     .statLink:focus-visible {
         outline-offset: 2px;
         border-radius: var(--radius-card);
@@ -340,6 +328,13 @@
         background: var(--color-surface);
         box-shadow: var(--shadow-md);
         transform: translateY(-2px);
+    }
+}
+
+/* Joined strip (≥1360px): soft tint on hover. Mouse only, so a tap never leaves it stuck. */
+@media (min-width: 1360px) and (hover: hover) {
+    .statLink:hover {
+        background: color-mix(in srgb, var(--color-surface-muted) 40%, transparent);
     }
 }
 

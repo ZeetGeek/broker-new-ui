@@ -2,7 +2,12 @@
 
 import { type ComponentProps, type SyntheticEvent, useState } from "react";
 
-import { formatPhoneIn, formatTelUrl, formatWhatsAppUrl } from "@/lib/format/phone";
+import {
+    formatPhoneIn,
+    formatTelUrl,
+    formatWhatsAppUrl,
+    hasDialablePhone,
+} from "@/lib/format/phone";
 import { cn } from "@/lib/utils";
 
 import { AppModal } from "@/components/shared/app-modal";
@@ -46,12 +51,8 @@ const CHANNEL = {
     whatsapp: { Icon: WhatsAppIcon, text: "WhatsApp", title: "Who do you want to message?" },
 } as const;
 
-function hasPhone(phone?: string | null): phone is string {
-    return (phone?.replace(/\D/g, "").length ?? 0) >= 10;
-}
-
 function reachable(contact: ActionContact): contact is ActionContact & { phoneDigits: string } {
-    return !contact.unavailableReason && hasPhone(contact.phoneDigits);
+    return !contact.unavailableReason && hasDialablePhone(contact.phoneDigits);
 }
 
 /** Keep clicks, drags and keys inside the modal from reaching a clickable or draggable card. */

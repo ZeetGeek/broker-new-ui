@@ -40,14 +40,31 @@ export function PipelineBoard({
         const updateEdge = () => {
             setHasMoreRight(rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 2);
         };
-        updateEdge();
-        const observer = new ResizeObserver(updateEdge);
+        // Columns reach the bottom of the screen instead of stopping at their
+        // tallest card and leaving a blank band under the board. A floor only:
+        // a board taller than the screen keeps its natural height and scrolls.
+        const main = rail.closest("main");
+        const fillViewport = () => {
+            const top = rail.getBoundingClientRect().top + window.scrollY;
+            const bottomGap = main ? Number.parseFloat(getComputedStyle(main).paddingBlockEnd) : 0;
+            const fill = Math.max(0, Math.floor(window.innerHeight - top - bottomGap));
+            rail.style.setProperty("--rail-fill", `${fill}px`);
+        };
+        const update = () => {
+            updateEdge();
+            fillViewport();
+        };
+        update();
+        const observer = new ResizeObserver(update);
         observer.observe(rail);
+        if (main) observer.observe(main);
         for (const column of rail.children) observer.observe(column);
         rail.addEventListener("scroll", updateEdge, { passive: true });
+        window.addEventListener("resize", fillViewport);
         return () => {
             observer.disconnect();
             rail.removeEventListener("scroll", updateEdge);
+            window.removeEventListener("resize", fillViewport);
         };
     }, []);
 
@@ -68,6 +85,7 @@ export function PipelineBoard({
                 <div
                     ref={railRef}
                     className={styles.rail}
+                    data-dragging={dnd.activeId != null || undefined}
                     role="region"
                     aria-label="Pipeline stages"
                     tabIndex={0}

@@ -1109,7 +1109,8 @@ export function PropertyForm({
                     >
                         <MobileFormHeader
                             title={formTitle}
-                            isDialog={isDialog}
+                            // Always inside the full-screen modal now, route pages included.
+                            isDialog
                             entryMode={entryMode}
                             saved={Boolean(savedAt) && !draftSavePending && !storageError}
                             restoring={restoringDraft}
@@ -1136,7 +1137,7 @@ export function PropertyForm({
                                 onPublish={() => {
                                     void persistProperty("publish");
                                 }}
-                                showClose={isDialog}
+                                showClose
                                 restoring={restoringDraft}
                             />
                         </div>
@@ -1435,23 +1436,15 @@ export function PropertyForm({
         </FormProvider>
     );
 
-    if (!isDialog)
-        return (
-            <div
-                className="
-                  flex overflow-hidden rounded-card border border-border-warm bg-surface shadow-sm
-                  min-block-[calc(100dvh-7rem)]
-                "
-            >
-                {surface}
-            </div>
-        );
-
     if (modalCloseRequest) return surface;
 
+    // The route pages (/properties/new, /properties/[id]/edit) use the same
+    // full-screen modal as the in-app overlay, so a refresh or a shared link
+    // looks identical to opening it from a button. Closing still routes back
+    // to the list (closeForm) and saving routes to the listing.
     return (
         <AppModal
-            open={open}
+            open={formIsActive}
             title={formTitle}
             showHeader={false}
             scrollBody={false}

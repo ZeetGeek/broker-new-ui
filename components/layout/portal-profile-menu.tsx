@@ -280,6 +280,12 @@ function DesktopProfileDropdown({
                     />
                 }
             >
+                {/* Tablet: menu glyph before the avatar. Desktop swaps it for a chevron after the name. */}
+                <AccountMenuIcon
+                    name="account-menu"
+                    aria-hidden="true"
+                    className="shrink-0 text-ink block-5! inline-5! lg:hidden"
+                />
                 {/* Keyboard focus shows on the avatar only — no pill outline. */}
                 <UserAvatar
                     name={userName}
@@ -399,6 +405,11 @@ export function PortalProfileMenu({
                             "
                             aria-label={`Account menu for ${userName}`}
                         >
+                            <AccountMenuIcon
+                                name="account-menu"
+                                aria-hidden="true"
+                                className="shrink-0 text-ink block-5! inline-5!"
+                            />
                             <UserAvatar
                                 name={userName}
                                 imageUrl={userAvatarUrl}
@@ -413,14 +424,6 @@ export function PortalProfileMenu({
                                     {userName}
                                 </span>
                             </span>
-                            <AccountMenuIcon
-                                name="chevron-down"
-                                aria-hidden="true"
-                                className="
-                                  -ms-1 shrink-0 self-center text-ink-subtle transition-transform
-                                  duration-160 block-3.5 inline-3.5 group-aria-expanded:rotate-180
-                                "
-                            />
                         </Button>
                     }
                 >

@@ -126,7 +126,11 @@ function isPipelinePrefs(value: unknown): value is PipelinePrefs {
         typeof filters === "object" &&
         filters !== null &&
         typeof filters.q === "string" &&
-        (v.view === "board" || v.view === "sold" || v.view === "lost" || v.view === "done") &&
+        (v.view === "all" ||
+            v.view === "board" ||
+            v.view === "sold" ||
+            v.view === "lost" ||
+            v.view === "done") &&
         isDealStage(v.mobileStage) &&
         Array.isArray(v.pinnedDealIds)
     );
@@ -951,11 +955,11 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
 
     const outcomeDeals = useMemo(() => {
         if (view === "board") return [];
-        const status = view === "sold" ? "closed" : "lost";
+        const status = view === "sold" ? "closed" : view === "lost" ? "lost" : null;
         // A board-only sort (next visit, longest without contact) means nothing
         // here; re-sort locally rather than refetching on every tab switch.
         return sortDeals(
-            filteredDeals.filter((deal) => deal.status === status),
+            status ? filteredDeals.filter((deal) => deal.status === status) : filteredDeals,
             effectiveDealSort(filters.sort, view),
         ).sort(pinSort(pinnedDealIds));
     }, [filteredDeals, view, pinnedDealIds, filters.sort]);
@@ -1014,7 +1018,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
     }
 
     const selectView = (value: string) => {
-        if (value !== "board" && value !== "sold" && value !== "lost") return;
+        if (value !== "all" && value !== "board" && value !== "sold" && value !== "lost") return;
         const active = value !== "board";
         if (active && searchParams.has("stage")) {
             const query = new URLSearchParams(searchParams.toString());
@@ -1062,6 +1066,10 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                         view={view}
                         isLoading={isFirstLoad && isFetching}
                         counts={{
+                            all:
+                                summary != null
+                                    ? summary.liveTotal + summary.closedCount + summary.lostCount
+                                    : null,
                             board: summary?.liveTotal ?? null,
                             sold: summary?.closedCount ?? null,
                             lost: summary?.lostCount ?? null,
@@ -1135,12 +1143,14 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                             onClick={() => setRevision((value) => value + 1)}
                         />
                     </EmptyState>
-                ) : isFirstRun && view === "board" ? (
+                ) : isFirstRun && (view === "board" || view === "all") ? (
                     <PipelineFirstRunEmpty />
                 ) : view !== "board" ? (
                     outcomeDeals.length === 0 ? (
                         hasSearch ? (
                             <PipelineFilteredEmpty onClear={handleClearSearch} />
+                        ) : view === "all" ? (
+                            <PipelineFirstRunEmpty />
                         ) : (
                             <PipelineOutcomeEmpty outcome={view} />
                         )
@@ -1153,7 +1163,13 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                                 gridClassName="grid grid-cols-1 inline-full sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                                 gap="card-grid"
                                 breakpoints={DONE_GRID_BREAKPOINTS}
-                                ariaLabel={view === "sold" ? "Completed deals" : "Lost deals"}
+                                ariaLabel={
+                                    view === "all"
+                                        ? "All deals"
+                                        : view === "sold"
+                                          ? "Completed deals"
+                                          : "Lost deals"
+                                }
                                 renderItem={renderDealCard}
                             />
                         </div>

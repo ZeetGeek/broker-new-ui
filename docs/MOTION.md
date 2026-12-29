@@ -229,6 +229,21 @@ If used, always `viewport={{ once: true }}`. Re-triggering an animation
 every time a card scrolls back into view is the fastest way to make a page
 feel janky and slow on a weak device.
 
+The landing page has its own helpers in `features/marketing/home/reveal.tsx`;
+use them instead of hand-rolled `whileInView` props:
+
+- `Reveal` / `RevealList` + `RevealItem` — rise in once. `Reveal stagger` with
+  `RevealPart` children steps a heading's lines in one after another.
+- `Pop` (ticks, dots) and `Draw` (bars) — small parts that play with the reveal
+  around them.
+- `ScrollRise`, `ParallaxLayer`, `ScrollProgress` — tied to the scroll position.
+- Stacked blocks (picture, copy, points) each get their own trigger, so on a
+  phone nothing animates below the fold.
+
+The looping feature scenes are the one exception to "once": `InViewScene`
+plays a scene from its first frame when 60% of it is on screen and holds it
+when less than 25% is left. Values live in `reveal` in `lib/motion/tokens.ts`.
+
 ---
 
 ## 4. Page and route transitions

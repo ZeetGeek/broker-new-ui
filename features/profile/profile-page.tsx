@@ -6,6 +6,7 @@ import {
     type ReactNode,
     useCallback,
     useEffect,
+    useMemo,
     useState,
 } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -14,15 +15,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { profileApi, type UpdateProfileInput, type UserProfile } from "@/lib/api/profile";
 import { profileSummary } from "@/lib/format/broker-page-summary";
+import { toE164Phone } from "@/lib/format/phone";
+import { clientPhoneCountry, savableMobile } from "@/lib/validation/client-phone";
 import {
     BIO_MAX,
+    createProfileFormSchema,
     MAX_SERVICE_AREAS,
-    normalizeProfilePhone,
     parseCommaList,
-    profileFormSchema,
     type ProfileFormValues,
 } from "@/lib/validation/profile";
 import { useLocationOptions } from "@/hooks/use-locations";
+import { useMarket } from "@/hooks/use-market";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 
 import { AppModal } from "@/components/shared/app-modal";
@@ -37,7 +40,6 @@ import {
     Link2,
     Map,
     MapPin,
-    Phone,
     Receipt,
     Tags,
     UserRound,
@@ -45,6 +47,7 @@ import {
 import { LocalityCombobox } from "@/components/shared/locality-combobox";
 import { OptionCombobox } from "@/components/shared/option-combobox";
 import { PageHeader } from "@/components/shared/page-header";
+import { PhoneInput } from "@/components/shared/phone-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -172,8 +175,7 @@ function toFormValues(profile: UserProfile): ProfileFormValues {
 
     return {
         fullName: profile.fullName ?? "",
-        // Stored E.164, shown as the ten digits an Indian broker recognises.
-        phone: normalizeProfilePhone(profile.phone ?? ""),
+        phone: toE164Phone(profile.phone),
         city: profile.city ?? "",
         state: profile.state ?? "",
         country: profile.country ?? profile.market?.name ?? "",
@@ -226,6 +228,14 @@ export function ProfilePage() {
     const [loadError, setLoadError] = useState<string | null>(null);
     const [submitError, setSubmitError] = useState<string | null>(null);
 
+    const market = useMarket();
+    const phoneCountry = clientPhoneCountry(market?.iso2);
+    const savedPhone = toE164Phone(profile?.phone);
+    const formSchema = useMemo(
+        () => createProfileFormSchema(phoneCountry, market?.name, savedPhone),
+        [phoneCountry, market?.name, savedPhone],
+    );
+
     const {
         control,
         handleSubmit,
@@ -234,7 +244,7 @@ export function ProfilePage() {
         setFocus,
         formState: { isSubmitting, isDirty },
     } = useForm<ProfileFormValues>({
-        resolver: zodResolver(profileFormSchema),
+        resolver: zodResolver(formSchema),
         // Validation waits for blur — an error on a field nobody has finished
         // typing reads as being told off. docs/MESSAGES.md rule 5.
         mode: "onTouched",
@@ -342,7 +352,7 @@ export function ProfilePage() {
                     fullName: values.fullName.trim(),
                     // Back to E.164 on the way out — the wire format, not the
                     // display one. lib/api is the boundary that converts.
-                    phone: `+91${normalizeProfilePhone(values.phone)}`,
+                    phone: toE164Phone(savableMobile(values.phone, phoneCountry ?? "", savedPhone)),
                     city: values.city.trim(),
                     state: values.state.trim(),
                     country: values.country.trim(),
@@ -404,7 +414,7 @@ export function ProfilePage() {
                 );
             }
         },
-        [dispatch, handleProfileReplaced, profile, reset],
+        [dispatch, handleProfileReplaced, profile, reset, phoneCountry, savedPhone],
     );
 
     if (isLoading && !profile) {
@@ -548,15 +558,14 @@ export function ProfilePage() {
                                             <FieldLabel htmlFor="profile-phone">
                                                 Mobile number
                                             </FieldLabel>
-                                            <Input
-                                                {...field}
+                                            <PhoneInput
+                                                name={field.name}
+                                                ref={field.ref}
+                                                value={field.value}
+                                                onValueChange={field.onChange}
+                                                onBlur={field.onBlur}
                                                 id="profile-phone"
                                                 size="lg"
-                                                type="tel"
-                                                inputMode="numeric"
-                                                autoComplete="tel"
-                                                placeholder="98200 22001"
-                                                startIcon={Phone}
                                                 errorText={fieldState.error?.message}
                                             />
                                         </div>
@@ -1028,9 +1037,9 @@ export function ProfilePage() {
                         />
                     ) : null}
 
-                    {/* Phone: pinned above the bottom nav. md+: sticks to the foot of the form column. */}
+                    {/* Phone: flush on top of the 72px bottom nav. md+: sticks to the foot of the form column. */}
                     {isDirty ? (
-                        <div className="fixed inset-x-0 inset-be-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] z-30 flex items-center gap-2 border-bs border-border-warm bg-surface/95 p-3 shadow-md backdrop-blur-sm md:sticky md:inset-x-auto md:inset-be-4 md:rounded-card md:border md:px-4">
+                        <div className="fixed inset-x-0 inset-be-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-2 border-bs border-border-warm bg-surface/95 p-3 shadow-md backdrop-blur-sm md:sticky md:inset-x-auto md:inset-be-4 md:rounded-card md:border md:px-4">
                             <p className="body-sm hidden flex-1 font-medium text-ink md:block">
                                 You have unsaved changes
                             </p>

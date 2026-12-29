@@ -6,6 +6,7 @@ Open **Test lab** at the bottom of any page in development, choose a setup, and 
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sample data               | Uses local fixtures and a separate sample login. No backend is needed.                                                                                               |
 | Live API                  | Uses the configured API and your existing real login. Disables fixture and analytics previews.                                                                       |
+| Demo data                 | The demo account exactly as written in `lib/testing/demo/`, with no copies. Use it for screenshots and walkthroughs.                                                 |
 | Less data                 | Up to 3 records in each fixture collection.                                                                                                                          |
 | More data                 | At least 30 records, retaining larger existing fixture collections.                                                                                                  |
 | Too much data             | 300 records in each main fixture collection, before filters and pagination.                                                                                          |
@@ -25,7 +26,13 @@ Main fixture sources include clients, exclusive owners, property inventory and d
 
 This is a UI state testing tool, not a replacement for backend integration tests. An HTTP action without a sample adapter returns an explicit error identifying the unsupported action; it never sends a sample token to the backend or pretends an empty object is a successful response. Use Live API for backend validation, uploads, and unsupported actions. Product launch flags continue to apply: the Owner portal selector appears only when `NEXT_PUBLIC_FEATURE_PLATFORM_OWNER=true`.
 
-The lab is hidden and ignores saved lab settings in production builds. To include it deliberately in a deployed preview, set `NEXT_PUBLIC_ENABLE_TEST_LAB=true` **before building**. Existing `NEXT_PUBLIC_USE_MOCK_DATA` behavior remains the default until the lab is applied.
+The lab is hidden and ignores saved lab settings in production builds. `NEXT_PUBLIC_USE_MOCK_DATA` is ignored there too, so a live or staging build never shows sample records, whatever its env file says. To include the lab and sample data deliberately in a throwaway preview, set `NEXT_PUBLIC_ENABLE_TEST_LAB=true` **before building**. Never set that on live or staging. In development, `NEXT_PUBLIC_USE_MOCK_DATA` remains the default until the lab is applied.
+
+## The demo account
+
+Every sample record comes from one hand-written account in `lib/testing/demo/`: Zeet Patel (no photo, initials only), an independent broker in Miami, Florida, with 24 clients, 10 owners, 23 listings, 27 deals, 20 visits, tasks, recent updates and notifications. The account is priced in US dollars: `lib/testing/demo/market.ts` holds the broker, the market and the currency, and the sample session reads its country from there. (The owner portal's samples are still written in rupees, so that portal keeps the India market.) The records point at each other (a visit belongs to a deal, a deal to a client and a listing, a listing to an owner), and every date is counted from today, so the account never goes stale. Client and owner names are made up, phone numbers are in the range kept for fiction, and no real client or owner is in the account. Photos are the files in `public/avatars/people/` and `public/property/full/`.
+
+**Demo data** shows that account as written. **Less**, **More** and **Too much** start from the same records and cut or copy them. Keep the first three clients, owners, listings and deals consistent with each other, because Less data keeps only those.
 
 Implementation: `lib/testing/` owns settings, fixture expansion, request simulation, and sample visits. `components/dev-tools/test-lab.tsx` supplies the global controls. Add future fixture collections through `testData` **before** filtering/pagination and wrap API adapters with `withTestNetwork` so all states stay testable.
 

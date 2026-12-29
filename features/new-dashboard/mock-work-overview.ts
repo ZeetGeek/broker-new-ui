@@ -1,4 +1,7 @@
+import { demoConfigLabel, demoListing } from "@/lib/testing/demo/listings";
+import { demoClient, demoOwner } from "@/lib/testing/demo/people";
 import { testData } from "@/lib/testing/test-data";
+
 /** Sample visits for the visit workflow's read-only "Sample visit" view. */
 export type PreviewVisitPhase = "upcoming" | "running" | "needs_update";
 
@@ -21,122 +24,95 @@ export type PreviewVisit = {
     commissionAmountInr?: number | null;
 };
 
+type Slot = Pick<PreviewVisit, "id" | "time" | "end" | "phase" | "startsInMinutes">;
+
+/** One sample visit: a demo client at a demo listing, in the given slot. */
+function sampleVisit(slot: Slot, clientId: string, listingId: string): PreviewVisit {
+    const listing = demoListing(listingId);
+    const isRent = listing.saleAmountInr == null;
+    return {
+        ...slot,
+        client: demoClient(clientId).name,
+        owner: demoOwner(listing.ownerId).name,
+        property: `${demoConfigLabel(listing)} · ${listing.society}`,
+        location: `${listing.locality}, ${listing.city}`,
+        coverImage: listing.photos[0]!,
+        amountInr: (isRent ? listing.rentAmountInr : listing.saleAmountInr) ?? 0,
+        isRent,
+        commissionPercent: isRent ? undefined : listing.commissionPercent,
+        commissionAmountInr: isRent ? listing.commissionAmountInr : undefined,
+    };
+}
+
 export const MOCK_VISITS: PreviewVisit[] = testData([
-    {
-        id: "visit-1",
-        coverImage: "/properties/1.jpg",
-        owner: "Harsh Shah",
-        time: "9:00 AM",
-        end: "9:45 AM",
-        client: "Aarav Shah",
-        property: "3 BHK · Happy Elegance",
-        location: "Vesu, Surat",
-        phase: "needs_update",
-        amountInr: 1_25_00_000,
-        isRent: false,
-        commissionPercent: 1.5,
-    },
-    {
-        id: "visit-4",
-        coverImage: "/properties/4.jpg",
-        owner: "Jignesh Mehta",
-        time: "10:00 AM",
-        end: "10:45 AM",
-        client: "Riya Joshi",
-        property: "4 BHK · Palm Residency",
-        location: "Pal, Surat",
-        phase: "needs_update",
-        amountInr: 2_10_00_000,
-        isRent: false,
-        commissionPercent: 2,
-    },
-    {
-        id: "visit-2",
-        coverImage: "/properties/2.jpg",
-        owner: "Nisha Patel",
-        time: "11:00 AM",
-        end: "11:45 AM",
-        client: "Priya Desai",
-        property: "2 BHK · Orchid Homes",
-        location: "Adajan, Surat",
-        phase: "running",
-        amountInr: 28_000,
-        isRent: true,
-        commissionAmountInr: 14_000,
-    },
-    {
-        id: "visit-5",
-        startsInMinutes: 60,
-        coverImage: "/properties/1.jpg",
-        owner: "Bhavna Shah",
-        time: "12:30 PM",
-        end: "1:15 PM",
-        client: "Rahul Mehta",
-        property: "3 BHK · Green Meadows",
-        location: "Althan, Surat",
-        phase: "upcoming",
-        amountInr: 95_00_000,
-        isRent: false,
-        commissionPercent: 1,
-    },
-    {
-        id: "visit-6",
-        startsInMinutes: 150,
-        coverImage: "/properties/2.jpg",
-        owner: "Sanjay Patel",
-        time: "2:00 PM",
-        end: "2:45 PM",
-        client: "Ananya Shah",
-        property: "2 BHK · River View Apartments",
-        location: "Jahangirpura, Surat",
-        phase: "upcoming",
-        amountInr: 22_000,
-        isRent: true,
-        commissionAmountInr: null,
-    },
-    {
-        id: "visit-3",
-        startsInMinutes: 240,
-        coverImage: "/properties/3.jpg",
-        owner: "Kiran Desai",
-        time: "3:30 PM",
-        end: "4:15 PM",
-        client: "Mehul Patel",
-        property: "Office · Business Centre",
-        location: "Piplod, Surat",
-        phase: "upcoming",
-        amountInr: 1_85_00_000,
-        isRent: false,
-        commissionPercent: 2,
-    },
-    {
-        id: "visit-7",
-        startsInMinutes: 330,
-        coverImage: "/properties/3.jpg",
-        owner: "Pooja Desai",
-        time: "5:00 PM",
-        end: "5:45 PM",
-        client: "Dev Shah",
-        property: "Villa · Shantivan Bungalows",
-        location: "Dumas, Surat",
-        phase: "upcoming",
-        amountInr: 3_40_00_000,
-        isRent: false,
-        commissionPercent: 1.25,
-    },
-    {
-        id: "visit-8",
-        startsInMinutes: 390,
-        coverImage: "/properties/4.jpg",
-        owner: "Manish Joshi",
-        time: "6:00 PM",
-        end: "6:45 PM",
-        client: "Neha Patel",
-        property: "Shop · High Street Plaza",
-        location: "City Light, Surat",
-        phase: "upcoming",
-        amountInr: 75_00_000,
-        isRent: false,
-        commissionPercent: null,
-    },
+    sampleVisit(
+        { id: "visit-1", time: "9:00 AM", end: "9:45 AM", phase: "needs_update" },
+        "cl_004",
+        "own_004",
+    ),
+    sampleVisit(
+        { id: "visit-4", time: "10:00 AM", end: "10:45 AM", phase: "needs_update" },
+        "cl_006",
+        "own_010",
+    ),
+    sampleVisit(
+        { id: "visit-2", time: "11:00 AM", end: "11:45 AM", phase: "running" },
+        "cl_003",
+        "own_003",
+    ),
+    sampleVisit(
+        {
+            id: "visit-5",
+            time: "12:30 PM",
+            end: "1:15 PM",
+            phase: "upcoming",
+            startsInMinutes: 60,
+        },
+        "cl_005",
+        "own_012",
+    ),
+    sampleVisit(
+        {
+            id: "visit-6",
+            time: "2:00 PM",
+            end: "2:45 PM",
+            phase: "upcoming",
+            startsInMinutes: 150,
+        },
+        "cl_011",
+        "own_005",
+    ),
+    sampleVisit(
+        {
+            id: "visit-3",
+            time: "3:30 PM",
+            end: "4:15 PM",
+            phase: "upcoming",
+            startsInMinutes: 240,
+        },
+        "cl_007",
+        "own_006",
+    ),
+    sampleVisit(
+        {
+            id: "visit-7",
+            time: "5:00 PM",
+            end: "5:45 PM",
+            phase: "upcoming",
+            startsInMinutes: 330,
+        },
+        "cl_002",
+        "own_002",
+    ),
+    sampleVisit(
+        {
+            id: "visit-8",
+            time: "6:00 PM",
+            end: "6:45 PM",
+            phase: "upcoming",
+            startsInMinutes: 390,
+        },
+        "cl_009",
+        "own_009",
+    ),
 ]);

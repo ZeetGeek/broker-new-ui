@@ -1,5 +1,5 @@
 import { testData } from "@/lib/testing/test-data";
-import { getTestLabSettings, isTestSampleMode } from "@/lib/testing/test-lab";
+import { getTestLabSettings, isTestSampleMode, TEST_LAB_AVAILABLE } from "@/lib/testing/test-lab";
 import { dateAtIstOffset } from "@/lib/visits/time";
 
 import type {
@@ -10,10 +10,14 @@ import type {
     VisitPropertySummary,
 } from "@/features/site-visits/broker/model";
 
-/** Opt in with NEXT_PUBLIC_USE_MOCK_VISITS=true. Real /slots APIs are used by default. */
+/**
+ * Opt in with NEXT_PUBLIC_USE_MOCK_VISITS=true. Real /slots APIs are used by default.
+ * Like every sample switch, the flag does nothing in a live or staging build.
+ */
 export const USE_MOCK_VISITS =
     isTestSampleMode() ||
-    (getTestLabSettings().source === "default" &&
+    (TEST_LAB_AVAILABLE &&
+        getTestLabSettings().source === "default" &&
         process.env.NEXT_PUBLIC_USE_MOCK_VISITS === "true");
 
 export const MOCK_BUYERS: PersonSummary[] = testData([
@@ -44,7 +48,7 @@ export const MOCK_BUYERS: PersonSummary[] = testData([
 ]);
 
 const OWNERS: PersonSummary[] = [
-    { id: "o_1", name: "Zeet Patel", phoneDigits: "9879012345" },
+    { id: "o_1", name: "Hemant Joshi", phoneDigits: "9879012345" },
     { id: "o_2", name: "Ramesh Shah", phoneDigits: "9825123456" },
     { id: "o_3", name: "Bhavna Desai", phoneDigits: "9898011223" },
     { id: "o_4", name: "Manish Vora", phoneDigits: "9825044556" },

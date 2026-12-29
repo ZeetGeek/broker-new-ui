@@ -19,7 +19,7 @@ import { withTestNetwork } from "@/lib/testing/test-network";
 export type VisitTab =
     "upcoming" | "running" | "needs_update" | "completed" | "not_attended" | "cancelled";
 export type VisitSort = "start_asc" | "start_desc" | "booked_desc";
-export type VisitDuration = 30 | 45 | 60;
+export type VisitDuration = 15 | 30 | 45 | 60;
 export type VisitApiStatus = "scheduled" | "confirmed" | "completed" | "no_show" | "cancelled";
 
 export type BrokerVisit = {
@@ -84,7 +84,7 @@ export type VisitListPage = {
     page: number;
     totalPages: number;
     counts: Record<VisitTab, number>;
-    clientOptions: { id: string; name: string }[];
+    clientOptions: { id: string; name: string; avatarUrl?: string | null }[];
     propertyOptions: VisitPropertyOption[];
     /** When a visit next starts or ends; refetch then so tabs stay right. */
     nextChangeAt: string | null;
@@ -95,14 +95,17 @@ export type BookableLead = {
     leadId: string;
     clientId: string;
     clientName: string;
+    clientAvatarUrl?: string | null;
     propertyId: string;
     propertyTitle: string;
+    /** Listing details for the property picker; unset when the API omits them. */
+    property?: VisitPropertyOption;
 };
 
 /** Counts and options come on page 1 only; later pages send null. */
 type ApiVisitListPage = Paged<ApiShowing> & {
     counts?: Partial<Record<VisitTab, number>> | null;
-    clientOptions?: { id: string; name: string }[] | null;
+    clientOptions?: { id: string; name: string; avatarUrl?: string | null }[] | null;
     propertyOptions?: ApiVisitPropertyOption[] | null;
     nextChangeAt?: string | null;
 };
@@ -110,6 +113,7 @@ type ApiVisitListPage = Paged<ApiShowing> & {
 type ApiExclusiveOpen = {
     items?: Array<{ property: { id: string }; slots: Array<{ startAt: string }> }>;
     leadOptions?: ApiLeadOption[];
+    propertyOptions?: ApiVisitPropertyOption[];
 };
 
 const EMPTY_COUNTS: Record<VisitTab, number> = {
@@ -320,14 +324,22 @@ export const siteVisitsApi = withTestNetwork({
         const response = await apiFetch<ApiExclusiveOpen>(
             "/slots/broker/exclusive/open?leadsOnly=true",
         );
+        const properties = new Map(
+            (response.propertyOptions ?? []).map((option) => [
+                option.id,
+                mapVisitPropertyOption(option),
+            ]),
+        );
         return (response.leadOptions ?? [])
             .filter((lead) => lead.clientId)
             .map((lead) => ({
                 leadId: lead.id,
                 clientId: lead.clientId as string,
                 clientName: lead.buyerName,
+                clientAvatarUrl: lead.clientAvatarUrl ?? null,
                 propertyId: lead.propertyId,
                 propertyTitle: lead.propertyTitle,
+                property: properties.get(lead.propertyId),
             }));
     },
 

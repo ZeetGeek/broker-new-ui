@@ -67,8 +67,8 @@ export function resolveFinalPrice(
         return {
             amountInr: null,
             error: deal.property.isRent
-                ? "Enter the final monthly rent in whole rupees."
-                : "Enter the final price in whole rupees.",
+                ? "Enter the final monthly rent as a whole number."
+                : "Enter the final price as a whole number.",
         };
     }
     const listed = deal.property.amountInr;

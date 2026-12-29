@@ -7,12 +7,13 @@ import test from "node:test";
 import { HomeStructuredData } from "@/components/seo/home-structured-data";
 
 import { APP_NAME } from "@/config";
+import { PLAN_PRICES } from "@/config/pricing";
 
 import { pageMetadata } from "./metadata";
 import { PUBLIC_PAGES, SITE_LANGUAGE, SOCIAL_IMAGE_SIZE } from "./public-pages";
 
 const origin = "https://broker.example.com";
-const landingTitle = `Real Estate CRM for Brokers · ${APP_NAME}`;
+const landingTitle = `Free Real Estate CRM for Agents and Brokers · ${APP_NAME}`;
 
 test("published landing metadata uses the global positioning, brand and official origin", () => {
     const metadata = pageMetadata({ ...PUBLIC_PAGES.home, origin, indexable: true });
@@ -53,22 +54,52 @@ test("protected deployments omit discovery metadata and shared pages stay noinde
     assert.equal(share.openGraph?.url, `${origin}/property/example`);
 });
 
-test("next-seo serializes one linked website and webpage graph", () => {
-    const html = renderToStaticMarkup(createElement(HomeStructuredData, { origin }));
+test("next-seo serializes one linked graph with the product and the page's questions", () => {
+    const faqs = [{ q: "Is it free?", a: "Yes." }];
+    const html = renderToStaticMarkup(createElement(HomeStructuredData, { origin, faqs }));
     const scripts = [
         ...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/g),
     ];
     assert.equal(scripts.length, 1);
     const graph = JSON.parse(scripts[0][1]);
     assert.equal(graph["@context"], "https://schema.org");
-    assert.equal(graph["@graph"].length, 2);
-    const [website, webpage] = graph["@graph"];
-    assert.equal(website["@type"], "WebSite");
-    assert.equal(website["@id"], `${origin}/#website`);
-    assert.equal(website.name, APP_NAME);
-    assert.equal(website.inLanguage, "en");
-    assert.equal(webpage["@type"], "WebPage");
-    assert.equal(webpage["@id"], `${origin}/#webpage`);
-    assert.equal(webpage.inLanguage, SITE_LANGUAGE);
-    assert.deepEqual(webpage.isPartOf, { "@id": website["@id"] });
+    const byType = Object.fromEntries(
+        graph["@graph"].map((node: { "@type": string }) => [node["@type"], node]),
+    );
+    assert.deepEqual(Object.keys(byType), [
+        "Organization",
+        "WebSite",
+        "WebPage",
+        "SoftwareApplication",
+        "FAQPage",
+    ]);
+    const { Organization, WebSite, WebPage, SoftwareApplication, FAQPage } = byType;
+    assert.equal(Organization["@id"], `${origin}/#organization`);
+    assert.equal(Organization.logo, `${origin}/logo/ogently-apple-touch.png`);
+    assert.equal(WebSite["@id"], `${origin}/#website`);
+    assert.equal(WebSite.name, APP_NAME);
+    assert.equal(WebSite.inLanguage, "en");
+    assert.deepEqual(WebSite.publisher, { "@id": Organization["@id"] });
+    assert.equal(WebPage["@id"], `${origin}/#webpage`);
+    assert.equal(WebPage.inLanguage, SITE_LANGUAGE);
+    assert.deepEqual(WebPage.isPartOf, { "@id": WebSite["@id"] });
+    assert.deepEqual(WebPage.about, { "@id": SoftwareApplication["@id"] });
+    assert.deepEqual(
+        SoftwareApplication.offers.map((offer: { name: string; price: string }) => [
+            offer.name,
+            offer.price,
+        ]),
+        [
+            ["Broker", String(PLAN_PRICES.INR.standard)],
+            ["Broker", String(PLAN_PRICES.USD.standard)],
+        ],
+    );
+    assert.equal(SoftwareApplication.aggregateRating, undefined);
+    assert.deepEqual(FAQPage.mainEntity, [
+        {
+            "@type": "Question",
+            name: "Is it free?",
+            acceptedAnswer: { "@type": "Answer", text: "Yes." },
+        },
+    ]);
 });

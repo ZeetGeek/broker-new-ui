@@ -3,6 +3,7 @@
 import { type ReactNode, useRef, useState } from "react";
 
 import { formatDurationUntil, formatTimeIn } from "@/lib/format/date";
+import { formatTelUrl } from "@/lib/format/phone";
 import { formatPropertyCardName } from "@/lib/format/property-card-name";
 import { ownerBrokerProfileHref } from "@/lib/routes/owner";
 import { cn } from "@/lib/utils";
@@ -397,7 +398,7 @@ export function VisitRow({
                             data-cta="call"
                             size="sm"
                             aria-label={`Call ${counterparty.name}`}
-                            render={<a href={`tel:+91${counterparty.phoneDigits}`} />}
+                            render={<a href={formatTelUrl(counterparty.phoneDigits!)} />}
                             className="lg:opacity-0 lg:transition-opacity lg:duration-160 lg:group-hover/row:opacity-100 lg:focus-visible:opacity-100"
                         >
                             <PhoneCall aria-hidden />

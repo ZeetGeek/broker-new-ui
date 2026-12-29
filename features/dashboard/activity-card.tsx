@@ -49,6 +49,7 @@ const ACTIVITY_ICON: Record<ActivityEventType, AppIcon> = {
     property_unavailable: Ban,
     price_changed: TrendingDown,
     verification_approved: BadgeCheck,
+    crm_update: Activity,
     team_listing_added: Activity,
     team_visit_booked: Activity,
 };

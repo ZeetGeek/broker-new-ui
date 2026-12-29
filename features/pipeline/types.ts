@@ -205,7 +205,8 @@ export type DealsFilters = {
 
 export type DealSort = "recent" | "stalled" | "price_desc" | "price_asc" | "visit_soon";
 
-export type DealsView = "board" | "sold" | "lost";
+/** `all` lists every deal (active, completed and lost) as one grid. */
+export type DealsView = "all" | "board" | "sold" | "lost";
 
 /** Every sort applies to live deals. */
 const LIVE_DEAL_SORTS: readonly DealSort[] = [

@@ -1,23 +1,25 @@
 "use client";
 
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { buildSmsInviteUrl, buildWhatsAppInviteUrl } from "@/lib/share/referral";
+import { clientPhoneCountry, clientPhoneForStorage } from "@/lib/validation/client-phone";
 import {
+    createReferralInviteSchema,
     EMPTY_REFERRAL_INVITE,
-    normalizeReferralPhone,
     REFERRAL_NOTE_MAX,
     type ReferralInviteFormValues,
-    referralInviteSchema,
 } from "@/lib/validation/referral";
+import { useMarket } from "@/hooks/use-market";
 
 import { AppModal } from "@/components/shared/app-modal";
 import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import { CharacterCount } from "@/components/shared/character-count";
-import { MessageSquare, Phone, Send, UserRound } from "@/components/shared/icons";
+import { MessageSquare, Send, UserRound } from "@/components/shared/icons";
+import { PhoneInput } from "@/components/shared/phone-input";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -56,13 +58,20 @@ export function InviteBrokerModal({
     shareUrl,
     onInvited,
 }: InviteBrokerModalProps) {
+    const market = useMarket();
+    const phoneCountry = clientPhoneCountry(market?.iso2);
+    const formSchema = useMemo(
+        () => createReferralInviteSchema(phoneCountry, market?.name),
+        [phoneCountry, market?.name],
+    );
+
     const {
         control,
         handleSubmit,
         reset,
         formState: { isSubmitting },
     } = useForm<ReferralInviteFormValues>({
-        resolver: zodResolver(referralInviteSchema),
+        resolver: zodResolver(formSchema),
         defaultValues: EMPTY_REFERRAL_INVITE,
         // Validation waits for blur — an error on a field nobody has finished
         // typing reads as being told off. docs/MESSAGES.md rule 5.
@@ -85,7 +94,7 @@ export function InviteBrokerModal({
 
     const submit = useCallback(
         (values: ReferralInviteFormValues, channel: ReferralChannel) => {
-            const phoneDigits = normalizeReferralPhone(values.phone);
+            const phoneDigits = clientPhoneForStorage(values.phone, phoneCountry ?? "");
             const message = buildInviteMessage({ inviterName, shareUrl, note: values.note });
             const href =
                 channel === "sms"
@@ -97,7 +106,7 @@ export function InviteBrokerModal({
             onInvited(values.name.trim().split(" ")[0]);
             onOpenChange(false);
         },
-        [inviterName, onInvited, onOpenChange, shareUrl],
+        [inviterName, onInvited, onOpenChange, phoneCountry, shareUrl],
     );
 
     return (
@@ -145,22 +154,16 @@ export function InviteBrokerModal({
                     render={({ field, fieldState }) => (
                         <div className="flex flex-col gap-2">
                             <FieldLabel htmlFor="referral-phone">Mobile number</FieldLabel>
-                            <Input
-                                {...field}
+                            <PhoneInput
+                                name={field.name}
+                                ref={field.ref}
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
                                 id="referral-phone"
-                                // `tel` keeps the numeric keypad on Android
-                                // without the spinner a number input adds.
-                                type="tel"
-                                inputMode="numeric"
-                                placeholder="98250 14477"
-                                autoComplete="tel"
-                                startIcon={Phone}
                                 errorText={fieldState.error?.message}
+                                helperText="The number they use on WhatsApp. Paste it straight from your contacts. We fix the spacing and country code."
                             />
-                            <p className="body-xs text-ink-subtle">
-                                The number they use on WhatsApp. Paste it straight from your
-                                contacts. We fix the spacing and country code.
-                            </p>
                         </div>
                     )}
                 />

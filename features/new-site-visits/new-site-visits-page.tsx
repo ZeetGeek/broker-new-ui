@@ -15,6 +15,7 @@ import {
 import { closeDirectVisitHref, directVisitWorkflow } from "@/lib/visits/direct-workflow";
 
 import toast from "@/components/shared/app-toast";
+import { useWorkflowState } from "@/components/shared/workflow-context";
 
 import { VisitWorkflow } from "@/features/workflows/visit-workflow";
 
@@ -61,8 +62,18 @@ type View =
 export function NewSiteVisitsPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const directTarget = directVisitWorkflow(new URLSearchParams(searchParams.toString()));
-    const hasDirectTarget = directTarget !== null;
+    const takeNavigationEntry = useWorkflowState()?.takeNavigationEntry;
+    const urlTarget = directVisitWorkflow(new URLSearchParams(searchParams.toString()));
+    const hasDirectTarget = urlTarget !== null;
+    const urlTargetKey = urlTarget
+        ? `${urlTarget.mode}:${urlTarget.id}:${urlTarget.preview}`
+        : null;
+    // A visit opened from a link or browser notification (?visit=…) used to close
+    // only once the URL lost ?visit. If that URL update is slow or undone, ✕ did
+    // nothing. Hide it straight away instead; the URL clean-up follows.
+    const [dismissedTargetKey, setDismissedTargetKey] = useState<string | null>(null);
+    if (!urlTargetKey && dismissedTargetKey) setDismissedTargetKey(null);
+    const directTarget = urlTargetKey !== dismissedTargetKey ? urlTarget : null;
     const queryClient = useQueryClient();
     const mutations = useVisitMutations();
 
@@ -235,9 +246,14 @@ export function NewSiteVisitsPage() {
 
             {directTarget && (
                 <VisitWorkflow
-                    key={`${directTarget.mode}:${directTarget.id}:${directTarget.preview}`}
+                    key={urlTargetKey}
                     target={directTarget}
                     onClose={() => {
+                        // Take over the panel's same-URL Back stop first. Otherwise the
+                        // history helper runs history.back() on unmount, which undoes the
+                        // URL clean-up below and puts ?visit=… straight back.
+                        takeNavigationEntry?.();
+                        setDismissedTargetKey(urlTargetKey);
                         close();
                         router.replace(
                             closeDirectVisitHref(new URLSearchParams(searchParams.toString())),

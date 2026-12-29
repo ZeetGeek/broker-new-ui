@@ -55,6 +55,7 @@ export function HistoryPage({
     refreshing,
     onRefresh,
     primaryAction,
+    banner,
     footer,
     emptyDescription,
     readStatus = false,
@@ -69,6 +70,8 @@ export function HistoryPage({
     refreshing: boolean;
     onRefresh: () => void;
     primaryAction?: ReactNode;
+    /** Sits between the heading and the list tools. */
+    banner?: ReactNode;
     footer?: ReactNode;
     emptyDescription: string;
     readStatus?: boolean;
@@ -147,6 +150,7 @@ export function HistoryPage({
                     }
                 />
             </PortalSectionNav>
+            {banner}
             {loading ? (
                 <HistoryToolbarSkeleton readStatus={supportsRead} />
             ) : (

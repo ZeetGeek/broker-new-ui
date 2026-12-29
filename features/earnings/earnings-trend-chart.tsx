@@ -209,7 +209,7 @@ export function EarningsTrendChart({
                             <YAxis
                                 axisLine={false}
                                 tickLine={false}
-                                width={36}
+                                width="auto"
                                 tickCount={4}
                                 allowDecimals={false}
                                 tick={{ fontSize: 11, fill: "var(--color-ink-subtle)" }}

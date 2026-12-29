@@ -9,6 +9,7 @@ import { APP_TOAST_MESSAGES } from "@/lib/toast/messages";
 
 import { mapPropertyListingToMyItem } from "@/features/properties/your-listings/map-my-listing";
 import { toOwnedPropertyCardListing } from "@/features/properties/your-listings/to-owned-property-card";
+import { DEFAULT_MY_LISTINGS_FILTERS } from "@/features/properties/your-listings/types";
 
 /** A draft saved with only state and city, as the Save draft rule allows. */
 const cityOnlyDraft = {
@@ -62,6 +63,43 @@ test("listed-for-sale and for-rent counts come from the server's live inventory"
     assert.equal(calls, 1);
     assert.equal(summary.sale, 1);
     assert.equal(summary.rent, 1);
+});
+
+test("filtered tab counts send the list's filters but never the open tab", async (t) => {
+    const previous = api.defaults.adapter;
+    t.after(() => {
+        api.defaults.adapter = previous;
+    });
+    const urls: URL[] = [];
+    api.defaults.adapter = async (config) => {
+        urls.push(new URL(config.url!, "https://qa.local"));
+        return {
+            data: { total: 0, published: 0, draft: 0, sold: 0, deleted: 0, sale: 0, rent: 0 },
+            status: 200,
+            statusText: "OK",
+            headers: {},
+            config,
+        };
+    };
+
+    const summary = await myListingsApi.summary({
+        ...DEFAULT_MY_LISTINGS_FILTERS,
+        q: "villa",
+        type: "sale",
+        clientId: "client-1",
+        status: "sold",
+        sort: "price_asc",
+        page: 3,
+    });
+
+    assert.equal(summary.sold, 0);
+    assert.equal(urls[0].pathname, "/properties/counts");
+    const sent = urls[0].searchParams;
+    assert.equal(sent.get("search"), "villa");
+    assert.equal(sent.get("transactionType"), "sale");
+    assert.equal(sent.get("clientId"), "client-1");
+    for (const key of ["status", "publishStatus", "excludeSold", "sort", "page", "limit"])
+        assert.equal(sent.has(key), false, key);
 });
 
 test("saving a listing deleted elsewhere reports it gone instead of a bare not found", async (t) => {

@@ -1,5 +1,6 @@
 import { CALL_LOGGED_NOTE, callEntryNote, isCallEntry } from "@/lib/api/pipeline";
-import { formatPrice, formatRent } from "@/lib/format/price";
+import { formatMoney } from "@/lib/format/money";
+import { formatPrice } from "@/lib/format/price";
 
 import { DEAL_OUTCOME_META, DEAL_STAGE_META } from "@/features/pipeline/stage-meta";
 import type { DealHistoryEntry } from "@/features/pipeline/types";
@@ -42,12 +43,21 @@ function humanize(value: string): string {
     return words.charAt(0).toUpperCase() + words.slice(1).toLowerCase();
 }
 
-/** The API writes offer amounts as raw rupees ("₹4500000"). Show them in lakh/crore. */
+/** The note the API writes when an offer is saved without one. */
+const OFFER_NOTE = /^(Offer submitted: )\D*(\d[\d,]*)$/;
+
+/**
+ * Shows the API's offer note in the account's currency. Older notes always
+ * carry ₹, and the oldest have raw digits ("₹4500000"). Notes a person typed
+ * are left exactly as written.
+ */
 function readableNote(note: string | null, isRent: boolean): string | null {
     if (!note) return null;
-    return note.replace(/₹\s?(\d{4,})(?![\d,.])/g, (_, digits: string) =>
-        isRent ? formatRent(Number(digits)) : formatPrice(Number(digits)),
-    );
+    return note.replace(OFFER_NOTE, (_, label: string, digits: string) => {
+        const amount = Number(digits.replace(/,/g, ""));
+        const text = digits.includes(",") ? formatMoney(amount) : formatPrice(amount);
+        return `${label}${text}${isRent ? "/mo" : ""}`;
+    });
 }
 
 /**

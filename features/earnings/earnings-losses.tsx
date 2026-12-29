@@ -211,7 +211,7 @@ export function EarningsLosses({
                             <YAxis
                                 axisLine={false}
                                 tickLine={false}
-                                width={40}
+                                width="auto"
                                 tickCount={4}
                                 allowDecimals={false}
                                 tick={{ fontSize: 11, fill: "var(--color-ink-subtle)" }}

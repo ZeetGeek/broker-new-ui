@@ -1,9 +1,18 @@
+import { DEMO_ACTIVITY } from "@/lib/testing/demo/activity";
+import { DEMO_DEALS } from "@/lib/testing/demo/deals";
+import { demoConfigLabel, demoListing } from "@/lib/testing/demo/listings";
+import { DEMO_BROKER, demoPhoneE164 } from "@/lib/testing/demo/market";
+import { demoClient } from "@/lib/testing/demo/people";
+import { daysAgo, indiaDateKey } from "@/lib/testing/demo/time";
+import { DEMO_VISITS, demoVisitTimes } from "@/lib/testing/demo/visits";
 import { testSnapshot } from "@/lib/testing/test-data";
 import { getTestLabSettings, isTestSampleMode } from "@/lib/testing/test-lab";
+import { formatVisitTime } from "@/lib/visits/time";
 
 import type { PipelineStageId } from "@/config/constants";
 import { MOCK_CLIENTS } from "@/features/clients/mock-clients";
 import { MOCK_DEALS } from "@/features/pipeline/mock-deals";
+import { STALLED_AFTER_DAYS } from "@/features/pipeline/types";
 
 export type TodayItemKind = "site_visit" | "call";
 export type TodayItemState = "done" | "upcoming" | "blocked" | "elapsed" | "cancelled" | "missed";
@@ -127,7 +136,7 @@ export type FollowUp = {
     clientId: string;
     /** Display name for a11y labels on channel actions. */
     clientName: string;
-    /** E.164, e.g. "+919876543210". */
+    /** E.164, e.g. "+13055550114". */
     clientPhone: string;
     channel: FollowUpChannel;
     href: string;
@@ -209,6 +218,8 @@ export type ActivityEventType =
     | "property_unavailable"
     | "price_changed"
     | "verification_approved"
+    /** The broker's own CRM work: a visit booked, a client added, a listing saved. */
+    | "crm_update"
     /** Reserved for organization team feed — not rendered in Phase 1. */
     | "team_listing_added"
     | "team_visit_booked";
@@ -284,189 +295,104 @@ export type DashboardMock = {
     newInAreas: AreaPropertyItem[];
 };
 
-/** Build an ISO time `hours` ago from module load — keeps day groups stable in a session. */
-function hoursAgoIso(hours: number): string {
-    return new Date(Date.now() - hours * 3_600_000).toISOString();
-}
-
+/** The demo account's recent work, as the dashboard feed shows it. */
 const ACTIVITY_PLACEHOLDER: ActivityData = {
-    items: [
-        {
-            id: "act_001",
-            type: "request_approved",
-            occurredAt: hoursAgoIso(2),
-            href: "/broker/properties/pr_101",
-            title: "Jayesh P. approved your request",
-            subtitle: "1 BHK · Satellite · ₹42 L",
-            actorKind: "owner",
-        },
-        {
-            id: "act_002",
-            type: "share_link_opened",
-            occurredAt: hoursAgoIso(4),
-            href: "/broker/properties/pr_088",
-            title: "Your Indiranagar link was opened 6 times",
-            subtitle: "2 BHK rent · shared on WhatsApp",
-            actorKind: "buyer",
-        },
-        {
-            id: "act_003",
-            type: "request_viewed",
-            occurredAt: hoursAgoIso(6),
-            href: "/broker/my-deals",
-            title: "Meera S. viewed your request",
-            subtitle: "3 BHK · Andheri West · not answered yet",
-            actorKind: "owner",
-        },
-        {
-            id: "act_004",
-            type: "property_unavailable",
-            occurredAt: hoursAgoIso(26),
-            href: "/broker/properties/pr_095",
-            title: "Ramesh T. marked a property unavailable",
-            subtitle: "4 BHK · Andheri West · you were representing this",
-            actorKind: "owner",
-        },
-        {
-            id: "act_005",
-            type: "price_changed",
-            occurredAt: hoursAgoIso(28),
-            href: "/broker/properties/pr_092",
-            title: "Price reduced on 3 BHK · Satellite",
-            subtitle: "₹98 L → ₹92 L · owner lowered by ₹6 L",
-            actorKind: "owner",
-        },
-        {
-            id: "act_006",
-            type: "request_declined",
-            occurredAt: hoursAgoIso(30),
-            href: "/broker/my-deals",
-            title: "Kavita J. declined your request",
-            subtitle: "2 BHK · Baner · no reason given",
-            actorKind: "owner",
-        },
-        // Type coverage — card caps at 6 so this stays off-screen in the dashboard.
-        {
-            id: "act_007",
-            type: "verification_approved",
-            occurredAt: hoursAgoIso(72),
-            href: "/broker/profile",
-            title: "Your RERA verification was approved",
-            subtitle: "Profile now shows as verified",
-            actorKind: "system",
-        },
-    ],
+    items: DEMO_ACTIVITY.map((item) => ({
+        id: item.id,
+        type: "crm_update",
+        category: item.category,
+        occurredAt: item.occurredAt,
+        href: item.href,
+        title: item.title,
+        subtitle: item.detail,
+        actorKind: "system",
+    })),
 };
 
 export const FIRST_WEEK_DAYS = 7;
 
-export const TODAY_PLACEHOLDER: TodayAgenda = {
-    date: "2026-08-25",
-    doneCount: 2,
-    remainingCount: 5,
-    items: [
-        {
-            id: "visit_00",
-            kind: "site_visit",
-            time: "08:30",
-            timeLabel: "8:30 AM",
-            title: "Site visit · 1 BHK, Satellite",
-            clientName: "Amit Desai",
-            subtitle: "Marked done",
-            state: "done",
-            clientId: "cl_006",
-            propertyId: "pr_099",
-            href: "/broker/visits?tab=visits&visit=visit_00",
+const pad = (value: number) => String(value).padStart(2, "0");
+const e164 = (clientId: string) => demoPhoneE164(demoClient(clientId).phoneDigits);
+
+/** Today's visits from the demo diary, plus the two calls on the broker's list. */
+function todayAgenda(): TodayAgenda {
+    const now = Date.now();
+    const visits: TodayItem[] = DEMO_VISITS.filter((visit) => visit.dayOffset === 0).map(
+        (visit) => {
+            const deal = DEMO_DEALS.find((item) => item.id === visit.dealId)!;
+            const listing = demoListing(deal.listingId);
+            const times = demoVisitTimes(visit);
+            const ended = Date.parse(times.endsAt) <= now;
+            const marked = ended && visit.outcome === "auto";
+            return {
+                id: `demo-visit-${visit.key}`,
+                kind: "site_visit",
+                time: `${pad(visit.hour)}:${pad(visit.minute)}`,
+                timeLabel: formatVisitTime(times.startsAt),
+                title: `Site visit · ${demoConfigLabel(listing)}, ${listing.locality}`,
+                clientName: demoClient(deal.clientId).name,
+                subtitle: marked
+                    ? "Marked done"
+                    : ended
+                      ? "Add how the visit went"
+                      : "Confirmed with the owner",
+                state: marked ? "done" : ended ? "elapsed" : "upcoming",
+                clientId: deal.clientId,
+                propertyId: listing.id,
+                href: `/broker/visits?tab=visits&visit=demo-visit-${visit.key}`,
+            };
         },
+    );
+    const calls: TodayItem[] = [
         {
-            id: "visit_01",
-            kind: "site_visit",
-            time: "10:00",
-            timeLabel: "10:00 AM",
-            title: "Site visit · 2 BHK, Baner",
-            clientName: "Priya Shah",
-            subtitle: "Marked done",
-            state: "done",
-            clientId: "cl_002",
-            propertyId: "pr_114",
-            href: "/broker/visits?tab=visits&visit=visit_01",
-        },
-        {
-            id: "visit_02",
-            kind: "site_visit",
-            time: "14:11",
-            timeLabel: "2:11 PM",
-            title: "Site visit · 3 BHK, Andheri West",
-            clientName: "Milan Vamja",
-            subtitle: "Owner confirmed the slot",
+            id: "task_call_emma",
+            kind: "call",
+            time: "11:00",
+            timeLabel: "11:00 AM",
+            title: "Call · Emma Clarke",
+            subtitle: "Counter offer on Skyline Tower",
             state: "upcoming",
-            isNext: true,
             clientId: "cl_001",
-            propertyId: "pr_108",
-            href: "/broker/visits?tab=visits&visit=visit_02",
+            href: "/broker/pipeline/cl_001",
         },
         {
-            id: "visit_03",
-            kind: "site_visit",
-            time: "16:30",
-            timeLabel: "4:30 PM",
-            title: "Site visit · 2 BHK rent, Satellite",
-            subtitle: "Awaiting owner slot confirmation",
-            state: "blocked",
-            clientId: "cl_004",
-            propertyId: "pr_121",
-            href: "/broker/visits?tab=visits&visit=visit_03",
-        },
-        {
-            id: "task_09",
+            id: "task_call_chen",
             kind: "call",
-            time: "18:00",
-            timeLabel: "6:00 PM",
-            title: "Call · Rahul Mehta",
-            subtitle: "Discuss Andheri West feedback",
+            time: "14:00",
+            timeLabel: "2:00 PM",
+            title: "Call · Chen Wei",
+            subtitle: "Lease terms for Lake Homes",
             state: "upcoming",
-            clientId: "cl_003",
-            href: "/broker/pipeline/cl_003",
+            clientId: "cl_005",
+            href: "/broker/pipeline/cl_005",
         },
-        {
-            id: "visit_04",
-            kind: "site_visit",
-            time: "19:00",
-            timeLabel: "7:00 PM",
-            title: "Site visit · 4 BHK, Andheri West",
-            clientName: "Neha Patel",
-            subtitle: "Owner confirmed the slot",
-            state: "upcoming",
-            clientId: "cl_007",
-            propertyId: "pr_130",
-            href: "/broker/visits?tab=visits&visit=visit_04",
-        },
-        {
-            id: "task_10",
-            kind: "call",
-            time: "20:15",
-            timeLabel: "8:15 PM",
-            title: "Call · Kavita Joshi",
-            subtitle: "Share Satellite options",
-            state: "upcoming",
-            clientId: "cl_008",
-            href: "/broker/pipeline/cl_008",
-        },
-    ],
-};
+    ];
+    const items = [...visits, ...calls].sort((a, b) => a.time.localeCompare(b.time));
+    const next = items.find((item) => item.kind === "site_visit" && item.state === "upcoming");
+    if (next) next.isNext = true;
+    const doneCount = items.filter((item) => item.state === "done").length;
+    return {
+        date: indiaDateKey(0),
+        doneCount,
+        remainingCount: items.length - doneCount,
+        items,
+    };
+}
+
+export const TODAY_PLACEHOLDER: TodayAgenda = todayAgenda();
 
 export const REQUESTS_PLACEHOLDER: RequestsData = {
     counts: { approved: 2, pending: 4, declined: 2 },
-    quota: { limit: 10, used: 8, remaining: 2, resetsOn: "2026-08-31" },
+    quota: { limit: 10, used: 8, remaining: 2, resetsOn: indiaDateKey(6) },
     items: [
         {
             id: "req_042",
             type: "approved_untouched",
             propertyId: "pr_108",
-            title: "3 BHK · Andheri West",
-            amountInr: 11_500_000,
+            title: "3 BHK · Upper East Side",
+            amountInr: 780_000,
             isRent: false,
-            approvedAt: "2026-08-23T09:10:00+05:30",
+            approvedAt: daysAgo(2),
             daysSince: 2,
             note: "Approved 2 days ago · no client added yet",
             action: { label: "Open", href: "/broker/properties/pr_108" },
@@ -475,10 +401,10 @@ export const REQUESTS_PLACEHOLDER: RequestsData = {
             id: "req_039",
             type: "approved",
             propertyId: "pr_099",
-            title: "1 BHK · Satellite",
-            amountInr: 4_200_000,
+            title: "1 BHK · Midtown",
+            amountInr: 365_000,
             isRent: false,
-            approvedAt: "2026-08-24T14:00:00+05:30",
+            approvedAt: daysAgo(1),
             daysSince: 1,
             note: "Approved · 1 client attached",
             action: { label: "Open", href: "/broker/properties/pr_099" },
@@ -487,10 +413,10 @@ export const REQUESTS_PLACEHOLDER: RequestsData = {
             id: "req_047",
             type: "pending_stale",
             propertyId: "pr_121",
-            title: "2 BHK rent · Baner",
-            amountInr: 22_000,
+            title: "2 BHK rent · Edgewater",
+            amountInr: 3_800,
             isRent: true,
-            requestedAt: "2026-08-19T16:40:00+05:30",
+            requestedAt: daysAgo(6),
             daysWaiting: 6,
             ownerSeen: false,
             note: "Waiting 6 days · owner hasn't opened",
@@ -500,10 +426,10 @@ export const REQUESTS_PLACEHOLDER: RequestsData = {
             id: "req_051",
             type: "pending",
             propertyId: "pr_130",
-            title: "4 BHK · Satellite",
-            amountInr: 18_500_000,
+            title: "4 BHK · Coconut Grove",
+            amountInr: 3_650_000,
             isRent: false,
-            requestedAt: "2026-08-25T11:20:00+05:30",
+            requestedAt: daysAgo(1),
             daysWaiting: 1,
             ownerSeen: true,
             note: "Waiting on owner",
@@ -513,8 +439,8 @@ export const REQUESTS_PLACEHOLDER: RequestsData = {
             id: "req_033",
             type: "declined",
             propertyId: "pr_088",
-            title: "2 BHK · Andheri West",
-            amountInr: 6_800_000,
+            title: "2 BHK · North Beach",
+            amountInr: 560_000,
             isRent: false,
             note: "Owner declined",
             action: { label: "View", href: "/broker/properties/pr_088" },
@@ -540,66 +466,66 @@ export const FOLLOWUPS_PLACEHOLDER: FollowUpsData = {
     items: [
         {
             id: "fu_01",
-            title: "Call Rahul Mehta",
-            context: "After Andheri West site visit · 3 BHK",
+            title: "Call Grace Thompson",
+            context: "No contact in 16 days · Coral Bay villa",
             due: "overdue",
             dueLabel: "2d over",
             daysOverdue: 2,
-            clientId: "cl_003",
-            clientName: "Rahul Mehta",
-            clientPhone: "+919876543210",
+            clientId: "cl_016",
+            clientName: demoClient("cl_016").name,
+            clientPhone: e164("cl_016"),
             channel: "whatsapp",
-            href: "/broker/pipeline/cl_003",
+            href: "/broker/pipeline/cl_016",
         },
         {
             id: "fu_02",
-            title: "Send Baner options",
-            context: "Priya Shah · budget ₹20–25 L",
+            title: "Send the HOA documents",
+            context: "Daniel Rodrigues · Coral Bay villa",
             due: "overdue",
             dueLabel: "1d over",
             daysOverdue: 1,
             clientId: "cl_002",
-            clientName: "Priya Shah",
-            clientPhone: "+919876500011",
+            clientName: demoClient("cl_002").name,
+            clientPhone: e164("cl_002"),
             channel: "whatsapp",
             href: "/broker/pipeline/cl_002",
         },
         {
             id: "fu_03",
-            title: "Confirm owner slot · Satellite",
-            context: "Visit booked — chase confirmation",
+            title: "Settle the counter offer",
+            context: "Rohan Malhotra · Skyline Tower flat",
             due: "today",
             dueLabel: "Today",
             daysOverdue: 0,
-            clientId: "cl_004",
-            clientName: "Satellite visit",
-            clientPhone: "+919876500022",
+            clientId: "cl_001",
+            clientName: demoClient("cl_001").name,
+            clientPhone: e164("cl_001"),
             channel: "phone",
-            href: "/broker/pipeline/cl_004",
+            href: "/broker/pipeline/cl_001",
         },
         {
             id: "fu_04",
-            title: "Share Indiranagar listing",
-            context: "Nisha Desai · asked on WhatsApp",
+            title: "Book a new visit slot",
+            context: "Maria Fernandes · Palm Grove flat",
             due: "upcoming",
             dueLabel: "Tomorrow",
             daysOverdue: 0,
-            clientId: "cl_005",
-            clientName: "Nisha Desai",
-            clientPhone: "+919876500033",
+            clientId: "cl_008",
+            clientName: demoClient("cl_008").name,
+            clientPhone: e164("cl_008"),
             channel: "whatsapp",
-            href: "/broker/pipeline/cl_005",
+            href: "/broker/pipeline/cl_008",
         },
     ],
 };
 
 export const dashboardMock: DashboardMock = testSnapshot({
-    siteVisitCount: 2,
+    siteVisitCount: TODAY_PLACEHOLDER.items.filter((item) => item.kind === "site_visit").length,
     requestsWaitingCount: 4,
     reraStatus: "verifying",
-    serviceAreas: ["Andheri West", "Baner", "Satellite"],
-    phoneDigits: "9876543210",
-    email: "zeet.patel@gmail.com",
+    serviceAreas: [...DEMO_BROKER.serviceAreas],
+    phoneDigits: DEMO_BROKER.phone,
+    email: DEMO_BROKER.email,
     daysSinceSignup: 2,
     firstWeekItems: [
         {
@@ -628,23 +554,23 @@ export const dashboardMock: DashboardMock = testSnapshot({
         },
     ],
     nextShowing: {
-        id: "visit_02",
+        id: "demo-visit-v04",
         minutesUntil: 134,
-        configLabel: "3 BHK",
-        locality: "Andheri West",
-        address: "12, Green Park Society, Andheri West, Mumbai 400058",
-        amountInr: 11_500_000,
+        configLabel: "4 BHK",
+        locality: "Coconut Grove",
+        address: "Villa 6, Coral Bay, Main Highway, Coconut Grove, Miami 33133",
+        amountInr: demoListing("own_002").saleAmountInr ?? 0,
         isRent: false,
-        meetNote: "Meet at the gate",
-        distanceKm: 4.2,
-        brokerNote: "Share gate code 4821 — parking in basement 2.",
+        meetNote: "Meet at the lane gate",
+        distanceKm: 6.4,
+        brokerNote: "His parents are joining. Arjun will open the villa himself.",
         status: "confirmed",
-        clientName: "Milan Vamja",
-        clientPhoneDigits: "9876501234",
+        clientName: demoClient("cl_002").name,
+        clientPhoneDigits: demoClient("cl_002").phoneDigits,
     },
     today: TODAY_PLACEHOLDER,
     requests: REQUESTS_PLACEHOLDER,
-    activeClientCount: 14,
+    activeClientCount: MOCK_CLIENTS.length,
     pipeline: [
         { stageId: "new", count: 5 },
         { stageId: "contacted", count: 4 },
@@ -661,55 +587,55 @@ export const dashboardMock: DashboardMock = testSnapshot({
             {
                 id: "pr_092",
                 configLabel: "3 BHK",
-                locality: "Satellite",
-                amountInr: 9_200_000,
+                locality: "Midtown",
+                amountInr: 745_000,
                 isRent: false,
                 areaSqft: 1340,
                 furnishingLabel: "Semi-furnished",
-                ownerFirstName: "Jayesh",
+                ownerFirstName: "Gabriel",
                 visitCount: 0,
                 interestedCount: 0,
                 daysSinceActivity: 16,
                 isStale: true,
-                shareHref: "https://wa.me/?text=3%20BHK%20%C2%B7%20Satellite",
+                shareHref: "https://wa.me/?text=3%20BHK%20%C2%B7%20Midtown",
                 bookVisitHref: "/broker/visits?tab=slots&propertyId=pr_092",
-                imageSrc: "/properties/1.jpg",
+                imageSrc: "/property/full/10-living-and-dining-open-plan.webp",
             },
             {
                 id: "pr_088",
                 configLabel: "2 BHK",
-                locality: "Indiranagar",
-                amountInr: 28_000,
+                locality: "Downtown Doral",
+                amountInr: 3_300,
                 isRent: true,
                 areaSqft: 980,
                 furnishingLabel: "Furnished",
-                ownerFirstName: "Nisha",
+                ownerFirstName: "Nora",
                 visitCount: 2,
                 interestedCount: 1,
                 daysSinceActivity: 2,
                 isStale: false,
-                shareHref: "https://wa.me/?text=2%20BHK%20%C2%B7%20Indiranagar",
+                shareHref: "https://wa.me/?text=2%20BHK%20%C2%B7%20Downtown%20Doral",
                 bookVisitHref: "/broker/visits?tab=slots&propertyId=pr_088",
-                imageSrc: "/properties/2.jpg",
+                imageSrc: "/property/full/13-balcony-with-garden-view.webp",
             },
             {
                 id: "pr_095",
                 configLabel: "4 BHK",
-                locality: "Andheri West",
-                amountInr: 24_000_000,
+                locality: "Upper East Side",
+                amountInr: 1_650_000,
                 isRent: false,
                 areaSqft: 2100,
                 furnishingLabel: "Semi-furnished",
-                ownerFirstName: "Ravi",
+                ownerFirstName: "Rafael",
                 visitCount: 4,
                 interestedCount: 1,
                 daysSinceActivity: 1,
                 isStale: false,
                 stageLabel: "In negotiation",
-                negotiationClientName: "Hetal Modi",
-                shareHref: "https://wa.me/?text=4%20BHK%20%C2%B7%20Andheri%20West",
+                negotiationClientName: "Helen Moore",
+                shareHref: "https://wa.me/?text=4%20BHK%20%C2%B7%20Upper%20East%20Side",
                 bookVisitHref: "/broker/visits?tab=slots&propertyId=pr_095",
-                imageSrc: "/properties/3.jpg",
+                imageSrc: "/property/full/14-staircase-in-a-duplex.webp",
             },
         ],
     },
@@ -717,8 +643,8 @@ export const dashboardMock: DashboardMock = testSnapshot({
         {
             id: "prop-1",
             configLabel: "3 BHK",
-            locality: "Andheri West",
-            amountInr: 11_500_000,
+            locality: "Upper East Side",
+            amountInr: 780_000,
             isRent: false,
             areaSqft: 1250,
             furnishingLabel: "Semi-furnished",
@@ -727,13 +653,13 @@ export const dashboardMock: DashboardMock = testSnapshot({
             brokerRequestCount: 0,
             hasRequested: false,
             isBookmarked: false,
-            imageSrc: "/properties/4.jpg",
+            imageSrc: "/property/full/01-modern-apartment-living-room.webp",
         },
         {
             id: "prop-2",
             configLabel: "2 BHK",
-            locality: "Baner",
-            amountInr: 22_000,
+            locality: "Edgewater",
+            amountInr: 3_800,
             isRent: true,
             areaSqft: 890,
             furnishingLabel: "Unfurnished",
@@ -742,46 +668,68 @@ export const dashboardMock: DashboardMock = testSnapshot({
             brokerRequestCount: 1,
             hasRequested: false,
             isBookmarked: true,
-            imageSrc: "/properties/5.jpg",
+            imageSrc: "/property/full/04-master-bedroom.webp",
         },
         {
             id: "prop-3",
             configLabel: "3 BHK",
-            locality: "Satellite",
-            amountInr: 8_500_000,
+            locality: "Downtown Doral",
+            amountInr: 610_000,
             isRent: false,
             areaSqft: 1180,
             furnishingLabel: "Furnished",
-            detailLabel: "Green Park Society",
+            detailLabel: "Green Park Residences",
             listedHoursAgo: 48,
             brokerRequestCount: 3,
             hasRequested: true,
             isBookmarked: false,
-            imageSrc: "/properties/6.jpg",
+            imageSrc: "/property/full/03-modular-kitchen.webp",
         },
     ],
 });
 
+// The pipeline card counts the same deals the Pipeline page lists.
+const DAY_MS = 86_400_000;
+const isLive = (status: string) => status !== "closed" && status !== "lost";
+const resolvedSince = (status: "closed" | "lost", since: number) =>
+    MOCK_DEALS.filter(
+        (deal) => deal.status === status && Date.parse(deal.resolvedAt ?? "") >= since,
+    ).length;
+
+dashboardMock.activeClientCount = MOCK_CLIENTS.length;
+for (const stage of dashboardMock.pipelineCard.stages) {
+    stage.count = MOCK_DEALS.filter(
+        (deal) => (deal.status === "visit" ? "site_visit" : deal.status) === stage.key,
+    ).length;
+}
+dashboardMock.pipelineCard.activeTotal = dashboardMock.pipelineCard.stages.reduce(
+    (total, stage) => total + stage.count,
+    0,
+);
+const stalledCount = MOCK_DEALS.filter(
+    (deal) =>
+        isLive(deal.status) &&
+        Date.parse(deal.lastContactedAt ?? deal.stageEnteredAt) <=
+            Date.now() - STALLED_AFTER_DAYS * DAY_MS,
+).length;
+dashboardMock.pipelineCard.stalled = stalledCount
+    ? {
+          count: stalledCount,
+          thresholdDays: STALLED_AFTER_DAYS,
+          href: "/broker/pipeline?filter=stalled",
+      }
+    : null;
+dashboardMock.pipelineCard.thisMonth = {
+    won: resolvedSince("closed", Date.now() - 30 * DAY_MS),
+    lost: resolvedSince("lost", Date.now() - 30 * DAY_MS),
+};
+dashboardMock.pipeline = dashboardMock.pipelineCard.stages.map((stage) => ({
+    stageId: stage.key,
+    count: stage.count,
+}));
+
 if (isTestSampleMode()) {
     const settings = getTestLabSettings();
-    dashboardMock.activeClientCount = MOCK_CLIENTS.length;
-    for (const stage of dashboardMock.pipelineCard.stages) {
-        stage.count = MOCK_DEALS.filter(
-            (deal) => (deal.status === "visit" ? "site_visit" : deal.status) === stage.key,
-        ).length;
-    }
-    dashboardMock.pipelineCard.activeTotal = dashboardMock.pipelineCard.stages.reduce(
-        (total, stage) => total + stage.count,
-        0,
-    );
-    dashboardMock.pipelineCard.thisMonth = {
-        won: MOCK_DEALS.filter((deal) => deal.status === "closed").length,
-        lost: MOCK_DEALS.filter((deal) => deal.status === "lost").length,
-    };
-    dashboardMock.pipeline = dashboardMock.pipelineCard.stages.map((stage) => ({
-        stageId: stage.key,
-        count: stage.count,
-    }));
     dashboardMock.daysSinceSignup = settings.account === "new" ? 0 : 90;
     if (settings.account === "new" || settings.account === "incomplete") {
         dashboardMock.reraStatus = "profile_incomplete";

@@ -14,7 +14,12 @@ import {
     findPendingOwnerInvitationId,
     representativeApi,
 } from "@/lib/api/representative";
-import { formatPhoneIn, formatWhatsAppUrl } from "@/lib/format/phone";
+import {
+    formatPhoneIn,
+    formatTelUrl,
+    formatWhatsAppUrl,
+    storedPhoneDigits,
+} from "@/lib/format/phone";
 import {
     BROKER_MY_DEALS_HREF,
     BROKER_OWNER_LISTINGS_HREF,
@@ -62,16 +67,6 @@ type OwnerListingDetail = {
     commissionPercent: number | null;
     commissionAmount: number | null;
 };
-
-function digitsOnly(value: string | null | undefined): string {
-    return (value ?? "").replace(/\D/g, "");
-}
-
-function normalizePhoneDigits(value: string | null | undefined): string | undefined {
-    const digits = digitsOnly(value);
-    if (!digits) return undefined;
-    return digits.length > 10 ? digits.slice(-10) : digits;
-}
 
 function standingLabel(standing: RepresentationStanding | null): string {
     if (!standing) return "Available to request";
@@ -130,7 +125,7 @@ function OwnerContactCard({ detail }: { detail: OwnerListingDetail }) {
                         data-cta="call"
                         variant="outline"
                         size="md"
-                        render={<a href={`tel:+91${phone}`} />}
+                        render={<a href={formatTelUrl(phone)} />}
                     >
                         <CallIcon size={17} aria-hidden />
                         Call
@@ -505,7 +500,7 @@ export function OwnerListingDetailPage() {
                 ownerUserId: raw.ownerUserId ?? raw.owner?.userId ?? undefined,
                 ownerName: raw.ownerName?.trim() || raw.organizationName?.trim() || "Owner",
                 ownerAvatarUrl: raw.ownerAvatarUrl ?? undefined,
-                ownerPhoneDigits: normalizePhoneDigits(raw.ownerPhone),
+                ownerPhoneDigits: storedPhoneDigits(raw.ownerPhone) || undefined,
                 representation: raw.representation
                     ? {
                           id: raw.representation.id,

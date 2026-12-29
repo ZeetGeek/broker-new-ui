@@ -7,7 +7,11 @@ export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL?.replace(/\/$/, "")
  * instead of the remote API — so screens can be designed without a valid login
  * token. Turn off (`false` or unset) to talk to the real backend again.
  */
-export const USE_MOCK_DATA = process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true";
+export const USE_MOCK_DATA =
+    process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true" &&
+    // Sample data never reaches a production build (live or staging) through
+    // this flag alone. A deployed preview must also opt in to the Test lab.
+    (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_ENABLE_TEST_LAB === "true");
 
 /**
  * Broker-only sample analytics, development only. Off by default so the

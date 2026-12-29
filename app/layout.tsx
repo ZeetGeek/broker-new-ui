@@ -9,12 +9,12 @@ import { cn } from "@/lib/utils";
 
 import { TestLab } from "@/components/dev-tools/test-lab";
 import { DisabledHint } from "@/components/shared/disabled-hint";
+import { KeyboardInset } from "@/components/shared/keyboard-inset";
 import { ThemeProvider } from "@/components/theme-provider";
 
+import { APP_NAME } from "@/config/index";
 import { PwaInstallPrompt } from "@/features/pwa/pwa-install-prompt";
 import { ServiceWorkerRegister } from "@/features/pwa/service-worker-register";
-
-import { APP_NAME } from "@/config/index";
 import { ProgressProvider } from "@/providers/progress-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { StoreProvider } from "@/providers/store-provider";
@@ -85,6 +85,7 @@ export default function RootLayout({
                             <ProgressProvider>
                                 {children}
                                 <DisabledHint />
+                                <KeyboardInset />
                                 <PwaInstallPrompt />
                                 <ServiceWorkerRegister />
                                 {TEST_LAB_AVAILABLE && <TestLab />}

@@ -343,7 +343,46 @@ test(
     },
 );
 
+test(
+    "a live or staging build never shows sample data from the mock flag alone",
+    { timeout: 30_000 },
+    () => {
+        const run = (enableLab: string) =>
+            execFileSync(
+                process.execPath,
+                [
+                    "--import",
+                    "tsx",
+                    "--input-type=module",
+                    "-e",
+                    `
+                    const config = await import('./config/index.ts');
+                    const lab = await import('./lib/testing/test-lab.ts');
+                    const visits = await import('./mocks/visits.ts');
+                    console.log(JSON.stringify([config.USE_MOCK_DATA, lab.TEST_LAB_AVAILABLE, lab.isSampleDataEnabled(), visits.USE_MOCK_VISITS]));
+                `,
+                ],
+                {
+                    cwd: process.cwd(),
+                    encoding: "utf8",
+                    timeout: 25_000,
+                    env: {
+                        ...process.env,
+                        NODE_ENV: "production",
+                        NEXT_PUBLIC_USE_MOCK_DATA: "true",
+                        NEXT_PUBLIC_USE_MOCK_VISITS: "true",
+                        NEXT_PUBLIC_ENABLE_TEST_LAB: enableLab,
+                    },
+                },
+            );
+        assert.match(run("false"), /\[false,false,false,false\]/);
+        // A throwaway preview has to opt in on purpose, before it is built.
+        assert.match(run("true"), /\[true,true,true,true\]/);
+    },
+);
+
 for (const scenario of [
+    "demo",
     "less",
     "more",
     "stress",
@@ -403,7 +442,7 @@ for (const scenario of [
             assert.equal(listings.total === 0, empty);
             assert.equal(visits.total === 0, empty);
             assert.equal(tasks.length === 0, empty);
-            const expectedOwners = ${JSON.stringify(settings.volume === "empty" ? 0 : settings.volume === "less" ? 3 : settings.volume === "stress" ? 300 : 30)};
+            const expectedOwners = ${JSON.stringify(settings.volume === "empty" ? 0 : settings.volume === "demo" ? 10 : settings.volume === "less" ? 3 : settings.volume === "stress" ? 300 : 30)};
             const owners = await contactsApi.listOwnersPage({ ...DEFAULT_CONTACTS_FILTERS, tab: 'owners', ownerOrigin: 'custom' }, null);
             assert.equal(owners.total, expectedOwners, 'Contacts includes exclusive owners at the selected sample volume');
             assert.equal((await contactsApi.summary()).ownerCount, expectedOwners, 'owner counts agree with the owner list');
@@ -416,6 +455,29 @@ for (const scenario of [
             if (${JSON.stringify(scenario === "stress" || scenario === "new-stress")}) {
                 assert.equal(tasks.length, 300, 'stress mode supplies 300 valid tasks');
                 assert.equal(deals.items.length, 300, 'stress mode supplies 300 pipeline records across stages');
+            }
+            if (${JSON.stringify(scenario === "demo")}) {
+                const clients = await clientsApi.list();
+                const ids = [...deals.items, ...listings.items, ...tasks, ...visits.items, ...clients].map(item => item.id);
+                assert.ok(ids.every(id => !/__test[0-9]+$/.test(id)), 'the demo account is shown as written, with no copies');
+                assert.equal(tasks.length, 24, 'the demo account has its own task list');
+                assert.equal(clients.length, 24, 'every demo client is listed');
+                for (const deal of deals.items) {
+                    assert.ok(clients.some(client => client.id === deal.buyer.id), 'each deal belongs to a listed client');
+                    assert.equal((await propertiesApi.get(deal.property.id)).id, deal.property.id, 'each deal opens its listing');
+                }
+                for (const visit of visits.items) assert.ok(visit.clientName && visit.propertyTitle, 'each visit names its client and listing');
+                const { getBrokerAnalyticsPreview } = await import('./features/properties/property-analytics/broker-analytics-preview-data.ts');
+                const skyline = listings.items.find(item => item.id === 'own_001');
+                assert.deepEqual(getBrokerAnalyticsPreview(skyline.id, skyline).leads.map(lead => lead.buyerName).sort(), ['Mateo Alvarez', 'Rohan Malhotra'], 'a listing reports its own clients');
+                const { MOCK_AUTH_USER, MOCK_PROFILE } = await import('./lib/api/mock-mode.ts');
+                assert.equal(MOCK_AUTH_USER.fullName, 'Zeet Patel', 'the demo broker is named for landing screenshots');
+                assert.equal(MOCK_AUTH_USER.avatarUrl, null, 'the demo broker shows initials, not a photo');
+                assert.equal(MOCK_PROFILE.avatarUrl, MOCK_AUTH_USER.avatarUrl, 'the profile shows the same photo');
+                assert.equal(MOCK_AUTH_USER.country.currency.code, 'USD', 'the demo account is priced in dollars');
+                assert.ok(clients.every(client => client.avatarUrl !== MOCK_AUTH_USER.avatarUrl), 'no client shares the broker photo');
+                const shown = JSON.stringify([deals.items, listings.items, tasks, visits.items, clients, owners.items, dashboardMock, MOCK_AUTH_USER, MOCK_PROFILE]);
+                assert.doesNotMatch(shown, /₹|Mumbai|[+]91|[0-9] Cr[ .,"]|BHK flat/, 'the demo account reads as one dollar market');
             }
             assert.equal(dashboardMock.pipelineCard.activeTotal === 0, empty);
             const earnings = await earningsApi.report({ preset: 'all_time' });

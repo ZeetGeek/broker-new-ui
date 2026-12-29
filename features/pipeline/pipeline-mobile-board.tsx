@@ -376,6 +376,8 @@ function MobileStageLane({
                 ) : (
                     <EmptyState
                         size="card"
+                        className="flex-none!"
+                        visualClassName={meta.emptyIconClass}
                         icon={meta.icon}
                         heading="No deals here yet"
                         description={meta.emptyHint + "."}

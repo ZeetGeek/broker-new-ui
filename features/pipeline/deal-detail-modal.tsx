@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { formatDateIn, formatDateShort, formatTimeIn } from "@/lib/format/date";
 import { formatTelUrl } from "@/lib/format/phone";
 import { formatPrice, formatRent } from "@/lib/format/price";
-import { useRouter } from "@/lib/navigation";
+import { useProgress, useRouter } from "@/lib/navigation";
 import { brokerPropertyDetailHref } from "@/lib/routes/broker";
 import { cn } from "@/lib/utils";
 import { MAX_CHARS } from "@/lib/validation/text-limits";
@@ -394,6 +394,7 @@ export function DealDetailModal({
 }) {
     const deal = detail;
     const router = useRouter();
+    const { stop: stopProgress } = useProgress();
     const [lightboxOpen, setLightboxOpen] = useState(false);
     const [dirtyNotes, setDirtyNotes] = useState(false);
     const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
@@ -634,6 +635,9 @@ export function DealDetailModal({
                                     onNavigate={(event) => {
                                         if (!dirtyNotes) return;
                                         event.preventDefault();
+                                        // The unsaved-notes prompt shows first; if they stay,
+                                        // no page change finishes the bar. Leaving pushes again.
+                                        stopProgress();
                                         leaveNotes(() =>
                                             router.push(brokerPropertyDetailHref(deal.property.id)),
                                         );

@@ -214,7 +214,7 @@ export function PipelineHeaderSkeleton() {
                             leading={
                                 <PipelineOutcomeTabs
                                     view="board"
-                                    counts={{ board: null, sold: null, lost: null }}
+                                    counts={{ all: null, board: null, sold: null, lost: null }}
                                     isLoading
                                     onChange={ignoreChange}
                                 />

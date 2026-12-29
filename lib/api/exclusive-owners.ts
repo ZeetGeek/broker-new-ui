@@ -1,13 +1,11 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
-import { isTestSampleMode } from "@/lib/testing/test-lab";
+import { storedPhoneDigits, toE164Phone } from "@/lib/format/phone";
+import { DEMO_REGION, demoPhoneE164 } from "@/lib/testing/demo/market";
+import { DEMO_OWNERS } from "@/lib/testing/demo/people";
+import { testData } from "@/lib/testing/test-data";
 import { withTestNetwork } from "@/lib/testing/test-network";
-import {
-    type ExclusiveOwnerFormValues,
-    normalizeExclusiveOwnerPhone,
-} from "@/lib/validation/exclusive-owner";
-
-import { MOCK_MY_LISTINGS_SEED } from "@/features/properties/your-listings/mock-my-listings";
+import { type ExclusiveOwnerFormValues } from "@/lib/validation/exclusive-owner";
 
 export type ExclusiveOwnerProperty = {
     id: string;
@@ -81,66 +79,48 @@ export function canEditExclusiveOwners(): boolean {
     return true;
 }
 
-const mockExclusiveOwners: ExclusiveOwnerItem[] = isTestSampleMode()
-    ? MOCK_MY_LISTINGS_SEED.map((listing, index) => ({
-          id: listing.exclusiveOwnerId ?? `sample-owner-${listing.id}`,
-          fullName:
-              listing.ownerName ||
-              ["Aarav Shah", "Priya Desai", "Mehul Patel", "Nisha Mehta"][index % 4] +
-                  (index > 3 ? ` ${index + 1}` : ""),
-          name:
-              listing.ownerName ||
-              ["Aarav Shah", "Priya Desai", "Mehul Patel", "Nisha Mehta"][index % 4] +
-                  (index > 3 ? ` ${index + 1}` : ""),
-          phone: `+91980000${String(index).padStart(4, "0")}`,
-          email: null,
-          ownerType: "individual",
-          society: listing.society || "Sample society",
-          area: listing.locality,
-          country: "India",
-          state: null,
-          city: listing.city,
-          pincode: listing.pinCode,
-          fullAddress: listing.address,
-          reraNumber: null,
-          source: "personal_contact",
-          notes: "Sample owner for testing.",
-          propertyCount: 1,
-          properties: [
-              {
-                  id: listing.id,
-                  title: listing.title,
-                  city: listing.city,
-                  address: listing.address,
-                  photos: listing.imageSrcs,
-                  salePrice: listing.saleAmountInr,
-                  monthlyRent: listing.rentAmountInr,
-                  propertyType: listing.category,
-              },
-          ],
-          origin: "custom",
-          createdAt: listing.createdAt,
-          updatedAt: listing.updatedAt,
-      }))
-    : [];
+/**
+ * The broker's owner contacts, from the demo account in `lib/testing/demo/`.
+ * Their listings are joined in `list()` from the shared sample inventory.
+ */
+const mockExclusiveOwners: ExclusiveOwnerItem[] = testData(
+    DEMO_OWNERS.map((owner) => ({
+        id: owner.id,
+        fullName: owner.name,
+        name: owner.name,
+        phone: demoPhoneE164(owner.phoneDigits),
+        email: owner.email,
+        avatarUrl: owner.avatarUrl ?? null,
+        ownerType: owner.ownerType,
+        society: owner.society,
+        area: owner.area,
+        country: DEMO_REGION.country,
+        state: owner.state,
+        city: owner.city,
+        pincode: owner.pincode,
+        fullAddress: owner.fullAddress,
+        reraNumber: owner.reraNumber,
+        source: owner.source,
+        notes: owner.notes,
+        propertyCount: 0,
+        origin: "custom" as const,
+        createdAt: owner.addedAt,
+        updatedAt: owner.addedAt,
+    })),
+);
 
 /** Sample owners in Deleted, newest first. */
 const mockDeletedOwners: ExclusiveOwnerItem[] = [];
-
-function digitsOnly(value: string): string {
-    return value.replace(/\D/g, "");
-}
 
 /**
  * On create an empty field is left out. On update it is sent as null — the API
  * keeps a field's old value when it is left out, so clearing needs null.
  */
 function toPayload(input: NewExclusiveOwnerInput, updating = false) {
-    const phoneDigits = normalizeExclusiveOwnerPhone(input.phone);
     const empty = updating ? null : undefined;
     return {
         fullName: input.fullName.trim(),
-        phone: `+91${phoneDigits}`,
+        phone: toE164Phone(input.phone),
         email: input.email.trim() || empty,
         ownerType: input.ownerType,
         society: input.society?.trim() || empty,
@@ -279,12 +259,11 @@ export const exclusiveOwnersApi = withTestNetwork({
 
     async create(input: NewExclusiveOwnerInput): Promise<ExclusiveOwnerItem> {
         if (isMockMode()) {
-            const phoneDigits = normalizeExclusiveOwnerPhone(input.phone);
             const created: ExclusiveOwnerItem = {
                 id: `exclusive_owner_${Date.now()}`,
                 fullName: input.fullName.trim(),
                 name: input.fullName.trim(),
-                phone: `+91${phoneDigits}`,
+                phone: toE164Phone(input.phone),
                 email: input.email.trim() || null,
                 avatarUrl: input.avatarKey ?? null,
                 ownerType: input.ownerType,
@@ -348,7 +327,7 @@ export const exclusiveOwnersApi = withTestNetwork({
         for (const listing of getMockMyListings()) {
             if (listing.exclusiveOwnerId === ownerId) {
                 listing.ownerName = updated.fullName;
-                listing.ownerPhoneDigits = exclusiveOwnerPhoneDigits(updated.phone);
+                listing.ownerPhoneDigits = storedPhoneDigits(updated.phone);
             }
         }
         return updated;
@@ -401,7 +380,7 @@ export const exclusiveOwnersApi = withTestNetwork({
      * replaces a number that another owner has now (409 `phone_in_use`).
      */
     async restore(ownerId: string, phoneDigits?: string): Promise<void> {
-        const phone = phoneDigits ? `+91${normalizeExclusiveOwnerPhone(phoneDigits)}` : undefined;
+        const phone = toE164Phone(phoneDigits) || undefined;
         if (isMockMode()) {
             const index = mockDeletedOwners.findIndex((item) => item.id === ownerId);
             if (index < 0) return;
@@ -431,8 +410,3 @@ export const exclusiveOwnersApi = withTestNetwork({
         });
     },
 });
-
-export function exclusiveOwnerPhoneDigits(phone: string): string {
-    const digits = digitsOnly(phone);
-    return digits.length > 10 ? digits.slice(-10) : digits;
-}

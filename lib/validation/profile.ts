@@ -1,17 +1,6 @@
 import { z } from "zod";
 
-/**
- * `+91 98200 22001`, `098200 22001`, `9820022001` all become `9820022001`.
- *
- * The profile arrives from the API in E.164 (`+919820022001`), so the form has
- * to accept what it is given back as well as what a person types.
- */
-export function normalizeProfilePhone(value: string): string {
-    const digits = value.replace(/\D/g, "");
-    if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
-    if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
-    return digits;
-}
+import { isSavableMobile, mobileErrorMessage } from "@/lib/validation/client-phone";
 
 /** Splits `Baner, Kothrud , Hinjewadi` into three clean entries. */
 export function parseCommaList(value: string): string[] {
@@ -36,56 +25,66 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * agreeing with the form values. Normalising happens explicitly on submit.
  * Same reasoning as `lib/validation/buyer.ts`.
  */
-export const profileFormSchema = z.object({
-    fullName: z
-        .string()
-        .trim()
-        .min(2, "Enter your full name")
-        .max(80, "Use 80 characters or fewer"),
-    phone: z.string().refine(
-        // Indian mobile numbers start 6–9. Owners call this number.
-        (value) => /^[6-9]\d{9}$/.test(normalizeProfilePhone(value)),
-        "Enter a 10-digit mobile number",
-    ),
-    city: z
-        .string()
-        .trim()
-        .min(2, "Enter the city you work in")
-        .max(60, "Use 60 characters or fewer"),
-    /** Optional so profiles saved before the state field can still be saved. */
-    state: z.string().trim().max(60, "Use 60 characters or fewer"),
-    country: z.string().trim().max(60, "Use 60 characters or fewer"),
-    /** Owner-only. Blank until a city is chosen and a locality is picked. */
-    locality: z.string().trim().max(80, "Use 80 characters or fewer"),
-    /** Blank for an independent broker — most of them are. */
-    orgName: z.string().trim().max(120, "Use 120 characters or fewer"),
-    bio: z.string().trim().max(BIO_MAX, `Use ${BIO_MAX} characters or fewer`),
-    // Owner fields
-    companyName: z.string().trim().max(120, "Use 120 characters or fewer"),
-    gstin: z.string().trim().max(30, "That GSTIN is too long"),
-    preferredCities: z.string(),
-    preferredLocalities: z.string(),
-    // Broker fields
-    /** Empty means "not saying". A broker starting out should not have to type 0. */
-    experienceYears: z.string().refine((value) => {
-        if (value.trim() === "") return true;
-        const years = Number(value);
-        return Number.isInteger(years) && years >= 0 && years <= 60;
-    }, "Enter a whole number of years, up to 60"),
-    licenseNumber: z.string().trim().max(40, "Use 40 characters or fewer"),
-    reraState: z.string().trim().max(60, "Use 60 characters or fewer"),
-    publicSlug: z
-        .string()
-        .trim()
-        .refine(
-            (value) => value === "" || SLUG_PATTERN.test(value),
-            "Use lowercase letters, numbers and hyphens only",
-        )
-        .refine((value) => value.length <= 60, "Use 60 characters or fewer"),
-    serviceAreas: z
-        .array(z.string())
-        .max(MAX_SERVICE_AREAS, `Pick up to ${MAX_SERVICE_AREAS} areas, the ones you know best`),
-    specializations: z.string(),
-});
+export function createProfileFormSchema(
+    countryIso2: string | undefined,
+    countryName?: string,
+    savedPhone?: string,
+) {
+    return z.object({
+        fullName: z
+            .string()
+            .trim()
+            .min(2, "Enter your full name")
+            .max(80, "Use 80 characters or fewer"),
+        phone: z
+            .string()
+            .refine(
+                (value) => isSavableMobile(value, countryIso2, savedPhone),
+                mobileErrorMessage(countryName),
+            ),
+        city: z
+            .string()
+            .trim()
+            .min(2, "Enter the city you work in")
+            .max(60, "Use 60 characters or fewer"),
+        /** Optional so profiles saved before the state field can still be saved. */
+        state: z.string().trim().max(60, "Use 60 characters or fewer"),
+        country: z.string().trim().max(60, "Use 60 characters or fewer"),
+        /** Owner-only. Blank until a city is chosen and a locality is picked. */
+        locality: z.string().trim().max(80, "Use 80 characters or fewer"),
+        /** Blank for an independent broker — most of them are. */
+        orgName: z.string().trim().max(120, "Use 120 characters or fewer"),
+        bio: z.string().trim().max(BIO_MAX, `Use ${BIO_MAX} characters or fewer`),
+        // Owner fields
+        companyName: z.string().trim().max(120, "Use 120 characters or fewer"),
+        gstin: z.string().trim().max(30, "That GSTIN is too long"),
+        preferredCities: z.string(),
+        preferredLocalities: z.string(),
+        // Broker fields
+        /** Empty means "not saying". A broker starting out should not have to type 0. */
+        experienceYears: z.string().refine((value) => {
+            if (value.trim() === "") return true;
+            const years = Number(value);
+            return Number.isInteger(years) && years >= 0 && years <= 60;
+        }, "Enter a whole number of years, up to 60"),
+        licenseNumber: z.string().trim().max(40, "Use 40 characters or fewer"),
+        reraState: z.string().trim().max(60, "Use 60 characters or fewer"),
+        publicSlug: z
+            .string()
+            .trim()
+            .refine(
+                (value) => value === "" || SLUG_PATTERN.test(value),
+                "Use lowercase letters, numbers and hyphens only",
+            )
+            .refine((value) => value.length <= 60, "Use 60 characters or fewer"),
+        serviceAreas: z
+            .array(z.string())
+            .max(
+                MAX_SERVICE_AREAS,
+                `Pick up to ${MAX_SERVICE_AREAS} areas, the ones you know best`,
+            ),
+        specializations: z.string(),
+    });
+}
 
-export type ProfileFormValues = z.infer<typeof profileFormSchema>;
+export type ProfileFormValues = z.infer<ReturnType<typeof createProfileFormSchema>>;

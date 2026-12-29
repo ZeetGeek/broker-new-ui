@@ -21,7 +21,7 @@ import { useMarketCurrency } from "@/hooks/use-market";
 
 import { Building2, MapPin } from "@/components/shared/icons";
 import { MarketCurrencyIcon } from "@/components/shared/market-currency-icon";
-import { SmartPriceInput } from "@/components/shared/smart-price-input";
+import { SmartPriceInput, useSampleDigits } from "@/components/shared/smart-price-input";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
@@ -44,6 +44,7 @@ export function StepDetails({
     onTitleTouched: () => void;
 }) {
     const currency = useMarketCurrency();
+    const sample = useSampleDigits();
     const {
         control,
         register,
@@ -365,7 +366,7 @@ export function StepDetails({
                                             id="saleAmountInr"
                                             size="lg"
                                             kind="sale"
-                                            placeholder="e.g. 8500000"
+                                            placeholder={`e.g. ${sample(8_500_000)}`}
                                             value={
                                                 typeof field.value === "number" ? field.value : null
                                             }
@@ -391,7 +392,7 @@ export function StepDetails({
                                             id="rentAmountInr"
                                             size="lg"
                                             kind="rent"
-                                            placeholder="e.g. 25000"
+                                            placeholder={`e.g. ${sample(25_000)}`}
                                             value={
                                                 typeof field.value === "number" ? field.value : null
                                             }

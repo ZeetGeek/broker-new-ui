@@ -1,4 +1,5 @@
 import type { UserProfile } from "@/lib/api/profile";
+import { hasDialablePhone, storedPhoneDigits } from "@/lib/format/phone";
 
 import { FEATURE_RERA_VERIFICATION } from "@/config/index";
 
@@ -21,7 +22,7 @@ export function computeBrokerProfileCompletion(profile: UserProfile | null): num
 
     const checks = [
         Boolean(profile.fullName?.trim()),
-        Boolean(profile.phone?.replace(/\D/g, "").slice(-10).length === 10),
+        hasDialablePhone(profile.phone),
         // Hidden RERA field does not count against profile completion.
         ...(FEATURE_RERA_VERIFICATION
             ? [Boolean(profile.licenseNumber?.trim() ?? profile.broker?.licenseNumber?.trim())]
@@ -40,12 +41,9 @@ export function mapBrokerProfileMenuBroker(
     fallbackName: string,
     fallbackEmail?: string,
 ): BrokerProfileMenuBroker {
-    const phoneDigits = profile?.phone?.replace(/\D/g, "") ?? "";
-    const tenDigit = phoneDigits.slice(-10);
-
     return {
         name: profile?.fullName?.trim() || fallbackName,
-        phone: tenDigit.length === 10 ? tenDigit : phoneDigits,
+        phone: storedPhoneDigits(profile?.phone),
         email: profile?.email?.trim() || fallbackEmail?.trim() || undefined,
         avatarUrl: profile?.avatarUrl ?? undefined,
         verificationState: mapBrokerVerificationState(profile),

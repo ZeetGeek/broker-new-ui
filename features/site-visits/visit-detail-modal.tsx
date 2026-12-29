@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { formatRelativePast, formatShowingWhen } from "@/lib/format/date";
+import { formatTelUrl } from "@/lib/format/phone";
 import { brokerOwnerListingDetailHref } from "@/lib/routes/broker";
 import { ownerBrokerProfileHref } from "@/lib/routes/owner";
 import { cn } from "@/lib/utils";
@@ -230,7 +231,7 @@ export function VisitDetailModal({
                                 data-cta="call"
                                 size="sm"
                                 variant="outline"
-                                render={<a href={`tel:+91${counterparty.phoneDigits}`} />}
+                                render={<a href={formatTelUrl(counterparty.phoneDigits!)} />}
                             >
                                 <PhoneCall aria-hidden />
                                 Call

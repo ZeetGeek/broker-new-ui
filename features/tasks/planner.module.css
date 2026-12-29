@@ -142,7 +142,15 @@
 }
 .sortableLine {
     cursor: grab;
+    /* A hold lifts the task, so the browser must not claim it first: iOS link
+       callout, text selection (Safari needs the prefix), or a native link drag. */
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
     user-select: none;
+    touch-action: manipulation;
+}
+.sortableLine :is(a, img) {
+    -webkit-user-drag: none;
 }
 .historyLine {
     list-style: none;
@@ -381,6 +389,8 @@
     font-weight: 600;
     cursor: grab;
     touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
     user-select: none;
 }
 .listTabButton:active {

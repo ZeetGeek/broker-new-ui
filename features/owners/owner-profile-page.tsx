@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import { type BrokerOwnerProfile, type OwnerProfileProperty, ownersApi } from "@/lib/api/owners";
 import { formatPlaceName } from "@/lib/format/owner-listings-labels";
 import { formatPersonName } from "@/lib/format/person-name";
-import { formatPhoneIn } from "@/lib/format/phone";
+import { formatPhoneIn, formatTelUrl } from "@/lib/format/phone";
 import { bhkFromConfigLabel, formatPropertyCardName } from "@/lib/format/property-card-name";
 import { getPropertyPlaceholderSrc } from "@/lib/media/property-placeholder";
 import { BROKER_OWNER_LISTINGS_HREF, brokerOwnerListingDetailHref } from "@/lib/routes/broker";
@@ -210,7 +210,7 @@ export function OwnerProfileView({
                     <div className="flex flex-col gap-1.5">
                         {profile.phoneDigits ? (
                             <a
-                                href={`tel:+91${profile.phoneDigits}`}
+                                href={formatTelUrl(profile.phoneDigits)}
                                 className="
                                   body-sm inline-flex items-center gap-1.5 font-medium text-ink
                                 "

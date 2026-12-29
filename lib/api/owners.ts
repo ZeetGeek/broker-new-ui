@@ -1,5 +1,6 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
+import { storedPhoneDigits } from "@/lib/format/phone";
 import { withTestNetwork } from "@/lib/testing/test-network";
 
 import { MOCK_OWNER_LISTINGS } from "@/features/properties/owner-listings/mock-owner-listings";
@@ -77,10 +78,6 @@ type OwnerProfileApi = {
     }> | null;
 };
 
-function digitsOnly(value: string | null | undefined): string {
-    return (value ?? "").replace(/\D/g, "");
-}
-
 function firstText(...values: Array<string | null | undefined>): string | undefined {
     for (const value of values) {
         const text = value?.trim();
@@ -101,7 +98,7 @@ function mapOwnerProfile(raw: OwnerProfileApi, fallbackId: string): BrokerOwnerP
         (value): value is string => Boolean(value?.trim()),
     );
     const contactUnlocked = Boolean(raw.contactUnlocked ?? raw.hasActiveRepresentation);
-    const phoneDigits = contactUnlocked ? digitsOnly(raw.phone) : "";
+    const phoneDigits = contactUnlocked ? storedPhoneDigits(raw.phone) : "";
     const properties = (raw.properties ?? [])
         .filter((row): row is NonNullable<typeof row> & { id: string } => Boolean(row?.id))
         .map((row) => ({
@@ -138,11 +135,7 @@ function mapOwnerProfile(raw: OwnerProfileApi, fallbackId: string): BrokerOwnerP
         verified: Boolean(raw.verified),
         listingCount: listingCount ?? (properties.length || undefined),
         localities,
-        phoneDigits: phoneDigits
-            ? phoneDigits.length > 10
-                ? phoneDigits.slice(-10)
-                : phoneDigits
-            : undefined,
+        phoneDigits: phoneDigits || undefined,
         email: contactUnlocked ? raw.email?.trim() || undefined : undefined,
         contactUnlocked,
         properties,

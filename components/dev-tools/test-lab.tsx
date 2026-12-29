@@ -20,6 +20,11 @@ import { FEATURE_PLATFORM_OWNER } from "@/config";
 import styles from "./test-lab.module.css";
 
 const VOLUMES = [
+    {
+        value: "demo",
+        label: "Demo data",
+        detail: "One hand-written broker account, made for screenshots",
+    },
     { value: "less", label: "Less data", detail: "Up to 3 records per list" },
     { value: "more", label: "More data", detail: "30+ records per dataset" },
     { value: "stress", label: "Too much data", detail: "300 records per dataset" },
@@ -229,7 +234,11 @@ function TestLabControls() {
                                     <legend>How much data?</legend>
                                     <div className={styles.volumes}>
                                         {VOLUMES.map((volume) => (
-                                            <label key={volume.value} className={styles.volume}>
+                                            <label
+                                                key={volume.value}
+                                                className={styles.volume}
+                                                data-volume={volume.value}
+                                            >
                                                 <input
                                                     type="radio"
                                                     name="test-volume"

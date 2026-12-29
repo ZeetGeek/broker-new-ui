@@ -29,6 +29,7 @@ import {
     taskDueLabel,
     taskGroup,
     type TaskSort,
+    taskStartVerb,
 } from "./model";
 import type { TaskQuickChange } from "./quick-actions";
 import { QuickAddComposer } from "./quick-add-composer";
@@ -173,7 +174,7 @@ export function TaskLine({
                     <small className={styles.listTaskDate}>
                         <Calendar aria-hidden size={12} />
                         <span>
-                            {task.dueDate ? "Due" : "Starts"}{" "}
+                            {task.dueDate ? "Due" : taskStartVerb(task, now)}{" "}
                             <time dateTime={date}>{taskDatePhrase(date, now)}</time>
                         </span>
                     </small>

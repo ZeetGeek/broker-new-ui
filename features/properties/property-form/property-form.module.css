@@ -7,6 +7,7 @@
 }
 
 .mobileHeader,
+.mobileModeRow,
 .stepper {
     display: none;
 }
@@ -99,6 +100,14 @@
         flex: none;
         padding: 0.5rem 1rem;
         border: 0;
+        background: var(--color-surface);
+    }
+
+    /* Full details / Quick add toggle, right under the title. */
+    .mobileModeRow {
+        display: block;
+        flex: none;
+        padding: 0 1rem 0.75rem;
         background: var(--color-surface);
     }
 

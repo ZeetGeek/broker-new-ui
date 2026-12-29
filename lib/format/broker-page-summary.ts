@@ -254,14 +254,14 @@ export function pipelineSummary(
             line(
                 filtered
                     ? "No deals match your current filters."
-                    : view === "board"
+                    : view === "board" || view === "all"
                       ? "Link a client to a property to start your first deal."
                       : view === "sold"
                         ? "No completed deals in this view yet."
                         : "No lost deals in this view.",
                 filtered
                     ? "No matching deals"
-                    : view === "board"
+                    : view === "board" || view === "all"
                       ? "Add your first deal"
                       : view === "sold"
                         ? "No completed deals yet"
@@ -269,7 +269,13 @@ export function pipelineSummary(
             ),
         ];
     const state =
-        view === "board" ? "in progress" : view === "sold" ? "completed" : "marked as lost";
+        view === "all"
+            ? "in total"
+            : view === "board"
+              ? "in progress"
+              : view === "sold"
+                ? "completed"
+                : "marked as lost";
     const rows = [
         line(
             `${count(deals.length, "deal")} ${filtered ? `${deals.length === 1 ? "matches" : "match"} your filters` : state}.`,
