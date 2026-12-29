@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { EmailFieldIcon, Phone, Search, User } from "@/components/shared/icons";
+import { PhoneInput } from "@/components/shared/phone-input";
 import { Input } from "@/components/ui/input";
 
 import { DesignSystemShell } from "@/features/design-system/design-system-shell";
@@ -15,6 +16,11 @@ function Swatch({ label, children }: { label: string; children: React.ReactNode 
             {children}
         </div>
     );
+}
+
+function PhoneInputDemo() {
+    const [phone, setPhone] = useState("");
+    return <PhoneInput aria-label="Mobile number" value={phone} onValueChange={setPhone} />;
 }
 
 function EmailDemo() {
@@ -128,8 +134,11 @@ export function InputThemePage() {
                             <Input
                                 startIcon={Phone}
                                 endIcon={Search}
-                                placeholder="+91 98765 43210"
+                                placeholder="Search by phone"
                             />
+                        </Swatch>
+                        <Swatch label="PhoneInput — country code from the account">
+                            <PhoneInputDemo />
                         </Swatch>
                     </div>
                 </section>

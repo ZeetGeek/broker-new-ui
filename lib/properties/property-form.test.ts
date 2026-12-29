@@ -770,7 +770,7 @@ test("standalone warehouses and factories skip floor number and society", () => 
         values.location.projectOrSociety = "";
         assert.equal(isVisible("details.floorNumber", values), false, propertyType);
         assert.equal(levelOf("location.projectOrSociety", values), "optional", propertyType);
-        assert.equal(labelOf("details.totalFloors", values), "Total floors in the building");
+        assert.equal(labelOf("details.totalFloors", values), "Total floors");
     }
     const shop = listing();
     Object.assign(shop.basics, { category: "commercial", propertyType: "shop" });

@@ -1,18 +1,7 @@
 import { z } from "zod";
 
-import { parseClientMobile } from "@/lib/validation/client-phone";
+import { isSavableMobile, mobileErrorMessage } from "@/lib/validation/client-phone";
 import { MAX_CHARS } from "@/lib/validation/text-limits";
-
-/**
- * Strips formatting from a typed mobile number. Input arrives with spaces,
- * `+91`, or a leading zero far too often to reject on that alone.
- */
-export function normalizeBuyerPhone(value: string): string {
-    const digits = value.replace(/\D/g, "");
-    if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
-    if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
-    return digits;
-}
 
 /** Digits only, for a budget typed as `85,00,000` or `₹8500000`. */
 export function normalizeBuyerBudget(value: string): string {
@@ -73,7 +62,8 @@ function budgetPairInOrder(min: string, max: string) {
  */
 export function createBuyerFormSchema(
     countryIso2: string | undefined,
-    countryName = "your account’s country",
+    countryName?: string,
+    savedPhone?: string,
 ) {
     return z
         .object({
@@ -85,8 +75,8 @@ export function createBuyerFormSchema(
             phone: z
                 .string()
                 .refine(
-                    (value) => Boolean(parseClientMobile(value, countryIso2)),
-                    `Enter a valid ${countryName} mobile number`,
+                    (value) => isSavableMobile(value, countryIso2, savedPhone),
+                    mobileErrorMessage(countryName),
                 ),
             /** Optional — many buyers in this market have no email at all. */
             email: z

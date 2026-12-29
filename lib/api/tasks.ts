@@ -72,8 +72,15 @@ export type TaskLinkOptionsDto = {
         dealStatus?: string | null;
         requirement: string;
         phoneDigits: string;
+        /** Photo; missing on older API versions. */
+        avatarUrl?: string | null;
     }[];
-    owners: { id: string; name: string; type: TaskOwnerTypeDto }[];
+    owners: {
+        id: string;
+        name: string;
+        type: TaskOwnerTypeDto;
+        avatarUrl?: string | null;
+    }[];
     properties: {
         id: string;
         title: string;

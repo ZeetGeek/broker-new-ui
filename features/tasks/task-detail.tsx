@@ -53,6 +53,7 @@ import {
     taskGroup,
     taskReminderDescription,
     taskReminders,
+    taskStartVerb,
     taskTimeLabel,
 } from "./model";
 import { taskDisplayTitle } from "./quick-add-parse";
@@ -115,6 +116,7 @@ export function TaskDetail({
     const nextDates = nextTaskDates(task, now);
     const nextDate = nextDates?.dueDate || nextDates?.startDate;
     const overdue = taskGroup(task, now) === "overdue";
+    const startVerb = taskStartVerb(task, now);
     const reminders = taskReminders(task);
     const mobile = useMobileMenu();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -281,7 +283,7 @@ export function TaskDetail({
 
                     <DrawerSection
                         title="Date and time"
-                        description="Check when this task starts and when it’s due."
+                        description={`Check when this task ${startVerb.toLowerCase()} and when it’s due.`}
                     >
                         <div className="flex flex-col gap-4">
                             <section
@@ -291,7 +293,7 @@ export function TaskDetail({
                                 <div>
                                     <CalendarDays aria-hidden />
                                     <div>
-                                        <span>Starts</span>
+                                        <span>{startVerb}</span>
                                         <p>
                                             {task.startDate
                                                 ? taskDateLabel(task.startDate, now)

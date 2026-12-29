@@ -2,13 +2,13 @@
 
 import { z } from "zod";
 
+import { DEMO_OWNERS } from "@/lib/testing/demo/people";
 import { testData } from "@/lib/testing/test-data";
-import { testStorageKey } from "@/lib/testing/test-lab";
+import { isDemoVolume, testStorageKey } from "@/lib/testing/test-lab";
 import { withTestNetwork } from "@/lib/testing/test-network";
 import { inputValueInIst, inputValueToUtc } from "@/lib/visits/time";
 
 import { PREVIEW_CLIENTS, PREVIEW_PROPERTIES } from "@/features/new-site-visits/preview-store";
-import { MOCK_DEALS } from "@/features/pipeline/mock-deals";
 
 import {
     backfillTaskStart,
@@ -27,19 +27,7 @@ import { encodeTaskDraftTitle } from "./quick-add-draft";
 
 export const TASK_CLIENTS = PREVIEW_CLIENTS;
 export const TASK_PROPERTIES = PREVIEW_PROPERTIES;
-export const TASK_OWNERS = [
-    ...new Map(
-        MOCK_DEALS.map((deal) => deal.owner)
-            .filter((owner) => owner.isRepresentationActive)
-            .map((owner) => [
-                owner.name,
-                {
-                    id: `sample-owner-${owner.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-                    name: owner.name,
-                },
-            ]),
-    ).values(),
-];
+export const TASK_OWNERS = DEMO_OWNERS.map((owner) => ({ id: owner.id, name: owner.name }));
 export const TASK_QUERY_ROOT = "private-tasks-mock-v10";
 export const TASK_QUERY_KEY = (accountId: string) => [TASK_QUERY_ROOT, accountId] as const;
 /** Bumped so the planner reseeds with quick-add chip titles. */
@@ -115,7 +103,7 @@ export function sampleTasks(now = Date.now()): Task[] {
         };
     };
     const tasks: Task[] = [
-        make(1, "Call about Vesu options", {
+        make(1, "Call about the shortlist", {
             startDate: day(-1),
             startTime: "17:00",
             dueDate: day(-1),
@@ -145,7 +133,7 @@ export function sampleTasks(now = Date.now()): Task[] {
             priority: "high",
             details: "Confirm the meeting point at the main gate and check parking access.",
         }),
-        make(4, "Send the Vesu shortlist", {
+        make(4, "Send the updated shortlist", {
             startDate: day(0),
             startTime: "12:00",
             dueDate: day(0),
@@ -237,6 +225,283 @@ export function sampleTasks(now = Date.now()): Task[] {
             .map((reminder) => reminder.key);
         return { ...task, deliveredReminderKeys };
     });
+}
+
+type DemoTaskFields = Partial<TaskDraft> & {
+    /** Days from today. Leave out for a task with no date ("Someday"). */
+    day?: number;
+    time?: string;
+    /** Due time on the same day. */
+    dueTime?: string;
+    /** Minutes before now it was ticked off. */
+    doneMinutesAgo?: number;
+};
+
+/**
+ * The demo account's to-do list: real follow-ups on the sample deals, visits
+ * and listings. Shown as written when the Test lab is set to "Demo data".
+ */
+export function demoTasks(now = Date.now()): Task[] {
+    const day = (offset: number) => taskDateKey(now + offset * 86_400_000);
+    const list: [string, DemoTaskFields][] = [
+        // Overdue
+        [
+            "Send the HOA documents to Daniel",
+            {
+                day: -1,
+                time: "16:00",
+                dueTime: "18:00",
+                clientId: "cl_002",
+                propertyId: "own_002",
+                ownerId: "ow_002",
+                priority: "high",
+                details:
+                    "Arjun has the originals. Ask him for a scan and forward it before the second visit.",
+            },
+        ],
+        [
+            "Upload new photos for the Sea Breeze flat",
+            {
+                day: -2,
+                time: "11:00",
+                propertyId: "own_013",
+                ownerId: "ow_009",
+                priority: "medium",
+                details: "Ryan said he would send them by Monday. Remind him if they are not in.",
+            },
+        ],
+        // Done this morning
+        [
+            "Confirm the visit with Hana",
+            {
+                day: 0,
+                time: "08:30",
+                clientId: "cl_006",
+                propertyId: "own_010",
+                priority: "high",
+                doneMinutesAgo: 150,
+            },
+        ],
+        [
+            "Send Palm Grove directions to Aisha",
+            {
+                day: 0,
+                time: "09:00",
+                clientId: "cl_003",
+                propertyId: "own_003",
+                priority: "medium",
+                doneMinutesAgo: 95,
+            },
+        ],
+        // Today
+        [
+            "Call Emma about the counter offer",
+            {
+                day: 0,
+                time: "11:00",
+                dueTime: "13:00",
+                reminders: [15],
+                clientId: "cl_001",
+                propertyId: "own_001",
+                ownerId: "ow_001",
+                priority: "urgent",
+                details:
+                    "Rohan is at $1.39M. Ask if she will meet at $1.41M with a 60 day handover.",
+            },
+        ],
+        [
+            "Send the lease draft to Chen",
+            {
+                day: 0,
+                time: "14:00",
+                dueTime: "15:30",
+                reminders: [30],
+                clientId: "cl_005",
+                propertyId: "own_012",
+                priority: "high",
+                details: "Two year company lease. His office needs an invoice for the commission.",
+            },
+        ],
+        [
+            "Collect the deposit receipt from Sofia",
+            {
+                day: 0,
+                time: "15:00",
+                clientId: "cl_010",
+                propertyId: "own_007",
+                priority: "medium",
+            },
+        ],
+        [
+            "Check terrace access with Victor",
+            {
+                day: 0,
+                time: "17:00",
+                propertyId: "own_005",
+                ownerId: "ow_005",
+                priority: "medium",
+                details:
+                    "Lucas's visit is the next day at 3 PM. The terrace door needs the building manager's key.",
+            },
+        ],
+        [
+            "Write up notes after the Coral Bay visit",
+            { day: 0, time: "19:30", clientId: "cl_002", propertyId: "own_002" },
+        ],
+        // Next few days
+        [
+            "Send Mateo the duplex floor plan",
+            {
+                day: 1,
+                time: "09:30",
+                clientId: "cl_014",
+                propertyId: "own_011",
+                priority: "high",
+            },
+        ],
+        [
+            "Print the price comparison for Skyline Tower",
+            {
+                day: 1,
+                time: "10:00",
+                clientId: "cl_001",
+                propertyId: "own_001",
+                priority: "medium",
+                details: "Three recent sales in the building, for the meeting with Emma.",
+            },
+        ],
+        [
+            "Book a new visit slot for Maria",
+            {
+                day: 1,
+                time: "10:30",
+                clientId: "cl_008",
+                propertyId: "own_003",
+                priority: "medium",
+            },
+        ],
+        [
+            "Call Kofi about the office walkthrough",
+            {
+                day: 1,
+                time: "12:00",
+                dueTime: "12:30",
+                reminders: [30],
+                clientId: "cl_007",
+                propertyId: "own_006",
+                priority: "medium",
+            },
+        ],
+        [
+            "Get the survey copy from Henry",
+            {
+                day: 2,
+                time: "11:00",
+                clientId: "cl_009",
+                propertyId: "own_009",
+                ownerId: "ow_007",
+                priority: "high",
+                details: "Omar wants to read the title papers before the site visit.",
+            },
+        ],
+        [
+            "Share the farmhouse video with Isabella",
+            { day: 2, time: "16:00", clientId: "cl_013", propertyId: "own_008" },
+        ],
+        [
+            "Follow up with Laura on the company lease",
+            { day: 3, time: "11:00", propertyId: "own_012", ownerId: "ow_006", priority: "medium" },
+        ],
+        [
+            "Call Ethan about Maple Row",
+            { day: 3, time: "15:00", clientId: "cl_012", propertyId: "own_004" },
+        ],
+        [
+            "Agree the Harbour View price with Ryan",
+            { day: 4, time: "12:00", propertyId: "own_014", ownerId: "ow_009", priority: "medium" },
+        ],
+        [
+            "Call Grace once she is back",
+            {
+                day: 6,
+                time: "11:00",
+                clientId: "cl_016",
+                propertyId: "own_002",
+                details: "She was travelling. Ask if the Coconut Grove villa is still on her list.",
+            },
+        ],
+        // No date
+        ["Order new For Rent signs", {}],
+        ["Refresh the brochure template", {}],
+        ["File the commission invoices", {}],
+        // Done earlier
+        [
+            "Share the Lake Homes inventory list with Chen",
+            {
+                day: -1,
+                time: "12:00",
+                clientId: "cl_005",
+                propertyId: "own_012",
+                doneMinutesAgo: 1_500,
+            },
+        ],
+        [
+            "Send a thank you note to Marcus",
+            { day: -2, time: "10:00", clientId: "cl_018", doneMinutesAgo: 2_900 },
+        ],
+    ];
+    return list.map(([name, fields], index) => {
+        const { day: offset, time, dueTime, doneMinutesAgo, ...draftFields } = fields;
+        // A task with no day sits in the Someday list. It still carries a start,
+        // as every saved task does, so reading it back changes nothing. The start
+        // is well ahead, which keeps these out of today's list on the dashboard.
+        const someday = offset == null;
+        const date = day(offset ?? 10);
+        const draft = draftOf(name, {
+            ...draftFields,
+            startDate: date,
+            startTime: time ?? "09:00",
+            dueDate: dueTime ? date : "",
+            dueTime: dueTime ?? "",
+        });
+        const hasDue = Boolean(draft.dueDate && draft.dueTime);
+        const task: Task = {
+            id: `demo-task-${index + 1}`,
+            title: someday ? name : chipTitle(draft, now),
+            details: draft.details,
+            startDate: draft.startDate,
+            startTime: draft.startTime,
+            startReminderEnabledAt: new Date(now).toISOString(),
+            repeat: null,
+            repeatAnchor: null,
+            repeatFromId: null,
+            dueDate: draft.dueDate || null,
+            dueTime: hasDue ? draft.dueTime : null,
+            reminders: hasDue ? [...draft.reminders] : [],
+            clientId: draft.clientId || null,
+            ownerId: draft.ownerId || null,
+            propertyId: draft.propertyId || null,
+            completedAt:
+                doneMinutesAgo == null
+                    ? null
+                    : new Date(now - doneMinutesAgo * 60_000).toISOString(),
+            listId: someday ? "someday" : null,
+            createdAt: new Date(now - 4 * 86_400_000 + index * 60_000).toISOString(),
+            updatedAt: new Date(now - 3_600_000).toISOString(),
+            priority: draft.priority,
+            deliveredReminderKeys: [],
+        };
+        // Demo records must not fire reminder notifications of their own.
+        return {
+            ...task,
+            deliveredReminderKeys: taskReminders(task).map((reminder) => reminder.key),
+        };
+    });
+}
+
+/** What a fresh sample account starts with, at the data volume the Test lab is set to. */
+function seedTasks(): Task[] {
+    return isDemoVolume() ? demoTasks() : testData(placeholderTasks());
 }
 
 /** Rich design-preview data across every task view; never sent to the API. */
@@ -467,7 +732,7 @@ export type TaskUpdater = (current: Task[]) => Task[];
  */
 export const taskPreviewStore = withTestNetwork({
     async list(accountId: string): Promise<Task[]> {
-        return readSaved(accountId) ?? writeTasks(accountId, testData(placeholderTasks()));
+        return readSaved(accountId) ?? writeTasks(accountId, seedTasks());
     },
     async save(accountId: string, tasks: Task[]): Promise<Task[]> {
         const latest = readSaved(accountId) ?? [];
@@ -492,7 +757,7 @@ export const taskPreviewStore = withTestNetwork({
         return writeTasks(accountId, merged);
     },
     async update(accountId: string, updater: TaskUpdater): Promise<Task[]> {
-        return writeTasks(accountId, updater(readSaved(accountId) ?? testData(placeholderTasks())));
+        return writeTasks(accountId, updater(readSaved(accountId) ?? seedTasks()));
     },
     async reset(accountId: string): Promise<Task[]> {
         return writeTasks(accountId, []);

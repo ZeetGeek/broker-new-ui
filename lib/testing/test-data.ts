@@ -41,6 +41,8 @@ export function testData<T>(seed: T[], _scope: DataScope = "workspace"): T[] {
     const settings = getTestLabSettings();
     if (settings.volume === "empty") return [];
     if (seed.length === 0) return [];
+    // The demo account is shown exactly as written: no copies, no cut-off.
+    if (settings.volume === "demo") return seed;
     const target =
         settings.volume === "less"
             ? Math.min(3, seed.length)

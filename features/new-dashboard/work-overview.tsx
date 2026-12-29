@@ -568,8 +568,8 @@ function VisitCard({
                             {busy ? "Saving…" : "Attended"}
                         </Button>
                         <Button
-                            variant={featured ? "ghost" : "outline"}
-                            className={cn(s.action, s.secondaryAction)}
+                            variant={featured ? "highlight-outline" : "outline"}
+                            className={s.action}
                             disabled={busy}
                             aria-label={`Mark visit with ${visit.clientName} as not attended`}
                             onClick={() => onMarkOutcome("no_show")}
@@ -591,9 +591,11 @@ function VisitCard({
                         </Button>
                         {visit.clientPhone ? (
                             <Button
-                                data-cta="call"
-                                variant={featured ? "ghost" : "outline"}
-                                className={cn(s.action, s.secondaryAction)}
+                                // Featured (dark) card: lime outline, like the home hero.
+                                // The global call-CTA skin would force a white fill there.
+                                data-cta={featured ? undefined : "call"}
+                                variant={featured ? "highlight-outline" : "outline"}
+                                className={s.action}
                                 nativeButton={false}
                                 aria-label={`Call ${visit.clientName}`}
                                 render={<a href={`tel:${visit.clientPhone}`} />}

@@ -100,35 +100,6 @@ export function mapTaskPropertyToPicker(property: {
     };
 }
 
-/** Schedule / visit lead property — often title-only until richer payload exists. */
-export function mapVisitLeadPropertyToPicker(property: {
-    propertyId: string;
-    propertyTitle: string;
-    locality?: string;
-    city?: string;
-    state?: string;
-    imageUrl?: string;
-    saleAmountInr?: number | null;
-    rentAmountInr?: number | null;
-    propertyTypeLabel?: string;
-    areaSqft?: number | null;
-    bhk?: number | null;
-}): PropertyPickerProperty {
-    return {
-        id: property.propertyId,
-        title: property.propertyTitle,
-        locality: property.locality || undefined,
-        city: property.city || undefined,
-        state: property.state || undefined,
-        imageUrl: property.imageUrl,
-        propertyTypeLabel: property.propertyTypeLabel,
-        areaSqft: property.areaSqft,
-        bhk: property.bhk,
-        saleAmountInr: positiveAmount(property.saleAmountInr),
-        rentAmountInr: positiveAmount(property.rentAmountInr),
-    };
-}
-
 /** Filter sheet `{ id, title }` rows. */
 export function mapFilterPropertyToPicker(property: {
     id: string;

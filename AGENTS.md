@@ -174,7 +174,8 @@ These are **not** in Phase 1 or Phase 2. Do not build, scaffold, or design for
 them:
 
 - WhatsApp Business API automation
-- Payments, subscriptions, or pricing tiers
+- In-app payments and billing (checkout, invoices, plan enforcement). The plans
+  themselves are decided; see "Plans and pricing" below
 - In-app chat or messaging between users
 - Ratings, reviews, and public reputation scores
 - Team management UI (the data model supports it; the screens are later)
@@ -185,12 +186,40 @@ If a request seems to need one of these, flag it rather than building it.
 
 ---
 
+## Plans and pricing (decided December 2026, revised 28 December 2026)
+
+One paid plan, **Broker**, with everything included and no limits.
+
+| Billed in | Founding price (first 50 brokers) | Standard price |
+| --------- | --------------------------------- | -------------- |
+| India (INR) | ₹499 a month | ₹799 a month |
+| Everywhere else (USD) | US$9 a month | US$19 a month |
+
+- **60 days free** for every new account. No card is needed. When the trial ends
+  the account becomes read-only until the broker subscribes; nothing they added
+  is lost.
+- **Founding 50**: one worldwide pool. A founding broker keeps the founding price
+  for as long as the subscription stays active. The "places left" counter reads
+  `FOUNDING_CLAIMED` in `config/pricing.ts`: `null` hides it. Set it only from
+  real paid subscriptions (by hand until the backend sends a live count); never
+  show a made-up count.
+- **Yearly** billing charges 10 months for 12 (2 months free).
+- The currency comes from the visitor's location (IP first): INR in India, USD
+  for everyone else. No exchange-rate conversion.
+- Payments will go through **Razorpay** (UPI, cards, netbanking, wallets in
+  India; cards and PayPal elsewhere). Payment logos live in `public/payments/`.
+- One source: `config/pricing.ts`. The landing pricing section, FAQ, structured
+  data and Terms all read from it. Never type a price anywhere else.
+- Billing and read-only enforcement are **not built**. Until they are, these
+  values only drive what public pages say.
+
+---
+
 ## Open questions
 
 These are genuinely undecided. Do not invent an answer — ask.
 
 - Official production domain
-- What "free" means and for how long
 - Exact pipeline stage names and count
 - When Phase 2 starts
 

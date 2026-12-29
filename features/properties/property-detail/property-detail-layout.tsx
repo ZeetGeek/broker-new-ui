@@ -35,6 +35,7 @@ import {
     Home,
     Landmark,
     Layers,
+    Lock,
     Map,
     MapPin,
     Route,
@@ -594,7 +595,6 @@ export function PropertyDetailContent({
                             {address || "Location not added"}
                             {revealAddress && item.pinCode ? `, ${item.pinCode}` : ""}
                         </p>
-                        <small>{!revealAddress ? locationHint : ""}</small>
                     </div>
                 </div>
                 {locationFacts.length > 0 ? (
@@ -609,6 +609,13 @@ export function PropertyDetailContent({
                             </div>
                         ))}
                     </dl>
+                ) : null}
+                {/* Hint closes the section so the location details stay one group. */}
+                {!revealAddress && locationHint ? (
+                    <p className={styles.locationHint}>
+                        <Lock size={18} strokeWidth={1.75} aria-hidden />
+                        <span>{locationHint}</span>
+                    </p>
                 ) : null}
             </section>
         </div>

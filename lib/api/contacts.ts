@@ -7,12 +7,9 @@ import {
     listDeletedClientsPage,
     type NewBuyerInput,
 } from "@/lib/api/clients";
-import {
-    type ExclusiveOwnerItem,
-    exclusiveOwnerPhoneDigits,
-    exclusiveOwnersApi,
-} from "@/lib/api/exclusive-owners";
+import { type ExclusiveOwnerItem, exclusiveOwnersApi } from "@/lib/api/exclusive-owners";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
+import { storedPhoneDigits } from "@/lib/format/phone";
 import type { InfinitePage } from "@/lib/pagination/infinite-page";
 import { matchesOwnerSearch } from "@/lib/search/crm-search";
 import { clientPhoneForStorage, parseClientMobile } from "@/lib/validation/client-phone";
@@ -23,7 +20,6 @@ import {
     type BuyerContactForm,
     emptyOwnerForm,
     moneyToRupees,
-    normalizeIndianPhone,
     type OwnerContactForm,
 } from "@/features/contacts/contact-form-model";
 import type {
@@ -148,10 +144,6 @@ function mockOwnerRows(): OwnerRow[] {
     }));
 }
 
-function digitsOnly(value: string | null | undefined): string {
-    return (value ?? "").replace(/\D/g, "");
-}
-
 function coverFromPhotos(photos: unknown): string | undefined {
     if (!Array.isArray(photos)) return undefined;
     for (const item of photos) {
@@ -168,8 +160,7 @@ function coverFromPhotos(photos: unknown): string | undefined {
 }
 
 function toOwnerRow(item: ApiOwnerItem): OwnerRow {
-    const phoneDigits = digitsOnly(item.phone);
-    const normalized = phoneDigits.length > 10 ? phoneDigits.slice(-10) : phoneDigits;
+    const phoneDigits = storedPhoneDigits(item.phone);
 
     const origin = item.origin ?? "platform";
     const platformLocality =
@@ -210,7 +201,7 @@ function toOwnerRow(item: ApiOwnerItem): OwnerRow {
         id: item.id,
         name: item.name?.trim() || "Owner",
         avatarUrl: item.avatarUrl ?? undefined,
-        phoneDigits: item.hasActiveRepresentation && normalized ? normalized : undefined,
+        phoneDigits: item.hasActiveRepresentation && phoneDigits ? phoneDigits : undefined,
         hasActiveRepresentation: Boolean(item.hasActiveRepresentation),
         propertyCount: item.propertyCount ?? 0,
         propertyTitles: item.propertyTitles ?? [],
@@ -276,7 +267,7 @@ function exclusiveOwnerPropertyToCard(
 }
 
 function exclusiveOwnerToRow(item: ExclusiveOwnerItem): OwnerRow {
-    const phoneDigits = exclusiveOwnerPhoneDigits(item.phone);
+    const phoneDigits = storedPhoneDigits(item.phone);
     const details: OwnerContactForm = {
         ...emptyOwnerForm(),
         name: item.fullName,
@@ -670,7 +661,7 @@ export const contactsApi = {
                     : {
                           ...shared,
                           type: "owner",
-                          phoneDigits: exclusiveOwnerPhoneDigits(item.phone),
+                          phoneDigits: storedPhoneDigits(item.phone),
                           wonDealCount: 0,
                           lostDealCount: 0,
                           propertyCount: item.propertyCount,
@@ -894,7 +885,7 @@ export const contactsApi = {
 
         const payload: ExclusiveOwnerFormValues = {
             fullName: values.name.trim(),
-            phone: normalizeIndianPhone(values.phone),
+            phone: storedPhoneDigits(values.phone),
             email: values.email.trim(),
             ownerType:
                 values.ownerType === "builder" || values.ownerType === "company"
@@ -940,7 +931,7 @@ function ownerRowFromValues(
     return {
         id,
         name: values.name.trim(),
-        phoneDigits: normalizeIndianPhone(values.phone),
+        phoneDigits: storedPhoneDigits(values.phone),
         hasActiveRepresentation: true,
         propertyCount: 1,
         propertyTitles: [values.societyName.trim()],

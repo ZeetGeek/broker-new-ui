@@ -4,10 +4,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 
-import { exclusiveOwnerPhoneDigits } from "@/lib/api/exclusive-owners";
 import { propertiesApi } from "@/lib/api/properties";
 import { exclusiveOwnerPickerOptions } from "@/lib/contacts/exclusive-owner-picker-query";
 import { formatPersonName } from "@/lib/format/person-name";
+import { storedPhoneDigits } from "@/lib/format/phone";
 import { uniqueInfiniteItems } from "@/lib/pagination/infinite-page";
 import { notifyWorkflowSaved } from "@/lib/workflows/refresh";
 
@@ -54,7 +54,7 @@ export function AttachExclusiveOwnerModal({
     const people = useMemo<PeoplePickerPerson[]>(
         () =>
             filtered.map((owner) => {
-                const digits = exclusiveOwnerPhoneDigits(owner.phone);
+                const digits = storedPhoneDigits(owner.phone);
                 const isCurrent = owner.id === currentOwnerId;
                 return {
                     id: owner.id,

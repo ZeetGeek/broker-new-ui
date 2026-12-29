@@ -67,9 +67,9 @@ export function EarningsReportView({
                     {/* Phone keeps priority order (sold before losses); md+ puts losses on the left. */}
                     <EarningsRecentSold
                         report={report}
-                        className="md:order-last md:col-span-2 lg:col-span-5"
+                        className="md:order-last md:col-span-2 md:min-block-112 lg:col-span-5"
                     />
-                    <EarningsLosses report={report} className="lg:col-span-7" />
+                    <EarningsLosses report={report} className="md:min-block-112 lg:col-span-7" />
                 </div>
             </div>
         </div>

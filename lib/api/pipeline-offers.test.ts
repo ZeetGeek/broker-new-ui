@@ -96,7 +96,7 @@ test(
         };
         await assert.rejects(
             pipelineApi.makeOffer("offer-lead", 4_500_000),
-            /Could not save the offer/,
+            /Something went wrong on our side/,
         );
     },
 );

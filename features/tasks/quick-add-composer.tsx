@@ -754,6 +754,7 @@ export function QuickAddComposer({
                                                               name: option.label,
                                                               type: option.type,
                                                               phoneDigits: option.phoneDigits,
+                                                              avatarUrl: option.avatarUrl,
                                                           })
                                                         : mapTaskClientToPicker({
                                                               id: option.id,
@@ -761,6 +762,7 @@ export function QuickAddComposer({
                                                               type: option.type,
                                                               dealStatus: option.dealStatus,
                                                               phoneDigits: option.phoneDigits,
+                                                              avatarUrl: option.avatarUrl,
                                                           })
                                                 }
                                                 showRolePip

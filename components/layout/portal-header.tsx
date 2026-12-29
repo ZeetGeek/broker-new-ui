@@ -116,7 +116,7 @@ export function PortalHeader({
                         className={cn(
                             "pbe-6",
                             sectionNav ? "pbs-0" : "pbs-4 md:pbs-6",
-                            mobileNav && "pbe-[calc(7rem+env(safe-area-inset-bottom))] md:pbe-6",
+                            mobileNav && "pbe-[calc(6rem+env(safe-area-inset-bottom))] md:pbe-6",
                         )}
                     >
                         {children}

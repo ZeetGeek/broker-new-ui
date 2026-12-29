@@ -42,8 +42,11 @@
     cursor: not-allowed;
 }
 
-/* App-wide route progress: the transparent tail grows into a focused green beam. */
+/* App-wide route progress: the transparent tail grows into a focused green beam.
+   viewport-fit=cover runs the page under the notch, so sit the bar just below
+   the status bar instead of behind it. */
 .bprogress.bprogress .bar {
+    inset-block-start: env(safe-area-inset-top, 0px);
     background: linear-gradient(90deg, rgba(27, 122, 90, 0) 0%, rgba(27, 122, 90, 1) 100%);
     box-shadow:
         0 0 8px rgba(27, 122, 90, 0.5),
@@ -103,7 +106,7 @@
     --sidebar-ring: oklch(0.737 0.021 106.9);
 
     /* Ogently product palette — see docs/DESIGN.md §1 */
-    --color-canvas: #efeae0;
+    --color-canvas: #faf8f3;
     --color-surface: #ffffff;
     --color-surface-muted: #efece4;
     --color-border-warm: #e4ded2;
@@ -122,11 +125,8 @@
     --color-highlight: #c9f24d;
     --color-highlight-ink: #1e3a05;
 
-    /* Third-party brand colour, used ONLY on WhatsApp CTAs so they read as
-       WhatsApp at a glance. Never decoration, never a second brand hue.
-       A mid "chat with us on WhatsApp" green with white text and the
-       outlined logo; a touch deeper than the badge green so white text
-       clears 3:1 for bold control labels. See docs/DESIGN.md. */
+    /* WhatsApp app mark only. Contact buttons use the deeper green for contrast. */
+    --color-whatsapp-logo: #25d366;
     --color-whatsapp: #43a047;
     --color-whatsapp-hover: #388e3c;
     --color-whatsapp-ink: #ffffff;
@@ -307,6 +307,7 @@
     --color-brand-text: var(--color-brand-text);
     --color-highlight: var(--color-highlight);
     --color-highlight-ink: var(--color-highlight-ink);
+    --color-whatsapp-logo: var(--color-whatsapp-logo);
     --color-whatsapp: var(--color-whatsapp);
     --color-whatsapp-hover: var(--color-whatsapp-hover);
     --color-whatsapp-ink: var(--color-whatsapp-ink);
@@ -519,6 +520,38 @@
 
 @utility animate-accordion-up {
     animation: accordion-up 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Landing hero: content rises in on first paint (CSS, so it runs before JS on slow phones).
+   Text reveal tokens: 500ms, 12px, smooth-out. Stagger via --rise-delay. */
+@keyframes landing-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+/* Landing hero background: settles from a slight zoom. */
+@keyframes landing-settle {
+    from {
+        transform: scale(1.06);
+    }
+}
+
+@utility animate-landing-rise {
+    animation: landing-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--rise-delay, 0ms) both;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@utility animate-landing-settle {
+    animation: landing-settle 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
 }
 
 /* Landing "Where deals slip": autoplay progress bar on the active row. */
@@ -767,8 +800,10 @@
     .touch-target::after {
         content: "";
         position: absolute;
-        inset-block: min(0px, calc((100% - var(--touch-target-min)) / 2));
-        inset-inline: min(0px, calc((100% - var(--touch-target-min)) / 2));
+        /* Written with max() and no bare zero: the build shortens `min(0px, …)` to
+           `min(0, …)`, which browsers reject, and the tap area then never grows. */
+        inset-block: calc((100% - max(100%, var(--touch-target-min))) / 2);
+        inset-inline: calc((100% - max(100%, var(--touch-target-min))) / 2);
     }
 }
 

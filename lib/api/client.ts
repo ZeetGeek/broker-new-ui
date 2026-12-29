@@ -48,6 +48,9 @@ type RefreshResponse = {
 /** Copy from docs/MESSAGES.md (429 rate limited). */
 export const RATE_LIMITED_MESSAGE = "Too many attempts. Wait a minute and try again.";
 
+/** Copy from docs/MESSAGES.md (500 server). */
+export const SERVER_ERROR_MESSAGE = "Something went wrong on our side. Try again in a moment.";
+
 /** Unwrap NestJS / gateway error payloads into a readable string. */
 function extractErrorMessage(data: unknown, fallback: string): string {
     if (data == null) return fallback;
@@ -84,6 +87,11 @@ function toApiError(error: unknown): ApiError {
         // A proxy may answer a rate limit with an HTML page; never show that.
         if (error.response.status === 429) {
             return new ApiError(RATE_LIMITED_MESSAGE, 429, data);
+        }
+        // Server faults carry internal text ("Internal server error", missing settings).
+        // The original stays on `body` for debugging.
+        if (error.response.status >= 500) {
+            return new ApiError(SERVER_ERROR_MESSAGE, error.response.status, data);
         }
         const message = extractErrorMessage(data, "Something went wrong. Try again.");
         return new ApiError(message, error.response.status, data);

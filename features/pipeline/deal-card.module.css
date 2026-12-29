@@ -10,18 +10,31 @@
 
 /*
  * Touch: a hold picks the card up, so the browser must not claim the same hold
- * for its own long-press — iOS link preview / callout, text selection, or a
- * native image drag. Any of those cancels the touch and the card never lifts.
+ * for its own long-press — iOS link preview / callout, iPadOS native link drag,
+ * text selection, or a native image drag. Any of those cancels the touch and
+ * the card never lifts.
+ *
+ * Not gated on `(pointer: coarse)`: an iPad with a keyboard or trackpad, a
+ * Surface, or a touch laptop reports a *fine* primary pointer but still sends
+ * touch, and those are exactly the tablets where the gate let the hold fail.
+ * Callout and user-drag only affect touch and native drag, so they are safe
+ * everywhere. `touch-action: manipulation` keeps native scrolling but drops
+ * double-tap zoom, so the browser has no reason to wait on a held finger.
  */
-@media (pointer: coarse) {
+.draggable {
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+}
+
+.draggable :is(a, img) {
+    -webkit-user-drag: none;
+}
+
+/* Text selection stays available on mouse-only desktops. Safari still needs the prefix. */
+@media (any-pointer: coarse) {
     .draggable {
-        -webkit-touch-callout: none;
         -webkit-user-select: none;
         user-select: none;
-    }
-
-    .draggable :is(a, img) {
-        -webkit-user-drag: none;
     }
 }
 

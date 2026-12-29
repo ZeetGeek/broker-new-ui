@@ -17,7 +17,8 @@ export function isTestLabReloading(): boolean {
 
 export type TestLabSettings = {
     source: "default" | "sample" | "live";
-    volume: "less" | "more" | "stress" | "empty";
+    /** `demo` shows the hand-written sample account exactly as written, with no copies. */
+    volume: "demo" | "less" | "more" | "stress" | "empty";
     account: "existing" | "new" | "incomplete" | "unverified" | "signed-out";
     accountType: "individual" | "organization";
     portal: "broker" | "owner";
@@ -51,7 +52,7 @@ export function parseTestLabSettings(raw: unknown): TestLabSettings {
     const value = raw as Record<string, unknown>;
     const choices = {
         source: ["default", "sample", "live"],
-        volume: ["less", "more", "stress", "empty"],
+        volume: ["demo", "less", "more", "stress", "empty"],
         account: ["existing", "new", "incomplete", "unverified", "signed-out"],
         accountType: ["individual", "organization"],
         portal: FEATURE_PLATFORM_OWNER ? ["broker", "owner"] : ["broker"],
@@ -116,6 +117,11 @@ export function saveTestLabSettings(settings: TestLabSettings): void {
 
 export function testStorageKey(key: string): string {
     return isTestSampleMode() ? `crm.test-lab.data.${key}` : key;
+}
+
+/** True when the lab shows the hand-written demo account, one record per real record. */
+export function isDemoVolume(): boolean {
+    return isTestSampleMode() && getTestLabSettings().volume === "demo";
 }
 
 export function hasEmptyTestWorkspace(): boolean {

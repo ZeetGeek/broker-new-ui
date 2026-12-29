@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 
-import { formatPhoneIn, formatWhatsAppUrl } from "@/lib/format/phone";
+import { formatPhoneIn, formatTelUrl, formatWhatsAppUrl } from "@/lib/format/phone";
 import { ownerBrokerProfileHref } from "@/lib/routes/owner";
 import { cn } from "@/lib/utils";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
@@ -104,7 +104,7 @@ export function ActiveBrokerCard({
                     </div>
                     {hasPhone ? (
                         <a
-                            href={`tel:+91${item.brokerPhoneDigits}`}
+                            href={formatTelUrl(item.brokerPhoneDigits!)}
                             className="
                               body-sm tabular mbs-0.5 block truncate text-ink-muted
                               hover:text-brand-text
@@ -241,7 +241,7 @@ export function ActiveBrokerCard({
                                 nativeButton={false}
                                 render={
                                     <a
-                                        href={`tel:+91${item.brokerPhoneDigits}`}
+                                        href={formatTelUrl(item.brokerPhoneDigits!)}
                                         aria-label={`Call ${item.brokerName}`}
                                     />
                                 }

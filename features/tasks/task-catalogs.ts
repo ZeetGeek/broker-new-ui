@@ -21,7 +21,7 @@ const EMPTY_CATALOGS: TaskCatalogs = { clients: [], owners: [], properties: [], 
 
 const MOCK_CATALOGS: TaskCatalogs = {
     clients: TASK_CLIENTS.map((client) => ({ ...client })),
-    owners: TASK_OWNERS.map((owner) => ({ ...owner, type: "platform" as const })),
+    owners: TASK_OWNERS.map((owner) => ({ ...owner, type: "exclusive" as const })),
     properties: TASK_PROPERTIES.map((property) => ({
         id: property.id,
         title: property.title,

@@ -124,6 +124,38 @@ export function formatShowingWhen(scheduledAt: Date, now: Date): string {
     return `${formatDateShort(scheduledAt)}, ${time}`;
 }
 
+/**
+ * When-line for a list that keeps old entries: `Today, 1:30 PM` / `Yesterday, 6:00 PM` /
+ * `3 days ago, 6:00 PM` up to 7 days, then `21 Dec, 6:00 PM` (with the year once it differs).
+ */
+export function formatEventWhen(at: Date, now: Date): string {
+    const daysAgo = calendarDaysBetween(at, now);
+    if (daysAgo === 1) return `Yesterday, ${formatTimeIn(at)}`;
+    if (daysAgo > 1 && daysAgo <= 7) return `${daysAgo} days ago, ${formatTimeIn(at)}`;
+    if (formatInUserTz(at, "yyyy") !== formatInUserTz(now, "yyyy")) {
+        const nearby = isSameCalendarDay(at, addCalendarDays(now, 1));
+        if (!nearby) return `${formatInUserTz(at, "d MMM yyyy")}, ${formatTimeIn(at)}`;
+    }
+    return formatShowingWhen(at, now);
+}
+
+/** Wait until an event in words: `In 27 min`, `In 1 day 2 hours`, `Starting now`; null once past. */
+export function formatStartsIn(at: Date, now: Date): string | null {
+    const leftMs = at.getTime() - now.getTime();
+    if (leftMs <= -60_000) return null;
+    const minutes = Math.max(0, Math.round(leftMs / 60_000));
+    if (minutes === 0) return "Starting now";
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor((minutes % 1440) / 60);
+    const rest = minutes % 60;
+    const parts = [
+        days ? `${days} ${days === 1 ? "day" : "days"}` : "",
+        hours ? `${hours} ${hours === 1 ? "hour" : "hours"}` : "",
+        rest ? `${rest} min` : "",
+    ].filter(Boolean);
+    return `In ${parts.join(" ")}`;
+}
+
 export type DurationUntil = {
     label: string;
     minutesRemaining: number;
@@ -163,7 +195,7 @@ export function formatRelativePast(date: Date, now: Date): string {
     return formatDateShort(date);
 }
 
-/** Relative wait until a showing: `in 2h 14m`, `in 18m`, or `Started`. */
+/** Relative wait until a showing: `in 12 days 5h`, `in 2h 14m`, `in 18m`, or `Started`. */
 export function formatDurationUntil(target: Date, now: Date): DurationUntil {
     const minutesRemaining = Math.round((target.getTime() - now.getTime()) / 60_000);
 
@@ -174,6 +206,17 @@ export function formatDurationUntil(target: Date, now: Date): DurationUntil {
     if (minutesRemaining < 60) {
         return {
             label: `in ${minutesRemaining}m`,
+            minutesRemaining,
+            isPast: false,
+        };
+    }
+
+    if (minutesRemaining >= 1440) {
+        const days = Math.floor(minutesRemaining / 1440);
+        const restHours = Math.floor((minutesRemaining % 1440) / 60);
+        const dayLabel = `in ${days} ${days === 1 ? "day" : "days"}`;
+        return {
+            label: restHours > 0 ? `${dayLabel} ${restHours}h` : dayLabel,
             minutesRemaining,
             isPast: false,
         };

@@ -208,17 +208,6 @@
     min-block-size: var(--touch-target-min);
 }
 
-.secondaryAction {
-    border-color: color-mix(in srgb, var(--color-brand-soft) 35%, transparent);
-    color: var(--color-surface);
-}
-
-.secondaryAction:hover,
-.secondaryAction[aria-expanded="true"] {
-    background: color-mix(in srgb, var(--color-brand-soft) 12%, transparent);
-    color: var(--color-surface);
-}
-
 .action:focus-visible {
     outline: 2px solid var(--color-brand-soft);
     outline-offset: 3px;

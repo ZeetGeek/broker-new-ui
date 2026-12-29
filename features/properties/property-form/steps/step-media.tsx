@@ -43,7 +43,6 @@ import {
     AttachmentTitle,
 } from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import {
@@ -333,7 +332,9 @@ export function StepMedia({
                                     <span className="mbs-3 text-base font-bold text-ink">
                                         Upload cover
                                     </span>
-                                    <Input
+                                    {/* Plain input: the styled Input's own width classes
+                                        beat sr-only and pushed the form sideways on phones. */}
+                                    <input
                                         id="property-cover-upload"
                                         type="file"
                                         accept={COVER_ACCEPT}
@@ -384,11 +385,10 @@ export function StepMedia({
                                     </span>
                                 </Label>
                             ) : null}
-                            <Input
+                            <input
                                 id="property-gallery-upload"
                                 type="file"
                                 aria-label="Add property photos"
-                                wrapperClassName="sr-only"
                                 multiple
                                 accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
                                 className="sr-only"
@@ -639,7 +639,7 @@ function CoverPreview({
                 </div>
             )}
 
-            <Input
+            <input
                 id={inputId}
                 type="file"
                 accept={COVER_ACCEPT}

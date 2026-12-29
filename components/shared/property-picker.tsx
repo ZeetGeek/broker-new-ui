@@ -215,6 +215,13 @@ export function PropertyPicker(props: PropertyPickerProps) {
         }
     }
 
+    // Tapping the chosen row again clears it, unless the pick is required and
+    // commits on tap (then a cleared pick has no way to be saved).
+    function toggleSingle(id: string) {
+        const canDeselect = allowClear || !commitOnSelect;
+        selectSingle(canDeselect && draftSingle === id ? null : id);
+    }
+
     function toggleMulti(id: string) {
         if (loading || confirmDisabled || hasError || lockedIds.has(id)) return;
         setDraftMulti((current) =>
@@ -235,7 +242,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
         if (multiple) toggleMulti(id);
-        else selectSingle(id);
+        else toggleSingle(id);
     }
 
     const listBusy = loading;
@@ -482,7 +489,7 @@ export function PropertyPicker(props: PropertyPickerProps) {
                                             aria-checked={selected}
                                             aria-label={`Select ${propertyInfoLine(property)}`}
                                             tabIndex={0}
-                                            onClick={() => selectSingle(property.id)}
+                                            onClick={() => toggleSingle(property.id)}
                                             onKeyDown={(event) => onRowKeyDown(event, property.id)}
                                             aria-disabled={confirmDisabled || undefined}
                                             className="cursor-pointer rounded-card text-start outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

@@ -24,7 +24,7 @@ export function PeopleOptionRow({
 }) {
     const name = formatPersonName(person.name);
     const trailing = peoplePersonTrailingBadge(person);
-    const phone = person.phoneDigits?.replace(/\D/g, "") || undefined;
+    const phone = person.phoneDigits || undefined;
 
     return (
         <span className={cn("flex items-center gap-3 inline-full min-inline-0", className)}>

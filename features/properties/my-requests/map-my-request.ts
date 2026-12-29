@@ -1,5 +1,6 @@
 import type { RepresentationItem } from "@/lib/api/representative";
 import { calendarDaysBetween } from "@/lib/format/date";
+import { storedPhoneDigits } from "@/lib/format/phone";
 
 import {
     ATTEMPT_LIMIT,
@@ -37,12 +38,6 @@ function toNumber(value: string | number | null | undefined): number {
 
 function titleCase(value: string): string {
     return value.replace(/\b[a-z]/g, (char) => char.toUpperCase());
-}
-
-function digitsOnly(phone: string | null | undefined): string | undefined {
-    if (!phone) return undefined;
-    const digits = phone.replace(/\D/g, "");
-    return digits.length >= 10 ? digits.slice(-10) : digits || undefined;
 }
 
 function configLabel(rep: RepresentationItem): string {
@@ -250,7 +245,10 @@ export function mapRepresentationToRequestItem(
         ownerName: rep.propertyOwnerName?.trim() || "Owner",
         ownerAvatarUrl: rep.propertyOwnerAvatarUrl ?? undefined,
         // Consent-gated — only after the owner accepts (API may still omit it).
-        ownerPhoneDigits: stage === "approved" ? digitsOnly(rep.propertyOwnerPhone) : undefined,
+        ownerPhoneDigits:
+            stage === "approved"
+                ? storedPhoneDigits(rep.propertyOwnerPhone) || undefined
+                : undefined,
         ownerSeen: false,
         requestedAt,
         resolvedAt,

@@ -30,6 +30,7 @@ import {
     ImagePlus,
     List,
     MapPin,
+    MoreHorizontal,
     Pencil,
     Plus,
     RefreshCw,
@@ -50,6 +51,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 
 import type { ActivityData } from "@/features/dashboard/mock-data";
+import { MOCK_DEALS } from "@/features/pipeline/mock-deals";
 import { PropertyDeleteDialog } from "@/features/properties/property-detail/property-delete-dialog";
 import { showPropertyRemovedToast } from "@/features/properties/property-toast";
 import { MOCK_MY_LISTINGS_SEED } from "@/features/properties/your-listings/mock-my-listings";
@@ -120,11 +122,7 @@ function AskingPrice({ listing }: { listing: MyListingItem }) {
                 const tip = listingCommissionTip(input);
                 return (
                     <div key={String(isRent)} className={styles.price}>
-                        <PriceWithCommission
-                            {...input}
-                            size="md"
-                            className={`font-bold ${styles.askingPrice}`}
-                        />
+                        <PriceWithCommission {...input} size="md" />
                         {tip && !tip.plain && !isRent ? (
                             <span className={styles.commission}>
                                 You get{" "}
@@ -249,8 +247,8 @@ function ListingRow({
                         src={listing.imageSrc}
                         propertyType={listing.subtype ?? listing.propertyTypeLabel}
                         alt=""
-                        size={72}
-                        sizes="72px"
+                        size={64}
+                        sizes="64px"
                         className={styles.thumbnail}
                     />
                     <span className={styles.propertyText}>
@@ -265,14 +263,15 @@ function ListingRow({
                             <MapPin aria-hidden />
                             {[listing.locality, listing.city].filter(Boolean).join(", ")}
                         </span>
+                        {/* Dot labels, same sale/rent colours as Earnings. */}
                         <span className={styles.listingType}>
                             {listing.transactionType !== "rent" ? (
-                                <span className={styles.transactionBadge} data-type="sale">
+                                <span className={styles.transactionType} data-type="sale">
                                     For sale
                                 </span>
                             ) : null}
                             {listing.transactionType !== "sale" ? (
-                                <span className={styles.transactionBadge} data-type="rent">
+                                <span className={styles.transactionType} data-type="rent">
                                     For rent
                                 </span>
                             ) : null}
@@ -332,6 +331,175 @@ function ListingRow({
     );
 }
 
+/** Phone prices: one wrapping line per kind, dark ink, "You get" after the sale. */
+function CompactPrices({ listing }: { listing: MyListingItem }) {
+    const prices = [
+        ...(listing.transactionType !== "rent"
+            ? [{ amount: listing.saleAmountInr, isRent: false }]
+            : []),
+        ...(listing.transactionType !== "sale"
+            ? [{ amount: listing.rentAmountInr, isRent: true }]
+            : []),
+    ];
+    return (
+        <div className={styles.compactPrices}>
+            {prices.map(({ amount, isRent }) => {
+                if (amount == null || amount <= 0)
+                    return (
+                        <span key={String(isRent)} className={styles.compactNote}>
+                            Price on request
+                        </span>
+                    );
+                const input = {
+                    amountInr: amount,
+                    isRent,
+                    commissionPercent: listing.commissionPercent,
+                    commissionAmountInr: listing.commissionAmount,
+                    audience: "broker" as const,
+                };
+                const tip = listingCommissionTip(input);
+                return (
+                    <span key={String(isRent)} className={styles.compactPrice}>
+                        <PriceWithCommission {...input} size="sm" />
+                        {tip && !tip.plain && !isRent ? (
+                            <span className={styles.compactNote}>
+                                · You get{" "}
+                                <span className={styles.commissionAmount}>
+                                    {tip.headline.slice("You get ".length)}
+                                </span>
+                            </span>
+                        ) : null}
+                    </span>
+                );
+            })}
+        </div>
+    );
+}
+
+/**
+ * Phone row, same anatomy as Earnings "Recently sold": square photo, title
+ * (two lines, then "…"), price, then one muted meta line. Edit / Delete move
+ * into a "⋯" drawer so the row stays two-to-three lines tall.
+ */
+function ListingCompactRow({
+    listing,
+    now,
+    onDelete,
+}: {
+    listing: MyListingItem;
+    now: Date;
+    onDelete: (listing: MyListingItem) => void;
+}) {
+    const [menuOpen, setMenuOpen] = useState(false);
+    // Run the chosen action after the drawer has closed, so focus and the
+    // delete dialog do not fight the closing drawer.
+    const afterClose = useRef<(() => void) | null>(null);
+    const updated = new Date(listing.updatedAt);
+    const validDate = Number.isFinite(updated.getTime());
+    const href =
+        listing.status === "draft"
+            ? brokerPropertyEditHref(listing.id)
+            : brokerPropertyDetailHref(listing.id);
+    const clientCount = listing.attachedClients?.length || listing.interestedBuyerIds?.length || 0;
+    const location = [listing.locality, listing.city].filter(Boolean).join(", ");
+
+    return (
+        <li data-linked-card className={styles.compactRow}>
+            <CardLink href={href} label={`Open ${listing.title}`} />
+            <PropertyCoverImage
+                src={listing.imageSrc}
+                propertyType={listing.subtype ?? listing.propertyTypeLabel}
+                alt=""
+                size={48}
+                sizes="48px"
+                className={styles.compactThumb}
+            />
+            <div className={styles.compactMain}>
+                <span data-card-title className={styles.compactTitle} title={listing.title}>
+                    {listing.title}
+                </span>
+                <CompactPrices listing={listing} />
+                {location ? (
+                    <p className={styles.compactLocation}>
+                        <MapPin aria-hidden />
+                        <span>{location}</span>
+                    </p>
+                ) : null}
+                {/* Spaced items with icon/dot leads, no "·" — a wrapped line never starts with a separator. */}
+                <p className={styles.compactMeta}>
+                    {listing.transactionType !== "rent" ? (
+                        <span className={styles.transactionType} data-type="sale">
+                            Sale
+                        </span>
+                    ) : null}
+                    {listing.transactionType !== "sale" ? (
+                        <span className={styles.transactionType} data-type="rent">
+                            Rent
+                        </span>
+                    ) : null}
+                    <span>
+                        {listing.status === "draft"
+                            ? "Not published"
+                            : clientCount
+                              ? `${clientCount} ${clientCount === 1 ? "client" : "clients"}`
+                              : "No clients yet"}
+                    </span>
+                    {validDate ? (
+                        <time dateTime={updated.toISOString()}>
+                            <Clock aria-hidden />
+                            {formatRelativePast(updated, now)}
+                        </time>
+                    ) : null}
+                </p>
+            </div>
+            <MobileActionDrawer
+                open={menuOpen}
+                onOpenChange={setMenuOpen}
+                onOpenChangeComplete={(open) => {
+                    if (open) return;
+                    const action = afterClose.current;
+                    afterClose.current = null;
+                    action?.();
+                }}
+                title={listing.title}
+                trigger={
+                    <IconButton
+                        size="sm"
+                        aria-label={`More actions for ${listing.title}`}
+                        className={styles.compactMenu}
+                    >
+                        <MoreHorizontal aria-hidden />
+                    </IconButton>
+                }
+            >
+                <Link
+                    href={brokerPropertyEditHref(listing.id)}
+                    className={mobileActionClass}
+                    onClick={() => setMenuOpen(false)}
+                >
+                    <Pencil aria-hidden />
+                    Edit listing
+                </Link>
+                {/* A sold property is a record of a closed sale: it can't be deleted. */}
+                {!listing.isSold ? (
+                    <button
+                        type="button"
+                        data-destructive="true"
+                        className={mobileActionClass}
+                        onClick={() => {
+                            afterClose.current = () => onDelete(listing);
+                            setMenuOpen(false);
+                        }}
+                    >
+                        <Trash2 aria-hidden />
+                        Delete listing
+                    </button>
+                ) : null}
+            </MobileActionDrawer>
+        </li>
+    );
+}
+
 // Design-mode activity only; live accounts use the dashboard API's event feed.
 function previewUpdates(now: Date) {
     return [
@@ -339,7 +507,7 @@ function previewUpdates(now: Date) {
             id: "preview-visit",
             category: "calendar",
             title: "Visit scheduled",
-            subtitle: "Priya Desai · Orchid Homes",
+            subtitle: "Rohan Malhotra · Skyline Tower flat",
             href: "/broker/visits",
             minutes: 20,
             icon: CalendarPlus,
@@ -348,7 +516,7 @@ function previewUpdates(now: Date) {
             id: "preview-task",
             category: "tasks",
             title: "Task created",
-            subtitle: "Confirm visit with Priya Desai",
+            subtitle: "Confirm the visit with Hana",
             href: "#preview-tasks-title",
             minutes: 35,
             icon: List,
@@ -357,7 +525,7 @@ function previewUpdates(now: Date) {
             id: "preview-client",
             category: "clients",
             title: "Client added",
-            subtitle: "Nisha Patel · Tenant",
+            subtitle: "Olivia Bennett · Tenant",
             href: "/broker/contacts",
             minutes: 60,
             icon: UserRoundPlus,
@@ -366,7 +534,7 @@ function previewUpdates(now: Date) {
             id: "preview-listing",
             category: "properties",
             title: "Listing updated",
-            subtitle: "Your latest property details were saved",
+            subtitle: "Orchid Heights duplex · new photos saved",
             href: "/broker/my-listings",
             minutes: 120,
             icon: Pencil,
@@ -375,7 +543,7 @@ function previewUpdates(now: Date) {
             id: "preview-visit-completed",
             category: "calendar",
             title: "Visit marked as attended",
-            subtitle: "Aarav Shah · Happy Elegance",
+            subtitle: "Chen Wei · Lake Homes flat",
             href: "/broker/visits",
             minutes: 180,
             icon: CalendarCheck,
@@ -384,7 +552,7 @@ function previewUpdates(now: Date) {
             id: "preview-client-preferences",
             category: "clients",
             title: "Client preferences updated",
-            subtitle: "Rahul Mehta · Looking for a 3 BHK in Vesu",
+            subtitle: "Mateo Alvarez · Looking for a 4 BHK in Upper East Side",
             href: "/broker/contacts",
             minutes: 240,
             icon: UserRoundSearch,
@@ -393,7 +561,7 @@ function previewUpdates(now: Date) {
             id: "preview-task-completed",
             category: "tasks",
             title: "Task completed",
-            subtitle: "Share Orchid Homes documents with Priya",
+            subtitle: "Send Palm Grove directions to Aisha",
             href: "#preview-tasks-title",
             minutes: 300,
             icon: CheckCircle2,
@@ -402,7 +570,7 @@ function previewUpdates(now: Date) {
             id: "preview-listing-published",
             category: "properties",
             title: "Listing published",
-            subtitle: "4 BHK · Palm Residency · Pal, Surat",
+            subtitle: "Orchid Heights duplex · Upper East Side",
             href: "/broker/my-listings",
             minutes: 420,
             icon: Building2,
@@ -411,7 +579,7 @@ function previewUpdates(now: Date) {
             id: "preview-visit-rescheduled",
             category: "calendar",
             title: "Visit rescheduled",
-            subtitle: "Mehul Patel · Business Centre · New time saved",
+            subtitle: "Kofi Mensah · Platina Downtown office · New time saved",
             href: "/broker/visits",
             minutes: 1500,
             icon: CalendarClock,
@@ -420,7 +588,7 @@ function previewUpdates(now: Date) {
             id: "preview-client-buyer",
             category: "clients",
             title: "Client added",
-            subtitle: "Ananya Shah · Buyer",
+            subtitle: "Isabella Torres · Buyer",
             href: "/broker/contacts",
             minutes: 1620,
             icon: UserRoundPlus,
@@ -429,7 +597,7 @@ function previewUpdates(now: Date) {
             id: "preview-listing-photos",
             category: "properties",
             title: "Listing photos updated",
-            subtitle: "2 BHK · River View Apartments · Jahangirpura",
+            subtitle: "Lakeview Residency flat · Downtown Doral",
             href: "/broker/my-listings",
             minutes: 1800,
             icon: ImagePlus,
@@ -438,7 +606,7 @@ function previewUpdates(now: Date) {
             id: "preview-follow-up-task",
             category: "tasks",
             title: "Follow-up task created",
-            subtitle: "Call Rahul about the Vesu shortlist",
+            subtitle: "Call Grace once she is back",
             href: "#preview-tasks-title",
             minutes: 2940,
             icon: List,
@@ -449,87 +617,29 @@ function previewUpdates(now: Date) {
     }));
 }
 
+/** Listings that are live for clients: published, not sold, not deleted. */
+/** Rows the dashboard card loads; the list scrolls inside the card past ~4. */
+const DASHBOARD_LISTING_LIMIT = 8;
+
+const PREVIEW_PUBLISHED = MOCK_MY_LISTINGS_SEED.filter(
+    (listing) => listing.status === "published" && !listing.isSold && !listing.deletedAt,
+);
+
+/** The six most recently touched listings, each with the clients working on it. */
 function previewListings(now: Date): MyListingItem[] {
-    const examples = [
-        {
-            title: "3 BHK · Happy Elegance",
-            locality: "Vesu",
-            saleAmountInr: 8500000,
-            rentAmountInr: null,
-            commissionPercent: 1,
-            commissionAmount: null,
-            transactionType: "sale" as const,
-            clients: 3,
-            hours: 2,
-        },
-        {
-            title: "2 BHK · Orchid Homes",
-            locality: "Adajan",
-            saleAmountInr: 12500000,
-            rentAmountInr: null,
-            commissionPercent: 1,
-            commissionAmount: null,
-            transactionType: "sale" as const,
-            clients: 4,
-            hours: 24,
-        },
-        {
-            title: "Office · Business Centre",
-            locality: "Piplod",
-            saleAmountInr: null,
-            rentAmountInr: 35000,
-            commissionPercent: null,
-            commissionAmount: 35000,
-            transactionType: "rent" as const,
-            clients: 2,
-            hours: 48,
-        },
-        {
-            title: "4 BHK · Palm Residency",
-            locality: "Pal",
-            saleAmountInr: 18500000,
-            rentAmountInr: null,
-            commissionPercent: 1.5,
-            commissionAmount: null,
-            transactionType: "sale" as const,
-            clients: 5,
-            hours: 72,
-        },
-        {
-            title: "2 BHK · River View Apartments",
-            locality: "Jahangirpura",
-            saleAmountInr: null,
-            rentAmountInr: 22000,
-            commissionPercent: null,
-            commissionAmount: 22000,
-            transactionType: "rent" as const,
-            clients: 3,
-            hours: 96,
-        },
-        {
-            title: "Villa · Shantivan Bungalows",
-            locality: "Dumas",
-            saleAmountInr: 32000000,
-            rentAmountInr: null,
-            commissionPercent: null,
-            commissionAmount: null,
-            transactionType: "sale" as const,
-            clients: 0,
-            hours: 120,
-        },
-    ];
-    return examples.map((example, index) => ({
-        ...MOCK_MY_LISTINGS_SEED[index]!,
-        ...example,
-        city: "Surat",
-        status: "published",
-        imageSrc: `/properties/${index + 1}.jpg`,
-        updatedAt: new Date(now.getTime() - example.hours * 3_600_000).toISOString(),
-        attachedClients: Array.from({ length: example.clients }, (_, i) => ({
-            id: `preview-client-${i}`,
-            name: ["Rahul Mehta", "Priya Desai", "Aarav Shah", "Nisha Patel", "Mehul Patel"][
-                (index + i) % 5
-            ],
+    const hoursSinceUpdate = [2, 24, 48, 72, 96, 120];
+    return PREVIEW_PUBLISHED.slice(0, hoursSinceUpdate.length).map((listing, index) => ({
+        ...listing,
+        updatedAt: new Date(now.getTime() - hoursSinceUpdate[index]! * 3_600_000).toISOString(),
+        attachedClients: MOCK_DEALS.filter(
+            (deal) =>
+                deal.property.id === listing.id &&
+                deal.status !== "closed" &&
+                deal.status !== "lost",
+        ).map((deal) => ({
+            id: deal.buyer.id,
+            name: deal.buyer.name,
+            avatarUrl: deal.buyer.avatarUrl,
         })),
     }));
 }
@@ -598,13 +708,15 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
         ? selectedTab === "published"
             ? previewListings(now)
             : draftPreviews
-        : (listings.data?.items.slice(0, 3) ?? []);
+        : (listings.data?.items.slice(0, DASHBOARD_LISTING_LIMIT) ?? []);
     const items = visibleItems.filter(
         (item) => !removedPreviews.some((removed) => removed.id === item.id),
     );
     const counts = preview
         ? {
-              published: 12 - removedPreviews.filter((item) => item.status === "published").length,
+              published:
+                  PREVIEW_PUBLISHED.length -
+                  removedPreviews.filter((item) => item.status === "published").length,
               draft:
                   draftPreviews.length -
                   removedPreviews.filter((item) => item.status === "draft").length,
@@ -813,6 +925,17 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
                                                     ))}
                                                 </tbody>
                                             </table>
+                                            {/* Narrow cards (phone) swap the table for this list; CSS picks one. */}
+                                            <ol className={styles.compactList}>
+                                                {items.map((listing) => (
+                                                    <ListingCompactRow
+                                                        key={listing.id}
+                                                        listing={listing}
+                                                        now={now}
+                                                        onDelete={setDeletingListing}
+                                                    />
+                                                ))}
+                                            </ol>
                                         </>
                                     )}
                                 </div>

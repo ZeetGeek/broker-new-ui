@@ -72,7 +72,17 @@ const SORT_OPTIONS: { value: MyListingSort; label: string }[] = [
     { value: "price_desc", label: "Price: high to low" },
 ];
 
-function tabCount(summary: MyListingsSummary | null, key: StatusTab): number | undefined {
+/**
+ * The summary counts the whole inventory. With filters or search on, those
+ * totals no longer describe the list, so the open tab shows the filtered
+ * result total and the other tabs show no count at all.
+ */
+function tabCount(
+    summary: MyListingsSummary | null,
+    key: StatusTab,
+    filtered: { active: StatusTab; total: number | undefined } | null,
+): number | undefined {
+    if (filtered) return key === filtered.active ? filtered.total : undefined;
     if (!summary) return undefined;
     return summary[key];
 }
@@ -153,6 +163,10 @@ export type MyListingsHeaderProps = {
     filters: MyListingsFilters;
     onFiltersChange: (next: MyListingsFilters) => void;
     summary: MyListingsSummary | null;
+    /** Filters or search narrow the list; status counts then follow the results. */
+    hasActiveFilters?: boolean;
+    /** Total of the current filtered results; undefined while it is loading. */
+    resultTotal?: number;
     isLoading?: boolean;
     isInitialLoading?: boolean;
     onAddProperty?: () => void;
@@ -259,6 +273,8 @@ export function MyListingsHeader({
     filters,
     onFiltersChange,
     summary,
+    hasActiveFilters = false,
+    resultTotal,
     isLoading = false,
     isInitialLoading = false,
     onAddProperty,
@@ -268,6 +284,10 @@ export function MyListingsHeader({
 
     if (isInitialLoading)
         return <MyListingsToolbarSkeleton showAddProperty={Boolean(onAddProperty)} />;
+
+    const filteredCount = hasActiveFilters
+        ? { active: filters.status as StatusTab, total: resultTotal }
+        : null;
 
     function selectStatusTab(key: StatusTab) {
         if (filters.status === key) return;
@@ -315,7 +335,7 @@ export function MyListingsHeader({
                                         value: tab.key,
                                         label: tab.label,
                                         dotClassName: tab.dotClassName,
-                                        count: tabCount(summary, tab.key),
+                                        count: tabCount(summary, tab.key, filteredCount),
                                     }))}
                                     isLoading={isLoading}
                                     onChange={(value) => {
@@ -327,7 +347,7 @@ export function MyListingsHeader({
                                 >
                                     {STATUS_TABS.map((tab) => {
                                         const active = filters.status === tab.key;
-                                        const count = tabCount(summary, tab.key);
+                                        const count = tabCount(summary, tab.key, filteredCount);
                                         return (
                                             <div key={tab.key}>
                                                 <FilterChip

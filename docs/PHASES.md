@@ -108,7 +108,8 @@ re-check owner and broker routes. Backend policy lives in the separate API repo.
 Do not build, scaffold, or design for these. Flag the request instead.
 
 - WhatsApp Business API automation
-- Payments, subscriptions, or pricing tiers
+- In-app payments and billing (checkout, invoices, plan enforcement). The Broker
+  plan and its prices are decided; see "Plans and pricing" in `AGENTS.md`
 - In-app chat or messaging between users
 - Ratings, reviews, and public reputation scores
 - Team management UI (the data model supports teams; the screens wait)
@@ -123,13 +124,14 @@ The product targets a global audience, but parts of the code still assume
 India. These are **real gaps in the current code**, not the target behaviour.
 Do not copy these patterns into new work; fix them when you touch them.
 
-| Gap                                                       | Where                                                                         |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Timezone fixed to `Asia/Kolkata` (IST)                    | Tasks, visits and dashboard date logic (`docs/TASKS.md`, `lib/`, `features/`) |
-| Phone display / WhatsApp links assume `+91` and 10 digits | `lib/format/phone.ts`, mobile validation in `docs/MESSAGES.md`                |
-| India-specific fields                                     | RERA number, carpet vs built-up area, `BHK` labels                            |
-| INR as the fallback currency                              | `DEFAULT_CURRENCY` in `lib/format/currency.ts`                                |
+| Gap                                    | Where                                                                         |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| Timezone fixed to `Asia/Kolkata` (IST) | Tasks, visits and dashboard date logic (`docs/TASKS.md`, `lib/`, `features/`) |
+| India-specific fields                  | RERA number, carpet vs built-up area, `BHK` labels                            |
+| INR as the fallback currency           | `DEFAULT_CURRENCY` in `lib/format/currency.ts`                                |
 
-What is already global: money goes through the listing or account currency
-(`lib/format/currency.ts`, `money.ts`, `price.ts`). INR uses lakh and crore;
-other currencies use their own short form.
+What is already global: phone fields take the account's country and show its
+calling code (`components/shared/phone-input.tsx`, `lib/format/phone.ts`);
+money goes through the listing or account currency (`lib/format/currency.ts`,
+`money.ts`, `price.ts`, `commission.ts`). INR uses lakh and crore; other currencies use their
+own short form.

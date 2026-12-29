@@ -88,7 +88,7 @@ the design does not read as a default shadcn scaffold. Do not replace `--color-c
 with `#FFFFFF` or a `gray-50`.
 
 ```
-canvas          #EFEAE0   page background (warm cream)
+canvas          #FAF8F3   page background (warm cream)
 surface         #FFFFFF   cards, sitting on canvas
 surface-muted   #EFECE4   inset strips inside a card
 border          #E4DED2   hairline dividers, 1px
@@ -126,6 +126,7 @@ highlight-ink   #1E3A05   text sitting on highlight
 ```
 
 ```
+whatsapp-logo   #25D366   background behind the white WhatsApp mark only
 whatsapp        #43A047   "chat on WhatsApp" green. WhatsApp CTAs only.
 whatsapp-hover  #388E3C   hover / press on a WhatsApp CTA
 whatsapp-ink    #FFFFFF   text and outlined logo on whatsapp (~3.3:1, bold labels only)
@@ -180,9 +181,8 @@ and the exception stops at the board. Do not use `stage-*` for buttons, badges,
 or any surface outside the pipeline — outside it, green remains the only brand
 hue.
 
-`whatsapp` is **a third-party brand colour, not ours**. It appears only on a
-WhatsApp contact button, so the button reads as WhatsApp at a glance. Never on
-anything else, never as decoration.
+Use `whatsapp-logo` only behind the standalone white WhatsApp mark. Reserve
+the deeper `whatsapp` green for WhatsApp contact buttons with text.
 
 **Contact CTA pair.** Every Call button is white (the `outline` face) and every
 WhatsApp button is WhatsApp green with white text and the outlined WhatsApp logo, on

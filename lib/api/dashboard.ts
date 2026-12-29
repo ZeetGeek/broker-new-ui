@@ -1,6 +1,9 @@
 import { apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
-import { testSnapshot } from "@/lib/testing/test-data";
+import { DEMO_ACTIVITY } from "@/lib/testing/demo/activity";
+import { DEMO_DEALS } from "@/lib/testing/demo/deals";
+import { DEMO_BROKER } from "@/lib/testing/demo/market";
+import { testData, testSnapshot } from "@/lib/testing/test-data";
 import { withTestNetwork } from "@/lib/testing/test-network";
 
 export type DashboardVisit = {
@@ -214,13 +217,35 @@ export type DashboardResponse = {
     newInAreas?: DashboardAreaProperty[];
 };
 
+/** The sample account's recent work, in the shape the API sends it. */
+function sampleActivity(): DashboardActivity {
+    const items = DEMO_ACTIVITY.map((item) => ({
+        id: item.id,
+        category: item.category,
+        action: item.action,
+        title: item.title,
+        detail: item.detail,
+        entityType: item.entityType,
+        entityId: null,
+        createdAt: item.occurredAt,
+        whenLabel: "",
+        href: item.href,
+        actorName: null,
+        actorAvatarUrl: null,
+    }));
+    return { items, remainingCount: 0, totalCount: items.length };
+}
+
 export const dashboardApi = withTestNetwork({
     get() {
         if (isMockMode()) {
+            const deals = testData(DEMO_DEALS);
+            const inStage = (status: string) =>
+                deals.filter((deal) => deal.status === status).length;
             return Promise.resolve(
                 testSnapshot({
                     portal: "broker",
-                    greeting: { firstName: "Zeet", fullName: "Zeet Patel" },
+                    greeting: { firstName: DEMO_BROKER.firstName, fullName: DEMO_BROKER.fullName },
                     dayStreak: 2,
                     summary: {
                         pendingBrokerRequests: 4,
@@ -234,12 +259,21 @@ export const dashboardApi = withTestNetwork({
                     quickActions: [],
                     charts: {
                         pipelineFunnel: [
-                            { stage: "new", label: "New", count: 5 },
-                            { stage: "contacted", label: "Contacted", count: 3 },
-                            { stage: "site_visit", label: "Site visit", count: 3 },
-                            { stage: "negotiation", label: "Negotiation", count: 1 },
+                            { stage: "new", label: "New", count: inStage("new") },
+                            {
+                                stage: "contacted",
+                                label: "Contacted",
+                                count: inStage("contacted"),
+                            },
+                            { stage: "site_visit", label: "Site visit", count: inStage("visit") },
+                            {
+                                stage: "negotiation",
+                                label: "Negotiation",
+                                count: inStage("negotiation"),
+                            },
                         ],
                     },
+                    activity: sampleActivity(),
                 } satisfies DashboardResponse),
             );
         }

@@ -227,6 +227,21 @@ test("record search covers property details and both Clients and Owners", () => 
     assert.equal(quickAddContactOptions(catalogs, "").length, 4);
 });
 
+test("people options carry the photo for clients and owners", () => {
+    const withPhotos = {
+        ...catalogs,
+        clients: [{ id: "c1", name: "Aarav Shah", avatarUrl: "aarav.jpg" }],
+        owners: [
+            { id: "o1", name: "Rakesh Shah", avatarUrl: "rakesh.jpg" },
+            { id: "o2", name: "Sunita Patel", avatarUrl: null },
+        ],
+    };
+    assert.deepEqual(
+        quickAddContactOptions(withPhotos, "").map((item) => item.avatarUrl),
+        ["aarav.jpg", "rakesh.jpg", null],
+    );
+});
+
 test("saved row titles are plain: no chips, no #/@, no date or priority words", () => {
     const text =
         "I've to show this @Aarav Shah client this #Happy Elegance property today at 11am and this is very urgent p1";

@@ -19,7 +19,7 @@ in a component — if a colour is missing, add it to `@theme` and to `docs/DESIG
 
 Six rules restated here because they are the expensive ones to get wrong:
 
-1. **The canvas is warm cream `#EFEAE0`, not white.** Cards are white on top of it.
+1. **The canvas is warm cream `#FAF8F3`, not white.** Cards are white on top of it.
    Separation comes primarily from that contrast; the five `--shadow-*` tokens (ink-tinted,
    layered, low-opacity) are a secondary signal on top of it, not a replacement for it.
    Turning the canvas white breaks every card boundary on the site.

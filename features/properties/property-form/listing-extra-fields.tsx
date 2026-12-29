@@ -14,7 +14,7 @@ import { useMarketCurrency } from "@/hooks/use-market";
 
 import { AppDatePicker } from "@/components/shared/app-date-picker";
 import { Sofa, Sparkles } from "@/components/shared/icons";
-import { SmartPriceInput } from "@/components/shared/smart-price-input";
+import { SmartPriceInput, useSampleDigits } from "@/components/shared/smart-price-input";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -38,6 +38,7 @@ function optionalNumberRegister(
 
 export function ListingExtraFields() {
     const currency = useMarketCurrency();
+    const sample = useSampleDigits();
     const {
         control,
         register,
@@ -281,7 +282,7 @@ export function ListingExtraFields() {
                                         id="maintenanceInr"
                                         size="lg"
                                         kind="rent"
-                                        placeholder="Optional · e.g. 3500"
+                                        placeholder={`Optional · e.g. ${sample(3_500)}`}
                                         value={typeof field.value === "number" ? field.value : null}
                                         onValueChange={(next) => field.onChange(next)}
                                         onBlur={field.onBlur}

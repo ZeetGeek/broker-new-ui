@@ -474,6 +474,10 @@ export type EarningsDeal = {
         amountInr: number;
         commissionPercent: number | null;
         commissionAmountInr: number | null;
+        /** First listing photo. Empty or absent shows the property-type placeholder. */
+        imageSrc?: string | null;
+        /** Type label ("Agricultural Land"), picks the placeholder illustration. */
+        propertyTypeLabel?: string | null;
     };
     /** Calendar days from the deal being added to closing. Null while live. */
     daysToClose: number | null;
@@ -503,6 +507,8 @@ export function toEarningsDeal(deal: DealItem): EarningsDeal {
                     : deal.property.amountInr,
             commissionPercent: deal.property.commissionPercent ?? null,
             commissionAmountInr: deal.property.commissionAmountInr ?? null,
+            imageSrc: deal.property.imageSrc || null,
+            propertyTypeLabel: deal.property.propertyTypeLabel || null,
         },
         daysToClose: deal.status === "closed" ? dealDaysToClose(deal) : null,
     };

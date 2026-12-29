@@ -14,6 +14,7 @@ import { CardLink } from "@/components/shared/card-link";
 import { ContactName } from "@/components/shared/contact-name";
 import { Award, Briefcase, CircleCheck, LayoutGrid } from "@/components/shared/icons";
 import { PriceWithCommission } from "@/components/shared/price-with-commission";
+import { PropertyCoverImage } from "@/components/shared/property-cover-image";
 
 import { DealKind, EarningsCard, EarningsDealLink } from "@/features/earnings/earnings-card";
 import { type EarningsReport, type ValuedDeal } from "@/features/earnings/earnings-math";
@@ -245,9 +246,11 @@ export function EarningsOpenDeals({
 }
 
 /**
- * Latest sold deals as a month-grouped list. The period's best deal is
- * badged in its own row instead of being repeated in a banner; the banner
- * only appears when the best deal is older than the rows shown.
+ * Latest sold deals as a plain ledger: one divided row per sale, title and
+ * who/what on the left, commission and the deal value on the right. The
+ * period total sits in the header so nothing floats at the card bottom. The
+ * best deal is marked in its own row; a banner only appears when the best
+ * deal is older than the rows shown.
  */
 export function EarningsRecentSold({
     report,
@@ -268,12 +271,19 @@ export function EarningsRecentSold({
             title="Recently sold"
             titleId="earnings-recent-heading"
             empty={rows.length === 0}
+            action={
+                rows.length > 0 && report.earnedInr > 0 ? (
+                    <p className="body-sm inline-flex items-center gap-1.5 rounded-full bg-chart-4/10 px-3 py-1 font-semibold text-brand-text tabular-nums">
+                        {formatCommission(report.earnedInr)} earned
+                    </p>
+                ) : undefined
+            }
             className={cn("@container block-full min-block-full", className)}
         >
             {showBest && !bestInList ? (
                 <div
                     data-linked-card=""
-                    className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-inner bg-chart-4/10 p-3 @sm:flex"
+                    className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-inner bg-chart-4/10 p-3"
                 >
                     <CardLink
                         href={`/broker/pipeline/${encodeURIComponent(best.deal.id)}`}
@@ -296,8 +306,8 @@ export function EarningsRecentSold({
                             {best.deal.property.title}
                         </EarningsDealLink>
                     </div>
-                    <span className="h6 col-start-2 wrap-anywhere text-ink tabular-nums @sm:ms-auto @sm:shrink-0">
-                        {formatCommission(best.commissionInr ?? 0)}
+                    <span className="body-sm font-semibold text-ink tabular-nums">
+                        {formatCommission(best.commissionInr ?? 0, true)}
                     </span>
                 </div>
             ) : null}
@@ -310,7 +320,7 @@ export function EarningsRecentSold({
                     description="Deals you mark as sold show up here. Choose a longer period to see earlier sales."
                 />
             ) : (
-                <ol className="flex flex-col gap-3">
+                <ol className="-mx-2 flex flex-col">
                     {rows.map((row) => (
                         <RecentSoldRow
                             key={row.deal.id}
@@ -322,21 +332,22 @@ export function EarningsRecentSold({
             )}
 
             {hiddenCount > 0 ? (
-                // Full-bleed footer, same as "Biggest open deals": divider on top,
-                // pinned to the card bottom when the card is taller than its list.
-                <footer className="-mx-4 mbs-auto -mbe-4 rounded-b-card border-bs border-border-warm p-4 sm:-mx-5 sm:-mbe-5 sm:px-5">
-                    <p className="body-sm text-ink-muted">
-                        Showing your latest{" "}
-                        <strong className="font-semibold text-ink">{rows.length}</strong> of{" "}
-                        <strong className="font-semibold text-ink">{report.closedCount}</strong>{" "}
-                        sold deals.
-                    </p>
-                </footer>
+                <p className="body-sm mbs-auto border-bs border-border-warm pbs-3 text-ink-muted">
+                    Showing your latest{" "}
+                    <strong className="font-semibold text-ink">{rows.length}</strong> of{" "}
+                    <strong className="font-semibold text-ink">{report.closedCount}</strong> sold
+                    deals
+                </p>
             ) : null}
         </EarningsCard>
     );
 }
 
+/**
+ * One sale. Two aligned lines on every width: title | commission, then
+ * buyer · kind · date | deal value. The amount column never moves, so the
+ * money reads straight down the list on a phone and on desktop alike.
+ */
 function RecentSoldRow({ row, isBest }: { row: ValuedDeal; isBest: boolean }) {
     const { deal, commissionInr } = row;
     const soldAt = deal.resolvedAt ? new Date(deal.resolvedAt) : null;
@@ -346,86 +357,71 @@ function RecentSoldRow({ row, isBest }: { row: ValuedDeal; isBest: boolean }) {
     const { daysToClose } = deal;
 
     return (
-        // Each sale is its own bordered box, same as the dashboard visit rows.
-        // Whole box is the tap target (title link is stretched over it), so a
-        // thumb never has to hit the 20px title.
+        // Whole row is the tap target (title link is stretched over it).
         <li
             data-linked-card=""
-            className="relative flex items-start gap-3 rounded-inner border border-border-warm bg-surface p-3 transition-colors duration-160 has-[a:hover]:bg-surface-muted/40 @sm:items-center @sm:p-3.5"
+            className="relative flex items-center gap-3 rounded-inner px-2 py-3.5 not-first:before:absolute not-first:before:inset-x-2 not-first:before:inset-bs-0 not-first:before:bg-border-warm not-first:before:block-px"
         >
             <CardLink
                 href={`/broker/pipeline/${encodeURIComponent(deal.id)}`}
                 label={`Open ${deal.property.title}`}
             />
-            {soldAt && dayParts ? (
-                <time
-                    dateTime={formatDateIso(soldAt)}
-                    className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-inner bg-surface leading-none shadow-xs ring-1 ring-border-warm block-14 inline-14"
-                >
-                    <span className="h6 text-ink tabular-nums">{dayParts.day}</span>
-                    <span className="body-xs text-ink-muted">{dayParts.month}</span>
-                </time>
-            ) : (
-                <span aria-hidden className="shrink-0 inline-14" />
-            )}
 
-            <div className="flex flex-1 flex-col min-inline-0">
-                <div className="flex flex-col items-start gap-3 @sm:flex-row @sm:items-center @sm:gap-4">
-                    <div className="flex flex-1 flex-col gap-1 min-inline-0">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <EarningsDealLink
-                                dealId={deal.id}
-                                className="body-sm font-semibold wrap-anywhere text-ink"
-                            >
-                                {deal.property.title}
-                            </EarningsDealLink>
-                            {isBest ? (
-                                <span className="body-xs inline-flex items-center rounded-full bg-chart-4/12 px-2 py-0.5 font-semibold text-brand-text">
-                                    Best deal
-                                </span>
-                            ) : null}
-                        </div>
-                        <p className="body-xs flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-ink-muted">
-                            <ContactName
-                                name={deal.buyer.name}
-                                contactId={deal.buyer.id}
-                                contactType="buyer"
-                                isDeleted={deal.buyer.isDeleted}
-                            />
+            {/* Same white frame + soft shadow as the dashboard "Your listings" photos. */}
+            <PropertyCoverImage
+                src={deal.property.imageSrc}
+                propertyType={deal.property.propertyTypeLabel ?? deal.property.title}
+                alt=""
+                size={56}
+                sizes="56px"
+                className="shrink-0"
+            />
+
+            <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 min-inline-0">
+                <EarningsDealLink
+                    dealId={deal.id}
+                    className="body-sm line-clamp-2 font-semibold text-ink"
+                >
+                    {deal.property.title}
+                </EarningsDealLink>
+                <span className="body justify-self-end text-end font-semibold text-brand tabular-nums">
+                    {commissionInr != null ? formatCommission(commissionInr) : "—"}
+                </span>
+
+                <p className="body-xs flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-semibold text-ink-muted min-inline-0">
+                    {isBest ? (
+                        <>
+                            <span className="font-semibold text-brand-text">Best deal</span>
                             <span aria-hidden>·</span>
-                            <DealKind isRent={deal.property.isRent} />
-                        </p>
-                    </div>
-                    {/* Wide cards only (container ≥ 28rem): how long the deal took,
-                            filling the gap between title and amount with real info. Fixed
-                            width + divider keep the columns straight down the card. */}
-                    <p className="hidden shrink-0 flex-col gap-1 self-stretch border-s border-border-warm ps-4 whitespace-nowrap inline-40 @md:flex @md:justify-center">
-                        <span className="body-sm font-semibold text-ink tabular-nums">
-                            {daysToClose == null
-                                ? "—"
-                                : daysToClose === 0
-                                  ? "Same day"
-                                  : plural(daysToClose, "day")}
+                        </>
+                    ) : null}
+                    <DealKind isRent={deal.property.isRent} />
+                    <span aria-hidden>·</span>
+                    <ContactName
+                        name={deal.buyer.name}
+                        contactId={deal.buyer.id}
+                        contactType="buyer"
+                        isDeleted={deal.buyer.isDeleted}
+                    />
+                    {soldAt && dayParts ? (
+                        <>
+                            <span aria-hidden>·</span>
+                            <time dateTime={formatDateIso(soldAt)}>
+                                {dayParts.day} {dayParts.month}
+                            </time>
+                        </>
+                    ) : null}
+                    {daysToClose != null && daysToClose > 0 ? (
+                        <span className="hidden items-center gap-x-1.5 @md:inline-flex">
+                            <span aria-hidden>·</span>
+                            {plural(daysToClose, "day")} to close
                         </span>
-                        <span className="body-xs font-semibold text-ink-muted">to close</span>
-                    </p>
-                    {/* Earned amount on the title line, deal amount on the meta line.
-                            Left-aligned behind a divider, like the days column. */}
-                    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-border-warm tabular-nums min-inline-0 @sm:shrink-0 @sm:flex-col @sm:justify-center @sm:self-stretch @sm:border-s @sm:ps-4 @sm:whitespace-nowrap @md:inline-36">
-                        {commissionInr != null ? (
-                            <span className="body-sm font-semibold wrap-anywhere text-ink tabular-nums">
-                                {formatCommission(commissionInr)}
-                            </span>
-                        ) : (
-                            <span className="body-sm font-semibold text-ink-muted">
-                                No commission
-                            </span>
-                        )}
-                        <span className="body-xs font-semibold wrap-anywhere text-ink-muted tabular-nums">
-                            on {deal.property.isRent ? formatRent(baseInr) : formatPrice(baseInr)}
-                        </span>
-                    </p>
-                </div>
+                    ) : null}
+                </p>
+                <span className="body-xs text-end font-semibold whitespace-nowrap text-ink-muted tabular-nums">
+                    {commissionInr != null ? "on " : "No commission · "}
+                    {deal.property.isRent ? formatRent(baseInr) : formatPrice(baseInr)}
+                </span>
             </div>
         </li>
     );

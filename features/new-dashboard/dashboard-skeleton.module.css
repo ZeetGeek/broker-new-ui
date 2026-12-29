@@ -390,20 +390,22 @@
     container: skeleton-listings / inline-size;
 }
 .tableHeader {
-    block-size: 2.5rem;
+    block-size: 1.25rem;
     inline-size: 100%;
 }
 .listingRow {
     display: grid;
-    grid-template-columns: minmax(0, 33fr) minmax(0, 20fr) repeat(2, minmax(0, 17fr)) minmax(
-            0,
-            13fr
-        );
+    grid-template-columns:
+        minmax(0, 39fr) minmax(0, 17fr) minmax(0, 17fr) minmax(0, 14fr)
+        minmax(0, 13fr);
     align-items: center;
     gap: 0.75rem;
-    padding: 0.75rem;
-    border: 1px solid var(--color-border-warm);
-    border-radius: var(--radius-card);
+    /* Same open ledger as the loaded list: hairline between rows, no boxes. */
+    padding-block: 1rem;
+    border-block-end: 1px solid var(--color-border-warm);
+}
+.listingRow:last-child {
+    border-block-end: 0;
 }
 .listingPrice,
 .listingClients,
@@ -431,32 +433,26 @@
     inline-size: 2rem;
     block-size: 0.625rem;
 }
+/* Phone: matches the compact list — photo, text lines, "⋯" in the corner. */
 @container skeleton-listings (max-width: 44rem) {
-    .tableHeader {
+    .tableHeader,
+    .listingPrice,
+    .listingClients,
+    .listingUpdated {
         display: none;
     }
     .listingRow {
         grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas: "property property" "price actions" "clients updated";
+        align-items: start;
+        padding-block: 0.875rem;
     }
-    .listingProperty {
-        grid-area: property;
-    }
-    .listingPrice {
-        grid-area: price;
-        inline-size: 5rem;
-    }
-    .listingClients {
-        grid-area: clients;
-        inline-size: 6rem;
-    }
-    .listingUpdated {
-        grid-area: updated;
+    .listingRow .photo {
         inline-size: 3rem;
+        block-size: 3rem;
     }
     .listingActions {
-        grid-area: actions;
-        inline-size: 4rem;
+        inline-size: 2.25rem;
+        block-size: 2.25rem;
     }
 }
 @container (max-width: 24rem) {

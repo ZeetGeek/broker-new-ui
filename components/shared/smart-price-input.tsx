@@ -14,6 +14,7 @@ import {
 } from "@/lib/format/amount-input";
 import type { Currency } from "@/lib/format/currency";
 import { formatPrice } from "@/lib/format/price";
+import { sampleAmount } from "@/lib/format/sample-amount";
 import { cn } from "@/lib/utils";
 import { useMarket } from "@/hooks/use-market";
 
@@ -84,6 +85,15 @@ export function useAmountFormat(currencyOverride?: Currency, iso2Override?: stri
         const resolved: Currency = currency ?? { code: "INR", symbol: "₹" };
         return { currency: resolved, format: amountFormatFor(resolved, iso2) };
     }, [currency, iso2]);
+}
+
+/**
+ * Digits for an "e.g." placeholder. Write the example in rupees; other
+ * markets get the same example at their own scale and digit grouping.
+ */
+export function useSampleDigits(): (amountInr: number) => string {
+    const { currency, format } = useAmountFormat();
+    return (amountInr) => formatAmountGrouped(sampleAmount(amountInr, currency), format);
 }
 
 function resolve(
@@ -278,7 +288,11 @@ export function SmartPriceInput({
                 value={display}
                 placeholder={
                     placeholder ??
-                    (format.numbering === "indian" ? "e.g. 25L or 1.2Cr" : "e.g. 250k or 1.2M")
+                    (kind === "rent"
+                        ? `e.g. ${formatAmountGrouped(sampleAmount(25_000, currency), format)}`
+                        : format.numbering === "indian"
+                          ? "e.g. 25L or 1.2Cr"
+                          : "e.g. 250k or 1.2M")
                 }
                 startIcon={format.symbolPosition === "start" ? Icon : undefined}
                 endIcon={format.symbolPosition === "end" ? Icon : undefined}

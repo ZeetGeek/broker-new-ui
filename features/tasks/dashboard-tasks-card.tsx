@@ -34,6 +34,7 @@ import { changeTaskQuickly, type TaskQuickChange } from "./quick-actions";
 import { QuickAddComposer } from "./quick-add-composer";
 import { shiftTaskDate } from "./recurrence";
 import { useTaskCatalogs } from "./task-catalogs";
+import { TaskLineSkeleton } from "./task-line-skeleton";
 import { TaskLine } from "./task-list";
 import { useTasks } from "./task-store";
 import { showTaskCompletedToast } from "./task-toast";
@@ -78,7 +79,7 @@ export function DashboardTasksCard() {
     const router = useRouter();
     const openWorkflow = useWorkflow();
     const accountId = useAppSelector((state) => state.auth.user?.id) ?? "design-preview";
-    const { tasks, isLoading, error, busy, update } = useTasks(accountId);
+    const { tasks, adding, isLoading, error, busy, update } = useTasks(accountId);
     const catalogs = useTaskCatalogs();
     const [filter, setFilter] = useState<DashboardTab>("today");
     const [now, setNow] = useState(() => Date.now());
@@ -146,6 +147,8 @@ export function DashboardTasksCard() {
         filter === "today" ? "manual" : "due",
     );
 
+    const addingHere = !!adding && matchesDashboardTab(adding, filter, false, now, selectedDay);
+
     useEffect(() => {
         const el = viewport.current;
         if (!el || !content.current) return;
@@ -169,10 +172,14 @@ export function DashboardTasksCard() {
         if (el) el.scrollTop = 0;
     }, [filter, selectedDay]);
 
-    const changeTasks = async (updater: (latest: Task[]) => Task[], message?: string) => {
+    const changeTasks = async (
+        updater: (latest: Task[]) => Task[],
+        message?: string,
+        added?: Task,
+    ) => {
         if (busy) return false;
         try {
-            await update(updater);
+            await update(updater, added);
             if (message) toast.success(message);
             return true;
         } catch (failure) {
@@ -263,7 +270,7 @@ export function DashboardTasksCard() {
             listId,
             extras,
         );
-        const saved = await changeTasks((latest) => [...latest, task]);
+        const saved = await changeTasks((latest) => [...latest, task], undefined, task);
         if (saved) {
             toast.message("task-added", {
                 action: { label: "View task", onClick: () => openTask(task) },
@@ -452,6 +459,7 @@ export function DashboardTasksCard() {
                                             <TaskLine task={task} showDate {...rowActions} />
                                         </li>
                                     ))}
+                                    {addingHere && <TaskLineSkeleton showDate />}
                                     {filter === "today" ? (
                                         <li className={planner.composerLine}>
                                             <QuickAddComposer
@@ -465,7 +473,7 @@ export function DashboardTasksCard() {
                                         </li>
                                     ) : null}
                                 </ul>
-                                {!visible.length ? (
+                                {!visible.length && !addingHere ? (
                                     <EmptyState
                                         size="card"
                                         icon={filter === "overdue" ? Check : CalendarCheck}

@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
+import { storedPhoneDigits } from "@/lib/format/phone";
 import { appendDealListingQuery, dealListingApiQuery } from "@/lib/properties/deal-listing-query";
 import {
     matchesPropertyCriteria,
@@ -166,10 +167,6 @@ function toNumber(value: string | number | null | undefined): number {
     return Number.isFinite(n) ? n : 0;
 }
 
-function digitsOnly(value: string | null | undefined): string {
-    return (value ?? "").replace(/\D/g, "");
-}
-
 function titleCase(value: string): string {
     return value
         .split(/[\s_]+/)
@@ -319,9 +316,7 @@ function mapLeadToDeal(lead: ApiLead): DealItem | null {
         property.title?.trim() ||
         [configLabel, locality || city].filter(Boolean).join(" · ") ||
         "Property";
-    const phoneDigits = digitsOnly(client.phone);
-    const normalizedPhone = phoneDigits.length > 10 ? phoneDigits.slice(-10) : phoneDigits;
-    const ownerPhone = digitsOnly(lead.owner?.phone ?? lead.exclusiveOwner?.phone);
+    const ownerPhone = storedPhoneDigits(lead.owner?.phone ?? lead.exclusiveOwner?.phone);
     const isExclusiveProperty = Boolean(lead.property?.isExclusiveProperty);
     const ownerOrigin: "platform" | "exclusive" =
         lead.owner?.origin === "exclusive" || (!lead.owner && Boolean(lead.exclusiveOwner))
@@ -347,7 +342,7 @@ function mapLeadToDeal(lead: ApiLead): DealItem | null {
             name: client.name,
             isDeleted: Boolean(client.deleted),
             avatarUrl: client.avatarUrl?.trim() || undefined,
-            phoneDigits: normalizedPhone,
+            phoneDigits: storedPhoneDigits(client.phone),
             clientType: client.clientType ?? null,
             budgetMaxInr: (() => {
                 const cap = isRent ? client.rentBudgetMax : client.budgetMax;
@@ -404,9 +399,7 @@ function mapLeadToDeal(lead: ApiLead): DealItem | null {
             avatarUrl: lead.owner?.avatarUrl ?? undefined,
             phoneDigits:
                 (lead.owner?.isRepresentationActive || ownerOrigin === "exclusive") && ownerPhone
-                    ? ownerPhone.length > 10
-                        ? ownerPhone.slice(-10)
-                        : ownerPhone
+                    ? ownerPhone
                     : undefined,
             isRepresentationActive:
                 ownerOrigin === "exclusive" ? true : Boolean(lead.owner?.isRepresentationActive),

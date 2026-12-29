@@ -69,8 +69,15 @@ export type QuickAddCatalogs = {
         dealStatus?: string | null;
         requirement?: string;
         phoneDigits?: string;
+        avatarUrl?: string | null;
     }[];
-    owners: { id: string; name: string; type?: string; phoneDigits?: string }[];
+    owners: {
+        id: string;
+        name: string;
+        type?: string;
+        phoneDigits?: string;
+        avatarUrl?: string | null;
+    }[];
     properties: {
         id: string;
         title: string;
@@ -91,6 +98,7 @@ export type QuickAddOption = {
     /** Client options only: `bought` / `rented` once their latest deal closed. */
     dealStatus?: string | null;
     phoneDigits?: string;
+    avatarUrl?: string | null;
 };
 
 export const QUICK_ADD_PRIORITY_TOKENS: Record<TaskPriority, string> = {
@@ -924,6 +932,7 @@ export function quickAddContactOptions(
             type: client.type,
             dealStatus: client.dealStatus,
             phoneDigits: client.phoneDigits,
+            avatarUrl: client.avatarUrl,
         })),
         ...catalogs.owners.map((owner) => ({
             id: owner.id,
@@ -932,6 +941,7 @@ export function quickAddContactOptions(
             detail: "",
             type: owner.type,
             phoneDigits: owner.phoneDigits,
+            avatarUrl: owner.avatarUrl,
         })),
     ]
         .filter((contact) => {

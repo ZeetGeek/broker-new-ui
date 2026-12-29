@@ -1,5 +1,6 @@
 import type { PropertyListing } from "@/lib/api/properties";
 import type { RepresentationItem } from "@/lib/api/representative";
+import { storedPhoneDigits } from "@/lib/format/phone";
 import { formatPrice } from "@/lib/format/price";
 import { bhkFromConfigLabel } from "@/lib/format/property-card-name";
 import type { PropertyFilterRecord } from "@/lib/properties/list-criteria";
@@ -124,10 +125,7 @@ function iso(value: string | Date | null | undefined, fallback?: string): string
 }
 
 function phoneDigits(value?: string | null): string | undefined {
-    if (!value) return undefined;
-    const digits = value.replace(/\D/g, "");
-    if (!digits) return undefined;
-    return digits.length > 10 ? digits.slice(-10) : digits;
+    return storedPhoneDigits(value) || undefined;
 }
 
 function localityFromAddress(address?: string | null, city?: string | null): string {
@@ -464,6 +462,8 @@ export type ApiLeadOption = {
     /** Buyer contact id; matches `PersonSummary.id` in the Buyer filter. */
     clientId: string | null;
     buyerName: string;
+    /** Client's photo; missing on older API versions. */
+    clientAvatarUrl?: string | null;
     propertyId: string;
     propertyTitle: string;
     /** Matches an `ApiOwnerOption.id`; null when the listing has no owner. */
