@@ -5,8 +5,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { clientsApi } from "@/lib/api/clients";
-import { amountFormatFor, formatAmountWithSymbol } from "@/lib/format/amount-input";
 import { getActiveCurrency } from "@/lib/format/currency";
+import { formatMoney } from "@/lib/format/money";
+import { formatSampleAmount } from "@/lib/format/sample-amount";
 import {
     type FinalCommission,
     type FinalCommissionType,
@@ -100,7 +101,8 @@ function saleConsequence(mode: SaleConfirmMode, otherClientCount: number): strin
 
 function notePlaceholder(status: DealStatus): string {
     if (status === "closed") return "e.g. Registry on 12 March, token paid";
-    if (status === "lost") return "e.g. Owner would not go below ₹22 L";
+    if (status === "lost")
+        return `e.g. Owner would not go below ${formatSampleAmount(2_200_000, getActiveCurrency())}`;
     return "e.g. Client liked the balcony, wants a second visit";
 }
 
@@ -220,13 +222,12 @@ export function StageNoteModal({
         commissionValue,
         finalPrice?.amountInr ?? 0,
     );
-    const currency = getActiveCurrency();
     // Saved as its own field (Earnings counts it) and as a line in the stage
     // note, so the history shows it too. An owner-confirmed sale goes as an
     // offer, where the owner's commission stands, so there it is a note only.
     const commissionLine =
         asksFinalPrice && commission.amount != null && finalPrice?.amountInr != null
-            ? `Final commission: ${commissionType === "percent" ? `${Number(commissionValue)}% (${formatAmountWithSymbol(commission.amount, currency, amountFormatFor(currency))})` : formatAmountWithSymbol(commission.amount, currency, amountFormatFor(currency))}`
+            ? `Final commission: ${commissionType === "percent" ? `${Number(commissionValue)}% (${formatMoney(commission.amount)})` : formatMoney(commission.amount)}`
             : "";
     const noteMax = MAX_CHARS.pipelineStageNote - (commissionLine ? commissionLine.length + 2 : 0);
 

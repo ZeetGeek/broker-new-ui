@@ -14,6 +14,7 @@ import { ConditionalField } from "@/components/property/fields/conditional-field
 import { FieldLabel } from "@/components/property/fields/field-label";
 import { BedDouble, Users, Utensils } from "@/components/shared/icons";
 import { SlidingTabs } from "@/components/shared/sliding-tabs";
+import { useSampleDigits } from "@/components/shared/smart-price-input";
 
 import { HOUSEKEEPING_OPTIONS, PG_BED_TYPE_OPTIONS, PG_GENDER_OPTIONS } from "@/constants/property";
 import {
@@ -51,6 +52,7 @@ function RentAndDepositSection({
     onMaintenanceChange: (value: number | null) => void;
 }) {
     const currency = useMarketCurrency();
+    const sample = useSampleDigits();
     const { watch, setValue } = useFormContext<PropertyDraftValues>();
     const depositMode = watch("rent.securityDepositMode");
     const monthlyRent = watch("rent.monthlyRent");
@@ -84,7 +86,7 @@ function RentAndDepositSection({
                     <CurrencyField
                         name="rent.monthlyRent"
                         label="Monthly rent"
-                        placeholder="e.g. 25,000"
+                        placeholder={`e.g. ${sample(25_000)}`}
                         helperText="Amount the tenant pays every month"
                         className={showMaintenance ? undefined : "md:col-span-2"}
                     />
@@ -92,7 +94,7 @@ function RentAndDepositSection({
                         <CurrencyField
                             name="rent.maintenanceAmount"
                             label="Society maintenance"
-                            placeholder="e.g. 3,000"
+                            placeholder={`e.g. ${sample(3_000)}`}
                             helperText="Monthly society or AMC charge"
                             onValueChange={onMaintenanceChange}
                         />
@@ -166,7 +168,7 @@ function RentAndDepositSection({
                                 name="rent.securityDeposit"
                                 label="Deposit amount"
                                 allowZero
-                                placeholder="e.g. 50,000"
+                                placeholder={`e.g. ${sample(50_000)}`}
                                 helperText="A fixed amount, not months of rent"
                             />
                         )}
@@ -195,6 +197,7 @@ function priceFromRate(rate: number, areaSqft: number): number {
 }
 
 export function StepPricing() {
+    const sample = useSampleDigits();
     const { watch, setValue } = useFormContext<PropertyDraftValues>();
     const values = watch();
     const { derived, isVisible } = useFieldRules();
@@ -263,14 +266,13 @@ export function StepPricing() {
                         <CurrencyField
                             name="sale.expectedPrice"
                             label="Expected price"
-                            placeholder="e.g. 85 L or 8500000"
                             onValueChange={handleExpectedPriceChange}
                         />
                         <CurrencyField
                             name="sale.pricePerSqft"
                             label="Price per sq ft"
                             allowZero
-                            placeholder="e.g. 5500 or 5.5k"
+                            placeholder={`e.g. ${sample(5_500)}`}
                             hint={
                                 areaSqft > 0
                                     ? `Based on ${areaSqft.toLocaleString("en-IN")} sq ft. Edit either one to update the other.`
@@ -305,7 +307,7 @@ export function StepPricing() {
                                 <CurrencyField
                                     name="sale.maintenanceCharge"
                                     label="Society maintenance"
-                                    placeholder="e.g. 3,000"
+                                    placeholder={`e.g. ${sample(3_000)}`}
                                     helperText="Monthly society or AMC charge, same for sale or rent"
                                     onValueChange={syncMaintenance}
                                     className={
@@ -321,7 +323,7 @@ export function StepPricing() {
                                     key={name}
                                     name={name}
                                     label={label}
-                                    placeholder="e.g. 50,000"
+                                    placeholder={`e.g. ${sample(50_000)}`}
                                 />
                             ))}
                         </div>
@@ -368,7 +370,7 @@ export function StepPricing() {
                             <CurrencyField
                                 name="rent.pg.perBedRent"
                                 label="Rent per bed"
-                                placeholder="e.g. 8,000"
+                                placeholder={`e.g. ${sample(8_000)}`}
                             />
                             <TimeField name="rent.pg.gateClosingTime" label="Gate closing time" />
                             <SelectField

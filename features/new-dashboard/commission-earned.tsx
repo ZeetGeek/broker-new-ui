@@ -9,6 +9,7 @@ import {
     formatCommissionMonth,
     formatCommissionPeriod,
 } from "@/lib/format/commission";
+import { getActiveCurrency } from "@/lib/format/currency";
 import { BROKER_EARNINGS_HREF } from "@/lib/routes/broker";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
@@ -445,7 +446,9 @@ export function CommissionEarned({ now }: { now: Date }) {
                 ) : null}
                 <div className="sr-only">
                     <table>
-                        <caption>Commission earned, {period}, in Indian rupees</caption>
+                        <caption>
+                            Commission earned, {period}, in {getActiveCurrency().code}
+                        </caption>
                         <thead>
                             <tr>
                                 <th scope="col">Month</th>

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useFieldRules } from "@/lib/visibility/use-field-rules";
 
 import { BadgePercent } from "@/components/shared/icons";
+import { useSampleDigits } from "@/components/shared/smart-price-input";
 
 import {
     CurrencyField,
@@ -22,6 +23,7 @@ import {
 } from "@/features/properties/property-form/form-fields";
 
 export function StepCommission({ portal = "broker" }: { portal?: "broker" | "owner" }) {
+    const sample = useSampleDigits();
     const { watch } = useFormContext<PropertyDraftValues>();
     const values = watch();
     const { derived } = useFieldRules();
@@ -131,7 +133,7 @@ export function StepCommission({ portal = "broker" }: { portal?: "broker" | "own
                         <CurrencyField
                             name="commission.rent.value"
                             label="Rent commission"
-                            placeholder="e.g. 25,000 (0 for none)"
+                            placeholder={`e.g. ${sample(25_000)} (0 for none)`}
                             allowZero
                             visibility={isOwner ? "public" : "private"}
                             hint={

@@ -21,6 +21,7 @@ import {
     Map as MapIcon,
     Sparkles,
 } from "@/components/shared/icons";
+import { useSampleDigits } from "@/components/shared/smart-price-input";
 import { Button } from "@/components/ui/button";
 
 import { BEDROOM_OPTIONS } from "@/constants/property";
@@ -73,6 +74,7 @@ export function QuickAdd({
         cityName: values.location.city,
     });
     const market = useMarket();
+    const sample = useSampleDigits();
     const country = values.location.country;
 
     // Same as Full details: the listing sits in the holder's country. A draft saved
@@ -245,7 +247,7 @@ export function QuickAdd({
                             <CurrencyField
                                 name="commission.rent.value"
                                 label="Rent commission"
-                                placeholder="e.g. 25,000 (0 for none)"
+                                placeholder={`e.g. ${sample(25_000)} (0 for none)`}
                                 allowZero
                                 visibility={isOwner ? "public" : "private"}
                                 hint={

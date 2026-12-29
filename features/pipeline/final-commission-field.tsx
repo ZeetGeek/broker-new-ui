@@ -7,8 +7,9 @@ import {
     type FinalCommissionType,
     resolveFinalCommission,
 } from "@/lib/validation/final-commission";
+import { useMarketCurrency } from "@/hooks/use-market";
 
-import { SmartPriceInput } from "@/components/shared/smart-price-input";
+import { SmartPriceInput, useSampleDigits } from "@/components/shared/smart-price-input";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
@@ -32,6 +33,8 @@ export function FinalCommissionField({
     onValueChange: (value: string | null) => void;
 }) {
     const id = useId();
+    const currency = useMarketCurrency();
+    const sample = useSampleDigits();
     const fieldError =
         error ?? (type === "percent" ? resolveFinalCommission(type, value, 0).error : null);
     return (
@@ -53,7 +56,7 @@ export function FinalCommissionField({
                 </label>
             </RadioGroup>
             <label htmlFor={id} className="sr-only">
-                {type === "percent" ? "Final commission percentage" : "Final commission in rupees"}
+                {type === "percent" ? "Final commission percentage" : "Final commission amount"}
             </label>
             {type === "amount" ? (
                 <SmartPriceInput
@@ -66,9 +69,9 @@ export function FinalCommissionField({
                     min={0}
                     max={99_999_999_999}
                     disabled={disabled}
-                    placeholder="e.g. 25k or 1 lakh"
+                    placeholder={`e.g. ${sample(25_000)}`}
                     errorText={error ?? undefined}
-                    helperText="Total commission in rupees"
+                    helperText={`Total commission in ${currency.code}`}
                 />
             ) : (
                 <Input

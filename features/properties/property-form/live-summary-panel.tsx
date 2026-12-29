@@ -3,7 +3,8 @@ import { type MutableRefObject, useMemo, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
 
 import { calculateRentCommission, calculateSaleCommission } from "@/lib/calc/commission";
-import { formatMoney, formatMoneyCompact } from "@/lib/format/money";
+import { formatMoney } from "@/lib/format/money";
+import { formatPrice } from "@/lib/format/price";
 import { formatPropertyCardArea, formatPropertyTypeDisplay } from "@/lib/format/property-card-name";
 import { buildBasicsSuggestedTitle } from "@/lib/format/property-title";
 import type { PropertyDraftValues } from "@/lib/schemas/property";
@@ -284,7 +285,7 @@ export function LiveSummaryPanel({
                     <p className="text-xs text-ink-muted">Before taxes and deductions.</p>
                 </div>
                 <p className="truncate text-xs text-ink-muted">
-                    {price ? formatMoneyCompact(price) : "Add a price to see this"}
+                    {price ? formatPrice(price) : "Add a price to see this"}
                 </p>
             </div>
         );

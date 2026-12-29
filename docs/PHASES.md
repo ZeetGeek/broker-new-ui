@@ -132,5 +132,5 @@ Do not copy these patterns into new work; fix them when you touch them.
 What is already global: phone fields take the account's country and show its
 calling code (`components/shared/phone-input.tsx`, `lib/format/phone.ts`);
 money goes through the listing or account currency (`lib/format/currency.ts`,
-`money.ts`, `price.ts`). INR uses lakh and crore; other currencies use their
+`money.ts`, `price.ts`, `commission.ts`). INR uses lakh and crore; other currencies use their
 own short form.

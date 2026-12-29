@@ -594,6 +594,10 @@ never hard-code `₹`. Write the amount in rupees and render it with
 currency from their location, keeping the scale (`₹4.8 Cr` → `$4.8M`), via
 `lib/format/sample-amount.ts`.
 
+**"e.g." amounts in money placeholders** come from `useSampleDigits()`
+(`components/shared/smart-price-input.tsx`), or leave `placeholder` off for the
+default. Never type "lakh", "rupees" or `₹` into field copy.
+
 ---
 
 ## Layer 5 — Variants with CVA
