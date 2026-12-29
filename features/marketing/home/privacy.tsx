@@ -1,27 +1,11 @@
-import {
-    Check,
-    Eye,
-    LockKeyhole,
-    ShieldCheck,
-    UserRoundX,
-    UsersRound,
-} from "@/components/shared/icons";
+import { Check, ShieldCheck, UserRoundX, UsersRound } from "@/components/shared/icons";
 
 import { APP_NAME } from "@/config";
 import { TRIAL_DAYS } from "@/config/pricing";
 
-import { Draw, Pop, Reveal, RevealItem, RevealList } from "./reveal";
+import { Pop, Reveal, RevealItem, RevealList } from "./reveal";
 import { SectionHeader } from "./section-header";
-
-/** What a shared listing shows. Mirrors the FAQ answer. */
-const SHOWN = ["Photos", "Property details", "Asking price"];
-
-/** What a shared listing never shows, and why that matters to the broker. */
-const HIDDEN = [
-    { label: "Exact address", why: "To visit, they come back to you" },
-    { label: "Owner's lowest price", why: "Your room to negotiate stays yours" },
-    { label: "Your commission", why: "What you earn is for your eyes only" },
-];
+import { SharedListingDemo } from "./shared-listing-demo";
 
 /** Promises about the account itself. Only facts the product already enforces. */
 const PROMISES = [
@@ -47,8 +31,7 @@ const PROMISES = [
 
 /**
  * What a shared listing hides, and what happens to your data. The centrepiece
- * is one card split in two: what the client sees, and what stays with you
- * (drawn as redacted bars).
+ * is one sample listing with a switch between the client's view and yours.
  */
 export function LandingPrivacy() {
     return (
@@ -68,85 +51,20 @@ export function LandingPrivacy() {
             />
 
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
-                <div className="grid items-center gap-10 md:grid-cols-12 md:gap-12">
-                    <SectionHeader
-                        id="privacy-title"
-                        eyebrow="What stays private"
-                        lead="Share the listing."
-                        accent="Keep the deal yours."
-                        tone="dark"
-                        lede="When you send a listing, the client sees enough to want a viewing and nothing that lets them go around you."
-                        className="md:col-span-5"
-                    />
+                <SectionHeader
+                    id="privacy-title"
+                    eyebrow="What stays private"
+                    lead="Share the listing."
+                    accent="Keep the deal yours."
+                    tone="dark"
+                    align="center"
+                    lede="When you send a listing, the client sees enough to want a viewing and nothing that lets them go around you."
+                />
 
-                    {/* One shared listing, split: seen by the client, kept by you. */}
-                    <Reveal className="md:col-span-7">
-                        <div className="overflow-clip rounded-card border border-canvas/10 bg-canvas text-ink shadow-xl">
-                            <div className="flex items-center justify-between gap-3 border-be border-border-warm px-5 py-3 md:px-6">
-                                <p className="body-sm font-semibold text-ink">A shared listing</p>
-                                <p className="body-xs rounded-full bg-brand-soft px-2.5 py-1 font-medium text-brand-text">
-                                    Opened from your link
-                                </p>
-                            </div>
-
-                            <div className="grid sm:grid-cols-2">
-                                <div className="flex flex-col gap-4 p-5 md:p-6">
-                                    <p className="eyebrow flex items-center gap-2 text-brand-text">
-                                        <Eye aria-hidden="true" className="block-4 inline-4" />
-                                        Your client sees
-                                    </p>
-                                    <RevealList tight className="flex flex-col gap-3">
-                                        {SHOWN.map((label) => (
-                                            <RevealItem
-                                                key={label}
-                                                className="body flex items-center gap-3 font-medium text-ink"
-                                            >
-                                                <Pop className="grid shrink-0 place-items-center rounded-full bg-highlight text-highlight-ink block-5 inline-5">
-                                                    <Check
-                                                        className="block-3 inline-3"
-                                                        stroke={3}
-                                                    />
-                                                </Pop>
-                                                {label}
-                                            </RevealItem>
-                                        ))}
-                                    </RevealList>
-                                </div>
-
-                                <div className="flex flex-col gap-4 bg-brand-deep p-5 text-canvas md:p-6">
-                                    <p className="eyebrow flex items-center gap-2 text-highlight">
-                                        <LockKeyhole
-                                            aria-hidden="true"
-                                            className="block-4 inline-4"
-                                        />
-                                        Stays with you
-                                    </p>
-                                    <RevealList tight className="flex flex-col gap-4">
-                                        {HIDDEN.map(({ label, why }) => (
-                                            <RevealItem
-                                                key={label}
-                                                className="flex flex-col gap-1.5"
-                                            >
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <span className="body font-medium text-canvas">
-                                                        {label}
-                                                    </span>
-                                                    {/* Redacted bar: the value is there, the client cannot read it.
-                                                        It draws across as the row arrives, like a marker stroke. */}
-                                                    <Draw className="shrink-0 rounded-full bg-canvas/25 block-2.5 inline-16" />
-                                                    <span className="sr-only">is hidden</span>
-                                                </div>
-                                                <span className="body-xs text-canvas/65">
-                                                    {why}
-                                                </span>
-                                            </RevealItem>
-                                        ))}
-                                    </RevealList>
-                                </div>
-                            </div>
-                        </div>
-                    </Reveal>
-                </div>
+                {/* One sample listing, with a switch between the client's view and yours. */}
+                <Reveal className="mbs-10 md:mbs-14">
+                    <SharedListingDemo />
+                </Reveal>
 
                 {/* Dark glass cards, same as "How it starts": icon and number, title, one line,
                     then the promise in a tinted panel. Subgrid rows keep the panels level. */}

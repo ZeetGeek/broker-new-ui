@@ -241,7 +241,7 @@
 }
 
 /* Tablet → small desktop: two separate horizontal stat cards per row. */
-@media (min-width: 640px) and (max-width: 1359.98px) {
+@media (min-width: 640px) and (max-width: 1279.98px) {
     .stats {
         gap: var(--card-grid-gap);
         overflow: visible;
@@ -278,7 +278,7 @@
 }
 
 /* Wide desktop keeps the single joined strip. */
-@media (min-width: 1360px) {
+@media (min-width: 1280px) {
     .stats {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -311,11 +311,11 @@
 }
 
 /*
-  Card hover (separate stat cards, <1360px): stay white, lift 2px, deeper
+  Card hover (separate stat cards, <1280px): stay white, lift 2px, deeper
   shadow, slightly firmer border. The old muted fill made the card melt into
   the page background. Mouse/trackpad only — touch keeps the press scale.
 */
-@media (max-width: 1359.98px) and (hover: hover) {
+@media (max-width: 1279.98px) and (hover: hover) {
     .statLink {
         transition:
             transform 160ms ease-out,
@@ -331,8 +331,8 @@
     }
 }
 
-/* Joined strip (≥1360px): soft tint on hover. Mouse only, so a tap never leaves it stuck. */
-@media (min-width: 1360px) and (hover: hover) {
+/* Joined strip (≥1280px): soft tint on hover. Mouse only, so a tap never leaves it stuck. */
+@media (min-width: 1280px) and (hover: hover) {
     .statLink:hover {
         background: color-mix(in srgb, var(--color-surface-muted) 40%, transparent);
     }

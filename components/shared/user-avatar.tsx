@@ -43,6 +43,13 @@ export const AVATAR_SIZES = {
     },
 } as const;
 
+/** `Zeet Patel` → `ZP`; one word gives one letter. */
+function initialsOf(name: string): string {
+    const words = name.trim().split(/\s+/).filter(Boolean);
+    const letters = words.length > 1 ? [words[0], words[words.length - 1]] : words;
+    return letters.map((word) => word[0]?.toUpperCase() ?? "").join("");
+}
+
 export type UserAvatarSize = keyof typeof AVATAR_SIZES;
 
 /** Colour of the size-scaled border. Width + shadow come from `AVATAR_SIZES`. */
@@ -68,8 +75,8 @@ export type UserAvatarProps = {
 };
 
 /**
- * Circular face for a person. Shows the photo when there is one, otherwise a
- * generated shape avatar seeded by `name`. Use this everywhere — never
+ * Circular face for a person. Shows the photo when there is one, otherwise the
+ * person's initials on a colour seeded by `name`. Use this everywhere — never
  * hand-roll an avatar.
  *
  * Outer frame carries ring + shadow (no overflow-hidden, or the shadow clips).
@@ -116,7 +123,13 @@ export function UserAvatar({
                     />
                 ) : (
                     <span aria-hidden className={cn("block-full inline-full", AVATAR_FILL_CLASS)}>
-                        <Avvvatars value={name} style="shape" size={step.px} shadow={false} />
+                        <Avvvatars
+                            value={name}
+                            displayValue={initialsOf(name)}
+                            style="character"
+                            size={step.px}
+                            shadow={false}
+                        />
                     </span>
                 )}
             </span>
