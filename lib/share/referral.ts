@@ -1,3 +1,5 @@
+import { formatWhatsAppUrl, toE164Phone } from "@/lib/format/phone";
+
 /**
  * WhatsApp deep link, optionally addressed to one number.
  *
@@ -7,10 +9,8 @@
  * desktop and "share to anyone" case.
  */
 export function buildWhatsAppInviteUrl(message: string, phoneDigits?: string): string {
-    const text = encodeURIComponent(message);
-    if (!phoneDigits) return `https://wa.me/?text=${text}`;
-    // India country code. Numbers are stored as 10 digits throughout.
-    return `https://wa.me/91${phoneDigits}?text=${text}`;
+    if (!phoneDigits) return `https://wa.me/?text=${encodeURIComponent(message)}`;
+    return formatWhatsAppUrl(phoneDigits, message);
 }
 
 /**
@@ -19,7 +19,7 @@ export function buildWhatsAppInviteUrl(message: string, phoneDigits?: string): s
  * way each platform expects rather than guessed once.
  */
 export function buildSmsInviteUrl(message: string, phoneDigits?: string): string {
-    const to = phoneDigits ? `+91${phoneDigits}` : "";
+    const to = toE164Phone(phoneDigits);
     const body = encodeURIComponent(message);
     const isAppleDevice =
         typeof navigator !== "undefined" && /iP(hone|ad|od)|Mac/.test(navigator.userAgent);

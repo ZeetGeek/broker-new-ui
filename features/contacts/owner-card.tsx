@@ -1,7 +1,7 @@
 "use client";
 
 import { canEditExclusiveOwners } from "@/lib/api/exclusive-owners";
-import { formatTelUrl, formatWhatsAppUrl } from "@/lib/format/phone";
+import { formatTelUrl, formatWhatsAppUrl, hasDialablePhone } from "@/lib/format/phone";
 
 import { CardLink } from "@/components/shared/card-link";
 import { ContactName } from "@/components/shared/contact-name";
@@ -32,8 +32,7 @@ export function OwnerCard({
 }) {
     const isPlatform = owner.origin === "platform";
     const canContact =
-        (!isPlatform || owner.hasActiveRepresentation) &&
-        /^[6-9]\d{9}$/.test(owner.phoneDigits ?? "");
+        (!isPlatform || owner.hasActiveRepresentation) && hasDialablePhone(owner.phoneDigits);
     const open = () => onOpen(owner);
     const attach = !isPlatform && onAttachProperty ? () => onAttachProperty(owner) : undefined;
     const properties = [

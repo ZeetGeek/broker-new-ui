@@ -45,7 +45,7 @@ export type PeoplePickerPerson = {
      * task link-options also use platform / exclusive.
      */
     ownerType?: "individual" | "builder" | "company" | "platform" | "exclusive" | null;
-    /** Digits only (or +91…) — rendered with `<PhoneNumber>`. */
+    /** See `storedPhoneDigits` — rendered with `<PhoneNumber>`. */
     phoneDigits?: string;
     /**
      * Client intent — renders the same Buying / Renting badge as contact cards.
@@ -182,7 +182,7 @@ function PeoplePickerRow({
     const intent = clientStatusBadge(person);
     const ownerType =
         person.role === "owner" && person.ownerType ? OWNER_TYPE_LABEL[person.ownerType] : null;
-    const phone = person.phoneDigits?.replace(/\D/g, "") || undefined;
+    const phone = person.phoneDigits || undefined;
 
     return (
         <span

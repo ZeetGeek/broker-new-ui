@@ -1,3 +1,5 @@
+import { storedPhoneDigits } from "@/lib/format/phone";
+
 import type { PeoplePickerLookingFor, PeoplePickerPerson } from "@/components/shared/people-picker";
 
 type OwnerType = NonNullable<PeoplePickerPerson["ownerType"]>;
@@ -158,7 +160,7 @@ export function mapExclusiveOwnerToPicker(owner: {
         id: owner.id,
         name: owner.fullName ?? owner.name ?? "Owner",
         role: "owner",
-        phoneDigits: owner.phone ? owner.phone.replace(/\D/g, "") || undefined : undefined,
+        phoneDigits: storedPhoneDigits(owner.phone) || undefined,
         ownerType: ownerTypeFromApi(owner.ownerType),
     };
 }

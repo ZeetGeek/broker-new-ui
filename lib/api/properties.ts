@@ -1,6 +1,7 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
 import type { Currency } from "@/lib/format/currency";
+import { storedPhoneDigits } from "@/lib/format/phone";
 import {
     appendDealListingQuery,
     type DealListingApiQuery,
@@ -830,8 +831,7 @@ export const propertiesApi = withTestNetwork({
     async attachExclusiveOwner(id: string, exclusiveOwnerId: string) {
         if (isMockMode()) {
             const { getMockMyListings } = await import("@/lib/api/my-listings");
-            const { exclusiveOwnersApi, exclusiveOwnerPhoneDigits } =
-                await import("@/lib/api/exclusive-owners");
+            const { exclusiveOwnersApi } = await import("@/lib/api/exclusive-owners");
             const listing = getMockMyListings().find((item) => item.id === id && !item.deletedAt);
             if (!listing) throw new ApiError("Listing not found", 404);
             const owners = await exclusiveOwnersApi.list({ limit: Number.MAX_SAFE_INTEGER });
@@ -842,7 +842,7 @@ export const propertiesApi = withTestNetwork({
                 ownerId: exclusiveOwnerId,
                 ownerOrigin: "custom",
                 ownerName: owner.fullName,
-                ownerPhoneDigits: exclusiveOwnerPhoneDigits(owner.phone),
+                ownerPhoneDigits: storedPhoneDigits(owner.phone),
                 updatedAt: new Date().toISOString(),
             });
             return mockInventoryListing(listing);

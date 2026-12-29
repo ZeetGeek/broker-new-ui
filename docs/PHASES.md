@@ -123,13 +123,14 @@ The product targets a global audience, but parts of the code still assume
 India. These are **real gaps in the current code**, not the target behaviour.
 Do not copy these patterns into new work; fix them when you touch them.
 
-| Gap                                                       | Where                                                                         |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Timezone fixed to `Asia/Kolkata` (IST)                    | Tasks, visits and dashboard date logic (`docs/TASKS.md`, `lib/`, `features/`) |
-| Phone display / WhatsApp links assume `+91` and 10 digits | `lib/format/phone.ts`, mobile validation in `docs/MESSAGES.md`                |
-| India-specific fields                                     | RERA number, carpet vs built-up area, `BHK` labels                            |
-| INR as the fallback currency                              | `DEFAULT_CURRENCY` in `lib/format/currency.ts`                                |
+| Gap                                    | Where                                                                         |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| Timezone fixed to `Asia/Kolkata` (IST) | Tasks, visits and dashboard date logic (`docs/TASKS.md`, `lib/`, `features/`) |
+| India-specific fields                  | RERA number, carpet vs built-up area, `BHK` labels                            |
+| INR as the fallback currency           | `DEFAULT_CURRENCY` in `lib/format/currency.ts`                                |
 
-What is already global: money goes through the listing or account currency
-(`lib/format/currency.ts`, `money.ts`, `price.ts`). INR uses lakh and crore;
-other currencies use their own short form.
+What is already global: phone fields take the account's country and show its
+calling code (`components/shared/phone-input.tsx`, `lib/format/phone.ts`);
+money goes through the listing or account currency (`lib/format/currency.ts`,
+`money.ts`, `price.ts`). INR uses lakh and crore; other currencies use their
+own short form.

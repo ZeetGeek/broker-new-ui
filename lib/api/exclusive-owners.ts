@@ -1,11 +1,9 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
+import { storedPhoneDigits, toE164Phone } from "@/lib/format/phone";
 import { isTestSampleMode } from "@/lib/testing/test-lab";
 import { withTestNetwork } from "@/lib/testing/test-network";
-import {
-    type ExclusiveOwnerFormValues,
-    normalizeExclusiveOwnerPhone,
-} from "@/lib/validation/exclusive-owner";
+import { type ExclusiveOwnerFormValues } from "@/lib/validation/exclusive-owner";
 
 import { MOCK_MY_LISTINGS_SEED } from "@/features/properties/your-listings/mock-my-listings";
 
@@ -127,20 +125,15 @@ const mockExclusiveOwners: ExclusiveOwnerItem[] = isTestSampleMode()
 /** Sample owners in Deleted, newest first. */
 const mockDeletedOwners: ExclusiveOwnerItem[] = [];
 
-function digitsOnly(value: string): string {
-    return value.replace(/\D/g, "");
-}
-
 /**
  * On create an empty field is left out. On update it is sent as null — the API
  * keeps a field's old value when it is left out, so clearing needs null.
  */
 function toPayload(input: NewExclusiveOwnerInput, updating = false) {
-    const phoneDigits = normalizeExclusiveOwnerPhone(input.phone);
     const empty = updating ? null : undefined;
     return {
         fullName: input.fullName.trim(),
-        phone: `+91${phoneDigits}`,
+        phone: toE164Phone(input.phone),
         email: input.email.trim() || empty,
         ownerType: input.ownerType,
         society: input.society?.trim() || empty,
@@ -279,12 +272,11 @@ export const exclusiveOwnersApi = withTestNetwork({
 
     async create(input: NewExclusiveOwnerInput): Promise<ExclusiveOwnerItem> {
         if (isMockMode()) {
-            const phoneDigits = normalizeExclusiveOwnerPhone(input.phone);
             const created: ExclusiveOwnerItem = {
                 id: `exclusive_owner_${Date.now()}`,
                 fullName: input.fullName.trim(),
                 name: input.fullName.trim(),
-                phone: `+91${phoneDigits}`,
+                phone: toE164Phone(input.phone),
                 email: input.email.trim() || null,
                 avatarUrl: input.avatarKey ?? null,
                 ownerType: input.ownerType,
@@ -348,7 +340,7 @@ export const exclusiveOwnersApi = withTestNetwork({
         for (const listing of getMockMyListings()) {
             if (listing.exclusiveOwnerId === ownerId) {
                 listing.ownerName = updated.fullName;
-                listing.ownerPhoneDigits = exclusiveOwnerPhoneDigits(updated.phone);
+                listing.ownerPhoneDigits = storedPhoneDigits(updated.phone);
             }
         }
         return updated;
@@ -401,7 +393,7 @@ export const exclusiveOwnersApi = withTestNetwork({
      * replaces a number that another owner has now (409 `phone_in_use`).
      */
     async restore(ownerId: string, phoneDigits?: string): Promise<void> {
-        const phone = phoneDigits ? `+91${normalizeExclusiveOwnerPhone(phoneDigits)}` : undefined;
+        const phone = toE164Phone(phoneDigits) || undefined;
         if (isMockMode()) {
             const index = mockDeletedOwners.findIndex((item) => item.id === ownerId);
             if (index < 0) return;
@@ -431,8 +423,3 @@ export const exclusiveOwnersApi = withTestNetwork({
         });
     },
 });
-
-export function exclusiveOwnerPhoneDigits(phone: string): string {
-    const digits = digitsOnly(phone);
-    return digits.length > 10 ? digits.slice(-10) : digits;
-}

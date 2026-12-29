@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 
+import { formatTelUrl } from "@/lib/format/phone";
 import { cn } from "@/lib/utils";
 import { VISIT_STATUS, visitPrimaryAction } from "@/lib/visits/status";
 import { formatVisitDayHeading, formatVisitTime } from "@/lib/visits/time";
@@ -127,7 +128,7 @@ export const VisitTimelineRow = memo(function VisitTimelineRow({
                             <Button
                                 data-cta="call"
                                 nativeButton={false}
-                                render={<a href={`tel:+91${buyer.phoneDigits}`} />}
+                                render={<a href={formatTelUrl(buyer.phoneDigits)} />}
                                 variant="ghost"
                                 size="sm"
                                 className="px-2"

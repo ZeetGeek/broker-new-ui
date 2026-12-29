@@ -5,7 +5,6 @@ import {
     attachedClientsForProperties,
     soldToClientsForProperties,
 } from "@/lib/api/clients";
-import { exclusiveOwnerPhoneDigits } from "@/lib/api/exclusive-owners";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
 import {
     type CreatePropertyInput,
@@ -16,6 +15,7 @@ import {
     type PropertyPeopleOption,
     type UpdatePropertyInput,
 } from "@/lib/api/properties";
+import { hasDialablePhone, storedPhoneDigits } from "@/lib/format/phone";
 import { dealListingApiQuery } from "@/lib/properties/deal-listing-query";
 import { matchesPropertyCriteria, normalizePropertyCriteria } from "@/lib/properties/list-criteria";
 import {
@@ -373,11 +373,10 @@ export const myListingsApi = withTestNetwork({
         }
         const options = await propertiesApi.peopleOptions(signal);
         const person = (row: PropertyPeopleOption, fallbackName: string): FilterPerson => {
-            const digits = row.phone ? exclusiveOwnerPhoneDigits(row.phone) : "";
             return {
                 id: row.id,
                 name: row.name?.trim() || fallbackName,
-                phoneDigits: digits.length === 10 ? digits : null,
+                phoneDigits: hasDialablePhone(row.phone) ? storedPhoneDigits(row.phone) : null,
                 imageUrl: row.imageUrl ?? null,
                 ownerType: row.ownerType ?? null,
                 clientType: row.clientType ?? null,

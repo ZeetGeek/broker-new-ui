@@ -535,6 +535,7 @@ This is where reuse actually pays on this platform. Each of these exists
 | `<Price>`                | Non-listing money only: buyer offers, budgets, totals, form previews. INR lakh/crore formatting without a commission tip.                                                         |
 | `<PropertyStatusBadge>`  | Status → label + color mapping in one place. Adding a status must not mean editing six files.                                                                                     |
 | `<PhoneNumber>`          | **Contact masking is a product rule.** Owner contact is hidden until a representation is approved. If masking is written by hand anywhere, that is a data leak waiting to happen. |
+| `<PhoneInput>`           | Every phone number field. Shows the account's country and calling code (`US +1`) at the start and cleans pasted numbers. Validate with `isSavableMobile`, never a 10-digit rule.  |
 | `<DateDisplay>`          | dd/mm/yyyy everywhere, with relative form ("2 days ago") in one place.                                                                                                            |
 | `<AreaDisplay>`          | sq ft with thousands separators, carpet vs built-up labelling.                                                                                                                    |
 | `<PropertyCard>`         | One card used by browse, my-properties, and the owner list. Three cards means three photo-loading strategies and three inconsistent layouts.                                      |

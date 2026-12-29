@@ -1,4 +1,5 @@
 import { formatDurationUntil, formatShowingWhen } from "@/lib/format/date";
+import { formatTelUrl, hasDialablePhone } from "@/lib/format/phone";
 import { BROKER_VISIT_SLOTS_HREF, brokerVisitHref } from "@/lib/routes/broker";
 import { OWNER_VISITS_HREF } from "@/lib/routes/owner";
 import { cn } from "@/lib/utils";
@@ -246,10 +247,8 @@ export function NextShowingCard({
         !duration.isPast &&
         duration.minutesRemaining > 0 &&
         duration.minutesRemaining <= STARTING_SOON_MINUTES;
-    const hasPhone = showing.clientPhoneDigits.replace(/\D/g, "").length >= 10;
-    const phoneHref = hasPhone
-        ? `tel:+91${showing.clientPhoneDigits.replace(/\D/g, "").slice(-10)}`
-        : undefined;
+    const hasPhone = hasDialablePhone(showing.clientPhoneDigits);
+    const phoneHref = hasPhone ? formatTelUrl(showing.clientPhoneDigits) : undefined;
     const hasPrice = showing.amountInr > 0;
     /** Locality is often folded into the title already - only join when it adds something. */
     const propertyLine = [showing.configLabel, showing.locality]

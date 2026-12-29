@@ -18,6 +18,7 @@ import {
     isSameCalendarDay,
 } from "@/lib/format/date";
 import { parseMoney } from "@/lib/format/money";
+import { storedPhoneDigits } from "@/lib/format/phone";
 import { isLaunchEventVisible } from "@/lib/notifications/launch-policy";
 import { brokerVisitHref } from "@/lib/routes/broker";
 import { agendaVisitState, isActiveDashboardVisit } from "@/lib/visits/dashboard-state";
@@ -85,10 +86,6 @@ const PIPELINE_LABELS: Record<PipelineStageKey, string> = {
     site_visit: "Site visit",
     negotiation: "Negotiation",
 };
-
-function phoneDigits(value: string | null | undefined): string {
-    return (value ?? "").replace(/\D/g, "").slice(-10);
-}
 
 /**
  * API titles arrive in two shapes: delimited ("3 BHK · Andheri West") and prose
@@ -211,7 +208,7 @@ function mapNextShowing(visit: DashboardVisit | undefined, portal: "broker" | "o
             portal === "owner" ? visit.brokerName || "Broker" : visit.clientName || "Client",
         clientAvatarUrl:
             (portal === "owner" ? visit.brokerAvatarUrl : visit.clientAvatarUrl) || null,
-        clientPhoneDigits: phoneDigits(visit.clientPhone),
+        clientPhoneDigits: storedPhoneDigits(visit.clientPhone),
     };
 }
 
@@ -515,7 +512,7 @@ export function mapBrokerDashboardView(
         requestsWaitingCount: Number(data?.summary?.pendingBrokerRequests ?? 0) || 0,
         reraStatus: mapReraStatus(profile),
         serviceAreas: profile?.broker?.serviceAreas ?? [],
-        phoneDigits: phoneDigits(profile?.phone),
+        phoneDigits: storedPhoneDigits(profile?.phone),
         email: profile?.email ?? "",
         nextShowing: mapNextShowing(nextActiveVisit(visits)),
         today: mapTodayAgenda(visits, now),
@@ -551,7 +548,7 @@ export function mapBrokerDashboardViewFromMock(
         requestsWaitingCount: mock.requestsWaitingCount,
         reraStatus: mock.reraStatus,
         serviceAreas: profile?.broker?.serviceAreas ?? mock.serviceAreas,
-        phoneDigits: phoneDigits(profile?.phone) || mock.phoneDigits,
+        phoneDigits: storedPhoneDigits(profile?.phone) || mock.phoneDigits,
         email: profile?.email ?? mock.email,
         nextShowing: showing
             ? {
@@ -697,7 +694,7 @@ export function mapOwnerDashboardView(
         glanceVisits: mapOwnerGlanceVisits(visits),
         glanceInvites: mapOwnerGlanceInvites(data?.ownerInvites),
         activity: mapActivity(data?.activity),
-        phoneDigits: phoneDigits(profile?.phone),
+        phoneDigits: storedPhoneDigits(profile?.phone),
         email: profile?.email ?? "",
         city,
         userName: fullName,

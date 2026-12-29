@@ -7,14 +7,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { canEditExclusiveOwners, exclusiveOwnersApi } from "@/lib/api/exclusive-owners";
 import { type DeletedPhoneHolder, deletedPhoneHolderFrom } from "@/lib/contacts/contact-conflict";
+import { toE164Phone } from "@/lib/format/phone";
+import { clientPhoneCountry, savableMobile } from "@/lib/validation/client-phone";
 import {
-    exclusiveOwnerFormSchema,
+    createExclusiveOwnerFormSchema,
     type ExclusiveOwnerFormValues,
-    normalizeExclusiveOwnerPhone,
 } from "@/lib/validation/exclusive-owner";
 import { useLocationOptions } from "@/hooks/use-locations";
+import { useMarket } from "@/hooks/use-market";
 
-import { CallIcon, UserRound } from "@/components/shared/icons";
+import { UserRound } from "@/components/shared/icons";
 import { LocalityCombobox } from "@/components/shared/locality-combobox";
 
 import { FEATURE_RERA_VERIFICATION } from "@/config/index";
@@ -26,6 +28,7 @@ import {
     type EmbeddedContactForm,
     FormField,
     NotesField,
+    PhoneField,
     TextField,
 } from "@/features/contacts/contact-form-ui";
 import {
@@ -78,7 +81,7 @@ function valuesFromOwner(
     const details = owner.details;
     return {
         fullName: owner.name,
-        phone: owner.phoneDigits ?? "",
+        phone: toE164Phone(owner.phoneDigits),
         email: details?.email ?? "",
         ownerType:
             details?.ownerType === "builder" || details?.ownerType === "company"
@@ -140,8 +143,18 @@ export function AddOwnerModal({
     >(null);
     const { restore, restoringId, dialog: restoreDialog } = useRestoreContact();
 
+    const market = useMarket();
+    const phoneCountry = clientPhoneCountry(market?.iso2);
+    const savedPhone = toE164Phone(owner?.phoneDigits);
+    const phoneSchema = useMemo(
+        () => createExclusiveOwnerFormSchema(phoneCountry, market?.name, savedPhone),
+        [phoneCountry, market?.name, savedPhone],
+    );
+    /** Reached only after the form accepted the number, so the country is known. */
+    const phoneToSave = (phone: string) => savableMobile(phone, phoneCountry ?? "", savedPhone);
+
     const form = useForm<ExclusiveOwnerFormValues>({
-        resolver: zodResolver(exclusiveOwnerFormSchema),
+        resolver: zodResolver(phoneSchema),
         defaultValues: emptyValues(locationDefaults),
         mode: "onSubmit",
     });
@@ -207,7 +220,7 @@ export function AddOwnerModal({
         const avatarKey = await resolveAvatarKey();
         const saved = await exclusiveOwnersApi.create({
             ...parsed,
-            phone: normalizeExclusiveOwnerPhone(parsed.phone),
+            phone: phoneToSave(parsed.phone),
             avatarKey,
             ...(releaseDeletedPhone ? { releaseDeletedPhone } : {}),
         });
@@ -228,6 +241,7 @@ export function AddOwnerModal({
                 if (owner) {
                     const saved = await exclusiveOwnersApi.update(owner.id, {
                         ...parsed,
+                        phone: phoneToSave(parsed.phone),
                         avatarKey: await resolveAvatarKey(),
                         ...(releaseDeletedPhone ? { releaseDeletedPhone } : {}),
                     });
@@ -336,22 +350,17 @@ export function AddOwnerModal({
                                 error={errors.fullName?.message}
                                 placeholder="e.g. Ramesh Patel"
                             />
-                            <TextField
+                            <PhoneField
                                 label="Mobile"
-                                startIcon={CallIcon}
                                 required
-                                inputMode="numeric"
-                                maxLength={10}
                                 value={values.phone ?? ""}
                                 onValueChange={(phone) =>
-                                    setValue("phone", phone.replace(/\D/g, "").slice(0, 10), {
+                                    setValue("phone", phone, {
                                         shouldDirty: true,
                                         shouldValidate: true,
                                     })
                                 }
                                 error={errors.phone?.message}
-                                placeholder="e.g. 98765 43210"
-                                hint="India (+91) mobile number"
                             />
                         </div>
                     </WizardSection>

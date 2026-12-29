@@ -2,7 +2,12 @@
 
 import type { ReactNode } from "react";
 
-import { formatPhoneIn, formatTelUrl, formatWhatsAppUrl } from "@/lib/format/phone";
+import {
+    formatPhoneIn,
+    formatTelUrl,
+    formatWhatsAppUrl,
+    hasDialablePhone,
+} from "@/lib/format/phone";
 import { cn } from "@/lib/utils";
 
 import { CallIcon, WhatsAppIcon } from "@/components/shared/icons";
@@ -36,8 +41,8 @@ export function PropertyOwnerContactActions({
     ownerName: string;
     ownerPhoneDigits?: string | null;
 }) {
-    const digits = ownerPhoneDigits?.replace(/\D/g, "") ?? "";
-    const canContact = digits.length >= 10;
+    const digits = ownerPhoneDigits ?? "";
+    const canContact = hasDialablePhone(digits);
     const phoneLabel = canContact ? formatPhoneIn(digits) : null;
     const tip = phoneLabel ?? "Attach an owner with a phone number first";
 

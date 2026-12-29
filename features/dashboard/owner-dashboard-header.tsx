@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { formatPlaceName } from "@/lib/format/owner-listings-labels";
+import { hasDialablePhone } from "@/lib/format/phone";
 import {
     OWNER_PROFILE_HREF,
     OWNER_PROPERTIES_NEW_HREF,
@@ -16,7 +17,7 @@ import { Badge, badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-import { DashboardContactLine, hasPhoneNumber } from "./dashboard-contact-line";
+import { DashboardContactLine } from "./dashboard-contact-line";
 import {
     countPhrase,
     DashboardMetaDivider,
@@ -170,7 +171,7 @@ export function OwnerDashboardHeader({
     email,
     city,
 }: OwnerDashboardHeaderProps) {
-    const showContact = hasPhoneNumber(phoneDigits) || Boolean(email);
+    const showContact = hasDialablePhone(phoneDigits) || Boolean(email);
 
     return (
         <DashboardPageHeader
