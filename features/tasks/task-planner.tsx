@@ -54,6 +54,7 @@ import {
 import { QuickAddComposer } from "./quick-add-composer";
 import { type QuickAddCatalogs, taskDisplayTitle } from "./quick-add-parse";
 import { shiftTaskDate } from "./recurrence";
+import { TaskLineSkeleton } from "./task-line-skeleton";
 import { TaskLine, type TaskRowActions } from "./task-list";
 import { TaskLists } from "./task-lists";
 import { usePlannerColumns } from "./use-planner-columns";
@@ -77,6 +78,8 @@ export type TaskPlannerProps = TaskRowActions & {
     notebookBusy: boolean;
     onNotebookChange: (updater: NotebookUpdater) => Promise<boolean>;
     tasks: Task[];
+    /** Task being saved; its column shows a placeholder row. */
+    adding: Task | null;
     sort: TaskSort;
     catalogs: QuickAddCatalogs;
     onAdd: (
@@ -95,6 +98,7 @@ export type TaskPlannerProps = TaskRowActions & {
 
 export function TaskPlanner({
     tasks,
+    adding,
     sort,
     catalogs,
     onAdd,
@@ -447,6 +451,7 @@ export function TaskPlanner({
                                     sort,
                                     dragPreview,
                                 )}
+                                adding={!!adding && plannerDate(adding, today) === day}
                                 catalogs={catalogs}
                                 onAdd={add}
                                 actions={rowActions}
@@ -461,6 +466,7 @@ export function TaskPlanner({
                     notebookBusy={notebookBusy}
                     onNotebookChange={onNotebookChange}
                     tasks={tasks}
+                    adding={adding}
                     sort={sort}
                     catalogs={catalogs}
                     onAdd={add}
@@ -502,6 +508,7 @@ export type TaskPlannerColumnProps = {
     date: string | null;
     today: string;
     tasks: Task[];
+    adding?: boolean;
     catalogs: QuickAddCatalogs;
     onAdd: TaskPlannerProps["onAdd"];
     actions: TaskRowActions;
@@ -514,6 +521,7 @@ export function PlannerColumn({
     date,
     today,
     tasks,
+    adding = false,
     catalogs,
     onAdd,
     actions,
@@ -561,6 +569,7 @@ export function PlannerColumn({
                             actions={actions}
                         />
                     ))}
+                    {adding && <TaskLineSkeleton />}
                     <li className={styles.composerLine}>
                         <QuickAddComposer
                             key={date ?? listId ?? "someday"}
@@ -574,7 +583,7 @@ export function PlannerColumn({
                         />
                     </li>
                     {Array.from(
-                        { length: Math.max(0, minimumLines - tasks.length - 1) },
+                        { length: Math.max(0, minimumLines - tasks.length - Number(adding) - 1) },
                         (_, index) => (
                             <li key={`line-${index}`} className={styles.blankLine} aria-hidden />
                         ),

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { isMockMode } from "@/lib/api/mock-mode";
@@ -65,7 +67,10 @@ export function useTasks(accountId: string) {
     const save = async (next: Task[]): Promise<void> => {
         await mutation.mutateAsync(next);
     };
-    const update = async (updater: TaskUpdater): Promise<void> => {
+    const [pendingAdd, setPendingAdd] = useState<Task | null>(null);
+    /** Pass the new task as `adding` so lists can hold its place until it is saved. */
+    const update = async (updater: TaskUpdater, adding?: Task): Promise<void> => {
+        setPendingAdd(adding ?? null);
         await mutation.mutateAsync(updater);
     };
     const reset = async (): Promise<void> => {
@@ -75,8 +80,14 @@ export function useTasks(accountId: string) {
         }
         await query.refetch({ throwOnError: true });
     };
+    // Derived, so the placeholder and the saved row swap in the same render.
+    const adding =
+        busy && pendingAdd && !query.data?.some((task) => task.id === pendingAdd.id)
+            ? pendingAdd
+            : null;
     return {
         tasks: query.data ?? [],
+        adding,
         isLoading: query.isPending,
         // A failed background poll keeps the tasks already on screen; only a
         // first load with nothing cached is an error.

@@ -60,9 +60,10 @@ import {
     type NotebookTab,
     renameNotebookItem,
     reorderNotebookTab,
+    taskListId,
 } from "./notebook-model";
 import type { NotebookUpdater } from "./notebook-store";
-import { plannerColumnTasks, type PlannerDragPreview } from "./planner-model";
+import { plannerColumnTasks, plannerDate, type PlannerDragPreview } from "./planner-model";
 import type { TaskPlannerColumnProps, TaskPlannerProps } from "./task-planner";
 import { PlannerColumn } from "./task-planner";
 
@@ -77,6 +78,7 @@ export type TaskListsProps = Pick<
     | "onNotebookChange"
     | "tasks"
     | "sort"
+    | "adding"
     | "catalogs"
     | "onAdd"
 > & {
@@ -97,6 +99,7 @@ export function TaskLists({
     onNotebookChange,
     tasks,
     sort,
+    adding,
     catalogs,
     onAdd,
     activeTab,
@@ -491,6 +494,11 @@ export function TaskLists({
                                                     sort,
                                                     dragPreview,
                                                 )}
+                                                adding={
+                                                    !!adding &&
+                                                    plannerDate(adding, today) === null &&
+                                                    taskListId(adding, notebook) === list.id
+                                                }
                                                 catalogs={catalogs}
                                                 onAdd={onAdd}
                                                 actions={actions}
