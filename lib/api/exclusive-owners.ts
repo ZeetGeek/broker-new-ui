@@ -1,5 +1,6 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
+import { DEMO_REGION, demoPhoneE164 } from "@/lib/testing/demo/market";
 import { DEMO_OWNERS } from "@/lib/testing/demo/people";
 import { testData } from "@/lib/testing/test-data";
 import { withTestNetwork } from "@/lib/testing/test-network";
@@ -89,13 +90,13 @@ const mockExclusiveOwners: ExclusiveOwnerItem[] = testData(
         id: owner.id,
         fullName: owner.name,
         name: owner.name,
-        phone: `+91${owner.phoneDigits}`,
+        phone: demoPhoneE164(owner.phoneDigits),
         email: owner.email,
         avatarUrl: owner.avatarUrl ?? null,
         ownerType: owner.ownerType,
         society: owner.society,
         area: owner.area,
-        country: "India",
+        country: DEMO_REGION.country,
         state: owner.state,
         city: owner.city,
         pincode: owner.pincode,

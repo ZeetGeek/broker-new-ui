@@ -55,10 +55,10 @@ export function LandingPhone() {
                 <Reveal className="relative -mbe-14 self-end md:order-first md:-mbe-24">
                     <ScrollRise className="flex justify-center">
                         <AppImage
-                            src="/landing/phone-hand.webp"
-                            alt="A hand holding a phone"
-                            width={885}
-                            height={1567}
+                            src="/landing/phone-hand-app.webp"
+                            alt={`The ${APP_NAME} dashboard on a phone held in one hand`}
+                            width={1000}
+                            height={1769}
                             placeholder="empty"
                             fallbackSrc={null}
                             sizes="(min-width: 768px) 360px, 80vw"

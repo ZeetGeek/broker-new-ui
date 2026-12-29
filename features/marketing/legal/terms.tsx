@@ -5,7 +5,7 @@ import { TRIAL_DAYS } from "@/config/pricing";
 
 import { LegalPage, type LegalSection } from "./legal-page";
 
-// Values in square brackets come from config/legal.ts and are still to be decided.
+// Company details come from config/legal.ts.
 // Have a lawyer review this text before relying on it.
 const SECTIONS: LegalSection[] = [
     {
@@ -13,7 +13,7 @@ const SECTIONS: LegalSection[] = [
         blocks: [
             {
                 kind: "p",
-                text: `These terms are the agreement between you and ${LEGAL.companyName} (“${APP_NAME}”, “we”, “us”), which runs the ${APP_NAME} website and app. ${APP_NAME} is a CRM that helps real estate brokers manage listings, clients, owners, site visits, deals, tasks and earnings.`,
+                text: `These terms are the agreement between you and ${LEGAL.companyName} (“we”, “us”), which runs the ${APP_NAME} website and app. ${APP_NAME} is a CRM that helps real estate brokers manage listings, clients, owners, site visits, deals, tasks and earnings.`,
             },
             {
                 kind: "p",
@@ -258,7 +258,7 @@ const SECTIONS: LegalSection[] = [
                 kind: "list",
                 items: [
                     "neither you nor we are responsible to the other for indirect losses, or for lost deals, commission, profit or reputation",
-                    `our total responsibility for all claims in any 12-month period is limited to the amount you paid us in that period, or ${LEGAL.liabilityFloor}, whichever is higher`,
+                    `our total responsibility for all claims in any 12-month period is limited to the amount you paid us in that period`,
                 ],
             },
             {
@@ -311,7 +311,7 @@ const SECTIONS: LegalSection[] = [
             {
                 kind: "p",
                 lead: "Law and courts.",
-                text: `The laws of India apply to these terms, and the courts in ${LEGAL.courtsCity}, India, will decide any dispute. If the law where you live gives you rights that a contract cannot remove, you keep those rights.`,
+                text: `The laws of India apply to these terms, and the courts in India will decide any dispute. If the law where you live gives you rights that a contract cannot remove, you keep those rights.`,
             },
             {
                 kind: "p",
@@ -328,7 +328,6 @@ const SECTIONS: LegalSection[] = [
                 kind: "address",
                 lines: [
                     { text: LEGAL.companyName, strong: true },
-                    { text: LEGAL.registeredAddress },
                     { text: `Email: ${SUPPORT_EMAIL}` },
                 ],
             },

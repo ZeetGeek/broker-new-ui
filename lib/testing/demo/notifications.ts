@@ -1,6 +1,6 @@
-import { DEFAULT_CURRENCY } from "@/lib/format/currency";
 import { formatPrice } from "@/lib/format/price";
 
+import { DEMO_CURRENCY } from "./market";
 import { daysAgo, hoursAgo } from "./time";
 
 /**
@@ -19,7 +19,7 @@ export type DemoNotification = {
     isRead: boolean;
 };
 
-const price = (amountInr: number) => formatPrice(amountInr, DEFAULT_CURRENCY);
+const price = (amount: number) => formatPrice(amount, DEMO_CURRENCY);
 
 export const DEMO_NOTIFICATIONS: DemoNotification[] = [
     {
@@ -27,7 +27,7 @@ export const DEMO_NOTIFICATIONS: DemoNotification[] = [
         type: "visit_reminder",
         referenceType: "visit",
         title: "Visit today at 6:00 PM",
-        body: "Daniel Rodrigues · Coral Bay 4 BHK villa, Juhu",
+        body: "Daniel Rodrigues · Coral Bay villa, Coconut Grove",
         href: "/broker/visits",
         createdAt: hoursAgo(0.5),
         isRead: false,
@@ -37,7 +37,7 @@ export const DEMO_NOTIFICATIONS: DemoNotification[] = [
         type: "task_reminder",
         referenceType: "task",
         title: "Task due today",
-        body: "Call Emma about the counter offer · Skyline Tower 3 BHK flat",
+        body: "Call Emma about the counter offer · Skyline Tower flat",
         href: "/broker/tasks",
         createdAt: hoursAgo(1.25),
         isRead: false,
@@ -47,7 +47,7 @@ export const DEMO_NOTIFICATIONS: DemoNotification[] = [
         type: "visit_reminder",
         referenceType: "visit",
         title: "Add how the visit went",
-        body: "Priya Sharma · Maple Row 3 BHK row house · yesterday at 6:30 PM",
+        body: "Priya Sharma · Maple Row townhouse · yesterday at 6:30 PM",
         href: "/broker/visits",
         createdAt: hoursAgo(3),
         isRead: false,
@@ -57,7 +57,7 @@ export const DEMO_NOTIFICATIONS: DemoNotification[] = [
         type: "task_reminder",
         referenceType: "task",
         title: "Task overdue",
-        body: "Send the share certificate to Daniel · due yesterday",
+        body: "Send the HOA documents to Daniel · due yesterday",
         href: "/broker/tasks",
         createdAt: hoursAgo(15),
         isRead: false,
@@ -67,7 +67,7 @@ export const DEMO_NOTIFICATIONS: DemoNotification[] = [
         type: "offer_accepted",
         referenceType: "lead",
         title: "Offer accepted",
-        body: `Sofia Pereira · Park Street shop · ${price(2_28_00_000)}`,
+        body: `Sofia Pereira · Park Street shop · ${price(478_000)}`,
         href: "/broker/pipeline",
         createdAt: hoursAgo(20),
         isRead: true,
@@ -77,7 +77,7 @@ export const DEMO_NOTIFICATIONS: DemoNotification[] = [
         type: "visit_cancelled",
         referenceType: "visit",
         title: "Visit cancelled",
-        body: "Maria Fernandes · Palm Grove 2 BHK flat · book a new slot",
+        body: "Maria Fernandes · Palm Grove flat · book a new slot",
         href: "/broker/visits",
         createdAt: daysAgo(1, 3),
         isRead: true,
@@ -97,7 +97,7 @@ export const DEMO_NOTIFICATIONS: DemoNotification[] = [
         type: "deal_closed",
         referenceType: "lead",
         title: "Deal closed",
-        body: `Sunil Rao · Garden Court 2 BHK flat · ${price(1_82_00_000)}`,
+        body: `Marcus Johnson · Garden Court flat · ${price(538_000)}`,
         href: "/broker/pipeline",
         createdAt: daysAgo(9),
         isRead: true,

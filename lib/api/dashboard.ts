@@ -2,6 +2,7 @@ import { apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
 import { DEMO_ACTIVITY } from "@/lib/testing/demo/activity";
 import { DEMO_DEALS } from "@/lib/testing/demo/deals";
+import { DEMO_BROKER } from "@/lib/testing/demo/market";
 import { testData, testSnapshot } from "@/lib/testing/test-data";
 import { withTestNetwork } from "@/lib/testing/test-network";
 
@@ -244,7 +245,7 @@ export const dashboardApi = withTestNetwork({
             return Promise.resolve(
                 testSnapshot({
                     portal: "broker",
-                    greeting: { firstName: "Zeet", fullName: "Zeet Patel" },
+                    greeting: { firstName: DEMO_BROKER.firstName, fullName: DEMO_BROKER.fullName },
                     dayStreak: 2,
                     summary: {
                         pendingBrokerRequests: 4,

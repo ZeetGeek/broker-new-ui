@@ -4,7 +4,8 @@ import { nextDemoVisitAt } from "./visits";
 /**
  * One client on one property. Sixteen deals are live across the four stages,
  * eight closed over the last six months (they drive Earnings), and three were
- * lost. Client and listing ids point at `people.ts` and `listings.ts`.
+ * lost. Client and listing ids point at `people.ts` and `listings.ts`. Offers and
+ * closing prices are in US dollars (see `market.ts`).
  */
 export type DemoDeal = {
     id: string;
@@ -40,8 +41,8 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactMethod: "call",
         nextFollowUpAt: daysAhead(1),
         source: "reference",
-        note: "Offered ₹4.62 Cr. Emma wants ₹4.7 Cr and a handover within 60 days. Meeting tomorrow to settle.",
-        offerAmountInr: 4_62_00_000,
+        note: "Offered $1.39M. Emma wants $1.42M and a handover within 60 days. Meeting tomorrow to settle.",
+        offerAmountInr: 1_390_000,
         offerStatus: "pending",
     },
     // Visit
@@ -79,8 +80,8 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(1, 4),
         lastContactMethod: "call",
         source: "website",
-        note: "Offered ₹1.3 L a month on a two year company lease. Kavita is checking with her accountant.",
-        offerAmountInr: 1_30_000,
+        note: "Offered $4,900 a month on a two year company lease. Laura is checking with her accountant.",
+        offerAmountInr: 4_900,
         offerStatus: "pending",
     },
     {
@@ -94,8 +95,8 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactMethod: "call",
         nextFollowUpAt: daysAhead(2),
         source: "reference",
-        note: "Offer accepted at ₹2.28 Cr and the token is paid. The agreement draft is with her lawyer.",
-        offerAmountInr: 2_28_00_000,
+        note: "Offer accepted at $478K and the deposit is paid. The contract draft is with her lawyer.",
+        offerAmountInr: 478_000,
         offerStatus: "accepted",
     },
     {
@@ -120,7 +121,7 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(1),
         lastContactMethod: "visit",
         source: "reference",
-        note: "Saw row house 14 yesterday. Coming back with her husband to compare it with number 16.",
+        note: "Saw townhouse 14 yesterday. Coming back with her husband to compare it with number 16.",
     },
     {
         id: "dl_008",
@@ -243,8 +244,8 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(9),
         lastContactMethod: "visit",
         source: "reference",
-        note: "Registration done. Keys handed over the same evening.",
-        closedAmountInr: 1_82_00_000,
+        note: "Closing done. Keys handed over the same evening.",
+        closedAmountInr: 538_000,
         resolvedAt: daysAgo(9),
     },
     {
@@ -257,8 +258,8 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(24),
         lastContactMethod: "call",
         source: "website",
-        note: "Eleven month lease signed. Deposit of three months received.",
-        closedAmountInr: 48_000,
+        note: "Twelve month lease signed. First month and deposit received.",
+        closedAmountInr: 2_350,
         resolvedAt: daysAgo(24),
     },
     {
@@ -271,8 +272,8 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(38),
         lastContactMethod: "visit",
         source: "walk_in",
-        note: "Row house 9 registered. Sam paid the brokerage within the week.",
-        closedAmountInr: 2_78_00_000,
+        note: "Townhouse 9 has closed. Sam paid the commission within the week.",
+        closedAmountInr: 622_000,
         resolvedAt: daysAgo(38),
     },
     {
@@ -286,7 +287,7 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactMethod: "call",
         source: "reference",
         note: "Two year lease with a 5% increase in the second year.",
-        closedAmountInr: 95_000,
+        closedAmountInr: 3_600,
         resolvedAt: daysAgo(66),
     },
     {
@@ -299,8 +300,8 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(96),
         lastContactMethod: "visit",
         source: "reference",
-        note: "Closed ₹15 L under the asking price. Daniel moved in a month later.",
-        closedAmountInr: 6_05_00_000,
+        note: "Closed $25K under the asking price. Daniel moved in a month later.",
+        closedAmountInr: 1_360_000,
         resolvedAt: daysAgo(96),
     },
     {
@@ -313,8 +314,8 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(128),
         lastContactMethod: "call",
         source: "website",
-        note: "Loan came through in two weeks. Registration done.",
-        closedAmountInr: 1_60_00_000,
+        note: "Mortgage came through in two weeks. Closing done.",
+        closedAmountInr: 482_000,
         resolvedAt: daysAgo(128),
     },
     {
@@ -327,8 +328,8 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(150),
         lastContactMethod: "whatsapp",
         source: "website",
-        note: "Eleven month lease signed.",
-        closedAmountInr: 55_000,
+        note: "Twelve month lease signed.",
+        closedAmountInr: 2_450,
         resolvedAt: daysAgo(150),
     },
     {
@@ -341,8 +342,8 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(172),
         lastContactMethod: "visit",
         source: "reference",
-        note: "Registration done. Naresh has since asked us to sell his Kihim plot.",
-        closedAmountInr: 1_45_00_000,
+        note: "Closing done. Henry has since asked us to sell his Key Largo plot.",
+        closedAmountInr: 412_000,
         resolvedAt: daysAgo(172),
     },
     // Lost
@@ -356,7 +357,7 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(6),
         lastContactMethod: "call",
         source: "website",
-        note: "The rent is above her budget and Powai is too far from her office.",
+        note: "The rent is above her budget and Doral is too far from her office.",
         resolvedAt: daysAgo(6),
         lostReason: "price",
         lostFromStage: "contacted",
@@ -371,7 +372,7 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(19),
         lastContactMethod: "visit",
         source: "reference",
-        note: "Decided he wants a sea-facing apartment, not a villa. Now looking at the Worli penthouse.",
+        note: "Decided he wants an ocean-view apartment, not a villa. Now looking at the South Beach penthouse.",
         resolvedAt: daysAgo(19),
         lostReason: "changed_mind",
         lostFromStage: "visit",
@@ -386,7 +387,7 @@ export const DEMO_DEALS: DemoDeal[] = [
         lastContactedAt: daysAgo(11),
         lastContactMethod: "visit",
         source: "walk_in",
-        note: "Needs four bedrooms for the joint family. Three were not enough.",
+        note: "Needs four bedrooms for three generations. Three were not enough.",
         resolvedAt: daysAgo(11),
         lostReason: "changed_mind",
         lostFromStage: "visit",

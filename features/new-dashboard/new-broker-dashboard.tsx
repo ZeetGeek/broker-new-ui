@@ -183,6 +183,10 @@ export function NewBrokerDashboard() {
     }, [dispatch, queryClient]);
     const hydrated = useAppSelector((state) => state.auth.hydrated);
     const accountId = useAppSelector((state) => state.auth.user?.id) ?? "design-preview";
+    // The app clock is India time for every account (known gap). Only name the
+    // zone where it is the account's own; elsewhere the label would read odd.
+    const accountCountry = useAppSelector((state) => state.auth.user?.country?.iso2);
+    const showZoneLabel = !accountCountry || accountCountry === "IN";
     const tasks = useTasks(accountId);
     const { data, profile, status, error } = useAppSelector((state) => state.dashboard);
     const [now, setNow] = useState<Date | null>(null);
@@ -363,7 +367,7 @@ export function NewBrokerDashboard() {
                                 minute: "2-digit",
                                 hour12: true,
                             }).format(now)}
-                            {" · India time"}
+                            {showZoneLabel ? " · India time" : null}
                         </time>
                         <span aria-hidden className={styles.metadataDivider}>
                             ·

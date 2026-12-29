@@ -39,30 +39,37 @@ export function LandingHero() {
             {/* Outside the section: the hero's own stacking would trap the fixed bar under later sections. */}
             <LandingHeader />
             <ScrollProgress />
-            <section className="relative isolate flex flex-col overflow-clip bg-brand-ink text-canvas min-block-svh">
-                <ParallaxLayer className="-z-10">
-                    <div className="absolute inset-0 animate-landing-settle">
-                        {LANDING_ART.hero.src ? (
-                            <AppImage
-                                src={LANDING_ART.hero.src}
-                                alt=""
-                                fill
-                                priority
-                                sizes="100vw"
-                                className="object-cover"
-                            />
-                        ) : (
-                            // Looping aerial video; phones and reduced-motion get the still poster.
-                            <HeroBg />
-                        )}
-                    </div>
-                </ParallaxLayer>
-                {/* Even dark wash, deeper at the top and bottom, so text reads on any photo. */}
-                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-ink/55" />
+            <section className="relative isolate flex flex-col bg-surface pbe-6 text-canvas min-block-svh md:pbe-10">
+                {/* Dark backdrop stops short of the bottom, so the lower part of the
+                    dashboard window sits on the white section below. */}
                 <div
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 bg-linear-to-b from-brand-ink/80 via-transparent to-brand-ink"
-                />
+                    className="absolute inset-x-0 inset-bs-0 inset-be-16 -z-10 overflow-clip bg-brand-ink md:inset-be-32 lg:inset-be-48"
+                >
+                    <ParallaxLayer className="-z-10">
+                        <div className="absolute inset-0 animate-landing-settle">
+                            {LANDING_ART.hero.src ? (
+                                <AppImage
+                                    src={LANDING_ART.hero.src}
+                                    alt=""
+                                    fill
+                                    priority
+                                    sizes="100vw"
+                                    className="object-cover"
+                                />
+                            ) : (
+                                // Looping aerial video; phones and reduced-motion get the still poster.
+                                <HeroBg />
+                            )}
+                        </div>
+                    </ParallaxLayer>
+                    {/* Even dark wash, deeper at the top and bottom, so text reads on any photo. */}
+                    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-ink/55" />
+                    <div
+                        aria-hidden="true"
+                        className="absolute inset-0 -z-10 bg-linear-to-b from-brand-ink/80 via-transparent to-brand-ink"
+                    />
+                </div>
 
                 {/* Room for the fixed bar, so the hero content centres below it. */}
                 <div aria-hidden="true" className="shrink-0 block-18 md:block-20" />
@@ -149,11 +156,10 @@ export function LandingHero() {
                     </ul>
                 </div>
 
-                {/* Safari window, pushed past the hero's bottom edge so the section clips its
-                    rounded lower corners. Empty until the app screenshot is ready. */}
+                {/* Safari window: top on the dark hero, bottom spilling onto white. */}
                 <div style={riseDelay(300)} className={cn(CONTAINER, "animate-landing-rise")}>
                     {/* Starts a little low and rises as the page scrolls, like a window sliding up. */}
-                    <ScrollRise className="relative mx-auto -mbe-3 max-inline-6xl md:-mbe-10">
+                    <ScrollRise className="relative mx-auto overflow-clip rounded-inner bg-surface max-inline-6xl md:rounded-card">
                         <AppImage
                             src="/landing/browser-safari.svg"
                             alt=""
@@ -163,6 +169,23 @@ export function LandingHero() {
                             fallbackSrc={null}
                             className="block-auto inline-full"
                         />
+                        {/* Dashboard screenshot fills the window below the 52-unit toolbar.
+                            Captured at 1500×802 CSS px ×2.56 (3840×2053) so the page fills the window edge to edge. */}
+                        <div className="absolute inset-0 flex flex-col">
+                            <span aria-hidden="true" className="aspect-1500/52 shrink-0" />
+                            <div className="relative flex-1">
+                                <AppImage
+                                    src="/landing/hero-dashboard-zeet.webp"
+                                    alt={`${APP_NAME} dashboard with today's visits, deal pipeline and tasks`}
+                                    fill
+                                    priority
+                                    sizes="(min-width: 1200px) 1152px, 100vw"
+                                    quality={90}
+                                    fallbackSrc={null}
+                                    className="object-cover object-top"
+                                />
+                            </div>
+                        </div>
                         {/* Address bar label: the toolbar is 52 of the window's 1500 units. */}
                         <div
                             aria-hidden="true"
@@ -172,6 +195,12 @@ export function LandingHero() {
                         </div>
                     </ScrollRise>
                 </div>
+                {/* White fade over the window's lower edge and shadow. Same height as the
+                    white strip below the dark backdrop, so it never tints the dark part. */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 inset-be-0 bg-linear-to-b from-surface/0 to-surface to-75% block-16 md:block-32 lg:block-48"
+                />
             </section>
         </>
     );

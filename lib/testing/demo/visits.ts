@@ -1,8 +1,8 @@
 import { daysAgo, indiaDayAt } from "./time";
 
 /**
- * The demo broker's visit diary, keyed by deal. Times are India clock times on
- * days counted from today, so "today" always has four visits whenever the
+ * The demo broker's visit diary, keyed by deal. Times are on the app's clock
+ * (it runs on India time for every account today), on days counted from today, so "today" always has four visits whenever the
  * sample account is opened.
  */
 export type DemoVisit = {
@@ -76,7 +76,7 @@ export const DEMO_VISITS: DemoVisit[] = [
         minute: 0,
         durationMinutes: 45,
         outcome: "open",
-        notes: "Booked again after the missed visit. Rekha will arrange terrace access.",
+        notes: "Booked again after the missed visit. Elena will arrange terrace access.",
         bookedDaysAgo: 1,
     },
     {
@@ -98,7 +98,7 @@ export const DEMO_VISITS: DemoVisit[] = [
         minute: 0,
         durationMinutes: 60,
         outcome: "open",
-        notes: "Second visit with her husband. Show row houses 14 and 16.",
+        notes: "Second visit with her husband. Show townhouses 14 and 16.",
         bookedDaysAgo: 0,
     },
     {
@@ -109,7 +109,7 @@ export const DEMO_VISITS: DemoVisit[] = [
         minute: 0,
         durationMinutes: 60,
         outcome: "open",
-        notes: "Meet at Mandwa jetty at 10:15. Carry a copy of the 7/12 extract.",
+        notes: "Meet at the community gate at 10:45. Carry a copy of the survey.",
         bookedDaysAgo: 2,
     },
     // Earlier
@@ -165,7 +165,7 @@ export const DEMO_VISITS: DemoVisit[] = [
         minute: 30,
         durationMinutes: 60,
         outcome: "completed",
-        notes: "Spent most of the hour in the garden. Asked for the society's share certificate.",
+        notes: "Spent most of the hour in the garden. Asked for the HOA documents.",
         bookedDaysAgo: 7,
     },
     {
@@ -209,7 +209,7 @@ export const DEMO_VISITS: DemoVisit[] = [
         minute: 0,
         durationMinutes: 30,
         outcome: "completed",
-        notes: "Final visit before the token payment.",
+        notes: "Final walkthrough before closing.",
         bookedDaysAgo: 18,
     },
     {

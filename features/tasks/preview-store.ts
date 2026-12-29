@@ -246,7 +246,7 @@ export function demoTasks(now = Date.now()): Task[] {
     const list: [string, DemoTaskFields][] = [
         // Overdue
         [
-            "Send the share certificate to Daniel",
+            "Send the HOA documents to Daniel",
             {
                 day: -1,
                 time: "16:00",
@@ -256,7 +256,7 @@ export function demoTasks(now = Date.now()): Task[] {
                 ownerId: "ow_002",
                 priority: "high",
                 details:
-                    "Arjun has the original. Ask him for a scan and forward it before the second visit.",
+                    "Arjun has the originals. Ask him for a scan and forward it before the second visit.",
             },
         ],
         [
@@ -267,12 +267,12 @@ export function demoTasks(now = Date.now()): Task[] {
                 propertyId: "own_013",
                 ownerId: "ow_009",
                 priority: "medium",
-                details: "Rahul said he would send them by Monday. Remind him if they are not in.",
+                details: "Ryan said he would send them by Monday. Remind him if they are not in.",
             },
         ],
         // Done this morning
         [
-            "Confirm the visit with Mei",
+            "Confirm the visit with Hana",
             {
                 day: 0,
                 time: "08:30",
@@ -306,7 +306,7 @@ export function demoTasks(now = Date.now()): Task[] {
                 ownerId: "ow_001",
                 priority: "urgent",
                 details:
-                    "Rohan is at ₹4.62 Cr. Ask if she will meet at ₹4.66 Cr with a 60 day handover.",
+                    "Rohan is at $1.39M. Ask if she will meet at $1.41M with a 60 day handover.",
             },
         ],
         [
@@ -319,12 +319,11 @@ export function demoTasks(now = Date.now()): Task[] {
                 clientId: "cl_005",
                 propertyId: "own_012",
                 priority: "high",
-                details:
-                    "Two year company lease. His office needs a GST invoice for the brokerage.",
+                details: "Two year company lease. His office needs an invoice for the commission.",
             },
         ],
         [
-            "Collect the token receipt from Sofia",
+            "Collect the deposit receipt from Sofia",
             {
                 day: 0,
                 time: "15:00",
@@ -334,7 +333,7 @@ export function demoTasks(now = Date.now()): Task[] {
             },
         ],
         [
-            "Check terrace access with Vikram",
+            "Check terrace access with Victor",
             {
                 day: 0,
                 time: "17:00",
@@ -342,7 +341,7 @@ export function demoTasks(now = Date.now()): Task[] {
                 ownerId: "ow_005",
                 priority: "medium",
                 details:
-                    "Karan's visit is the next day at 3 PM. The terrace door needs the society's key.",
+                    "Lucas's visit is the next day at 3 PM. The terrace door needs the building manager's key.",
             },
         ],
         [
@@ -351,7 +350,7 @@ export function demoTasks(now = Date.now()): Task[] {
         ],
         // Next few days
         [
-            "Send Imran the duplex floor plan",
+            "Send Mateo the duplex floor plan",
             {
                 day: 1,
                 time: "09:30",
@@ -394,7 +393,7 @@ export function demoTasks(now = Date.now()): Task[] {
             },
         ],
         [
-            "Get the land record copy from Naresh",
+            "Get the survey copy from Henry",
             {
                 day: 2,
                 time: "11:00",
@@ -406,35 +405,35 @@ export function demoTasks(now = Date.now()): Task[] {
             },
         ],
         [
-            "Share the farmhouse video with Anjali",
+            "Share the farmhouse video with Isabella",
             { day: 2, time: "16:00", clientId: "cl_013", propertyId: "own_008" },
         ],
         [
-            "Follow up with Kavita on the company lease",
+            "Follow up with Laura on the company lease",
             { day: 3, time: "11:00", propertyId: "own_012", ownerId: "ow_006", priority: "medium" },
         ],
         [
-            "Call Vivek about Maple Row",
+            "Call Ethan about Maple Row",
             { day: 3, time: "15:00", clientId: "cl_012", propertyId: "own_004" },
         ],
         [
-            "Agree the Harbour View price with Rahul",
+            "Agree the Harbour View price with Ryan",
             { day: 4, time: "12:00", propertyId: "own_014", ownerId: "ow_009", priority: "medium" },
         ],
         [
-            "Call Ritu once she is back",
+            "Call Grace once she is back",
             {
                 day: 6,
                 time: "11:00",
                 clientId: "cl_016",
                 propertyId: "own_002",
-                details: "She was travelling. Ask if the Juhu villa is still on her list.",
+                details: "She was travelling. Ask if the Coconut Grove villa is still on her list.",
             },
         ],
         // No date
-        ["Order new To Let boards", {}],
+        ["Order new For Rent signs", {}],
         ["Refresh the brochure template", {}],
-        ["File the brokerage invoices", {}],
+        ["File the commission invoices", {}],
         // Done earlier
         [
             "Share the Lake Homes inventory list with Chen",
@@ -447,7 +446,7 @@ export function demoTasks(now = Date.now()): Task[] {
             },
         ],
         [
-            "Send a thank you note to Sunil",
+            "Send a thank you note to Marcus",
             { day: -2, time: "10:00", clientId: "cl_018", doneMinutesAgo: 2_900 },
         ],
     ];

@@ -46,8 +46,9 @@ type LocalitiesResponse = {
 };
 
 /**
- * Design-mode fixtures. Kept to the launch country only — the real list comes
- * from the API, which imports a country's states and cities on first use.
+ * Design-mode fixtures: the launch country, plus the United States, where the
+ * demo account in `lib/testing/demo/` works. The real list comes from the API,
+ * which imports a country's states and cities on first use.
  */
 const MOCK_COUNTRIES: CountryItem[] = [
     {
@@ -61,6 +62,17 @@ const MOCK_COUNTRIES: CountryItem[] = [
         isReady: true,
         currency: { code: "INR", symbol: "₹", name: "Indian Rupee", decimalDigits: 2 },
     },
+    {
+        id: "country-us",
+        name: "United States",
+        iso2: "US",
+        iso3: "USA",
+        phoneCode: "1",
+        emoji: "🇺🇸",
+        isSupported: true,
+        isReady: true,
+        currency: { code: "USD", symbol: "$", name: "US Dollar", decimalDigits: 2 },
+    },
 ];
 
 const MOCK_STATES: StateItem[] = [
@@ -69,6 +81,13 @@ const MOCK_STATES: StateItem[] = [
     { id: "state-rj", name: "Rajasthan", code: "RJ", citiesReady: true },
     { id: "state-mp", name: "Madhya Pradesh", code: "MP", citiesReady: true },
     { id: "state-dl", name: "Delhi", code: "DL", citiesReady: true },
+];
+
+const MOCK_US_STATES: StateItem[] = [
+    { id: "state-fl", name: "Florida", code: "FL", citiesReady: true },
+    { id: "state-ny", name: "New York", code: "NY", citiesReady: true },
+    { id: "state-tx", name: "Texas", code: "TX", citiesReady: true },
+    { id: "state-ca", name: "California", code: "CA", citiesReady: true },
 ];
 
 const MOCK_CITIES: Record<string, CityItem[]> = {
@@ -92,6 +111,22 @@ const MOCK_CITIES: Record<string, CityItem[]> = {
         { id: "city-bhopal", name: "Bhopal" },
     ],
     "state-dl": [{ id: "city-new-delhi", name: "New Delhi" }],
+    "state-fl": [
+        { id: "city-miami", name: "Miami" },
+        { id: "city-miami-beach", name: "Miami Beach" },
+        { id: "city-doral", name: "Doral" },
+        { id: "city-homestead", name: "Homestead" },
+        { id: "city-key-largo", name: "Key Largo" },
+    ],
+    "state-ny": [{ id: "city-new-york", name: "New York" }],
+    "state-tx": [
+        { id: "city-austin", name: "Austin" },
+        { id: "city-houston", name: "Houston" },
+    ],
+    "state-ca": [
+        { id: "city-los-angeles", name: "Los Angeles" },
+        { id: "city-san-diego", name: "San Diego" },
+    ],
 };
 
 const MOCK_LOCALITIES: Record<string, string[]> = {
@@ -117,6 +152,20 @@ const MOCK_LOCALITIES: Record<string, string[]> = {
     ],
     "city-mumbai": ["Andheri West", "Bandra West", "Borivali", "Malad", "Powai", "Thane West"],
     "city-pune": ["Baner", "Hinjewadi", "Kothrud", "Viman Nagar", "Wakad"],
+    "city-miami": [
+        "Brickell",
+        "Coconut Grove",
+        "Downtown",
+        "Edgewater",
+        "Kendall",
+        "Midtown",
+        "Upper East Side",
+        "Wynwood",
+    ],
+    "city-miami-beach": ["Mid-Beach", "North Beach", "South Beach"],
+    "city-doral": ["Doral Isles", "Downtown Doral"],
+    "city-homestead": ["Redland"],
+    "city-key-largo": ["Port Largo"],
 };
 
 function matchesSearch(name: string, search: string | undefined): boolean {
@@ -145,7 +194,7 @@ export const locationsApi = {
      * seen imports it from the provider, so this can take a moment once.
      */
     async states(countryIso2: string): Promise<StateItem[]> {
-        if (isMockMode()) return MOCK_STATES;
+        if (isMockMode()) return countryIso2.toUpperCase() === "US" ? MOCK_US_STATES : MOCK_STATES;
 
         const response = await apiFetch<StatesResponse>(
             `/locations/countries/${encodeURIComponent(countryIso2)}/states`,

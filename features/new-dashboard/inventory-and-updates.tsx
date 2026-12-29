@@ -507,7 +507,7 @@ function previewUpdates(now: Date) {
             id: "preview-visit",
             category: "calendar",
             title: "Visit scheduled",
-            subtitle: "Rohan Malhotra · Skyline Tower 3 BHK flat",
+            subtitle: "Rohan Malhotra · Skyline Tower flat",
             href: "/broker/visits",
             minutes: 20,
             icon: CalendarPlus,
@@ -516,7 +516,7 @@ function previewUpdates(now: Date) {
             id: "preview-task",
             category: "tasks",
             title: "Task created",
-            subtitle: "Confirm the visit with Mei",
+            subtitle: "Confirm the visit with Hana",
             href: "#preview-tasks-title",
             minutes: 35,
             icon: List,
@@ -525,7 +525,7 @@ function previewUpdates(now: Date) {
             id: "preview-client",
             category: "clients",
             title: "Client added",
-            subtitle: "Neha Kapoor · Tenant",
+            subtitle: "Olivia Bennett · Tenant",
             href: "/broker/contacts",
             minutes: 60,
             icon: UserRoundPlus,
@@ -534,7 +534,7 @@ function previewUpdates(now: Date) {
             id: "preview-listing",
             category: "properties",
             title: "Listing updated",
-            subtitle: "Orchid Heights 4 BHK duplex · new photos saved",
+            subtitle: "Orchid Heights duplex · new photos saved",
             href: "/broker/my-listings",
             minutes: 120,
             icon: Pencil,
@@ -543,7 +543,7 @@ function previewUpdates(now: Date) {
             id: "preview-visit-completed",
             category: "calendar",
             title: "Visit marked as attended",
-            subtitle: "Chen Wei · Lake Homes 3 BHK flat",
+            subtitle: "Chen Wei · Lake Homes flat",
             href: "/broker/visits",
             minutes: 180,
             icon: CalendarCheck,
@@ -552,7 +552,7 @@ function previewUpdates(now: Date) {
             id: "preview-client-preferences",
             category: "clients",
             title: "Client preferences updated",
-            subtitle: "Imran Sayed · Looking for a 4 BHK in Andheri West",
+            subtitle: "Mateo Alvarez · Looking for a 4 BHK in Upper East Side",
             href: "/broker/contacts",
             minutes: 240,
             icon: UserRoundSearch,
@@ -570,7 +570,7 @@ function previewUpdates(now: Date) {
             id: "preview-listing-published",
             category: "properties",
             title: "Listing published",
-            subtitle: "Orchid Heights 4 BHK duplex · Andheri West",
+            subtitle: "Orchid Heights duplex · Upper East Side",
             href: "/broker/my-listings",
             minutes: 420,
             icon: Building2,
@@ -579,7 +579,7 @@ function previewUpdates(now: Date) {
             id: "preview-visit-rescheduled",
             category: "calendar",
             title: "Visit rescheduled",
-            subtitle: "Kofi Mensah · Platina BKC office · New time saved",
+            subtitle: "Kofi Mensah · Platina Downtown office · New time saved",
             href: "/broker/visits",
             minutes: 1500,
             icon: CalendarClock,
@@ -588,7 +588,7 @@ function previewUpdates(now: Date) {
             id: "preview-client-buyer",
             category: "clients",
             title: "Client added",
-            subtitle: "Anjali Deshmukh · Buyer",
+            subtitle: "Isabella Torres · Buyer",
             href: "/broker/contacts",
             minutes: 1620,
             icon: UserRoundPlus,
@@ -597,7 +597,7 @@ function previewUpdates(now: Date) {
             id: "preview-listing-photos",
             category: "properties",
             title: "Listing photos updated",
-            subtitle: "Lakeview Residency 2 BHK flat · Powai",
+            subtitle: "Lakeview Residency flat · Downtown Doral",
             href: "/broker/my-listings",
             minutes: 1800,
             icon: ImagePlus,
@@ -606,7 +606,7 @@ function previewUpdates(now: Date) {
             id: "preview-follow-up-task",
             category: "tasks",
             title: "Follow-up task created",
-            subtitle: "Call Ritu once she is back",
+            subtitle: "Call Grace once she is back",
             href: "#preview-tasks-title",
             minutes: 2940,
             icon: List,
@@ -618,6 +618,9 @@ function previewUpdates(now: Date) {
 }
 
 /** Listings that are live for clients: published, not sold, not deleted. */
+/** Rows the dashboard card loads; the list scrolls inside the card past ~4. */
+const DASHBOARD_LISTING_LIMIT = 8;
+
 const PREVIEW_PUBLISHED = MOCK_MY_LISTINGS_SEED.filter(
     (listing) => listing.status === "published" && !listing.isSold && !listing.deletedAt,
 );
@@ -705,7 +708,7 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
         ? selectedTab === "published"
             ? previewListings(now)
             : draftPreviews
-        : (listings.data?.items.slice(0, 3) ?? []);
+        : (listings.data?.items.slice(0, DASHBOARD_LISTING_LIMIT) ?? []);
     const items = visibleItems.filter(
         (item) => !removedPreviews.some((removed) => removed.id === item.id),
     );

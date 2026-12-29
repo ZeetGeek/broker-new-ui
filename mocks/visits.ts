@@ -48,7 +48,7 @@ export const MOCK_BUYERS: PersonSummary[] = testData([
 ]);
 
 const OWNERS: PersonSummary[] = [
-    { id: "o_1", name: "Zeet Patel", phoneDigits: "9879012345" },
+    { id: "o_1", name: "Hemant Joshi", phoneDigits: "9879012345" },
     { id: "o_2", name: "Ramesh Shah", phoneDigits: "9825123456" },
     { id: "o_3", name: "Bhavna Desai", phoneDigits: "9898011223" },
     { id: "o_4", name: "Manish Vora", phoneDigits: "9825044556" },

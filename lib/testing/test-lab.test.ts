@@ -459,7 +459,7 @@ for (const scenario of [
             if (${JSON.stringify(scenario === "demo")}) {
                 const clients = await clientsApi.list();
                 const ids = [...deals.items, ...listings.items, ...tasks, ...visits.items, ...clients].map(item => item.id);
-                assert.ok(ids.every(id => !/__test\d+$/.test(id)), 'the demo account is shown as written, with no copies');
+                assert.ok(ids.every(id => !/__test[0-9]+$/.test(id)), 'the demo account is shown as written, with no copies');
                 assert.equal(tasks.length, 24, 'the demo account has its own task list');
                 assert.equal(clients.length, 24, 'every demo client is listed');
                 for (const deal of deals.items) {
@@ -469,7 +469,15 @@ for (const scenario of [
                 for (const visit of visits.items) assert.ok(visit.clientName && visit.propertyTitle, 'each visit names its client and listing');
                 const { getBrokerAnalyticsPreview } = await import('./features/properties/property-analytics/broker-analytics-preview-data.ts');
                 const skyline = listings.items.find(item => item.id === 'own_001');
-                assert.deepEqual(getBrokerAnalyticsPreview(skyline.id, skyline).leads.map(lead => lead.buyerName).sort(), ['Imran Sayed', 'Rohan Malhotra'], 'a listing reports its own clients');
+                assert.deepEqual(getBrokerAnalyticsPreview(skyline.id, skyline).leads.map(lead => lead.buyerName).sort(), ['Mateo Alvarez', 'Rohan Malhotra'], 'a listing reports its own clients');
+                const { MOCK_AUTH_USER, MOCK_PROFILE } = await import('./lib/api/mock-mode.ts');
+                assert.equal(MOCK_AUTH_USER.fullName, 'Zeet Patel', 'the demo broker is named for landing screenshots');
+                assert.equal(MOCK_AUTH_USER.avatarUrl, null, 'the demo broker shows initials, not a photo');
+                assert.equal(MOCK_PROFILE.avatarUrl, MOCK_AUTH_USER.avatarUrl, 'the profile shows the same photo');
+                assert.equal(MOCK_AUTH_USER.country.currency.code, 'USD', 'the demo account is priced in dollars');
+                assert.ok(clients.every(client => client.avatarUrl !== MOCK_AUTH_USER.avatarUrl), 'no client shares the broker photo');
+                const shown = JSON.stringify([deals.items, listings.items, tasks, visits.items, clients, owners.items, dashboardMock, MOCK_AUTH_USER, MOCK_PROFILE]);
+                assert.doesNotMatch(shown, /₹|Mumbai|[+]91|[0-9] Cr[ .,"]|BHK flat/, 'the demo account reads as one dollar market');
             }
             assert.equal(dashboardMock.pipelineCard.activeTotal === 0, empty);
             const earnings = await earningsApi.report({ preset: 'all_time' });

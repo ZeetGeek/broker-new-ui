@@ -1,4 +1,5 @@
 import { DEMO_DEALS, isDemoDealLive } from "@/lib/testing/demo/deals";
+import { DEMO_REGION } from "@/lib/testing/demo/market";
 import { DEMO_CLIENTS } from "@/lib/testing/demo/people";
 import { testData, testRelationMap } from "@/lib/testing/test-data";
 
@@ -11,9 +12,7 @@ import type { ClientItem } from "@/features/clients/types";
 export const MOCK_CLIENTS: ClientItem[] = testData(
     DEMO_CLIENTS.map((client) => ({
         ...client,
-        country: "India",
-        state: "Maharashtra",
-        city: "Mumbai",
+        ...DEMO_REGION,
         attachedPropertyCount: DEMO_DEALS.filter(
             (deal) => deal.clientId === client.id && isDemoDealLive(deal),
         ).length,

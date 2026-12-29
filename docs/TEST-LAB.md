@@ -30,7 +30,7 @@ The lab is hidden and ignores saved lab settings in production builds. `NEXT_PUB
 
 ## The demo account
 
-Every sample record comes from one hand-written account in `lib/testing/demo/`: a Mumbai broker with 24 clients, 10 owners, 23 listings, 27 deals, 20 visits, tasks, recent updates and notifications. The records point at each other (a visit belongs to a deal, a deal to a client and a listing, a listing to an owner), and every date is counted from today, so the account never goes stale. Names are made up. Photos are the files in `public/avatars/people/` and `public/property/full/`.
+Every sample record comes from one hand-written account in `lib/testing/demo/`: Zeet Patel (no photo, initials only), an independent broker in Miami, Florida, with 24 clients, 10 owners, 23 listings, 27 deals, 20 visits, tasks, recent updates and notifications. The account is priced in US dollars: `lib/testing/demo/market.ts` holds the broker, the market and the currency, and the sample session reads its country from there. (The owner portal's samples are still written in rupees, so that portal keeps the India market.) The records point at each other (a visit belongs to a deal, a deal to a client and a listing, a listing to an owner), and every date is counted from today, so the account never goes stale. Client and owner names are made up, phone numbers are in the range kept for fiction, and no real client or owner is in the account. Photos are the files in `public/avatars/people/` and `public/property/full/`.
 
 **Demo data** shows that account as written. **Less**, **More** and **Too much** start from the same records and cut or copy them. Keep the first three clients, owners, listings and deals consistent with each other, because Less data keeps only those.
 

@@ -5,6 +5,7 @@ import {
     type PropertyAnalyticsLead,
     type StageCounts,
 } from "@/lib/api/property-analytics";
+import { demoPhoneE164 } from "@/lib/testing/demo/market";
 import { DEMO_VISITS, demoVisitStatus, demoVisitTimes } from "@/lib/testing/demo/visits";
 import { isDemoVolume } from "@/lib/testing/test-lab";
 
@@ -112,7 +113,7 @@ function demoAccountLeads(
             stage: DEAL_STAGE[deal.status],
             buyerName: deal.buyer.name,
             buyerAvatarUrl: deal.buyer.avatarUrl ?? null,
-            buyerPhone: deal.buyer.phoneDigits ? `+91${deal.buyer.phoneDigits}` : null,
+            buyerPhone: deal.buyer.phoneDigits ? demoPhoneE164(deal.buyer.phoneDigits) : null,
             buyerEmail: null,
             offerAmount: deal.offerAmountInr == null ? null : String(deal.offerAmountInr),
             offerStatus: deal.offerStatus,

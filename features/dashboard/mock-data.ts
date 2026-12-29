@@ -1,6 +1,7 @@
 import { DEMO_ACTIVITY } from "@/lib/testing/demo/activity";
 import { DEMO_DEALS } from "@/lib/testing/demo/deals";
 import { demoConfigLabel, demoListing } from "@/lib/testing/demo/listings";
+import { DEMO_BROKER, demoPhoneE164 } from "@/lib/testing/demo/market";
 import { demoClient } from "@/lib/testing/demo/people";
 import { daysAgo, indiaDateKey } from "@/lib/testing/demo/time";
 import { DEMO_VISITS, demoVisitTimes } from "@/lib/testing/demo/visits";
@@ -135,7 +136,7 @@ export type FollowUp = {
     clientId: string;
     /** Display name for a11y labels on channel actions. */
     clientName: string;
-    /** E.164, e.g. "+919876543210". */
+    /** E.164, e.g. "+13055550114". */
     clientPhone: string;
     channel: FollowUpChannel;
     href: string;
@@ -311,7 +312,7 @@ const ACTIVITY_PLACEHOLDER: ActivityData = {
 export const FIRST_WEEK_DAYS = 7;
 
 const pad = (value: number) => String(value).padStart(2, "0");
-const e164 = (clientId: string) => `+91${demoClient(clientId).phoneDigits}`;
+const e164 = (clientId: string) => demoPhoneE164(demoClient(clientId).phoneDigits);
 
 /** Today's visits from the demo diary, plus the two calls on the broker's list. */
 function todayAgenda(): TodayAgenda {
@@ -388,8 +389,8 @@ export const REQUESTS_PLACEHOLDER: RequestsData = {
             id: "req_042",
             type: "approved_untouched",
             propertyId: "pr_108",
-            title: "3 BHK · Andheri West",
-            amountInr: 2_65_00_000,
+            title: "3 BHK · Upper East Side",
+            amountInr: 780_000,
             isRent: false,
             approvedAt: daysAgo(2),
             daysSince: 2,
@@ -400,8 +401,8 @@ export const REQUESTS_PLACEHOLDER: RequestsData = {
             id: "req_039",
             type: "approved",
             propertyId: "pr_099",
-            title: "1 BHK · Khar West",
-            amountInr: 1_15_00_000,
+            title: "1 BHK · Midtown",
+            amountInr: 365_000,
             isRent: false,
             approvedAt: daysAgo(1),
             daysSince: 1,
@@ -412,8 +413,8 @@ export const REQUESTS_PLACEHOLDER: RequestsData = {
             id: "req_047",
             type: "pending_stale",
             propertyId: "pr_121",
-            title: "2 BHK rent · Bandra West",
-            amountInr: 1_10_000,
+            title: "2 BHK rent · Edgewater",
+            amountInr: 3_800,
             isRent: true,
             requestedAt: daysAgo(6),
             daysWaiting: 6,
@@ -425,8 +426,8 @@ export const REQUESTS_PLACEHOLDER: RequestsData = {
             id: "req_051",
             type: "pending",
             propertyId: "pr_130",
-            title: "4 BHK · Juhu",
-            amountInr: 9_80_00_000,
+            title: "4 BHK · Coconut Grove",
+            amountInr: 3_650_000,
             isRent: false,
             requestedAt: daysAgo(1),
             daysWaiting: 1,
@@ -438,8 +439,8 @@ export const REQUESTS_PLACEHOLDER: RequestsData = {
             id: "req_033",
             type: "declined",
             propertyId: "pr_088",
-            title: "2 BHK · Versova",
-            amountInr: 1_78_00_000,
+            title: "2 BHK · North Beach",
+            amountInr: 560_000,
             isRent: false,
             note: "Owner declined",
             action: { label: "View", href: "/broker/properties/pr_088" },
@@ -465,8 +466,8 @@ export const FOLLOWUPS_PLACEHOLDER: FollowUpsData = {
     items: [
         {
             id: "fu_01",
-            title: "Call Ritu Agarwal",
-            context: "No contact in 16 days · Coral Bay 4 BHK villa",
+            title: "Call Grace Thompson",
+            context: "No contact in 16 days · Coral Bay villa",
             due: "overdue",
             dueLabel: "2d over",
             daysOverdue: 2,
@@ -478,8 +479,8 @@ export const FOLLOWUPS_PLACEHOLDER: FollowUpsData = {
         },
         {
             id: "fu_02",
-            title: "Send the share certificate",
-            context: "Daniel Rodrigues · Coral Bay 4 BHK villa",
+            title: "Send the HOA documents",
+            context: "Daniel Rodrigues · Coral Bay villa",
             due: "overdue",
             dueLabel: "1d over",
             daysOverdue: 1,
@@ -492,7 +493,7 @@ export const FOLLOWUPS_PLACEHOLDER: FollowUpsData = {
         {
             id: "fu_03",
             title: "Settle the counter offer",
-            context: "Rohan Malhotra · Skyline Tower 3 BHK flat",
+            context: "Rohan Malhotra · Skyline Tower flat",
             due: "today",
             dueLabel: "Today",
             daysOverdue: 0,
@@ -505,7 +506,7 @@ export const FOLLOWUPS_PLACEHOLDER: FollowUpsData = {
         {
             id: "fu_04",
             title: "Book a new visit slot",
-            context: "Maria Fernandes · Palm Grove 2 BHK flat",
+            context: "Maria Fernandes · Palm Grove flat",
             due: "upcoming",
             dueLabel: "Tomorrow",
             daysOverdue: 0,
@@ -522,9 +523,9 @@ export const dashboardMock: DashboardMock = testSnapshot({
     siteVisitCount: TODAY_PLACEHOLDER.items.filter((item) => item.kind === "site_visit").length,
     requestsWaitingCount: 4,
     reraStatus: "verifying",
-    serviceAreas: ["Bandra West", "Andheri West", "Powai", "Khar West"],
-    phoneDigits: "9876543210",
-    email: "zeet.patel@gmail.com",
+    serviceAreas: [...DEMO_BROKER.serviceAreas],
+    phoneDigits: DEMO_BROKER.phone,
+    email: DEMO_BROKER.email,
     daysSinceSignup: 2,
     firstWeekItems: [
         {
@@ -556,9 +557,9 @@ export const dashboardMock: DashboardMock = testSnapshot({
         id: "demo-visit-v04",
         minutesUntil: 134,
         configLabel: "4 BHK",
-        locality: "Juhu",
-        address: "Villa 6, Coral Bay, Juhu Tara Road, Juhu, Mumbai 400049",
-        amountInr: 12_50_00_000,
+        locality: "Coconut Grove",
+        address: "Villa 6, Coral Bay, Main Highway, Coconut Grove, Miami 33133",
+        amountInr: demoListing("own_002").saleAmountInr ?? 0,
         isRent: false,
         meetNote: "Meet at the lane gate",
         distanceKm: 6.4,
@@ -586,53 +587,53 @@ export const dashboardMock: DashboardMock = testSnapshot({
             {
                 id: "pr_092",
                 configLabel: "3 BHK",
-                locality: "Santacruz West",
-                amountInr: 2_45_00_000,
+                locality: "Midtown",
+                amountInr: 745_000,
                 isRent: false,
                 areaSqft: 1340,
                 furnishingLabel: "Semi-furnished",
-                ownerFirstName: "Gautam",
+                ownerFirstName: "Gabriel",
                 visitCount: 0,
                 interestedCount: 0,
                 daysSinceActivity: 16,
                 isStale: true,
-                shareHref: "https://wa.me/?text=3%20BHK%20%C2%B7%20Santacruz%20West",
+                shareHref: "https://wa.me/?text=3%20BHK%20%C2%B7%20Midtown",
                 bookVisitHref: "/broker/visits?tab=slots&propertyId=pr_092",
                 imageSrc: "/property/full/10-living-and-dining-open-plan.webp",
             },
             {
                 id: "pr_088",
                 configLabel: "2 BHK",
-                locality: "Powai",
-                amountInr: 72_000,
+                locality: "Downtown Doral",
+                amountInr: 3_300,
                 isRent: true,
                 areaSqft: 980,
                 furnishingLabel: "Furnished",
-                ownerFirstName: "Nisha",
+                ownerFirstName: "Nora",
                 visitCount: 2,
                 interestedCount: 1,
                 daysSinceActivity: 2,
                 isStale: false,
-                shareHref: "https://wa.me/?text=2%20BHK%20%C2%B7%20Powai",
+                shareHref: "https://wa.me/?text=2%20BHK%20%C2%B7%20Downtown%20Doral",
                 bookVisitHref: "/broker/visits?tab=slots&propertyId=pr_088",
                 imageSrc: "/property/full/13-balcony-with-garden-view.webp",
             },
             {
                 id: "pr_095",
                 configLabel: "4 BHK",
-                locality: "Andheri West",
-                amountInr: 5_10_00_000,
+                locality: "Upper East Side",
+                amountInr: 1_650_000,
                 isRent: false,
                 areaSqft: 2100,
                 furnishingLabel: "Semi-furnished",
-                ownerFirstName: "Ravi",
+                ownerFirstName: "Rafael",
                 visitCount: 4,
                 interestedCount: 1,
                 daysSinceActivity: 1,
                 isStale: false,
                 stageLabel: "In negotiation",
-                negotiationClientName: "Hetal Modi",
-                shareHref: "https://wa.me/?text=4%20BHK%20%C2%B7%20Andheri%20West",
+                negotiationClientName: "Helen Moore",
+                shareHref: "https://wa.me/?text=4%20BHK%20%C2%B7%20Upper%20East%20Side",
                 bookVisitHref: "/broker/visits?tab=slots&propertyId=pr_095",
                 imageSrc: "/property/full/14-staircase-in-a-duplex.webp",
             },
@@ -642,8 +643,8 @@ export const dashboardMock: DashboardMock = testSnapshot({
         {
             id: "prop-1",
             configLabel: "3 BHK",
-            locality: "Andheri West",
-            amountInr: 2_65_00_000,
+            locality: "Upper East Side",
+            amountInr: 780_000,
             isRent: false,
             areaSqft: 1250,
             furnishingLabel: "Semi-furnished",
@@ -657,8 +658,8 @@ export const dashboardMock: DashboardMock = testSnapshot({
         {
             id: "prop-2",
             configLabel: "2 BHK",
-            locality: "Bandra West",
-            amountInr: 1_10_000,
+            locality: "Edgewater",
+            amountInr: 3_800,
             isRent: true,
             areaSqft: 890,
             furnishingLabel: "Unfurnished",
@@ -672,12 +673,12 @@ export const dashboardMock: DashboardMock = testSnapshot({
         {
             id: "prop-3",
             configLabel: "3 BHK",
-            locality: "Powai",
-            amountInr: 2_10_00_000,
+            locality: "Downtown Doral",
+            amountInr: 610_000,
             isRent: false,
             areaSqft: 1180,
             furnishingLabel: "Furnished",
-            detailLabel: "Green Park Society",
+            detailLabel: "Green Park Residences",
             listedHoursAgo: 48,
             brokerRequestCount: 3,
             hasRequested: true,

@@ -4,7 +4,7 @@ import { LEGAL } from "@/config/legal";
 
 import { LegalPage, type LegalSection } from "./legal-page";
 
-// Values in square brackets come from config/legal.ts and are still to be decided.
+// Company details come from config/legal.ts.
 // Have a lawyer review this text before relying on it.
 const SECTIONS: LegalSection[] = [
     {
@@ -12,7 +12,7 @@ const SECTIONS: LegalSection[] = [
         blocks: [
             {
                 kind: "p",
-                text: `${LEGAL.companyName} (“${APP_NAME}”, “we”, “us”) runs the ${APP_NAME} website and app, a CRM for real estate brokers. This policy covers people who visit our website, brokers who have an account, and people whose details a broker saves in ${APP_NAME}.`,
+                text: `${LEGAL.companyName} (“we”, “us”) runs the ${APP_NAME} website and app, a CRM for real estate brokers. This policy covers people who visit our website, brokers who have an account, and people whose details a broker saves in ${APP_NAME}.`,
             },
             { kind: "p", text: "The short version:" },
             {
@@ -163,8 +163,8 @@ const SECTIONS: LegalSection[] = [
                 caption: "Companies that help us run the service",
                 head: ["Company", "What it does for us"],
                 rows: [
-                    [LEGAL.hostingProvider, "Stores the app, records and photos"],
-                    [LEGAL.emailProvider, "Sends account emails and reminders"],
+                    ["Our hosting provider", "Stores the app, records and photos"],
+                    ["Our email provider", "Sends account emails and reminders"],
                     [LEGAL.paymentProvider, "Takes payments for paid plans"],
                     ["Google", "Signs you in, if you choose Google sign-up"],
                     [
@@ -199,7 +199,7 @@ const SECTIONS: LegalSection[] = [
         blocks: [
             {
                 kind: "p",
-                text: `We store ${APP_NAME} records in ${LEGAL.dataCountry}. We and the companies in section 5 may also handle information in other countries, where privacy laws may be different from yours.`,
+                text: `We store ${APP_NAME} records with our hosting provider. We and the companies in section 5 may handle information in other countries, where privacy laws may be different from yours.`,
             },
             {
                 kind: "p",
@@ -319,11 +319,10 @@ const SECTIONS: LegalSection[] = [
                 kind: "address",
                 lines: [
                     {
-                        text: `${LEGAL.privacyContactName}, Privacy and Grievance Contact`,
+                        text: "Privacy and Grievance Contact",
                         strong: true,
                     },
                     { text: LEGAL.companyName, strong: true },
-                    { text: LEGAL.registeredAddress },
                     { text: `Email: ${SUPPORT_EMAIL}` },
                 ],
             },

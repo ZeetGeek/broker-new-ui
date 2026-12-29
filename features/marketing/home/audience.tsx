@@ -29,7 +29,7 @@ export function LandingAudience() {
         <section
             id="audience"
             aria-labelledby="audience-title"
-            className="bg-surface py-14 md:py-24"
+            className="bg-surface pbs-8 pbe-14 md:pbs-12 md:pbe-24"
         >
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
                 <SectionHeader
