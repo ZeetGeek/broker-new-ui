@@ -170,7 +170,7 @@ export function ForgotPasswordForm() {
                                             helperText={
                                                 fieldState.error
                                                     ? undefined
-                                                    : "The email used at sign up."
+                                                    : "Enter the email address you used to sign up."
                                             }
                                             success={
                                                 fieldState.isTouched &&

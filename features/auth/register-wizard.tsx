@@ -314,11 +314,7 @@ export function RegisterWizard({
                     <section className="t-page flex flex-col gap-8" data-page-id="1">
                         <div className="mx-auto inline-full max-inline-96">
                             <AuthHeading
-                                title={
-                                    FEATURE_PLATFORM_OWNER
-                                        ? "Pick a role"
-                                        : "Create a broker account"
-                                }
+                                title={FEATURE_PLATFORM_OWNER ? "Pick a role" : "Create an account"}
                                 description={
                                     FEATURE_PLATFORM_OWNER
                                         ? "This account is for one role. Choose owner or broker."

@@ -66,8 +66,9 @@ function useSceneOnScreen(ref: RefObject<HTMLElement | null>) {
 }
 
 /**
- * Plays a scene from the start each time it comes on screen and holds it while it is
- * off screen, so scenes further down the page cost nothing until the visitor reaches them.
+ * Plays a scene once, the first time it comes on screen, and holds it while it is off
+ * screen, so scenes further down the page cost nothing until the visitor reaches them.
+ * Once the card is built it stays put until the page is reloaded.
  */
 export function InViewScene({ name, className }: { name: InViewSceneName; className?: string }) {
     const ref = useRef<HTMLDivElement>(null);

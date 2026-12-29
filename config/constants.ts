@@ -26,4 +26,4 @@ export const SUPPORT_WHATSAPP_URL = supportWhatsAppUrl(
 );
 
 /** Inbox for bug reports and help requests from the broker portal. */
-export const SUPPORT_EMAIL = "support@devgws.com";
+export const SUPPORT_EMAIL = "support@ogently.com";

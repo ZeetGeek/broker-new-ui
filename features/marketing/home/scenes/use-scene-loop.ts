@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
     type AnimationPlaybackControls,
@@ -24,6 +24,14 @@ const REST_S = 5;
 const CYCLE_S = LOOP_S + REST_S;
 /** The rest goes in here: after every scene has finished building, just before `CLEAR`. */
 const REST_AT = 0.9;
+
+/** Playback speed. Scenes keep their story times; this plays the story a little faster. */
+const SPEED = 1.25;
+/**
+ * Scenes play once per page load and stop on the finished card: one second into the
+ * rest, after every part has settled and before anything clears. Loop time, in seconds.
+ */
+const STOP_AT_S = REST_AT * LOOP_S + 1;
 
 /** Options every looping keyframe animation shares. */
 export const LOOP = { duration: LOOP_S, repeat: Infinity } as const;
@@ -142,11 +150,13 @@ function restingAnimate(animate: SceneAnimate): SceneAnimate {
 }
 
 /**
- * Runs a scene's looping animations. `build` starts every animation (each one `LOOP_S`
- * long, so they stay in step) and returns their controls. Each then gets the same rest
- * added, so a finished card stays on screen before the loop restarts. It is also handed the scene's
- * root element, for the rare scene that has to measure a part first. The loop restarts whenever the
- * slide comes on screen and holds while it is paused.
+ * Runs a scene's animations. `build` starts every animation (each one `LOOP_S` long, so
+ * they stay in step) and returns their controls. It is also handed the scene's root
+ * element, for the rare scene that has to measure a part first.
+ *
+ * The story plays once per page load: it starts the first time the scene comes on
+ * screen, pauses while the scene is off screen or `paused`, resumes where it stopped,
+ * and holds the finished card once it is built. A reload plays it again.
  *
  * `build` must be a stable function (declare it outside the component).
  */
@@ -158,12 +168,20 @@ export function useSceneLoop<T extends Element>(
     const reduceMotion = useReducedMotion();
     const [scope, animate] = useAnimate<T>();
     const controls = useRef<AnimationPlaybackControls[]>([]);
-    const playing = active && !paused && !reduceMotion;
+    const [done, setDone] = useState(false);
+    const playing = active && !paused && !reduceMotion && !done;
+
+    // Loop time reached so far, so play resumes where it stopped.
+    const heldAt = useRef(0);
 
     useEffect(() => {
         if (reduceMotion) return;
         const all = build(restingAnimate(animate), scope.current);
-        all.forEach((control) => control.pause());
+        all.forEach((control) => {
+            control.speed = SPEED;
+            control.time = Math.min(heldAt.current, STOP_AT_S);
+            control.pause();
+        });
         controls.current = all;
         return () => {
             all.forEach((control) => control.stop());
@@ -171,38 +189,35 @@ export function useSceneLoop<T extends Element>(
         };
     }, [animate, build, reduceMotion, scope]);
 
-    // Loop time when the scene was last held, so play resumes where it stopped.
-    const heldAt = useRef(0);
-
-    // Start from the top whenever the slide comes on screen.
-    useEffect(() => {
-        if (!active) return;
-        heldAt.current = 0;
-        controls.current.forEach((control) => {
-            control.time = 0;
-        });
-    }, [active]);
-
     useEffect(() => {
         controls.current.forEach((control) => (playing ? control.play() : control.pause()));
         if (!playing) return;
 
         // Fades run on the browser's compositor clock, but slides and presses (x, y,
         // scale) run on Motion's frame loop, which slows down when frames drop on a busy
-        // phone. Left alone, a tab pill drifts away from the card it belongs to within a
-        // loop or two. One wall clock keeps every part in step.
-        const startedAt = performance.now() - heldAt.current * 1000;
+        // phone. Left alone, a tab pill drifts away from the card it belongs to. One wall
+        // clock keeps every part in step, and stops them all on the finished card.
+        const startedAt = performance.now() - (heldAt.current / SPEED) * 1000;
+        const elapsed = () => ((performance.now() - startedAt) / 1000) * SPEED;
         const sync = () => {
-            const now = (performance.now() - startedAt) / 1000;
+            const now = elapsed();
+            if (now >= STOP_AT_S) {
+                controls.current.forEach((control) => {
+                    control.time = STOP_AT_S;
+                    control.pause();
+                });
+                heldAt.current = STOP_AT_S;
+                setDone(true);
+                return;
+            }
             controls.current.forEach((control) => {
-                const drift = Math.abs((((control.time - now) % CYCLE_S) + CYCLE_S) % CYCLE_S);
-                if (Math.min(drift, CYCLE_S - drift) > SYNC_TOLERANCE_S) control.time = now;
+                if (Math.abs(control.time - now) > SYNC_TOLERANCE_S) control.time = now;
             });
         };
         const id = window.setInterval(sync, SYNC_EVERY_MS);
         return () => {
             window.clearInterval(id);
-            heldAt.current = (performance.now() - startedAt) / 1000;
+            heldAt.current = Math.min(elapsed(), STOP_AT_S);
         };
     }, [playing]);
 

@@ -58,7 +58,7 @@ const nextConfig: NextConfig = {
     images: {
         formats: ["image/avif", "image/webp"],
         qualities: [60, 75, 80, 85, 90],
-        deviceSizes: [360, 480, 640, 750, 828, 1080, 1200, 1440, 1920, 2560, 3840],
+        deviceSizes: [360, 480, 640, 750, 828, 1080, 1152, 1200, 1440, 1920, 2304, 2560, 3840],
         imageSizes: [32, 40, 48, 64, 72, 88, 96, 120, 144, 180, 240, 320],
         minimumCacheTTL: 86_400,
         maximumRedirects: 2,

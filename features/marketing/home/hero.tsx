@@ -159,40 +159,20 @@ export function LandingHero() {
                 {/* Safari window: top on the dark hero, bottom spilling onto white. */}
                 <div style={riseDelay(300)} className={cn(CONTAINER, "animate-landing-rise")}>
                     {/* Starts a little low and rises as the page scrolls, like a window sliding up. */}
-                    <ScrollRise className="relative mx-auto overflow-clip rounded-inner bg-surface max-inline-6xl md:rounded-card">
+                    <ScrollRise className="relative mx-auto max-inline-6xl">
+                        {/* One image: the Safari window with the dashboard already inside it.
+                            3000×1708, top corners rounded in the file and see-through outside. */}
                         <AppImage
-                            src="/landing/browser-safari.svg"
-                            alt=""
-                            width={1500}
-                            height={854}
+                            src="/landing/hero-dashboard-mei-url.webp"
+                            alt={`${APP_NAME} dashboard in a browser, with today's visits, deal pipeline and tasks`}
+                            width={3000}
+                            height={1708}
                             priority
+                            quality={90}
+                            sizes="(min-width: 1200px) 1152px, 100vw"
                             fallbackSrc={null}
                             className="block-auto inline-full"
                         />
-                        {/* Dashboard screenshot fills the window below the 52-unit toolbar.
-                            Captured at 1500×802 CSS px ×2.56 (3840×2053) so the page fills the window edge to edge. */}
-                        <div className="absolute inset-0 flex flex-col">
-                            <span aria-hidden="true" className="aspect-1500/52 shrink-0" />
-                            <div className="relative flex-1">
-                                <AppImage
-                                    src="/landing/hero-dashboard-zeet.webp"
-                                    alt={`${APP_NAME} dashboard with today's visits, deal pipeline and tasks`}
-                                    fill
-                                    priority
-                                    sizes="(min-width: 1200px) 1152px, 100vw"
-                                    quality={90}
-                                    fallbackSrc={null}
-                                    className="object-cover object-top"
-                                />
-                            </div>
-                        </div>
-                        {/* Address bar label: the toolbar is 52 of the window's 1500 units. */}
-                        <div
-                            aria-hidden="true"
-                            className="absolute inset-x-0 inset-bs-0 hidden aspect-1500/52 items-center justify-center sm:flex"
-                        >
-                            <span className="body-xs font-medium text-ink/80">{APP_NAME}</span>
-                        </div>
                     </ScrollRise>
                 </div>
                 {/* White fade over the window's lower edge and shadow. Same height as the
