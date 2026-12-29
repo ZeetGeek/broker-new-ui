@@ -2,10 +2,12 @@
 
 import { cn } from "@/lib/utils";
 
+import { AppImage } from "@/components/shared/app-image";
 import { Check, Home, ImageIcon, Lock, Share2, WhatsAppIcon } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
 import { samplePhoto } from "./sample-people";
+import { SAMPLE_PROPERTIES } from "./sample-properties";
 import { type SceneProps, SceneStage } from "./scene-stage";
 import { appear, at, GLIDE, LOOP, type SceneAnimate, swap, useSceneLoop } from "./use-scene-loop";
 
@@ -90,7 +92,15 @@ export function ListingsScene({ active, paused, className }: SceneProps) {
 
                 <div data-scene="cover" className={styles.shareSlot} style={shown}>
                     <div className={styles.cover}>
-                        <span data-scene="cover-move" className={styles.coverPhoto}></span>
+                        <span data-scene="cover-move" className={styles.coverPhoto}>
+                            <AppImage
+                                src={SAMPLE_PROPERTIES.listing.photo}
+                                alt=""
+                                fill
+                                sizes="330px"
+                                fallbackSrc={null}
+                            />
+                        </span>
                         <span data-scene="tag" className={styles.hiddenSlot} style={shown}>
                             <span data-scene="tag-move" className={styles.coverTag}>
                                 For sale
@@ -107,8 +117,10 @@ export function ListingsScene({ active, paused, className }: SceneProps) {
                 <div data-scene="info" className={styles.hiddenSlot} style={shown}>
                     <div data-scene="info-move" className={styles.info}>
                         <span className={styles.rowText}>
-                            <span className={styles.name}>Greenview flat</span>
-                            <span className={styles.preview}>2 bed · 1,150 sq ft</span>
+                            <span className={styles.name}>{SAMPLE_PROPERTIES.listing.name}</span>
+                            <span className={styles.preview}>
+                                {SAMPLE_PROPERTIES.listing.detail}
+                            </span>
                         </span>
                         <span className={styles.lockPill}>
                             <span data-scene="locked" className={styles.goodWash} style={shown} />

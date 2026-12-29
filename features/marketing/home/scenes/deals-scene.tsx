@@ -2,10 +2,12 @@
 
 import { cn } from "@/lib/utils";
 
+import { AppImage } from "@/components/shared/app-image";
 import { Check, Handshake } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
 import { samplePhoto } from "./sample-people";
+import { OTHER_DEAL_NAMES, SAMPLE_PROPERTIES } from "./sample-properties";
 import { type SceneProps, SceneStage } from "./scene-stage";
 import {
     appear,
@@ -26,8 +28,8 @@ const TONES = [styles.tone1, styles.tone2, styles.tone3, styles.tone4];
 
 /** Other deals on the board, each resting in its own stage. */
 const OTHERS = [
-    { key: "other-1", name: "Lake Road villa", stage: 2 },
-    { key: "other-2", name: "Park Street shop", stage: 0 },
+    { key: "other-1", name: OTHER_DEAL_NAMES[0], stage: 2 },
+    { key: "other-2", name: OTHER_DEAL_NAMES[1], stage: 0 },
 ];
 
 const START = 0.06;
@@ -135,9 +137,19 @@ export function DealsScene({ active, paused, className }: SceneProps) {
                                     style={shown}
                                 />
                                 <div className={styles.dealTop}>
-                                    <span className={styles.linkThumb}></span>
+                                    <span className={styles.linkThumb}>
+                                        <AppImage
+                                            src={SAMPLE_PROPERTIES.deal.photo}
+                                            alt=""
+                                            fill
+                                            sizes="30px"
+                                            fallbackSrc={null}
+                                        />
+                                    </span>
                                     <span className={styles.rowText}>
-                                        <span className={styles.name}>Greenview flat</span>
+                                        <span className={styles.name}>
+                                            {SAMPLE_PROPERTIES.deal.name}
+                                        </span>
                                         <span className={styles.preview}>For sale</span>
                                     </span>
                                     <span className={styles.swap}>

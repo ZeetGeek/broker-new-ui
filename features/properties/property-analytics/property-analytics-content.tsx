@@ -9,7 +9,7 @@ import { isMockMode } from "@/lib/api/mock-mode";
 import { propertyAnalyticsApi } from "@/lib/api/property-analytics";
 import { plural } from "@/lib/format/plural";
 import { BROKER_YOUR_LISTINGS_HREF, brokerPropertyDetailHref } from "@/lib/routes/broker";
-import { getTestLabSettings } from "@/lib/testing/test-lab";
+import { getTestLabSettings, isDemoVolume } from "@/lib/testing/test-lab";
 
 import { EmptyStateAction } from "@/components/empty-state";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -209,7 +209,8 @@ function LivePropertyAnalyticsContent({
 
     return (
         <div className={styles.report}>
-            {isMockMode() ||
+            {/* The demo account shows its own deals, with working actions, so no notice. */}
+            {(isMockMode() && !isDemoVolume()) ||
             (getTestLabSettings().source === "default" && PREVIEW_PROPERTY_ANALYTICS) ? (
                 <p
                     role="status"

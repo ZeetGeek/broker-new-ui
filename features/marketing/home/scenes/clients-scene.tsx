@@ -3,6 +3,7 @@
 import { formatSampleAmount } from "@/lib/format/sample-amount";
 import { cn } from "@/lib/utils";
 
+import { AppImage } from "@/components/shared/app-image";
 import {
     type AppIcon,
     CallIcon,
@@ -17,6 +18,7 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 import { useLandingCurrency } from "../../landing/landing-currency";
 
 import { samplePhoto } from "./sample-people";
+import { SAMPLE_PROPERTIES } from "./sample-properties";
 import { type SceneProps, SceneStage } from "./scene-stage";
 import {
     appear,
@@ -236,9 +238,19 @@ export function ClientsScene({ active, paused, className }: SceneProps) {
                                     data-scene="owner-listing-move"
                                     className={cn(styles.task, styles.linked)}
                                 >
-                                    <span className={styles.linkThumb}></span>
+                                    <span className={styles.linkThumb}>
+                                        <AppImage
+                                            src={SAMPLE_PROPERTIES.ownerListing.photo}
+                                            alt=""
+                                            fill
+                                            sizes="30px"
+                                            fallbackSrc={null}
+                                        />
+                                    </span>
                                     <span className={styles.rowText}>
-                                        <span className={styles.name}>Greenview flat</span>
+                                        <span className={styles.name}>
+                                            {SAMPLE_PROPERTIES.ownerListing.name}
+                                        </span>
                                         <span className={styles.preview}>Linked listing</span>
                                     </span>
                                     <span className={styles.linkIcon}>

@@ -64,6 +64,7 @@ export const MOCK_PROFILE: UserProfile = {
     licenseNumber: incomplete ? null : "MH-RERA-12345",
     reraState: "Maharashtra",
     experienceYears: 6,
+    clientsServed: emptyWorkspace ? 0 : 24,
     notifications: {
         unreadCount: emptyWorkspace ? 0 : 4,
         whatsapp: true,
@@ -74,14 +75,14 @@ export const MOCK_PROFILE: UserProfile = {
         id: "broker_design",
         experienceYears: 6,
         specializations: ["Residential", "Resale"],
-        serviceAreas: incomplete ? [] : ["Andheri West", "Baner", "Satellite"],
+        serviceAreas: incomplete ? [] : ["Bandra West", "Andheri West", "Powai", "Khar West"],
         licenseNumber: incomplete ? null : "MH-RERA-12345",
         reraState: "Maharashtra",
-        bio: "Helping families find homes in Andheri West, Baner and Satellite.",
+        bio: "Homes, shops and offices to buy or rent across Bandra, Andheri and Powai. Six years of sales and leases in Mumbai's western suburbs.",
         publicSlug: "zeet-patel",
         verified: false,
-        dealsClosed: emptyWorkspace ? 0 : 14,
-        avgDaysToClose: 21,
+        dealsClosed: emptyWorkspace ? 0 : 8,
+        avgDaysToClose: 22,
     },
 };
 

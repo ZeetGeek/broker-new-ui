@@ -8,11 +8,12 @@ import type {
     VisitTab,
 } from "@/lib/api/site-visits";
 import { matchesVisitSearch } from "@/lib/search/crm-search";
+import { DEMO_VISITS, demoVisitStatus, demoVisitTimes } from "@/lib/testing/demo/visits";
 import { inputValueToUtc, istDateKey } from "@/lib/visits/time";
 
 import { MOCK_DEALS } from "@/features/pipeline/mock-deals";
+import type { DealItem } from "@/features/pipeline/types";
 
-const now = Date.now();
 /** Listing details the sample visits don't carry. */
 const EMPTY_PROPERTY_FACTS = {
     areaSqft: null,
@@ -20,25 +21,45 @@ const EMPTY_PROPERTY_FACTS = {
     commissionPercent: null,
     commissionAmountInr: null,
 };
-const statuses: BrokerVisit["status"][] = [
-    "confirmed",
-    "confirmed",
-    "scheduled",
-    "completed",
-    "no_show",
-    "cancelled",
-    "scheduled",
-];
-const offsets = [120, -10, -120, -1440, -2880, 2880, 1440];
-const visits: BrokerVisit[] = MOCK_DEALS.map((deal, index) => {
-    const startsAt = new Date(
-        now + (offsets[index % offsets.length] + Math.floor(index / 7) * 3) * 60_000,
-    ).toISOString();
+
+/** Copies made for the larger data volumes carry a `__testN` suffix on every id. */
+const COPY_SUFFIX = /__test\d+$/;
+
+/**
+ * The demo visit diary, joined to the deals on the board. A copied deal gets a
+ * copy of the same visits, so every list stays linked at any data volume.
+ */
+const visits: BrokerVisit[] = MOCK_DEALS.flatMap((deal) => {
+    const copy = deal.id.match(COPY_SUFFIX)?.[0] ?? "";
+    const dealId = copy ? deal.id.slice(0, -copy.length) : deal.id;
+    return DEMO_VISITS.filter((visit) => visit.dealId === dealId).map((visit) => {
+        const times = demoVisitTimes(visit);
+        return visitForDeal(deal, {
+            id: `demo-visit-${visit.key}${copy}`,
+            startsAt: times.startsAt,
+            durationMinutes: visit.durationMinutes,
+            status: demoVisitStatus(visit),
+            notes: visit.notes,
+            bookedAt: times.bookedAt,
+            reminders: [30],
+        });
+    });
+});
+
+/** A visit on this deal: who, where and what the listing asks come from the deal. */
+function visitForDeal(
+    deal: DealItem,
+    visit: Pick<
+        BrokerVisit,
+        "id" | "startsAt" | "durationMinutes" | "status" | "notes" | "bookedAt" | "reminders"
+    >,
+): BrokerVisit {
     return {
-        id: `test-visit-${deal.id}`,
+        ...visit,
         leadId: deal.id,
         clientId: deal.buyer.id,
         clientName: deal.buyer.name,
+        clientAvatarUrl: deal.buyer.avatarUrl ?? null,
         clientPhone: deal.buyer.phoneDigits || null,
         ownerId: deal.owner.id,
         ownerName: deal.owner.name,
@@ -48,21 +69,15 @@ const visits: BrokerVisit[] = MOCK_DEALS.map((deal, index) => {
         locality: deal.property.locality,
         city: deal.property.city,
         isExclusive: true,
-        startsAt,
-        endsAt: new Date(Date.parse(startsAt) + 30 * 60_000).toISOString(),
-        durationMinutes: 30,
-        status: statuses[index % statuses.length],
-        notes: index % 3 === 0 ? "Meet at the main gate. Sample visit for testing." : "",
-        bookedAt: new Date(now - 86_400_000).toISOString(),
-        updatedAt: new Date(now).toISOString(),
-        reminders: [30],
+        endsAt: new Date(Date.parse(visit.startsAt) + visit.durationMinutes * 60_000).toISOString(),
+        updatedAt: visit.bookedAt,
         coverImage: deal.property.imageSrc,
         amountInr: deal.property.amountInr,
         isRent: deal.property.isRent,
         commissionPercent: deal.property.commissionPercent,
         commissionAmountInr: deal.property.commissionAmountInr,
     };
-});
+}
 
 function tabFor(visit: BrokerVisit): VisitTab {
     if (visit.status === "completed") return "completed";
@@ -209,21 +224,17 @@ export const sampleVisits = {
             (item) => item.id === args.leadId && item.property.id === args.propertyId,
         );
         if (!deal) throw new Error("Choose an available deal to book this visit.");
-        const template = visits.find((visit) => visit.leadId === deal.id);
-        if (!template) throw new Error("Sample visit details are unavailable for this deal.");
-        visits.push({
-            ...structuredClone(template),
-            id: `test-booking-${Date.now()}`,
-            startsAt: args.startAt,
-            endsAt: new Date(
-                Date.parse(args.startAt) + args.durationMinutes * 60_000,
-            ).toISOString(),
-            durationMinutes: args.durationMinutes,
-            notes: args.notes ?? "",
-            reminders: args.reminders ?? [],
-            status: "confirmed",
-            bookedAt: new Date().toISOString(),
-        });
+        visits.push(
+            visitForDeal(deal, {
+                id: `test-booking-${Date.now()}`,
+                startsAt: args.startAt,
+                durationMinutes: args.durationMinutes,
+                notes: args.notes ?? "",
+                reminders: args.reminders ?? [],
+                status: "confirmed",
+                bookedAt: new Date().toISOString(),
+            }),
+        );
     },
     reschedule(
         id: string,

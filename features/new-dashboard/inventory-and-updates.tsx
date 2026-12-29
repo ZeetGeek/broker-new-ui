@@ -51,6 +51,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 
 import type { ActivityData } from "@/features/dashboard/mock-data";
+import { MOCK_DEALS } from "@/features/pipeline/mock-deals";
 import { PropertyDeleteDialog } from "@/features/properties/property-detail/property-delete-dialog";
 import { showPropertyRemovedToast } from "@/features/properties/property-toast";
 import { MOCK_MY_LISTINGS_SEED } from "@/features/properties/your-listings/mock-my-listings";
@@ -506,7 +507,7 @@ function previewUpdates(now: Date) {
             id: "preview-visit",
             category: "calendar",
             title: "Visit scheduled",
-            subtitle: "Priya Desai · Orchid Homes",
+            subtitle: "Rohan Malhotra · Skyline Tower 3 BHK flat",
             href: "/broker/visits",
             minutes: 20,
             icon: CalendarPlus,
@@ -515,7 +516,7 @@ function previewUpdates(now: Date) {
             id: "preview-task",
             category: "tasks",
             title: "Task created",
-            subtitle: "Confirm visit with Priya Desai",
+            subtitle: "Confirm the visit with Mei",
             href: "#preview-tasks-title",
             minutes: 35,
             icon: List,
@@ -524,7 +525,7 @@ function previewUpdates(now: Date) {
             id: "preview-client",
             category: "clients",
             title: "Client added",
-            subtitle: "Nisha Patel · Tenant",
+            subtitle: "Neha Kapoor · Tenant",
             href: "/broker/contacts",
             minutes: 60,
             icon: UserRoundPlus,
@@ -533,7 +534,7 @@ function previewUpdates(now: Date) {
             id: "preview-listing",
             category: "properties",
             title: "Listing updated",
-            subtitle: "Your latest property details were saved",
+            subtitle: "Orchid Heights 4 BHK duplex · new photos saved",
             href: "/broker/my-listings",
             minutes: 120,
             icon: Pencil,
@@ -542,7 +543,7 @@ function previewUpdates(now: Date) {
             id: "preview-visit-completed",
             category: "calendar",
             title: "Visit marked as attended",
-            subtitle: "Aarav Shah · Happy Elegance",
+            subtitle: "Chen Wei · Lake Homes 3 BHK flat",
             href: "/broker/visits",
             minutes: 180,
             icon: CalendarCheck,
@@ -551,7 +552,7 @@ function previewUpdates(now: Date) {
             id: "preview-client-preferences",
             category: "clients",
             title: "Client preferences updated",
-            subtitle: "Rahul Mehta · Looking for a 3 BHK in Vesu",
+            subtitle: "Imran Sayed · Looking for a 4 BHK in Andheri West",
             href: "/broker/contacts",
             minutes: 240,
             icon: UserRoundSearch,
@@ -560,7 +561,7 @@ function previewUpdates(now: Date) {
             id: "preview-task-completed",
             category: "tasks",
             title: "Task completed",
-            subtitle: "Share Orchid Homes documents with Priya",
+            subtitle: "Send Palm Grove directions to Aisha",
             href: "#preview-tasks-title",
             minutes: 300,
             icon: CheckCircle2,
@@ -569,7 +570,7 @@ function previewUpdates(now: Date) {
             id: "preview-listing-published",
             category: "properties",
             title: "Listing published",
-            subtitle: "4 BHK · Palm Residency · Pal, Surat",
+            subtitle: "Orchid Heights 4 BHK duplex · Andheri West",
             href: "/broker/my-listings",
             minutes: 420,
             icon: Building2,
@@ -578,7 +579,7 @@ function previewUpdates(now: Date) {
             id: "preview-visit-rescheduled",
             category: "calendar",
             title: "Visit rescheduled",
-            subtitle: "Mehul Patel · Business Centre · New time saved",
+            subtitle: "Kofi Mensah · Platina BKC office · New time saved",
             href: "/broker/visits",
             minutes: 1500,
             icon: CalendarClock,
@@ -587,7 +588,7 @@ function previewUpdates(now: Date) {
             id: "preview-client-buyer",
             category: "clients",
             title: "Client added",
-            subtitle: "Ananya Shah · Buyer",
+            subtitle: "Anjali Deshmukh · Buyer",
             href: "/broker/contacts",
             minutes: 1620,
             icon: UserRoundPlus,
@@ -596,7 +597,7 @@ function previewUpdates(now: Date) {
             id: "preview-listing-photos",
             category: "properties",
             title: "Listing photos updated",
-            subtitle: "2 BHK · River View Apartments · Jahangirpura",
+            subtitle: "Lakeview Residency 2 BHK flat · Powai",
             href: "/broker/my-listings",
             minutes: 1800,
             icon: ImagePlus,
@@ -605,7 +606,7 @@ function previewUpdates(now: Date) {
             id: "preview-follow-up-task",
             category: "tasks",
             title: "Follow-up task created",
-            subtitle: "Call Rahul about the Vesu shortlist",
+            subtitle: "Call Ritu once she is back",
             href: "#preview-tasks-title",
             minutes: 2940,
             icon: List,
@@ -616,87 +617,26 @@ function previewUpdates(now: Date) {
     }));
 }
 
+/** Listings that are live for clients: published, not sold, not deleted. */
+const PREVIEW_PUBLISHED = MOCK_MY_LISTINGS_SEED.filter(
+    (listing) => listing.status === "published" && !listing.isSold && !listing.deletedAt,
+);
+
+/** The six most recently touched listings, each with the clients working on it. */
 function previewListings(now: Date): MyListingItem[] {
-    const examples = [
-        {
-            title: "3 BHK · Happy Elegance",
-            locality: "Vesu",
-            saleAmountInr: 8500000,
-            rentAmountInr: null,
-            commissionPercent: 1,
-            commissionAmount: null,
-            transactionType: "sale" as const,
-            clients: 3,
-            hours: 2,
-        },
-        {
-            title: "2 BHK · Orchid Homes",
-            locality: "Adajan",
-            saleAmountInr: 12500000,
-            rentAmountInr: null,
-            commissionPercent: 1,
-            commissionAmount: null,
-            transactionType: "sale" as const,
-            clients: 4,
-            hours: 24,
-        },
-        {
-            title: "Office · Business Centre",
-            locality: "Piplod",
-            saleAmountInr: null,
-            rentAmountInr: 35000,
-            commissionPercent: null,
-            commissionAmount: 35000,
-            transactionType: "rent" as const,
-            clients: 2,
-            hours: 48,
-        },
-        {
-            title: "4 BHK · Palm Residency",
-            locality: "Pal",
-            saleAmountInr: 18500000,
-            rentAmountInr: null,
-            commissionPercent: 1.5,
-            commissionAmount: null,
-            transactionType: "sale" as const,
-            clients: 5,
-            hours: 72,
-        },
-        {
-            title: "2 BHK · River View Apartments",
-            locality: "Jahangirpura",
-            saleAmountInr: null,
-            rentAmountInr: 22000,
-            commissionPercent: null,
-            commissionAmount: 22000,
-            transactionType: "rent" as const,
-            clients: 3,
-            hours: 96,
-        },
-        {
-            title: "Villa · Shantivan Bungalows",
-            locality: "Dumas",
-            saleAmountInr: 32000000,
-            rentAmountInr: null,
-            commissionPercent: null,
-            commissionAmount: null,
-            transactionType: "sale" as const,
-            clients: 0,
-            hours: 120,
-        },
-    ];
-    return examples.map((example, index) => ({
-        ...MOCK_MY_LISTINGS_SEED[index]!,
-        ...example,
-        city: "Surat",
-        status: "published",
-        imageSrc: `/properties/${index + 1}.jpg`,
-        updatedAt: new Date(now.getTime() - example.hours * 3_600_000).toISOString(),
-        attachedClients: Array.from({ length: example.clients }, (_, i) => ({
-            id: `preview-client-${i}`,
-            name: ["Rahul Mehta", "Priya Desai", "Aarav Shah", "Nisha Patel", "Mehul Patel"][
-                (index + i) % 5
-            ],
+    const hoursSinceUpdate = [2, 24, 48, 72, 96, 120];
+    return PREVIEW_PUBLISHED.slice(0, hoursSinceUpdate.length).map((listing, index) => ({
+        ...listing,
+        updatedAt: new Date(now.getTime() - hoursSinceUpdate[index]! * 3_600_000).toISOString(),
+        attachedClients: MOCK_DEALS.filter(
+            (deal) =>
+                deal.property.id === listing.id &&
+                deal.status !== "closed" &&
+                deal.status !== "lost",
+        ).map((deal) => ({
+            id: deal.buyer.id,
+            name: deal.buyer.name,
+            avatarUrl: deal.buyer.avatarUrl,
         })),
     }));
 }
@@ -771,7 +711,9 @@ export function InventoryAndUpdates({ activity, now }: { activity: ActivityData;
     );
     const counts = preview
         ? {
-              published: 12 - removedPreviews.filter((item) => item.status === "published").length,
+              published:
+                  PREVIEW_PUBLISHED.length -
+                  removedPreviews.filter((item) => item.status === "published").length,
               draft:
                   draftPreviews.length -
                   removedPreviews.filter((item) => item.status === "draft").length,

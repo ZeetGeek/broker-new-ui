@@ -802,7 +802,12 @@ export async function soldToClientsForProperties(
             if (!ids.includes(deal.property.id) || deal.status !== "closed") continue;
             const list = map.get(deal.property.id) ?? [];
             if (!list.some((item) => item.id === deal.buyer.id)) {
-                list.push({ id: deal.buyer.id, name: deal.buyer.name, stage: "closed_won" });
+                list.push({
+                    id: deal.buyer.id,
+                    name: deal.buyer.name,
+                    avatarUrl: deal.buyer.avatarUrl,
+                    stage: "closed_won",
+                });
             }
             map.set(deal.property.id, list);
         }

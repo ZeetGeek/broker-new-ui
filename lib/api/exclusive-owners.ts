@@ -1,13 +1,12 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
-import { isTestSampleMode } from "@/lib/testing/test-lab";
+import { DEMO_OWNERS } from "@/lib/testing/demo/people";
+import { testData } from "@/lib/testing/test-data";
 import { withTestNetwork } from "@/lib/testing/test-network";
 import {
     type ExclusiveOwnerFormValues,
     normalizeExclusiveOwnerPhone,
 } from "@/lib/validation/exclusive-owner";
-
-import { MOCK_MY_LISTINGS_SEED } from "@/features/properties/your-listings/mock-my-listings";
 
 export type ExclusiveOwnerProperty = {
     id: string;
@@ -81,48 +80,35 @@ export function canEditExclusiveOwners(): boolean {
     return true;
 }
 
-const mockExclusiveOwners: ExclusiveOwnerItem[] = isTestSampleMode()
-    ? MOCK_MY_LISTINGS_SEED.map((listing, index) => ({
-          id: listing.exclusiveOwnerId ?? `sample-owner-${listing.id}`,
-          fullName:
-              listing.ownerName ||
-              ["Aarav Shah", "Priya Desai", "Mehul Patel", "Nisha Mehta"][index % 4] +
-                  (index > 3 ? ` ${index + 1}` : ""),
-          name:
-              listing.ownerName ||
-              ["Aarav Shah", "Priya Desai", "Mehul Patel", "Nisha Mehta"][index % 4] +
-                  (index > 3 ? ` ${index + 1}` : ""),
-          phone: `+91980000${String(index).padStart(4, "0")}`,
-          email: null,
-          ownerType: "individual",
-          society: listing.society || "Sample society",
-          area: listing.locality,
-          country: "India",
-          state: null,
-          city: listing.city,
-          pincode: listing.pinCode,
-          fullAddress: listing.address,
-          reraNumber: null,
-          source: "personal_contact",
-          notes: "Sample owner for testing.",
-          propertyCount: 1,
-          properties: [
-              {
-                  id: listing.id,
-                  title: listing.title,
-                  city: listing.city,
-                  address: listing.address,
-                  photos: listing.imageSrcs,
-                  salePrice: listing.saleAmountInr,
-                  monthlyRent: listing.rentAmountInr,
-                  propertyType: listing.category,
-              },
-          ],
-          origin: "custom",
-          createdAt: listing.createdAt,
-          updatedAt: listing.updatedAt,
-      }))
-    : [];
+/**
+ * The broker's owner contacts, from the demo account in `lib/testing/demo/`.
+ * Their listings are joined in `list()` from the shared sample inventory.
+ */
+const mockExclusiveOwners: ExclusiveOwnerItem[] = testData(
+    DEMO_OWNERS.map((owner) => ({
+        id: owner.id,
+        fullName: owner.name,
+        name: owner.name,
+        phone: `+91${owner.phoneDigits}`,
+        email: owner.email,
+        avatarUrl: owner.avatarUrl ?? null,
+        ownerType: owner.ownerType,
+        society: owner.society,
+        area: owner.area,
+        country: "India",
+        state: owner.state,
+        city: owner.city,
+        pincode: owner.pincode,
+        fullAddress: owner.fullAddress,
+        reraNumber: owner.reraNumber,
+        source: owner.source,
+        notes: owner.notes,
+        propertyCount: 0,
+        origin: "custom" as const,
+        createdAt: owner.addedAt,
+        updatedAt: owner.addedAt,
+    })),
+);
 
 /** Sample owners in Deleted, newest first. */
 const mockDeletedOwners: ExclusiveOwnerItem[] = [];

@@ -173,6 +173,10 @@
 .volume {
     align-items: flex-start;
 }
+/* The screenshot account is the one most people want, so it leads the grid. */
+.volume[data-volume="demo"] {
+    grid-column: 1 / -1;
+}
 .volume input {
     margin-top: 0.2rem;
 }

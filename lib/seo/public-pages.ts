@@ -8,7 +8,7 @@ export const PUBLIC_PAGES = {
     },
     terms: {
         path: "/terms",
-        title: "Terms of Use",
+        title: "Terms of Service",
         description:
             "The terms for using the real estate CRM: your plan, your account, the data you add, shared listing links and closing your account.",
     },

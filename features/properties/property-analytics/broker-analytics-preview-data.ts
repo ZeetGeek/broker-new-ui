@@ -5,7 +5,11 @@ import {
     type PropertyAnalyticsLead,
     type StageCounts,
 } from "@/lib/api/property-analytics";
+import { DEMO_VISITS, demoVisitStatus, demoVisitTimes } from "@/lib/testing/demo/visits";
+import { isDemoVolume } from "@/lib/testing/test-lab";
 
+import { MOCK_DEALS } from "@/features/pipeline/mock-deals";
+import type { DealStatus } from "@/features/pipeline/types";
 import type { MyListingItem } from "@/features/properties/your-listings/types";
 
 const CLIENT_NAMES = [
@@ -80,7 +84,57 @@ const CLIENT_NOTES = [
     "Confirm the client's budget and preferred visit time.",
 ];
 
-/** Broker CRM fixtures only: no representation, requests or approval records. */
+const DEAL_STAGE: Record<DealStatus, LeadStageKey> = {
+    new: "new",
+    contacted: "contacted",
+    visit: "site_visit",
+    negotiation: "negotiation",
+    closed: "closed_won",
+    lost: "closed_lost",
+};
+
+/** The demo account's own deals on one listing, with the visits from its diary. */
+function demoAccountLeads(
+    propertyId: string,
+    ask: number | null,
+    now: number,
+): PropertyAnalyticsLead[] {
+    return MOCK_DEALS.filter((deal) => deal.property.id === propertyId).map((deal) => {
+        const visits = DEMO_VISITS.filter(
+            (visit) => visit.dealId === deal.id && visit.outcome !== "cancelled",
+        )
+            .map((visit) => ({ status: demoVisitStatus(visit, now), ...demoVisitTimes(visit) }))
+            .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+        const shown = visits.find((visit) => Date.parse(visit.startsAt) > now) ?? visits.at(-1);
+        return {
+            id: deal.id,
+            clientId: deal.buyer.id,
+            stage: DEAL_STAGE[deal.status],
+            buyerName: deal.buyer.name,
+            buyerAvatarUrl: deal.buyer.avatarUrl ?? null,
+            buyerPhone: deal.buyer.phoneDigits ? `+91${deal.buyer.phoneDigits}` : null,
+            buyerEmail: null,
+            offerAmount: deal.offerAmountInr == null ? null : String(deal.offerAmountInr),
+            offerStatus: deal.offerStatus,
+            listPrice: ask != null && ask > 0 ? String(ask) : null,
+            closedAmount: deal.closedAmountInr == null ? null : String(deal.closedAmountInr),
+            lostReason: deal.lostReason ?? null,
+            notes: deal.note || null,
+            createdAt: deal.createdAt ?? deal.stageEnteredAt,
+            updatedAt: deal.lastContactedAt ?? deal.stageEnteredAt,
+            showings: visits.length,
+            latestShowing: shown
+                ? { status: shown.status, scheduledDate: shown.startsAt, endAt: shown.endsAt }
+                : null,
+        };
+    });
+}
+
+/**
+ * Broker CRM fixtures only: no representation, requests or approval records.
+ * The demo account shows its own deals; every other sample setup shows a busy
+ * listing with every stage, offer state and visit outcome, for layout review.
+ */
 export function getBrokerAnalyticsPreview(
     propertyId: string,
     listing: MyListingItem,
@@ -91,7 +145,49 @@ export function getBrokerAnalyticsPreview(
         listing.transactionType === "rent"
             ? listing.rentAmountInr
             : (listing.saleAmountInr ?? listing.rentAmountInr);
-    const leads: PropertyAnalyticsLead[] = CLIENT_NAMES.map((name, index) => {
+    const leads: PropertyAnalyticsLead[] = isDemoVolume()
+        ? demoAccountLeads(propertyId, ask ?? null, now)
+        : busyListingLeads(ask ?? null, at);
+    const byStage = Object.fromEntries(LEAD_STAGES.map((stage) => [stage, 0])) as StageCounts;
+    for (const client of leads) byStage[client.stage] += 1;
+    return {
+        property: {
+            id: propertyId,
+            title: listing.title,
+            city: listing.city,
+            address: listing.address,
+            status: listing.isSold ? "sold" : "available",
+            publishStatus: listing.status,
+            transactionType: listing.transactionType,
+            salePrice: listing.saleAmountInr == null ? null : String(listing.saleAmountInr),
+            monthlyRent: listing.rentAmountInr == null ? null : String(listing.rentAmountInr),
+            photo: listing.imageSrc || null,
+            createdAt: listing.createdAt,
+            soldAt: listing.soldAt ?? null,
+        },
+        summary: {
+            totalLeads: leads.length,
+            openLeads: leads.length - byStage.closed_won - byStage.closed_lost,
+            closedWon: byStage.closed_won,
+            closedLost: byStage.closed_lost,
+            pendingOffers: leads.filter((client) => client.offerStatus === "pending").length,
+            acceptedOffers: leads.filter((client) => client.offerStatus === "accepted").length,
+            rejectedOffers: leads.filter((client) => client.offerStatus === "rejected").length,
+            showings: leads.reduce((total, client) => total + client.showings, 0),
+            closedWonAmount:
+                leads.find((client) => client.stage === "closed_won")?.closedAmount ?? null,
+        },
+        byStage,
+        leads,
+    };
+}
+
+/** Sixty made-up clients spread over every stage, offer state and visit outcome. */
+function busyListingLeads(
+    ask: number | null,
+    at: (days: number) => string,
+): PropertyAnalyticsLead[] {
+    return CLIENT_NAMES.map((name, index) => {
         const stage: LeadStageKey =
             index < 16
                 ? "new"
@@ -166,36 +262,4 @@ export function getBrokerAnalyticsPreview(
                 : null,
         };
     });
-    const byStage = Object.fromEntries(LEAD_STAGES.map((stage) => [stage, 0])) as StageCounts;
-    for (const client of leads) byStage[client.stage] += 1;
-    return {
-        property: {
-            id: propertyId,
-            title: listing.title,
-            city: listing.city,
-            address: listing.address,
-            status: listing.isSold ? "sold" : "available",
-            publishStatus: listing.status,
-            transactionType: listing.transactionType,
-            salePrice: listing.saleAmountInr == null ? null : String(listing.saleAmountInr),
-            monthlyRent: listing.rentAmountInr == null ? null : String(listing.rentAmountInr),
-            photo: listing.imageSrc || null,
-            createdAt: listing.createdAt,
-            soldAt: listing.soldAt ?? null,
-        },
-        summary: {
-            totalLeads: leads.length,
-            openLeads: leads.length - byStage.closed_won - byStage.closed_lost,
-            closedWon: byStage.closed_won,
-            closedLost: byStage.closed_lost,
-            pendingOffers: leads.filter((client) => client.offerStatus === "pending").length,
-            acceptedOffers: leads.filter((client) => client.offerStatus === "accepted").length,
-            rejectedOffers: leads.filter((client) => client.offerStatus === "rejected").length,
-            showings: leads.reduce((total, client) => total + client.showings, 0),
-            closedWonAmount:
-                leads.find((client) => client.stage === "closed_won")?.closedAmount ?? null,
-        },
-        byStage,
-        leads,
-    };
 }

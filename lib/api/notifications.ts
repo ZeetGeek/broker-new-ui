@@ -2,6 +2,7 @@ import { apiFetch } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/mock-mode";
 import { notificationHref } from "@/lib/notifications/href";
 import { isLaunchEventVisible } from "@/lib/notifications/launch-policy";
+import { DEMO_NOTIFICATIONS, type DemoNotification } from "@/lib/testing/demo/notifications";
 import { testData } from "@/lib/testing/test-data";
 import { isTestSampleMode } from "@/lib/testing/test-lab";
 import { withTestNetwork } from "@/lib/testing/test-network";
@@ -66,96 +67,32 @@ export type NotificationListResponse = {
 
 let sampleNotifications: NotificationItem[] | null = null;
 
+function sampleNotification(notice: DemoNotification): NotificationItem {
+    return {
+        id: notice.id,
+        userId: "user_design_broker",
+        actorUserId: null,
+        type: notice.type,
+        title: notice.title,
+        body: notice.body,
+        href: notice.href,
+        referenceType: notice.referenceType,
+        referenceId: null,
+        relatedPropertyId: null,
+        relatedRepresentationId: null,
+        relatedLeadId: null,
+        metadata: null,
+        representationStatus: null,
+        isRead: notice.isRead,
+        readAt: notice.isRead ? notice.createdAt : null,
+        createdAt: notice.createdAt,
+    };
+}
+
 const rawNotificationsApi = {
     list(params?: { page?: number; limit?: number; unreadOnly?: boolean }, signal?: AbortSignal) {
         if (isMockMode()) {
-            const seed: NotificationItem[] = [
-                {
-                    id: "nt_001",
-                    userId: "user_design_broker",
-                    actorUserId: "owner_1",
-                    type: "representation_approved",
-                    title: "Jayesh P. approved your request",
-                    body: "1 BHK · Satellite · you can add a client now",
-                    href: "/broker/my-deals",
-                    referenceType: "representation",
-                    referenceId: "req_042",
-                    relatedPropertyId: "pr_099",
-                    relatedRepresentationId: "req_042",
-                    relatedLeadId: null,
-                    metadata: null,
-                    representationStatus: "accepted",
-                    isRead: false,
-                    readAt: null,
-                    createdAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
-                },
-                {
-                    id: "nt_002",
-                    userId: "user_design_broker",
-                    actorUserId: null,
-                    type: "visit_approved",
-                    title: "Owner confirmed today's Andheri West visit",
-                    body: "3 BHK · 2:11 PM · Milan Vamja",
-                    href: "/broker/visits",
-                    referenceType: "visit",
-                    referenceId: "visit_02",
-                    relatedPropertyId: "pr_108",
-                    relatedRepresentationId: null,
-                    relatedLeadId: "dl_003",
-                    metadata: null,
-                    representationStatus: null,
-                    isRead: false,
-                    readAt: null,
-                    createdAt: new Date(Date.now() - 4 * 3_600_000).toISOString(),
-                },
-                {
-                    id: "nt_003",
-                    userId: "user_design_broker",
-                    actorUserId: "owner_2",
-                    type: "invite_received",
-                    title: "Hitesh Ranpura invited you to represent a listing",
-                    body: "4 BHK penthouse · Indiranagar",
-                    href: "/broker/my-deals",
-                    referenceType: "invite",
-                    referenceId: "inv_004",
-                    relatedPropertyId: "pr_210",
-                    relatedRepresentationId: "inv_004",
-                    relatedLeadId: null,
-                    metadata: null,
-                    representationStatus: "pending",
-                    isRead: true,
-                    readAt: new Date(Date.now() - 26 * 3_600_000).toISOString(),
-                    createdAt: new Date(Date.now() - 28 * 3_600_000).toISOString(),
-                },
-            ];
-            if (isTestSampleMode())
-                seed.push(
-                    {
-                        ...seed[1],
-                        id: "sample-task-notice",
-                        type: "task_reminder",
-                        title: "Follow up with your client",
-                        body: "Review the shortlist before the next visit.",
-                        href: "/broker/tasks",
-                        referenceType: "task",
-                        referenceId: null,
-                        relatedLeadId: null,
-                        relatedPropertyId: null,
-                    },
-                    {
-                        ...seed[1],
-                        id: "sample-listing-notice",
-                        type: "property_assigned",
-                        title: "Your listing is ready",
-                        body: "Open your listings to review the property details.",
-                        href: "/broker/my-listings",
-                        referenceType: "property",
-                        referenceId: null,
-                        relatedLeadId: null,
-                        relatedPropertyId: null,
-                        isRead: true,
-                    },
-                );
+            const seed = DEMO_NOTIFICATIONS.map(sampleNotification);
             if (isTestSampleMode()) sampleNotifications ??= testData(seed);
             const items = sampleNotifications ?? testData(seed);
             const unread = items.filter((item) => !item.isRead);
@@ -188,13 +125,10 @@ const rawNotificationsApi = {
     },
 
     unreadCount(): Promise<{ unreadCount: number }> {
-        if (isTestSampleMode())
+        if (isMockMode())
             return rawNotificationsApi
                 .list({ limit: Number.MAX_SAFE_INTEGER })
                 .then((result) => ({ unreadCount: result.unreadCount }));
-        if (isMockMode()) {
-            return Promise.resolve({ unreadCount: 2 });
-        }
         return apiFetch<{ unreadCount: number }>("/notifications/unread-count");
     },
 

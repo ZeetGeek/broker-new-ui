@@ -2,10 +2,12 @@
 
 import { cn } from "@/lib/utils";
 
+import { AppImage } from "@/components/shared/app-image";
 import { Bell, CalendarClock, Check } from "@/components/shared/icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
 import { samplePhoto } from "./sample-people";
+import { SAMPLE_PROPERTIES } from "./sample-properties";
 import { type SceneProps, SceneStage } from "./scene-stage";
 import {
     appear,
@@ -100,9 +102,17 @@ export function ViewingsScene({ active, paused, className }: SceneProps) {
 
                 <div data-scene="who" className={styles.hiddenSlot} style={shown}>
                     <div data-scene="who-move" className={styles.task}>
-                        <span className={styles.linkThumb}></span>
+                        <span className={styles.linkThumb}>
+                            <AppImage
+                                src={SAMPLE_PROPERTIES.viewing.photo}
+                                alt=""
+                                fill
+                                sizes="30px"
+                                fallbackSrc={null}
+                            />
+                        </span>
                         <span className={styles.rowText}>
-                            <span className={styles.name}>Greenview flat</span>
+                            <span className={styles.name}>{SAMPLE_PROPERTIES.viewing.name}</span>
                             <span className={styles.preview}>with Daniel R.</span>
                         </span>
                         <UserAvatar
