@@ -26,7 +26,7 @@ export function LandingProof() {
     const single = BROKER_QUOTES.length === 1;
 
     return (
-        <section aria-labelledby="proof-title" className="bg-canvas py-14 md:py-24">
+        <section aria-labelledby="proof-title" className="bg-canvas pbs-14 md:pbs-24">
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
                 <SectionHeader
                     id="proof-title"

@@ -48,9 +48,9 @@ export default async function Page() {
                         <LandingCompare />
                         <LandingPhone />
                         <LandingSteps />
-                        {/* Shows only once there is a real broker quote to show. */}
-                        <LandingProof />
                         <LandingPricing />
+                        {/* Shows only once there is a real broker quote. Canvas, so it joins the FAQ block. */}
+                        <LandingProof />
                         <LandingFaq />
                         {/* Last ask before the footer, now that the closing section is gone. */}
                         <LandingTryCta />
