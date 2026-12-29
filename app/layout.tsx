@@ -9,10 +9,11 @@ import { cn } from "@/lib/utils";
 
 import { TestLab } from "@/components/dev-tools/test-lab";
 import { DisabledHint } from "@/components/shared/disabled-hint";
+import { GoogleTagManager } from "@/components/shared/google-tag-manager";
 import { KeyboardInset } from "@/components/shared/keyboard-inset";
 import { ThemeProvider } from "@/components/theme-provider";
 
-import { APP_NAME } from "@/config/index";
+import { APP_NAME, GTM_ID } from "@/config/index";
 import { PwaInstallPrompt } from "@/features/pwa/pwa-install-prompt";
 import { ServiceWorkerRegister } from "@/features/pwa/service-worker-register";
 import { ProgressProvider } from "@/providers/progress-provider";
@@ -78,6 +79,7 @@ export default function RootLayout({
             className={cn("light font-sans antialiased", fontVariables)}
             style={{ colorScheme: "light" }}
         >
+            <head>{GTM_ID && <GoogleTagManager id={GTM_ID} />}</head>
             <body>
                 <StoreProvider>
                     <QueryProvider>
