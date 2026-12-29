@@ -7,7 +7,7 @@ import { addCollection, Icon } from "@iconify/react/offline";
 import { formatAreaSqft } from "@/lib/format/area";
 import { offersRent, offersSale } from "@/lib/format/listing-availability";
 import { formatPersonName } from "@/lib/format/person-name";
-import { formatWhatsAppUrl } from "@/lib/format/phone";
+import { formatWhatsAppUrl, hasDialablePhone } from "@/lib/format/phone";
 import { formatPrice, formatRent } from "@/lib/format/price";
 import type { PropertyBrokersSummary } from "@/lib/format/property-brokers";
 import { formatPropertyCardName } from "@/lib/format/property-card-name";
@@ -1044,10 +1044,10 @@ function OwnedOverlayPropertyCard({
     const soldTo = isSold ? (listing.soldToClients ?? []) : [];
     const ownerName = listing.ownerName?.trim() ?? "";
     const ownerAvatarUrl = listing.ownerAvatarUrl?.trim() || undefined;
-    const ownerPhoneDigits = listing.ownerPhoneDigits?.replace(/\D/g, "") ?? "";
+    const ownerPhoneDigits = listing.ownerPhoneDigits ?? "";
     const hasOwner = ownerName.length > 0;
     const hasBuyers = buyers.length > 0;
-    const hasOwnerPhone = ownerPhoneDigits.length >= 10;
+    const hasOwnerPhone = hasDialablePhone(ownerPhoneDigits);
     const hasWorkingBrokers = (brokerSummary?.brokers.length ?? 0) > 0;
     /** Sold listings keep call/WhatsApp; attach/edit actions are off. */
     const canManagePeople = !isSold && Boolean(onAttachOwner || onAddBuyer);

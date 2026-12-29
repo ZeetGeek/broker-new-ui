@@ -1,5 +1,6 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { isMockMode, paginateItems } from "@/lib/api/mock-mode";
+import { hasDialablePhone, storedPhoneDigits, toE164Phone } from "@/lib/format/phone";
 import { isActiveLeadStage } from "@/lib/properties/lead-stage";
 import { withTestNetwork } from "@/lib/testing/test-network";
 import type { BuyerPropertyKind, BuyerSource } from "@/lib/validation/buyer";
@@ -28,7 +29,7 @@ export type AttachedClientRef = {
     id: string;
     name: string;
     stage?: string | null;
-    /** Last 10 mobile digits, when the API sends the phone. */
+    /** See `storedPhoneDigits`; set when the API sends the phone. */
     phoneDigits?: string | null;
     /** Raw API client type (`buyer` / `renter` / `both`). */
     clientType?: string | null;
@@ -316,10 +317,6 @@ const SOURCES = new Set<BuyerSource>([
     "other",
 ]);
 
-function digitsOnly(value: string): string {
-    return value.replace(/\D/g, "");
-}
-
 function lookingForFromType(clientType: string | null | undefined): ClientLookingFor {
     if (clientType === "renter") return "rent";
     if (clientType === "both") return "both";
@@ -441,20 +438,11 @@ export function summarizeClientLeads(leads: ApiClientLead[] | undefined): Client
 }
 
 function mapContact(contact: ApiClientContact): ClientItem {
-    const phoneDigits = digitsOnly(contact.phone);
-    // Keep last 10 digits for Indian mobiles stored as +91XXXXXXXXXX.
-    const normalized =
-        contact.phone.trim().startsWith("+") && !phoneDigits.startsWith("91")
-            ? `+${phoneDigits}`
-            : phoneDigits.length === 12 && phoneDigits.startsWith("91")
-              ? phoneDigits.slice(2)
-              : phoneDigits;
-
     return {
         id: contact.id,
         name: contact.name,
         avatarUrl: contact.avatarUrl?.trim() || undefined,
-        phoneDigits: normalized,
+        phoneDigits: storedPhoneDigits(contact.phone),
         email: contact.email?.trim() || null,
         lookingFor: lookingForFromType(contact.clientType),
         hasRecordedIntent: ["buyer", "renter", "both"].includes(contact.clientType ?? ""),
@@ -672,12 +660,13 @@ async function fetchAllLeads(
 function leadClientRef(lead: ApiPropertyLead): AttachedClientRef | null {
     const id = lead.client?.id ?? lead.clientId;
     if (!id) return null;
-    const phoneDigits = digitsOnly(lead.client?.phone ?? "").slice(-10);
     return {
         id,
         name: lead.client?.name?.trim() || "Client",
         stage: lead.stage ?? null,
-        phoneDigits: phoneDigits.length === 10 ? phoneDigits : null,
+        phoneDigits: hasDialablePhone(lead.client?.phone)
+            ? storedPhoneDigits(lead.client.phone)
+            : null,
         clientType: lead.client?.clientType ?? null,
         avatarUrl: lead.client?.avatarUrl?.trim() || undefined,
     };
@@ -1035,7 +1024,7 @@ export const clientsApi = withTestNetwork({
         }
         await apiFetch<ApiClientContact>(`/clients/${encodeURIComponent(clientId)}/restore`, {
             method: "POST",
-            body: JSON.stringify(phoneDigits ? { phone: toE164(phoneDigits) } : {}),
+            body: JSON.stringify(phoneDigits ? { phone: toE164Phone(phoneDigits) } : {}),
         });
     },
 
@@ -1226,14 +1215,10 @@ function clearable(value: string | null | undefined, updating: boolean) {
     return value?.trim() || (updating ? null : undefined);
 }
 
-function toE164(phoneDigits: string): string {
-    return phoneDigits.startsWith("+") ? phoneDigits : `+91${phoneDigits}`;
-}
-
 function toClientPayload(input: NewBuyerInput, updating = false) {
     return {
         name: input.name,
-        phone: toE164(input.phoneDigits),
+        phone: toE164Phone(input.phoneDigits),
         email:
             input.email === undefined
                 ? undefined

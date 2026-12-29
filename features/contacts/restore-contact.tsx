@@ -9,8 +9,8 @@ import { isPhoneInUse } from "@/lib/contacts/contact-conflict";
 import { refreshContactData } from "@/lib/contacts/refresh-contact-data";
 import { formatPersonName } from "@/lib/format/person-name";
 import {
-    clientCallingCode,
     clientPhoneForStorage,
+    mobileErrorMessage,
     parseClientMobile,
 } from "@/lib/validation/client-phone";
 import { useMarket } from "@/hooks/use-market";
@@ -18,9 +18,8 @@ import { useMarket } from "@/hooks/use-market";
 import { AppModal } from "@/components/shared/app-modal";
 import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import toast from "@/components/shared/app-toast";
-import { CallIcon } from "@/components/shared/icons";
 
-import { TextField } from "@/features/contacts/contact-form-ui";
+import { PhoneField } from "@/features/contacts/contact-form-ui";
 import { dismissContactDeletedToast } from "@/features/contacts/contact-toast";
 import type { DeletedContact } from "@/features/contacts/types";
 
@@ -84,20 +83,15 @@ function NewPhoneDialog({
     onRestored: () => void;
 }) {
     const market = useMarket();
-    // Owner contacts are saved with Indian numbers, as in the owner form.
-    const countryIso2 = contact.type === "owner" ? "IN" : (market?.iso2 ?? "IN");
+    const countryIso2 = market?.iso2;
     const [phone, setPhone] = useState("");
     const [error, setError] = useState<string>();
     const [busy, setBusy] = useState(false);
     const name = formatPersonName(contact.name);
 
     const save = async () => {
-        if (!parseClientMobile(phone, countryIso2)) {
-            setError(
-                countryIso2 === "IN"
-                    ? "Enter a 10-digit mobile number."
-                    : "Enter a valid mobile number.",
-            );
+        if (!countryIso2 || !parseClientMobile(phone, countryIso2)) {
+            setError(mobileErrorMessage(market?.name));
             return;
         }
         setBusy(true);
@@ -152,13 +146,10 @@ function NewPhoneDialog({
                     void save();
                 }}
             >
-                <TextField
+                <PhoneField
                     label="Mobile"
                     id="restore-contact-mobile"
-                    startIcon={CallIcon}
                     required
-                    type="tel"
-                    inputMode="tel"
                     autoComplete="off"
                     value={phone}
                     disabled={busy}
@@ -167,7 +158,6 @@ function NewPhoneDialog({
                         setError(undefined);
                     }}
                     error={error}
-                    hint={`Country code ${clientCallingCode(countryIso2) ?? ""}`.trim()}
                 />
             </form>
         </AppModal>

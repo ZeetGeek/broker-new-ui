@@ -103,7 +103,7 @@ export function StepPublish({ propertyId }: { propertyId?: string }) {
     }, [propertyId]);
 
     function attachOwner(owner: OwnerRow) {
-        const phone = owner.phoneDigits?.replace(/\D/g, "").slice(-10) ?? "";
+        const phone = owner.phoneDigits ?? "";
         setValue("owner.contactId", owner.id, { shouldDirty: true, shouldValidate: true });
         setValue("owner.name", owner.name, { shouldDirty: true, shouldValidate: true });
         setValue("owner.avatarUrl", owner.avatarUrl || undefined);

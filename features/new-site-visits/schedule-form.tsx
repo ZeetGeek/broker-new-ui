@@ -30,7 +30,6 @@ import {
     RefreshCw,
 } from "@/components/shared/icons";
 import { mapFilterPersonToPicker } from "@/components/shared/map-to-people-picker-person";
-import { mapVisitLeadPropertyToPicker } from "@/components/shared/map-to-property-picker-property";
 import { PeopleInlineSelect } from "@/components/shared/people-inline-select";
 import { PropertyCoverImage } from "@/components/shared/property-cover-image";
 import { PropertyPickerField } from "@/components/shared/property-picker";
@@ -304,7 +303,14 @@ export function ScheduleForm({
                 ).values(),
             ]
                 .map((lead) =>
-                    mapFilterPersonToPicker({ id: lead.clientId, name: lead.clientName }, "client"),
+                    mapFilterPersonToPicker(
+                        {
+                            id: lead.clientId,
+                            name: lead.clientName,
+                            imageUrl: lead.clientAvatarUrl,
+                        },
+                        "client",
+                    ),
                 )
                 .sort((a, b) => a.name.localeCompare(b.name)),
         [leads, rawDraft.propertyId],
@@ -317,12 +323,7 @@ export function ScheduleForm({
                         .filter((lead) => !rawDraft.clientId || lead.clientId === rawDraft.clientId)
                         .map((lead) => [lead.propertyId, lead]),
                 ).values(),
-            ].map((lead) =>
-                mapVisitLeadPropertyToPicker({
-                    propertyId: lead.propertyId,
-                    propertyTitle: lead.propertyTitle,
-                }),
-            ),
+            ].map((lead) => lead.property ?? { id: lead.propertyId, title: lead.propertyTitle }),
         [leads, rawDraft.clientId],
     );
 

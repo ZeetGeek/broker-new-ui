@@ -83,7 +83,10 @@ export function amountFormatFor(currency: Currency, iso2?: string | null): Amoun
         }).formatToParts(1);
         const symbolAt = parts.findIndex((p) => p.type === "currency");
         const integerAt = parts.findIndex((p) => p.type === "integer");
-        symbolPosition = symbolAt > integerAt ? "end" : "start";
+        // Arabic locales put it last because the text runs right to left. The
+        // app is in English, where these markets write "AED 850,000".
+        const rightToLeft = locale.startsWith("ar");
+        symbolPosition = symbolAt > integerAt && !rightToLeft ? "end" : "start";
     } catch {
         // Unknown currency code: keep the defaults.
     }

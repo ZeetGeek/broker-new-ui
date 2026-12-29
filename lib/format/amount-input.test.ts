@@ -4,6 +4,7 @@ import test from "node:test";
 import {
     amountFormatFor,
     formatAmountGrouped,
+    formatAmountWithSymbol,
     parseAmount,
     splitAmountRange,
 } from "@/lib/format/amount-input";
@@ -168,6 +169,8 @@ test("ranges split on dash or 'to'", () => {
 test("currency symbol side follows the region", () => {
     assert.equal(US.symbolPosition, "start");
     assert.equal(DE.symbolPosition, "end");
+    assert.equal(AE.symbolPosition, "start");
+    assert.equal(formatAmountWithSymbol(850_000, AED, AE), "AED 850,000");
     assert.equal(IN.numbering, "indian");
     assert.equal(US.numbering, "international");
 });

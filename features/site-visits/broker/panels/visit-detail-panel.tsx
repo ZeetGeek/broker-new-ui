@@ -1,5 +1,6 @@
 "use client";
 
+import { formatTelUrl } from "@/lib/format/phone";
 import { getPropertyPlaceholderSrc } from "@/lib/media/property-placeholder";
 import { VISIT_STATUS } from "@/lib/visits/status";
 import { formatVisitDate, formatVisitDayHeading, formatVisitTime } from "@/lib/visits/time";
@@ -65,7 +66,7 @@ function ContactBlock({
                     <Button
                         data-cta="call"
                         nativeButton={false}
-                        render={<a href={`tel:+91${person.phoneDigits}`} />}
+                        render={<a href={formatTelUrl(person.phoneDigits!)} />}
                         variant="surface"
                         size="md"
                         aria-label={`Call ${person.name}`}

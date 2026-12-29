@@ -63,10 +63,7 @@ export function PropertyActionRail({
     const [ownerAttachOpen, setOwnerAttachOpen] = useState(false);
     const isOwner = portal === "owner";
     const isPublished = item.status === "published";
-    // A number saved with its country code ("+1 305…") is kept as written;
-    // stripping the plus would make it read as an Indian mobile.
-    const ownerPhone = item.ownerPhoneDigits?.trim();
-    const phone = ownerPhone?.startsWith("+") ? ownerPhone : ownerPhone?.replace(/\D/g, "");
+    const phone = item.ownerPhoneDigits;
     return (
         <>
             <section className={styles.actionCard}>

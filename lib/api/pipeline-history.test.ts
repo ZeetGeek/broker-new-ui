@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { api } from "@/lib/api/client";
 import { CALL_LOGGED_NOTE, pipelineApi } from "@/lib/api/pipeline";
+import { setActiveCurrency } from "@/lib/format/currency";
 import { formatPrice } from "@/lib/format/price";
 
 import { describeStageHistory } from "@/features/pipeline/stage-history";
@@ -204,6 +205,23 @@ test("a call logged with a note shows the note; old calls and the old placeholde
     assert.equal(deal.stageEnteredAt, "2026-11-03T10:00:00Z");
     assert.equal(deal.lastContactedAt, "2026-11-06T10:00:00Z");
     assert.equal(deal.note, "");
+});
+
+test("offer notes read in the account's currency; typed notes are left alone", (t) => {
+    t.after(() => setActiveCurrency(null));
+    const note = (text: string, isRent = false) =>
+        describeStageHistory([{ status: "offer_made", at: null, by: "broker", note: text }], {
+            isRent,
+        })[0].note;
+
+    assert.equal(note("Offer submitted: ₹47,55,000"), "Offer submitted: ₹47,55,000");
+    setActiveCurrency({ code: "USD", symbol: "$" });
+    // Saved before the API knew the currency: right number, wrong symbol.
+    assert.equal(note("Offer submitted: ₹5,00,000"), "Offer submitted: $500,000");
+    assert.equal(note("Offer submitted: $2,500", true), "Offer submitted: $2,500/mo");
+    assert.equal(note("Paid ₹4500000 last year"), "Paid ₹4500000 last year");
+    setActiveCurrency({ code: "AED", symbol: "AED" });
+    assert.equal(note("Offer submitted: AED 500,000"), "Offer submitted: AED 500,000");
 });
 
 test("rent offers read as monthly rent", () => {

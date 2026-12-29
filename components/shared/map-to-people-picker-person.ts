@@ -1,3 +1,5 @@
+import { storedPhoneDigits } from "@/lib/format/phone";
+
 import type { PeoplePickerLookingFor, PeoplePickerPerson } from "@/components/shared/people-picker";
 
 type OwnerType = NonNullable<PeoplePickerPerson["ownerType"]>;
@@ -94,6 +96,7 @@ export function mapTaskClientToPicker(client: {
     dealStatus?: string | null;
     requirement?: string;
     phoneDigits?: string;
+    avatarUrl?: string | null;
 }): PeoplePickerPerson {
     return {
         id: client.id,
@@ -102,6 +105,7 @@ export function mapTaskClientToPicker(client: {
         phoneDigits: client.phoneDigits || undefined,
         lookingFor: lookingForFromClientType(client.type),
         dealStatus: dealStatusFromApi(client.dealStatus),
+        imageUrl: client.avatarUrl || undefined,
     };
 }
 
@@ -111,6 +115,7 @@ export function mapTaskOwnerToPicker(owner: {
     name: string;
     type?: string;
     phoneDigits?: string;
+    avatarUrl?: string | null;
 }): PeoplePickerPerson {
     return {
         id: owner.id,
@@ -118,6 +123,7 @@ export function mapTaskOwnerToPicker(owner: {
         role: "owner",
         phoneDigits: owner.phoneDigits || undefined,
         ownerType: ownerTypeFromApi(owner.type),
+        imageUrl: owner.avatarUrl || undefined,
     };
 }
 
@@ -154,7 +160,7 @@ export function mapExclusiveOwnerToPicker(owner: {
         id: owner.id,
         name: owner.fullName ?? owner.name ?? "Owner",
         role: "owner",
-        phoneDigits: owner.phone ? owner.phone.replace(/\D/g, "") || undefined : undefined,
+        phoneDigits: storedPhoneDigits(owner.phone) || undefined,
         ownerType: ownerTypeFromApi(owner.ownerType),
     };
 }

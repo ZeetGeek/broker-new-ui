@@ -9,7 +9,7 @@ import {
     formatCommissionMonth,
     formatCommissionPeriod,
 } from "@/lib/format/commission";
-import { getActiveCurrency, usesIndianNumbering } from "@/lib/format/currency";
+import { getActiveCurrency } from "@/lib/format/currency";
 import { BROKER_EARNINGS_HREF } from "@/lib/routes/broker";
 import { useMobileMenu } from "@/hooks/use-mobile-menu";
 
@@ -172,8 +172,6 @@ export function CommissionEarned({ now }: { now: Date }) {
     const window = { hasPrevious: page < lastPage, hasNext: page > 0 };
     const total = selectedMonths.reduce((sum, month) => sum + month.total, 0);
     const period = formatCommissionPeriod(selectedMonths[0]!.monthKey, latest.monthKey);
-    const currency = getActiveCurrency();
-    const currencyLabel = usesIndianNumbering(currency) ? "Indian rupees" : currency.code;
     const monthLabel = `${formatCommissionMonth(latest.monthKey)}${latest.isToDate ? " to date" : ""}`;
 
     return (
@@ -449,7 +447,7 @@ export function CommissionEarned({ now }: { now: Date }) {
                 <div className="sr-only">
                     <table>
                         <caption>
-                            Commission earned, {period}, in {currencyLabel}
+                            Commission earned, {period}, in {getActiveCurrency().code}
                         </caption>
                         <thead>
                             <tr>

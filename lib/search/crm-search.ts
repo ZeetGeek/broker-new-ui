@@ -91,6 +91,8 @@ export function matchesListingSearch(listing: MyListingItem, query: string): boo
             listing.configLabel,
             listing.ownerName,
             ...(listing.attachedClients ?? []).map((client) => client.name),
+            // A sold listing has no active clients left; match its buyer.
+            ...(listing.isSold ? (listing.soldToClients ?? []) : []).map((client) => client.name),
         ],
         [listing.ownerPhoneDigits],
     );

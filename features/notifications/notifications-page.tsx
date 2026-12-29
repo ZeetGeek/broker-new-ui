@@ -5,9 +5,14 @@ import { useMemo, useState } from "react";
 import { notificationsApi } from "@/lib/api/notifications";
 import { NOTIFICATION_CATEGORY_STYLE } from "@/lib/notifications/category-style";
 import { getNotificationTab, getNotificationVisual } from "@/lib/notifications/classify";
-import { getNotificationDisplayContent } from "@/lib/notifications/display-content";
+import {
+    getNotificationDetail,
+    getNotificationDisplayContent,
+} from "@/lib/notifications/display-content";
 import { useInfiniteItems } from "@/hooks/use-infinite-items";
+import { useNow } from "@/hooks/use-now";
 
+import { PushNotificationsCard } from "@/components/layout/push-notifications-card";
 import toast from "@/components/shared/app-toast";
 import { CheckCheck } from "@/components/shared/icons";
 import { InfiniteListStatus } from "@/components/shared/infinite-list-status";
@@ -24,6 +29,7 @@ export function NotificationsPage() {
         markRead,
         markAllRead,
     } = useNotifications();
+    const now = useNow();
     const [readOverrides, setReadOverrides] = useState<Set<string>>(() => new Set());
     const [markingAllRead, setMarkingAllRead] = useState(false);
     const query = useInfiniteItems({
@@ -100,7 +106,7 @@ export function NotificationsPage() {
                 return {
                     id: item.id,
                     title: content.title,
-                    body: content.body,
+                    body: getNotificationDetail(item, now),
                     createdAt: item.createdAt,
                     href: item.href,
                     category: category.label,
@@ -128,6 +134,7 @@ export function NotificationsPage() {
             error={query.isError}
             refreshing={query.isRefetching}
             onRefresh={() => void handleRefresh()}
+            banner={<PushNotificationsCard />}
             primaryAction={
                 <Button
                     size="sm"

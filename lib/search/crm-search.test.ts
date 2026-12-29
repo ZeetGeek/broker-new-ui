@@ -90,6 +90,9 @@ test("listing and deal searches include the people and property details shown on
     assert.ok(matchesListingSearch(listing, "Ravi Meera Orchid"));
     assert.ok(matchesListingSearch(listing, "Green Acres 400053"));
     assert.ok(matchesListingSearch(listing, "+91 98765 43210"));
+    const buyer = { soldToClients: [{ id: "c2", name: "Suresh Raina" }] };
+    assert.ok(matchesListingSearch({ ...listing, ...buyer, isSold: true }, "Suresh"));
+    assert.equal(matchesListingSearch({ ...listing, ...buyer, isSold: false }, "Suresh"), false);
     const deal = {
         ...MOCK_DEALS[0],
         note: "Bring documents",

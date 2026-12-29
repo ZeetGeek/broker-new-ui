@@ -1,58 +1,42 @@
 "use client";
 
 type BrowserNotice = {
-    id?: string;
+    id: string;
     title?: string | null;
     body?: string | null;
     href?: string | null;
 };
 
-export function canUseBrowserNotifications() {
-    return typeof window !== "undefined" && "Notification" in window;
-}
+/**
+ * System notification while the app is open, for devices without push. Phones
+ * only allow this through the service worker: `new Notification()` throws on
+ * Android Chrome and on installed iPhone apps.
+ */
+export async function showBrowserNotification(notice: BrowserNotice): Promise<void> {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
 
-export function requestBrowserNotificationPermission() {
-    if (!canUseBrowserNotifications()) return;
-    if (Notification.permission === "default") {
-        void Notification.requestPermission();
-    }
-}
-
-function presentNotification(notice: BrowserNotice) {
-    console.log("notice", notice);
     const title = notice.title?.trim() || "New notification";
-    const notification = new Notification(title, {
+    // Same tag as the push in public/sw.js, so the two never show twice.
+    const options: NotificationOptions = {
         body: notice.body?.trim() || undefined,
-        icon: "/logo/ogently-logo.svg",
-        tag: notice.id || title,
-        requireInteraction: false,
-    });
-
-    notification.onclick = () => {
-        window.focus();
-        notification.close();
-        if (notice.href) {
-            const href = notice.href.startsWith("http")
-                ? notice.href
-                : notice.href.startsWith("/")
-                  ? notice.href
-                  : `/${notice.href}`;
-            window.location.assign(href);
-        }
+        icon: "/pwa/icon-192.png",
+        tag: notice.id,
+        data: { href: notice.href },
     };
-}
 
-export function showBrowserNotification(notice: BrowserNotice) {
-    if (!canUseBrowserNotifications()) return;
-
-    if (Notification.permission === "granted") {
-        presentNotification(notice);
-        return;
-    }
-
-    if (Notification.permission === "default") {
-        void Notification.requestPermission().then((permission) => {
-            if (permission === "granted") presentNotification(notice);
-        });
+    try {
+        const registration = await navigator.serviceWorker?.getRegistration("/");
+        if (registration?.active) {
+            await registration.showNotification(title, options);
+            return;
+        }
+        const notification = new Notification(title, options);
+        notification.onclick = () => {
+            window.focus();
+            notification.close();
+            if (notice.href?.startsWith("/")) window.location.assign(notice.href);
+        };
+    } catch {
+        // The bell and the in-app toast still show it.
     }
 }

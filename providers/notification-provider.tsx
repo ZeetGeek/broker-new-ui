@@ -13,11 +13,9 @@ import {
 import { isMockMode } from "@/lib/api/mock-mode";
 import { type NotificationItem, notificationsApi } from "@/lib/api/notifications";
 import { type RepresentationRespondStatus, representativeApi } from "@/lib/api/representative";
-import {
-    requestBrowserNotificationPermission,
-    showBrowserNotification,
-} from "@/lib/browser-notification";
+import { showBrowserNotification } from "@/lib/browser-notification";
 import { isLaunchEventVisible } from "@/lib/notifications/launch-policy";
+import { getPushStatus, syncPushDevice } from "@/lib/push/device";
 import { disconnectNotificationSocket, getNotificationSocket } from "@/lib/socket/notifications";
 
 import { FEATURE_PLATFORM_OWNER } from "@/config";
@@ -43,6 +41,7 @@ const NotificationContext = createContext<NotificationContextValue | null>(null)
 export function NotificationProvider({ children }: { children: ReactNode }) {
     const accessToken = useAppSelector((state) => state.auth.accessToken);
     const userRole = useAppSelector((state) => state.auth.user?.role);
+    const userId = useAppSelector((state) => state.auth.user?.id);
     const isAuthenticated = Boolean(accessToken);
     const [items, setItems] = useState<NotificationItem[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
@@ -146,8 +145,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             return;
         }
 
-        requestBrowserNotificationPermission();
-
         let cancelled = false;
         const timer = window.setTimeout(() => {
             if (!cancelled) void refresh();
@@ -158,6 +155,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             window.clearTimeout(timer);
         };
     }, [isAuthenticated, accessToken, refresh]);
+
+    // Once per account, not on every token refresh.
+    useEffect(() => {
+        if (isAuthenticated && userId) void syncPushDevice();
+    }, [isAuthenticated, userId]);
 
     useEffect(() => {
         if (!accessToken || !isAuthenticated || isMockMode()) return;
@@ -171,7 +173,9 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             if (!isLaunchEventVisible(item)) return;
             setItems((prev) => [item, ...prev.filter((entry) => entry.id !== item.id)]);
             if (!FEATURE_PLATFORM_OWNER) void refresh();
-            showBrowserNotification({
+            // With push on, the service worker already shows it.
+            if (getPushStatus() === "on") return;
+            void showBrowserNotification({
                 id: item.id,
                 title: item.title,
                 body: item.body,

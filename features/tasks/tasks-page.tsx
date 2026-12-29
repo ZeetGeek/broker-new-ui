@@ -99,7 +99,16 @@ export function TasksPage() {
 }
 
 function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initialQuery: string }) {
-    const { tasks, isLoading, error: loadError, update, reset, busy, isLive } = useTasks(accountId);
+    const {
+        tasks,
+        adding,
+        isLoading,
+        error: loadError,
+        update,
+        reset,
+        busy,
+        isLive,
+    } = useTasks(accountId);
     const lists = useTaskNotebook(accountId);
     const catalogs = useTaskCatalogs();
     // Read incoming links once; workspace interactions never navigate or write browser history.
@@ -236,10 +245,11 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
         next: (latest: Task[]) => Task[],
         message: string,
         after?: () => void,
+        added?: Task,
     ) => {
         setError("");
         try {
-            await update(next);
+            await update(next, added);
             if (message === "Task created") toast.message("task-added");
             else toast.success(message);
             after?.();
@@ -280,11 +290,15 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
             );
         }
     };
-    const changeTasks = async (updater: (latest: Task[]) => Task[], message?: string) => {
+    const changeTasks = async (
+        updater: (latest: Task[]) => Task[],
+        message?: string,
+        added?: Task,
+    ) => {
         if (busy) return false;
         setError("");
         try {
-            await update(updater);
+            await update(updater, added);
             if (message) toast.success(message);
             return true;
         } catch (failure) {
@@ -329,7 +343,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
             listId,
             extras,
         );
-        const saved = await changeTasks((latest) => [...latest, task]);
+        const saved = await changeTasks((latest) => [...latest, task], undefined, task);
         if (saved) toast.message("task-added");
         return saved;
     };
@@ -356,10 +370,14 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
         if (busy) return;
         const editing = view !== "create" ? selected : undefined;
         const id = editing?.id ?? crypto.randomUUID();
+        const created = editing
+            ? undefined
+            : taskFromDraft(draft, { mode: "create", catalogs, now: Date.now(), id });
         await commit(
             (latest) => {
-                const current = editing ? latest.find((task) => task.id === id) : undefined;
-                if (editing && (!current || current.deletedAt))
+                if (created) return [created, ...latest];
+                const current = latest.find((task) => task.id === id);
+                if (!current || current.deletedAt)
                     throw new Error("This task is no longer available to edit.");
                 const next = taskFromDraft(draft, {
                     editing: current,
@@ -368,9 +386,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                     now: Date.now(),
                     id,
                 });
-                return current
-                    ? latest.map((task) => (task.id === id ? next : task))
-                    : [next, ...latest];
+                return latest.map((task) => (task.id === id ? next : task));
             },
             editing
                 ? view === "reschedule"
@@ -389,6 +405,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                     visitProperty: undefined,
                     visitTitle: undefined,
                 }),
+            created,
         );
     };
     const filtered = !!(due || linked || search.trim());
@@ -583,6 +600,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                         ) : loadError ? null : tab === "all" &&
                           !filtered &&
                           tasks.length === 0 &&
+                          !adding &&
                           !lists.isLoading &&
                           lists.notebook.tabs.length === 1 &&
                           lists.notebook.lists.length === 1 ? (
@@ -616,6 +634,7 @@ function TasksWorkspace({ accountId, initialQuery }: { accountId: string; initia
                                     }
                                 }}
                                 tasks={visible}
+                                adding={adding}
                                 now={now}
                                 sort={sort}
                                 catalogs={catalogs}

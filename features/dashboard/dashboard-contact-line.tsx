@@ -1,15 +1,13 @@
 "use client";
 
+import { hasDialablePhone } from "@/lib/format/phone";
+
 import { Mail, Phone } from "@/components/shared/icons";
 import { InfoTip, InfoTipContent, InfoTipTrigger } from "@/components/shared/info-tip";
 import { PhoneNumber } from "@/components/shared/phone-number";
 
 const ICON_CLASS = "block-3 inline-3";
 const META_TEXT = "body-sm font-medium text-ink-muted";
-
-export function hasPhoneNumber(phoneDigits: string) {
-    return phoneDigits.replace(/\D/g, "").slice(-10).length === 10;
-}
 
 export function DashboardContactLine({
     phoneDigits,
@@ -18,7 +16,7 @@ export function DashboardContactLine({
     phoneDigits: string;
     email: string;
 }) {
-    const showPhone = hasPhoneNumber(phoneDigits);
+    const showPhone = hasDialablePhone(phoneDigits);
 
     if (!showPhone && !email) {
         return null;

@@ -9,7 +9,7 @@ import { AppModalFooter } from "@/components/shared/app-modal-footer";
 import { CharacterCount } from "@/components/shared/character-count";
 import { Handshake, Info } from "@/components/shared/icons";
 import { PriceWithCommission } from "@/components/shared/price-with-commission";
-import { SmartPriceInput } from "@/components/shared/smart-price-input";
+import { SmartPriceInput, useSampleDigits } from "@/components/shared/smart-price-input";
 import { Textarea } from "@/components/ui/textarea";
 
 import { FEATURE_PLATFORM_OWNER } from "@/config";
@@ -55,6 +55,7 @@ export function MakeOfferModal({
     onConfirm: (offerAmount: number, notes: string) => void;
     onCancel: () => void;
 }) {
+    const sample = useSampleDigits();
     const [amount, setAmount] = useState("");
     const [notes, setNotes] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -82,8 +83,8 @@ export function MakeOfferModal({
         if (!Number.isSafeInteger(offerAmount) || offerAmount < 1 || offerAmount > MAX_OFFER) {
             setError(
                 deal?.property.isRent
-                    ? "Enter the offered monthly rent, e.g. 16,000."
-                    : "Enter the offer amount, e.g. 75L or 7,500,000.",
+                    ? `Enter the offered monthly rent, e.g. ${sample(16_000)}.`
+                    : `Enter the offer amount, e.g. ${sample(7_500_000)}.`,
             );
             return;
         }
@@ -176,7 +177,7 @@ export function MakeOfferModal({
                         size="default"
                         kind={deal.property.isRent ? "rent" : "sale"}
                         placeholder={
-                            deal.property.isRent ? "e.g. 16,000 per month" : "e.g. 25L or 1.2Cr"
+                            deal.property.isRent ? `e.g. ${sample(16_000)} per month` : undefined
                         }
                         value={amount ? Number(amount) : null}
                         onValueChange={(next) => {

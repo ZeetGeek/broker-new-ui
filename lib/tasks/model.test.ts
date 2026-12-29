@@ -8,6 +8,7 @@ import {
     MAX_REMINDER_MINUTES,
     sortTasks,
     type Task,
+    taskDueLabel,
     taskDueReminders,
     taskGroup,
     taskIsOverdue,
@@ -23,6 +24,7 @@ import {
     taskRemindersSummary,
     taskScheduleLabel,
     taskSchema,
+    taskStartVerb,
     validateTaskDraft,
 } from "@/features/tasks/model";
 
@@ -489,4 +491,21 @@ test("sorting keeps undated tasks last and completion order uses completion date
         { ...task, id: "new", completedAt: "2030-01-02T00:00:00Z" },
     ];
     assert.equal(sortTasks(complete)[0].id, "new");
+});
+
+test("start wording follows the India date and time", () => {
+    const verb = (startDate: string | null, startTime: string | null) =>
+        taskStartVerb({ startDate, startTime }, now);
+    assert.equal(verb("2030-01-01", "18:12"), "Started");
+    assert.equal(verb("2030-01-02", "00:14"), "Started");
+    assert.equal(verb("2030-01-02", "00:15"), "Started");
+    assert.equal(verb("2030-01-02", "00:16"), "Starts");
+    assert.equal(verb("2030-01-03", "09:00"), "Starts");
+    assert.equal(verb("2030-01-01", null), "Started");
+    assert.equal(verb("2030-01-02", null), "Starts");
+    assert.equal(verb(null, null), "Starts");
+
+    const undated = { ...task, dueDate: null, dueTime: null, startDate: "2030-01-02" };
+    assert.equal(taskDueLabel({ ...undated, startTime: "00:10" }, now), "Started today");
+    assert.equal(taskDueLabel({ ...undated, startTime: "09:00" }, now), "Starts today");
 });
