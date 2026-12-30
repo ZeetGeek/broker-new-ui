@@ -55,7 +55,7 @@ export function BannerPhoto({
                     compact && "md:bg-linear-to-r md:to-30%",
                     !belowCopy && "max-md:bg-linear-to-t",
                     !compact && "md:mask-r-from-10% md:mask-r-to-38% md:backdrop-blur-md",
-                    belowCopy && "md:max-lg:mask-r-to-24% lg:mask-r-from-16% lg:mask-r-to-44%",
+                    belowCopy && "md:max-lg:mask-r-to-36% lg:mask-r-from-24% lg:mask-r-to-62%",
                 )}
             />
         </div>
