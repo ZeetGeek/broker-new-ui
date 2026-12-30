@@ -1,70 +1,192 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import type { MouseEvent } from "react";
+import { useRef, useState } from "react";
+
+import { Dialog } from "@base-ui/react/dialog";
 
 import { cn } from "@/lib/utils";
 
-import { MenuIcon, X } from "@/components/shared/icons";
+import { ArrowRight, MenuIcon, X } from "@/components/shared/icons";
 import { Button } from "@/components/ui/button";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
-import { LOGIN_HREF, SECTION_LINKS } from "./links";
+import { TRIAL_DAYS } from "@/config/pricing";
+
+import { ActionLink } from "./action-link";
+import { LandingLogo } from "./landing-logo";
+import { BROKER_SIGNUP_HREF, LOGIN_HREF, SECTION_LINKS } from "./links";
+
+/** Stagger step for the CSS `animate-landing-rise` entrance. */
+function riseDelay(ms: number) {
+    return { "--rise-delay": `${ms}ms` } as React.CSSProperties;
+}
 
 /**
  * The header's menu on phones, where the section links do not fit in the bar.
- * Lists every section, then Log in. Hidden from `md` up, where the bar shows them.
+ * Opens a full-screen dark sheet: every section as a large numbered row, then
+ * Log in and Start free at the bottom, in thumb reach. Hidden from `md` up,
+ * where the bar shows the links.
  */
 export function LandingMenu({ solid, active }: { solid: boolean; active: string }) {
     const [open, setOpen] = useState(false);
-    const Icon = open ? X : MenuIcon;
+    // The page is scroll-locked while the sheet is open, so a section jump waits until it closes.
+    const pendingTarget = useRef<string | null>(null);
+    // Focus the close button on open, not the logo, so no ring flashes on the first link.
+    const closeRef = useRef<HTMLButtonElement>(null);
+
+    function goTo(event: MouseEvent<HTMLAnchorElement>, id: string) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        pendingTarget.current = id;
+        setOpen(false);
+    }
+
+    function handleOpenChangeComplete(isOpen: boolean) {
+        if (isOpen || !pendingTarget.current) return;
+        const id = pendingTarget.current;
+        pendingTarget.current = null;
+        window.history.replaceState(null, "", `#${id}`);
+        document.getElementById(id)?.scrollIntoView();
+    }
 
     return (
-        <DropdownMenu open={open} onOpenChange={setOpen}>
-            <DropdownMenuTrigger
+        <Dialog.Root
+            open={open}
+            onOpenChange={setOpen}
+            onOpenChangeComplete={handleOpenChangeComplete}
+        >
+            <Dialog.Trigger
                 render={
                     <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={open ? "Close menu" : "Open menu"}
+                        aria-label="Open menu"
                         className={cn(
                             "md:hidden",
                             solid
-                                ? "text-ink hover:bg-ink/5 hover:text-ink aria-expanded:bg-ink/5"
-                                : "text-canvas hover:bg-canvas/10 hover:text-canvas aria-expanded:bg-canvas/10 aria-expanded:text-canvas",
+                                ? "text-ink hover:bg-ink/5 hover:text-ink"
+                                : "text-canvas hover:bg-canvas/10 hover:text-canvas",
                         )}
                     />
                 }
             >
-                <Icon aria-hidden="true" className="block-5 inline-5" />
-            </DropdownMenuTrigger>
+                <MenuIcon aria-hidden="true" className="block-5 inline-5" />
+            </Dialog.Trigger>
 
-            <DropdownMenuContent align="end" className="min-inline-56">
-                {SECTION_LINKS.map(({ label, id }) => (
-                    <DropdownMenuItem
-                        key={id}
-                        render={
-                            <a
-                                href={`#${id}`}
-                                aria-current={active === id ? "location" : undefined}
-                            />
-                        }
-                        className="aria-[current]:text-brand-text"
+            <Dialog.Portal>
+                <Dialog.Popup
+                    initialFocus={closeRef}
+                    className="
+                      fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-brand-ink text-canvas
+                      transition-[opacity,translate] duration-300 ease-out
+                      data-ending-style:-translate-y-3 data-ending-style:opacity-0
+                      data-starting-style:-translate-y-3 data-starting-style:opacity-0
+                      motion-reduce:transition-none md:hidden
+                    "
+                >
+                    {/* Soft glow low in the sheet, so the dark is not flat. */}
+                    <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-e-24 -inset-be-24 -z-10 rounded-full bg-highlight/15 blur-3xl block-80 inline-80"
+                    />
+
+                    <Dialog.Title className="sr-only">Menu</Dialog.Title>
+
+                    {/* Same place and size as the bar, so the logo and the button do not jump. */}
+                    <div className="px-4 py-2">
+                        <div className="flex translate-y-2 items-center justify-between gap-2 py-1.5 ps-3 pe-1.5">
+                            <div onClick={() => setOpen(false)}>
+                                <LandingLogo
+                                    variant="accent"
+                                    className="touch-target min-block-11"
+                                />
+                            </div>
+                            <Dialog.Close
+                                ref={closeRef}
+                                render={
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        aria-label="Close menu"
+                                        className="bg-canvas/10 text-canvas hover:bg-canvas/15 hover:text-canvas"
+                                    />
+                                }
+                            >
+                                <X aria-hidden="true" className="block-5 inline-5" />
+                            </Dialog.Close>
+                        </div>
+                    </div>
+
+                    <nav aria-label="Sections" className="px-4 pbs-8">
+                        <ol className="border-bs border-canvas/10">
+                            {SECTION_LINKS.map(({ label, id }, index) => {
+                                const current = active === id;
+                                return (
+                                    <li
+                                        key={id}
+                                        style={riseDelay(60 + index * 40)}
+                                        className="animate-landing-rise border-be border-canvas/10"
+                                    >
+                                        <a
+                                            href={`#${id}`}
+                                            onClick={(event) => goTo(event, id)}
+                                            aria-current={current ? "location" : undefined}
+                                            className="
+                                              group flex items-center gap-4 rounded-inner px-1 py-4
+                                              focus-visible:outline-2 focus-visible:outline-highlight
+                                            "
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                className={cn(
+                                                    "body-xs font-semibold tabular-nums inline-6",
+                                                    current ? "text-highlight" : "text-canvas/40",
+                                                )}
+                                            >
+                                                {String(index + 1).padStart(2, "0")}
+                                            </span>
+                                            <span
+                                                className={cn(
+                                                    "h4 flex-1 font-semibold transition-colors duration-150",
+                                                    current
+                                                        ? "text-highlight"
+                                                        : "text-canvas group-hover:text-highlight",
+                                                )}
+                                            >
+                                                {label}
+                                            </span>
+                                            <ArrowRight
+                                                aria-hidden="true"
+                                                className={cn(
+                                                    "transition-transform duration-150 block-5 inline-5 group-hover:translate-x-0.5",
+                                                    current ? "text-highlight" : "text-canvas/40",
+                                                )}
+                                            />
+                                        </a>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </nav>
+
+                    <div
+                        style={riseDelay(60 + SECTION_LINKS.length * 40)}
+                        className="mbs-auto animate-landing-rise px-4 pbs-10 pbe-6"
                     >
-                        {label}
-                    </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem render={<Link href={LOGIN_HREF} prefetch={false} />}>
-                    Log in
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
+                        <p className="body-sm mbe-4 text-center text-canvas/70">
+                            {TRIAL_DAYS} days free. No card needed.
+                        </p>
+                        <div className="grid grid-cols-2 gap-2">
+                            <ActionLink href={LOGIN_HREF} size="lg" variant="highlight-outline">
+                                Log in
+                            </ActionLink>
+                            <ActionLink href={BROKER_SIGNUP_HREF} size="lg" variant="highlight">
+                                Start free
+                            </ActionLink>
+                        </div>
+                    </div>
+                </Dialog.Popup>
+            </Dialog.Portal>
+        </Dialog.Root>
     );
 }
