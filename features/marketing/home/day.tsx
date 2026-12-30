@@ -119,7 +119,7 @@ const ROWS: {
 /** Six everyday slips and the feature that fixes each one. One row per feature. */
 export function LandingDay() {
     return (
-        <section id="day" aria-labelledby="day-title" className="bg-canvas py-14 md:py-24">
+        <section id="features" aria-labelledby="day-title" className="bg-canvas py-14 md:py-24">
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
                 <SectionHeader
                     id="day-title"
@@ -136,7 +136,7 @@ export function LandingDay() {
                         // reach the screen: on a phone they are stacked and arrive in turn.
                         <li
                             key={row.label}
-                            className="grid items-center gap-8 md:grid-cols-2 md:gap-16"
+                            className="grid items-center gap-8 md:grid-cols-2 lg:gap-16"
                         >
                             <Reveal effect="settle" className={cn(i % 2 === 1 && "md:order-2")}>
                                 {row.scene ? (

@@ -39,7 +39,7 @@ export function LandingHero() {
             {/* Outside the section: the hero's own stacking would trap the fixed bar under later sections. */}
             <LandingHeader />
             <ScrollProgress />
-            <section className="relative isolate flex flex-col bg-surface pbe-6 text-canvas min-block-svh md:pbe-10">
+            <section className="relative isolate flex flex-col overflow-x-clip bg-surface pbe-6 text-canvas md:pbe-10 md:min-block-svh">
                 {/* Dark backdrop stops short of the bottom, so the lower part of the
                     dashboard window sits on the white section below. */}
                 <div
@@ -77,7 +77,7 @@ export function LandingHero() {
                 <div
                     className={cn(
                         CONTAINER,
-                        "flex flex-1 flex-col items-center justify-center pbs-12 pbe-10 text-center md:pbs-24 md:pbe-12",
+                        "flex flex-1 flex-col items-center justify-center pbs-10 pbe-8 text-center md:pbs-24 md:pbe-12",
                     )}
                 >
                     <p
@@ -111,24 +111,27 @@ export function LandingHero() {
 
                     <div
                         style={riseDelay(180)}
-                        className="mbs-8 flex animate-landing-rise flex-col gap-3 inline-full sm:flex-row sm:justify-center"
+                        className="mbs-6 grid animate-landing-rise grid-cols-2 gap-2 inline-full sm:mbs-8 sm:flex sm:justify-center sm:gap-3"
                     >
                         <ActionLink
                             href={BROKER_SIGNUP_HREF}
                             size="lg"
                             variant="highlight"
                             icon={<UserPlus aria-hidden="true" />}
+                            className="max-sm:px-3 max-sm:*:data-icon:hidden"
                         >
-                            Create free account
+                            <span className="sm:hidden">Create account</span>
+                            <span className="max-sm:hidden">Create free account</span>
                         </ActionLink>
                         <Button
                             size="lg"
                             variant="highlight-outline"
                             nativeButton={false}
-                            render={<a href="#day" />}
-                            className="group sm:order-first"
+                            render={<a href="#features" />}
+                            className="group order-first max-sm:px-3"
                         >
-                            See how it works
+                            <span className="sm:hidden">How it works</span>
+                            <span className="max-sm:hidden">See how it works</span>
                             <ArrowRight
                                 aria-hidden="true"
                                 data-icon="inline-end"
@@ -159,7 +162,9 @@ export function LandingHero() {
                 {/* Safari window: top on the dark hero, bottom spilling onto white. */}
                 <div style={riseDelay(300)} className={cn(CONTAINER, "animate-landing-rise")}>
                     {/* Starts a little low and rises as the page scrolls, like a window sliding up. */}
-                    <ScrollRise className="relative mx-auto max-inline-6xl">
+                    {/* On phones it runs two-thirds wider, off the right edge, so the dashboard reads
+                        larger; the section clips the overflow. */}
+                    <ScrollRise className="relative mx-auto max-inline-6xl max-md:inline-5/3">
                         {/* One image: the Safari window with the dashboard already inside it.
                             3000×1708, top corners rounded in the file and see-through outside. */}
                         <AppImage
@@ -169,7 +174,7 @@ export function LandingHero() {
                             height={1708}
                             priority
                             quality={90}
-                            sizes="(min-width: 1200px) 1152px, 100vw"
+                            sizes="(min-width: 1200px) 1152px, (min-width: 768px) 100vw, 170vw"
                             fallbackSrc={null}
                             className="block-auto inline-full"
                         />

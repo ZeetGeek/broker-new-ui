@@ -55,7 +55,7 @@ export function LandingSteps() {
             />
 
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
-                <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+                <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-end lg:justify-between">
                     <Reveal
                         as="header"
                         stagger="tight"
@@ -90,7 +90,7 @@ export function LandingSteps() {
                               bg-canvas/5 p-6 backdrop-blur-sm
                               transition-[translate,border-color,background-color] duration-160 ease-out
                               hover:-translate-y-1 hover:border-canvas/20 hover:bg-canvas/8
-                              motion-reduce:transition-none md:p-8
+                              motion-reduce:transition-none lg:p-8
                             "
                         >
                             <span aria-hidden="true" className="eyebrow text-highlight">
@@ -106,7 +106,7 @@ export function LandingSteps() {
                                 className="
                                   body-sm flex items-center gap-2 self-start rounded-control
                                   border border-canvas/10 bg-canvas/10 py-1.5 ps-2 pe-3
-                                  font-medium text-canvas
+                                  font-medium whitespace-nowrap text-canvas
                                 "
                             >
                                 <Pop className="grid place-items-center rounded-full bg-highlight/20 text-highlight block-5 inline-5">

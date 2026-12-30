@@ -11,6 +11,7 @@ import { ActionLink } from "./action-link";
 import { LandingLogo } from "./landing-logo";
 import { LandingMenu } from "./landing-menu";
 import { BROKER_SIGNUP_HREF, LOGIN_HREF, SECTION_LINKS } from "./links";
+import { useCleanSectionLinks } from "./use-clean-section-links";
 
 /**
  * Over the hero the logo and the account buttons sit inside the glass bar's padding
@@ -105,6 +106,8 @@ function useScrollState() {
  */
 export function LandingHeader() {
     const { solid, active, barActive } = useScrollState();
+    // One page, one address: section links never add `#faq` and the like to the URL.
+    useCleanSectionLinks();
 
     return (
         <header data-solid={solid} className="group/bar fixed inset-x-0 inset-bs-0 isolate z-50">

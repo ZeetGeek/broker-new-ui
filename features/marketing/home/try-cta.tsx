@@ -24,12 +24,12 @@ export function LandingTryCta() {
                 <Reveal
                     className="
                       relative isolate grid overflow-clip rounded-card bg-brand-deep text-canvas
-                      md:grid-cols-2
+                      lg:grid-cols-2
                     "
                 >
                     <Reveal
                         stagger="tight"
-                        className="flex flex-col items-start gap-5 p-6 sm:p-8 lg:gap-6 lg:p-16"
+                        className="flex flex-col items-start gap-5 p-6 sm:p-8 max-lg:items-center md:max-lg:py-14 max-lg:text-center lg:gap-6 lg:p-16"
                     >
                         <RevealPart>
                             <SectionEyebrow tone="dark">Start small</SectionEyebrow>
@@ -46,7 +46,7 @@ export function LandingTryCta() {
                             rest over when you are ready.
                         </RevealPart>
 
-                        <RevealPart className="flex flex-wrap items-center gap-3 pbs-1">
+                        <RevealPart className="flex flex-wrap items-center gap-3 pbs-1 max-lg:justify-center">
                             <ActionLink
                                 href={BROKER_SIGNUP_HREF}
                                 size="lg"
@@ -72,7 +72,7 @@ export function LandingTryCta() {
                         </RevealPart>
 
                         <RevealPart>
-                            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                            <ul className="flex flex-wrap gap-x-5 gap-y-2 max-lg:justify-center">
                                 {FACTS.map((fact) => (
                                     <li
                                         key={fact}
@@ -91,11 +91,14 @@ export function LandingTryCta() {
                         </RevealPart>
                     </Reveal>
 
-                    <BannerPhoto
-                        src={LANDING_ART.tryCta.src}
-                        videoSrc="/video/key-handoff.mp4"
-                        belowCopy
-                    />
+                    {/* Phones and tablets get the copy alone: below `lg` the photo crowds or covers the text. */}
+                    <div className="max-lg:hidden lg:contents">
+                        <BannerPhoto
+                            src={LANDING_ART.tryCta.src}
+                            videoSrc="/video/key-handoff.mp4"
+                            belowCopy
+                        />
+                    </div>
                 </Reveal>
             </div>
         </section>

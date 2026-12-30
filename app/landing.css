@@ -14,11 +14,15 @@
     mask-image: linear-gradient(
         var(--fade-direction),
         transparent var(--fade-start),
-        rgb(0 0 0 / 5%) calc(var(--fade-start) + var(--fade-span) * 0.15),
-        rgb(0 0 0 / 20%) calc(var(--fade-start) + var(--fade-span) * 0.3),
+        rgb(0 0 0 / 2%) calc(var(--fade-start) + var(--fade-span) * 0.1),
+        rgb(0 0 0 / 8%) calc(var(--fade-start) + var(--fade-span) * 0.2),
+        rgb(0 0 0 / 18%) calc(var(--fade-start) + var(--fade-span) * 0.3),
+        rgb(0 0 0 / 32%) calc(var(--fade-start) + var(--fade-span) * 0.4),
         rgb(0 0 0 / 50%) calc(var(--fade-start) + var(--fade-span) * 0.5),
-        rgb(0 0 0 / 80%) calc(var(--fade-start) + var(--fade-span) * 0.7),
-        rgb(0 0 0 / 95%) calc(var(--fade-start) + var(--fade-span) * 0.85),
+        rgb(0 0 0 / 68%) calc(var(--fade-start) + var(--fade-span) * 0.6),
+        rgb(0 0 0 / 82%) calc(var(--fade-start) + var(--fade-span) * 0.7),
+        rgb(0 0 0 / 92%) calc(var(--fade-start) + var(--fade-span) * 0.8),
+        rgb(0 0 0 / 98%) calc(var(--fade-start) + var(--fade-span) * 0.9),
         black var(--fade-end)
     );
 }
@@ -38,15 +42,15 @@
 
 @media (48rem <= width < 64rem) {
     .landing-signup-photo {
-        --fade-end: 30%;
+        --fade-end: 42%;
     }
 }
 
 /* Wide screens: the solid green runs further into the photo before the fade starts. */
 @media (width >= 64rem) {
     .landing-signup-photo {
-        --fade-start: 8%;
-        --fade-end: 50%;
+        --fade-start: 4%;
+        --fade-end: 64%;
     }
 }
 

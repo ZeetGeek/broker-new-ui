@@ -89,6 +89,8 @@ const eslintConfig = defineConfig([
             "components/shared/app-modal-footer.tsx",
             "features/chat/chat-lightbox.tsx",
             "features/properties/property-detail/property-lightbox.tsx",
+            // Landing page full-screen site navigation, not a product modal.
+            "features/marketing/home/landing-menu.tsx",
         ],
         rules: {
             "no-restricted-syntax": [

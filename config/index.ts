@@ -41,6 +41,13 @@ export const FEATURE_PLATFORM_OWNER = process.env.NEXT_PUBLIC_FEATURE_PLATFORM_O
 export const SITE_URL =
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost:3000";
 
+/**
+ * Google Tag Manager container (`GTM-…`), which loads GA4. Unset or malformed
+ * means no analytics at all, so set it only in the live site's environment.
+ * Baked in at build time: changing it requires a fresh build.
+ */
+export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim().match(/^GTM-[A-Z0-9]+$/)?.[0] ?? null;
+
 /** RERA / identity verification UI is temporarily hidden. Keep implementation for later. */
 export const FEATURE_RERA_VERIFICATION = false;
 

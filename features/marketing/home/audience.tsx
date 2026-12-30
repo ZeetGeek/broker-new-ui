@@ -23,7 +23,10 @@ const FOR = [
     },
 ];
 
-/** Who it is for, as three photo cards. The FAQ covers that team accounts are not here yet. */
+/**
+ * Who it is for, as three photo cards. The FAQ covers that team accounts are not here yet.
+ * On tablets (`md` to `lg`) two sit on the first row and the third is centred below.
+ */
 export function LandingAudience() {
     return (
         <section
@@ -41,11 +44,11 @@ export function LandingAudience() {
                     wide
                 />
 
-                <RevealList className="mx-auto mbs-10 grid gap-4 max-inline-md md:mbs-14 md:grid-cols-3 md:gap-6 md:max-inline-none">
+                <RevealList className="mx-auto mbs-10 grid gap-4 max-inline-md md:mbs-14 md:grid-cols-4 md:gap-6 md:max-inline-none lg:grid-cols-3">
                     {FOR.map(({ title, body, photo }) => (
                         <RevealItem
                             key={title}
-                            className="relative isolate overflow-clip rounded-card bg-brand-ink"
+                            className="relative isolate overflow-clip rounded-card bg-brand-ink md:col-span-2 md:last:col-start-2 lg:col-span-1 lg:last:col-start-auto"
                         >
                             {/* Keep the crop independent of how many lines the caption takes. */}
                             <div className="absolute inset-x-0 inset-bs-0 -z-10 aspect-4/5">
@@ -53,7 +56,7 @@ export function LandingAudience() {
                                     src={photo}
                                     alt=""
                                     fill
-                                    sizes="(min-width: 1280px) 390px, (min-width: 768px) 31vw, (min-width: 480px) 448px, 100vw"
+                                    sizes="(min-width: 1280px) 390px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, (min-width: 480px) 448px, 100vw"
                                     fallbackSrc={null}
                                     placeholder="empty"
                                 />

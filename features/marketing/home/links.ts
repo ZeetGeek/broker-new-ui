@@ -10,7 +10,7 @@ export const LOGIN_HREF = "/login";
  * links show in the bar from `lg` up, where there is room; the footer lists all.
  */
 export const SECTION_LINKS: { label: string; id: string; wideOnly?: boolean }[] = [
-    { label: "Features", id: "day" },
+    { label: "Features", id: "features" },
     { label: "Private sharing", id: "privacy", wideOnly: true },
     { label: "Why switch", id: "compare", wideOnly: true },
     { label: "How to start", id: "how" },
