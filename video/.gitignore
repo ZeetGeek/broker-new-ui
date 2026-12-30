@@ -1,0 +1,7 @@
+node_modules/
+out/
+.env
+# Raw captures and generated voice are large; regenerate instead of committing.
+public/recordings/*
+public/voice/**/*.mp3
+!public/**/.gitkeep
