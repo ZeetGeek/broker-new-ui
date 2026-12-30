@@ -7,9 +7,8 @@ import { motion } from "motion/react";
 import { spring } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
-import { Logo } from "@/components/shared/logo";
-
 import { ActionLink } from "./action-link";
+import { LandingLogo } from "./landing-logo";
 import { LandingMenu } from "./landing-menu";
 import { BROKER_SIGNUP_HREF, LOGIN_HREF, SECTION_LINKS } from "./links";
 
@@ -137,7 +136,7 @@ export function LandingHeader() {
                         "
                     />
 
-                    <Logo
+                    <LandingLogo
                         variant={solid ? "default" : "accent"}
                         className={cn("touch-target min-block-11", EDGE_SLIDE, EDGE_START)}
                     />

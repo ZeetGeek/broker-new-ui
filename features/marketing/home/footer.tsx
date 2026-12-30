@@ -14,13 +14,13 @@ import {
     MailIcon,
     WhatsAppIcon,
 } from "@/components/shared/icons";
-import { Logo } from "@/components/shared/logo";
 
 import { APP_NAME } from "@/config";
 import { SUPPORT_EMAIL } from "@/config/constants";
 import { TRIAL_DAYS } from "@/config/pricing";
 
 import { FooterWordmark } from "./footer-wordmark";
+import { LandingLogo } from "./landing-logo";
 import { SECTION_LINKS } from "./links";
 import { Reveal, RevealPart } from "./reveal";
 
@@ -146,7 +146,7 @@ export function LandingFooter() {
                     <Reveal stagger className="grid gap-12 md:grid-cols-12 md:gap-8">
                         {/* Brand and contact. */}
                         <RevealPart className="flex flex-col gap-6 md:col-span-5">
-                            <Logo variant="accent" className="touch-target self-start" />
+                            <LandingLogo variant="accent" className="touch-target self-start" />
                             <p className="body text-pretty text-canvas/70 max-inline-sm">
                                 The real estate CRM for agents and brokers. Listings, clients,
                                 viewings and deals in one place, on any phone.

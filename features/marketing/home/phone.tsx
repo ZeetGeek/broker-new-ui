@@ -53,7 +53,7 @@ export function LandingPhone() {
                     section edge and the hand lifts into place with the scroll, so it rises from below.
                     The next section paints over anything that hangs past the edge. */}
                 <Reveal className="relative -mbe-14 self-end md:order-first md:-mbe-24">
-                    <ScrollRise className="flex justify-center">
+                    <ScrollRise>
                         <AppImage
                             src="/landing/phone-hand-mei.webp"
                             alt={`The ${APP_NAME} dashboard on a phone held in one hand`}
@@ -62,7 +62,7 @@ export function LandingPhone() {
                             placeholder="empty"
                             fallbackSrc={null}
                             sizes="(min-width: 768px) 360px, 80vw"
-                            className="relative block-auto inline-full max-inline-80 md:max-inline-90"
+                            className="relative mx-auto block-auto inline-full max-inline-80 md:max-inline-90"
                         />
                     </ScrollRise>
                 </Reveal>
