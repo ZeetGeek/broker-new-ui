@@ -29,7 +29,7 @@ export function LandingTryCta() {
                 >
                     <Reveal
                         stagger="tight"
-                        className="flex flex-col items-start gap-5 p-6 sm:p-8 max-lg:items-center md:max-lg:py-14 max-lg:text-center lg:gap-6 lg:p-16"
+                        className="flex flex-col items-start gap-5 p-6 max-lg:items-center max-lg:text-center sm:p-8 md:max-lg:py-14 lg:gap-6 lg:p-16"
                     >
                         <RevealPart>
                             <SectionEyebrow tone="dark">Start small</SectionEyebrow>
