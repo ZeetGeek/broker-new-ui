@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 import { plural } from "@/lib/format/plural";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,8 @@ type StatItem = {
     valueClass: string;
     iconClass: string;
     detail: ReactNode;
+    /** Where the tile opens. Tiles with no matching list stay plain. */
+    href?: string;
 };
 
 /**
@@ -32,6 +35,7 @@ export function EarningsStatStrip({ report }: { report: EarningsReport }) {
             key: "sold",
             icon: CircleCheck,
             label: "Sold",
+            href: "/broker/pipeline?view=sold",
             value: report.closedCount,
             valueClass: "text-brand",
             iconClass: report.closedCount > 0 ? "text-brand" : "text-ink-muted",
@@ -64,6 +68,7 @@ export function EarningsStatStrip({ report }: { report: EarningsReport }) {
             key: "lost",
             icon: LostIcon,
             label: "Lost",
+            href: "/broker/pipeline?view=lost",
             value: report.lostCount,
             valueClass: report.lostCount > 0 ? "text-ink" : "text-brand",
             iconClass: "text-ink-muted",
@@ -110,20 +115,13 @@ export function EarningsStatStrip({ report }: { report: EarningsReport }) {
                 Deals in this period
             </h2>
             <ul className="grid grid-cols-2 overflow-hidden rounded-card bg-surface shadow-sm ring-1 ring-border-warm/50 lg:grid-cols-4">
-                {stats.map((stat) => (
-                    <li
-                        key={stat.key}
-                        className={cn(
-                            styles.stat,
-                            "relative p-2 after:absolute after:inset-y-4 after:inset-e-0 after:bg-border-warm after:inline-px even:after:hidden lg:last:after:hidden lg:even:after:block",
-                        )}
-                    >
-                        <div
-                            className={cn(
-                                styles.statContent,
-                                "rounded-control px-2 py-2.5 block-full min-block-11 sm:px-3",
-                            )}
-                        >
+                {stats.map((stat) => {
+                    const contentClass = cn(
+                        styles.statContent,
+                        "rounded-control px-2 py-2.5 block-full min-block-11 sm:px-3",
+                    );
+                    const content = (
+                        <>
                             <stat.icon
                                 aria-hidden
                                 className={cn(styles.statIcon, "block-5 inline-5", stat.iconClass)}
@@ -147,9 +145,32 @@ export function EarningsStatStrip({ report }: { report: EarningsReport }) {
                             >
                                 {stat.detail}
                             </span>
-                        </div>
-                    </li>
-                ))}
+                        </>
+                    );
+                    return (
+                        <li
+                            key={stat.key}
+                            className={cn(
+                                styles.stat,
+                                "relative p-2 after:absolute after:inset-y-4 after:inset-e-0 after:bg-border-warm after:inline-px even:after:hidden lg:last:after:hidden lg:even:after:block",
+                            )}
+                        >
+                            {stat.href ? (
+                                <Link
+                                    href={stat.href}
+                                    className={cn(
+                                        contentClass,
+                                        "transition-colors duration-160 hover:bg-surface-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                                    )}
+                                >
+                                    {content}
+                                </Link>
+                            ) : (
+                                <div className={contentClass}>{content}</div>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
         </section>
     );

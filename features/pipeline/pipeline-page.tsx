@@ -7,7 +7,10 @@ import { usePathname, useRouter, useSearchParams } from "@/lib/navigation";
 import { PREF_KEYS } from "@/lib/prefs/keys";
 import { readPrefJson } from "@/lib/prefs/storage";
 import { EMPTY_PROPERTY_CRITERIA } from "@/lib/properties/list-criteria";
-import { pipelineStageFromQuery } from "@/lib/properties/pipeline-stage-query";
+import {
+    pipelineStageFromQuery,
+    pipelineViewFromQuery,
+} from "@/lib/properties/pipeline-stage-query";
 import { StageOperationGate } from "@/lib/properties/stage-operation-gate";
 import { saveWorkflowDealOffer, saveWorkflowDealStage } from "@/lib/workflows/deal-actions";
 import { notifyWorkflowSaved, subscribeWorkflowSaved } from "@/lib/workflows/refresh";
@@ -187,7 +190,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const urlStage = pipelineStageFromQuery(searchParams.get("stage"));
-    const activeOverview = searchParams.get("view") === "active";
+    const linkedView = pipelineViewFromQuery(searchParams.get("view"));
     const urlSearch = searchParams.get("q");
     const [prefs, setPrefs] = usePersistedJson<PipelinePrefs>(
         PREF_KEYS.broker.pipeline.prefs,
@@ -195,7 +198,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
         { isValid: isPipelinePrefs },
     );
     const filters = useMemo(() => {
-        if (activeOverview) return DEFAULT_PIPELINE_PREFS.filters;
+        if (linkedView) return DEFAULT_PIPELINE_PREFS.filters;
         // A stage saved by an older build may not exist any more: drop just that.
         const stored = isDealStage(prefs.filters.stage)
             ? prefs.filters
@@ -203,12 +206,12 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
         const saved = urlStage ? { ...stored, stage: urlStage } : stored;
         // The address wins over the saved search.
         return urlSearch != null && urlSearch !== saved.q ? { ...saved, q: urlSearch } : saved;
-    }, [prefs.filters, urlStage, activeOverview, urlSearch]);
+    }, [prefs.filters, urlStage, linkedView, urlSearch]);
     // Once per visit: a search in the address is saved; a clean address gets
     // the saved search, the same way My listings restores its filters.
     const searchRestored = useRef(false);
     useEffect(() => {
-        if (searchRestored.current || activeOverview) return;
+        if (searchRestored.current || linkedView) return;
         searchRestored.current = true;
         // Read storage directly: the first render may still hold the defaults.
         const savedSearch = readPrefJson(
@@ -224,19 +227,19 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
                 filters: { ...previous.filters, q: urlSearch },
             }));
         }
-    }, [activeOverview, urlSearch, setPrefs]);
+    }, [linkedView, urlSearch, setPrefs]);
     // "done" is the old combined Finished tab, still in some saved prefs.
     const view: DealsView =
-        activeOverview || urlStage || (prefs.view as string) === "done" ? "board" : prefs.view;
+        linkedView ?? (urlStage || (prefs.view as string) === "done" ? "board" : prefs.view);
     const mobileStage = urlStage ?? prefs.mobileStage;
     const { pinnedDealIds } = prefs;
     useEffect(() => {
-        if (!activeOverview) return;
+        if (!linkedView) return;
         const timer = window.setTimeout(() => {
             setPrefs((previous) => ({
                 ...previous,
                 filters: { ...DEFAULT_PIPELINE_PREFS.filters },
-                view: "board",
+                view: linkedView,
             }));
             const query = new URLSearchParams(searchParams.toString());
             query.delete("view");
@@ -244,7 +247,7 @@ export function PipelinePage({ initialLeadId }: { initialLeadId?: string }) {
             router.replace(`${pathname}${query.size ? `?${query}` : ""}`, { scroll: false });
         }, 0);
         return () => window.clearTimeout(timer);
-    }, [activeOverview, setPrefs, searchParams, router, pathname]);
+    }, [linkedView, setPrefs, searchParams, router, pathname]);
     const [stageLimits, setStageLimits] = useState<Record<DealStage, number>>({
         new: PIPELINE_BATCH_SIZE,
         contacted: PIPELINE_BATCH_SIZE,
