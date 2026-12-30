@@ -45,7 +45,7 @@ const catalogs = {
 };
 
 test("date, time and priority become fields and leave the title", () => {
-    const result = parse("Call Aarav tomorrow 5pm p1");
+    const result = parse("Call Aarav tomorrow 5pm !urgent");
     assert.equal(result.title, "Call Aarav");
     assert.equal(result.startDate, "2030-11-17");
     assert.equal(result.startTime, "17:00");
@@ -55,7 +55,7 @@ test("date, time and priority become fields and leave the title", () => {
         result.highlights.map(({ kind, start, end }) => [kind, start, end]),
         [
             ["schedule", 11, 23],
-            ["priority", 24, 26],
+            ["priority", 24, 31],
         ],
     );
 });
@@ -166,10 +166,10 @@ test("reminders read !30m, !1h before and !at time; repeats are merged", () => {
 });
 
 test("the first date, time and priority win; later ones stay in the title", () => {
-    const result = parse("Call p2 tomorrow then p3 monday");
+    const result = parse("Call !high tomorrow then !normal monday");
     assert.equal(result.priority, "high");
     assert.equal(result.date, "2030-11-17");
-    assert.equal(result.title, "Call then p3 monday");
+    assert.equal(result.title, "Call then !normal monday");
 });
 
 test("dismissed phrases and picked records are never parsed", () => {
@@ -244,7 +244,7 @@ test("people options carry the photo for clients and owners", () => {
 
 test("saved row titles are plain: no chips, no #/@, no date or priority words", () => {
     const text =
-        "I've to show this @Aarav Shah client this #Happy Elegance property today at 11am and this is very urgent p1";
+        "I've to show this @Aarav Shah client this #Happy Elegance property today at 11am and this is very urgent !urgent";
     const links = {
         propertyId: "prop-happy",
         clientId: "client-aarav",
@@ -281,4 +281,15 @@ test("taskDisplayTitle falls back to the raw title when stripping leaves nothing
         propertyId: null,
     };
     assert.equal(taskDisplayTitle(task, catalogs, now), "tomorrow");
+});
+
+test("priority words: !urgent, !high, !normal (or !medium) and !low; p1–p4 stay text", () => {
+    assert.equal(parse("Call Aarav !HIGH").priority, "high");
+    assert.equal(parse("Call Aarav !normal").priority, "medium");
+    assert.equal(parse("Call Aarav !medium").priority, "medium");
+    assert.equal(parse("Call Aarav !low").priority, "low");
+    assert.equal(parse("Call Aarav!urgent").priority, null);
+    const legacy = parse("Visit plot p1");
+    assert.equal(legacy.priority, null);
+    assert.equal(legacy.title, "Visit plot p1");
 });

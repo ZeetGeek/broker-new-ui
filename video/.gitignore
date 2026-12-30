@@ -5,3 +5,6 @@ out/
 public/recordings/*
 public/voice/**/*.mp3
 !public/**/.gitkeep
+capture/.auth/
+capture/dev/out/
+capture/out/

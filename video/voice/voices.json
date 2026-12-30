@@ -1,0 +1,18 @@
+{
+    "en": {
+        "voiceName": "Brian",
+        "fallbackVoiceNames": ["Eric", "Chris", "Will"],
+        "sampleVoiceNames": ["Brian", "Eric", "Chris", "Jessica"],
+        "modelId": "eleven_v3",
+        "languageCode": "en",
+        "settings": { "stability": 0.5, "similarityBoost": 0.75, "useSpeakerBoost": true }
+    },
+    "hi": {
+        "voiceName": null,
+        "fallbackVoiceNames": [],
+        "sampleVoiceNames": [],
+        "modelId": "eleven_v3",
+        "languageCode": "hi",
+        "settings": { "stability": 0.5, "similarityBoost": 0.75, "useSpeakerBoost": true }
+    }
+}

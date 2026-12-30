@@ -102,17 +102,19 @@ export type QuickAddOption = {
 };
 
 export const QUICK_ADD_PRIORITY_TOKENS: Record<TaskPriority, string> = {
-    urgent: "P1",
-    high: "P2",
-    medium: "P3",
-    low: "P4",
+    urgent: "!urgent",
+    high: "!high",
+    medium: "!normal",
+    low: "!low",
 };
 
-const PRIORITY_BY_DIGIT: Record<string, TaskPriority> = {
-    "1": "urgent",
-    "2": "high",
-    "3": "medium",
-    "4": "low",
+/** `!medium` is kept as an alias: the stored value is `medium`, the label is Normal. */
+const PRIORITY_BY_WORD: Record<string, TaskPriority> = {
+    urgent: "urgent",
+    high: "high",
+    normal: "medium",
+    medium: "medium",
+    low: "low",
 };
 
 const DAY_INDEX: Record<string, number> = {
@@ -399,7 +401,10 @@ const REPEAT_MATCHERS: Matcher<TaskRepeat>[] = [
 ];
 
 const PRIORITY_MATCHERS: Matcher<TaskPriority>[] = [
-    { pattern: pattern(`${L}p([1-4])${R}`), resolve: ([, digit]) => PRIORITY_BY_DIGIT[digit] },
+    {
+        pattern: pattern(`(?<![\\p{L}\\p{N}!])!(urgent|high|normal|medium|low)${R}`),
+        resolve: ([, word]) => PRIORITY_BY_WORD[word.toLowerCase()],
+    },
 ];
 
 const REMINDER_MATCHERS: Matcher<number>[] = [
@@ -476,7 +481,7 @@ export function stripQuickAddQuotes(text: string): string {
     return text
         .replace(/"/g, "")
         .replace(/\s+/g, " ")
-        .replace(/\s+([,.;:!?])/g, "$1")
+        .replace(/\s+([,.;:?]|!(?![\p{L}\p{N}]))/gu, "$1")
         .trim();
 }
 
@@ -522,7 +527,7 @@ function cleanTitle(text: string, removed: readonly QuickAddRange[]): string {
     return title
         .replace(/(^|\s)[#@](?=\s|$)/g, "$1")
         .replace(/\s+/g, " ")
-        .replace(/\s+([,.;:!?])/g, "$1")
+        .replace(/\s+([,.;:?]|!(?![\p{L}\p{N}]))/gu, "$1")
         .replace(/([,;:])(?:\s*[,;:])+/g, "$1")
         .replace(/^[\s,;:·–—-]+|[\s,;:·–—-]+$/g, "")
         .trim();
@@ -859,7 +864,7 @@ export function taskRowTitle(
     return stripQuickAddQuotes(
         next
             .replace(/\s+/g, " ")
-            .replace(/\s+([,.;:!?])/g, "$1")
+            .replace(/\s+([,.;:?]|!(?![\p{L}\p{N}]))/gu, "$1")
             .replace(/^[\s,;:·–—-]+|[\s,;:·–—-]+$/g, "")
             .trim(),
     );

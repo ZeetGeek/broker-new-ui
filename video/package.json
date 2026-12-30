@@ -8,7 +8,9 @@
         "studio": "remotion studio src/index.ts",
         "render": "remotion render src/index.ts",
         "compositions": "remotion compositions src/index.ts",
-        "typecheck": "tsc --noEmit"
+        "typecheck": "tsc --noEmit",
+        "voice": "node voice/generate.ts",
+        "voice:verify": "node voice/verify.ts"
     },
     "dependencies": {
         "@elevenlabs/elevenlabs-js": "2.86.0",

@@ -1,0 +1,15 @@
+import { closeSession, openSession } from "../lib/browser.ts";
+const s = await openSession("en");
+const page = s.page;
+await page.goto(`${s.baseUrl}/broker/tasks`);
+await page.getByRole("navigation", { name: "Portal" }).waitFor();
+await page.waitForLoadState("networkidle").catch(() => {});
+const box = page.getByRole("textbox", { name: "Add a task to Today" });
+await box.click();
+await box.pressSequentially("Send Daniel the inspection report 11am due 12pm", { delay: 15 });
+await page.waitForTimeout(800);
+await page.screenshot({ path: "capture/dev/out/task-due-typed.png" });
+await page.keyboard.press("Enter");
+await page.waitForTimeout(1500);
+await page.screenshot({ path: "capture/dev/out/task-due-enter.png" });
+await closeSession(s);

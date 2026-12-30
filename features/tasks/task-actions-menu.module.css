@@ -283,13 +283,13 @@
 .priorities button:hover {
     border-color: var(--color-border-warm);
 }
-.priorities button[data-priority="urgent"] {
+.priorities button[data-priority="medium"] {
     color: #3b6bdc;
 }
 .priorities button[data-priority="high"] {
     color: #eab308;
 }
-.priorities button[data-priority="medium"] {
+.priorities button[data-priority="urgent"] {
     color: var(--color-danger);
 }
 .priorities button[data-priority="low"] {

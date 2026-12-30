@@ -29,6 +29,8 @@ import {
 
 import { APP_NAME } from "@/config/index";
 
+import { setInstallAvailable } from "./install-store";
+
 import styles from "./pwa-install-prompt.module.css";
 
 type InstallMode = "android" | "ios";
@@ -105,6 +107,15 @@ export function PwaInstallPrompt() {
             window.removeEventListener("appinstalled", onInstalled);
         };
     }, []);
+
+    // Let the landing menu offer "Install" whenever this device can install.
+    useEffect(() => {
+        setInstallAvailable(mode !== null, () => {
+            setView("offer");
+            setOpen(true);
+        });
+        return () => setInstallAvailable(false, null);
+    }, [mode]);
 
     // Offer it a moment after a phone-width page settles, unless snoozed.
     useEffect(() => {
@@ -197,7 +208,7 @@ export function PwaInstallPrompt() {
                             <li key={step.title} className="flex items-start gap-3">
                                 <span
                                     aria-hidden
-                                    className="tabular flex shrink-0 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand-text body-sm block-8 inline-8"
+                                    className="tabular body-sm flex shrink-0 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand-text block-8 inline-8"
                                 >
                                     {index + 1}
                                 </span>
