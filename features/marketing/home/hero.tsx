@@ -39,7 +39,7 @@ export function LandingHero() {
             {/* Outside the section: the hero's own stacking would trap the fixed bar under later sections. */}
             <LandingHeader />
             <ScrollProgress />
-            <section className="relative isolate flex flex-col bg-surface pbe-6 text-canvas md:pbe-10 md:min-block-svh">
+            <section className="relative isolate flex flex-col overflow-x-clip bg-surface pbe-6 text-canvas md:pbe-10 md:min-block-svh">
                 {/* Dark backdrop stops short of the bottom, so the lower part of the
                     dashboard window sits on the white section below. */}
                 <div
@@ -162,7 +162,9 @@ export function LandingHero() {
                 {/* Safari window: top on the dark hero, bottom spilling onto white. */}
                 <div style={riseDelay(300)} className={cn(CONTAINER, "animate-landing-rise")}>
                     {/* Starts a little low and rises as the page scrolls, like a window sliding up. */}
-                    <ScrollRise className="relative mx-auto max-inline-6xl">
+                    {/* On phones it runs 1.5× wide off the right edge, so the dashboard reads
+                        larger; the section clips the overflow. */}
+                    <ScrollRise className="relative mx-auto max-inline-6xl max-md:inline-3/2">
                         {/* One image: the Safari window with the dashboard already inside it.
                             3000×1708, top corners rounded in the file and see-through outside. */}
                         <AppImage
@@ -172,7 +174,7 @@ export function LandingHero() {
                             height={1708}
                             priority
                             quality={90}
-                            sizes="(min-width: 1200px) 1152px, 100vw"
+                            sizes="(min-width: 1200px) 1152px, (min-width: 768px) 100vw, 150vw"
                             fallbackSrc={null}
                             className="block-auto inline-full"
                         />
