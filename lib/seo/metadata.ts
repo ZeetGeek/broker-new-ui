@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { APP_NAME } from "@/config";
 
 import { INDEX_ROBOTS, NO_INDEX_ROBOTS } from "./policy";
-import { SOCIAL_IMAGE_PATH, SOCIAL_IMAGE_SIZE } from "./public-pages";
+import { SOCIAL_IMAGE_HEADLINE, SOCIAL_IMAGE_PATH, SOCIAL_IMAGE_SIZE } from "./public-pages";
 
 export function pageMetadata({
     origin,
@@ -26,7 +26,7 @@ export function pageMetadata({
 
     const image = {
         url: new URL(SOCIAL_IMAGE_PATH, origin).href,
-        alt: `${APP_NAME} · Real estate CRM for brokers`,
+        alt: `${APP_NAME} · ${SOCIAL_IMAGE_HEADLINE.join(" ")}`,
         ...SOCIAL_IMAGE_SIZE,
     };
     return {
