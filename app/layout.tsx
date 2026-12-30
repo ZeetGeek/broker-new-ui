@@ -75,6 +75,8 @@ export default function RootLayout({
     return (
         <html
             lang={SITE_LANGUAGE}
+            // Page changes still jump straight to the top, even where CSS scrolls smoothly.
+            data-scroll-behavior="smooth"
             className={cn("light font-sans antialiased", fontVariables)}
             style={{ colorScheme: "light" }}
         >

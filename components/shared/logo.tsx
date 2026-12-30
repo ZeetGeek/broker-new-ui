@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from "react";
 import Link from "next/link";
 
 import { cva, type VariantProps } from "class-variance-authority";
@@ -90,6 +91,7 @@ export type LogoProps = VariantProps<typeof logoVariants> & {
     className?: string;
     decorative?: boolean;
     href?: string | false;
+    onClick?: MouseEventHandler<HTMLAnchorElement>;
 };
 
 export function LogoMark({
@@ -137,6 +139,7 @@ export function Logo({
     className,
     decorative = false,
     href = "/",
+    onClick,
 }: LogoProps) {
     const markSize = MARK_PX[size ?? "md"];
     const title = SITE_NAME;
@@ -152,6 +155,7 @@ export function Logo({
         return (
             <Link
                 href={href}
+                onClick={onClick}
                 aria-label={title}
                 className={cn(logoVariants({ variant, size }), className)}
             >

@@ -1,3 +1,10 @@
+/* Section links and the logo glide on the landing page only (`data-landing` in app/page.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+    html:has([data-landing]) {
+        scroll-behavior: smooth;
+    }
+}
+
 /* Ease the photo into the banner colour, clearing the fade before the first face. */
 .landing-photo-fade {
     --fade-direction: to bottom;

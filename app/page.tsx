@@ -36,7 +36,7 @@ export default async function Page() {
 
     return (
         <LandingCurrencyProvider serverCurrency={serverCurrency} geoCountryIso2={geoCountryIso2}>
-            <div className="bg-canvas">
+            <div data-landing className="bg-canvas">
                 {origin && <HomeStructuredData origin={origin} faqs={LANDING_FAQS} />}
                 <HomeEntry>
                     {/* Above the footer, which can pin underneath and be uncovered on scroll. */}
