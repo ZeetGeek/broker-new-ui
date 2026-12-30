@@ -161,6 +161,9 @@ function DealCardMenu({
 }) {
     // A deleted client's deal can only be viewed until they are restored.
     const live = isLiveStage(deal.status) && !deal.buyer.isDeleted;
+    // One way to write things down per stage: calls in Contacted, notes elsewhere.
+    const canLogCall = live && deal.status === "contacted";
+    const canAddNote = live && deal.status !== "contacted";
     // Same rule the page applies on tap; shown here so the action never just fails.
     const soldBlocked = live
         ? markSoldBlockedReason(
@@ -247,7 +250,7 @@ function DealCardMenu({
                         <PropertyMenuIcon name="view" aria-hidden />
                         View details
                     </button>
-                    {live ? (
+                    {canLogCall ? (
                         <button
                             type="button"
                             className={mobileActionClass}
@@ -262,7 +265,7 @@ function DealCardMenu({
                         </button>
                     ) : null}
                     {/* Finished and lost deals are locked; the API refuses edits. */}
-                    {live ? (
+                    {canAddNote ? (
                         <button
                             type="button"
                             className={mobileActionClass}
@@ -397,7 +400,7 @@ function DealCardMenu({
                         />
                         View details
                     </DropdownMenuItem>
-                    {live ? (
+                    {canLogCall ? (
                         <DropdownMenuItem
                             className={DEAL_MENU_ITEM_CLASS}
                             onClick={(event) =>
@@ -412,7 +415,7 @@ function DealCardMenu({
                             Log a call
                         </DropdownMenuItem>
                     ) : null}
-                    {live ? (
+                    {canAddNote ? (
                         <DropdownMenuItem
                             className={DEAL_MENU_ITEM_CLASS}
                             onClick={(event) => act(event, () => handlers.onNote(deal.id))}

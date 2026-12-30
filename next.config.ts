@@ -83,6 +83,7 @@ const nextConfig: NextConfig = {
                 protocol: "https",
                 hostname: "assets-staging.ogently.com",
             },
+            { protocol: "https", hostname: "assets.ogently.com", pathname: "/**" },
             ...(process.env.NODE_ENV === "production"
                 ? []
                 : ([

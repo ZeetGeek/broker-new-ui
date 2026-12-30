@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { DashboardResponse, DashboardVisit } from "@/lib/api/dashboard";
-import { pipelineStageFromQuery } from "@/lib/properties/pipeline-stage-query";
+import {
+    pipelineStageFromQuery,
+    pipelineViewFromQuery,
+} from "@/lib/properties/pipeline-stage-query";
 import { agendaVisitState, isActiveDashboardVisit } from "@/lib/visits/dashboard-state";
 
 import { mapBrokerDashboardView } from "@/features/dashboard/map-dashboard";
@@ -20,6 +23,14 @@ test("dashboard stage links normalize the existing API and UI vocabulary", () =>
     }
     for (const invalid of [null, "", "invented", "closed_won"])
         assert.equal(pipelineStageFromQuery(invalid), null);
+});
+
+test("pipeline view links open the matching tab and ignore anything else", () => {
+    assert.equal(pipelineViewFromQuery("active"), "board");
+    assert.equal(pipelineViewFromQuery("sold"), "sold");
+    assert.equal(pipelineViewFromQuery("lost"), "lost");
+    for (const invalid of [null, "", "done", "closed"])
+        assert.equal(pipelineViewFromQuery(invalid), null);
 });
 
 test("a passed start time does not complete a confirmed or unconfirmed visit", () => {
