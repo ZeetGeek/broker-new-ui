@@ -125,7 +125,7 @@ export function LandingHero() {
                             size="lg"
                             variant="highlight-outline"
                             nativeButton={false}
-                            render={<a href="#day" />}
+                            render={<a href="#features" />}
                             className="group sm:order-first"
                         >
                             See how it works

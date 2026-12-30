@@ -119,7 +119,7 @@ const ROWS: {
 /** Six everyday slips and the feature that fixes each one. One row per feature. */
 export function LandingDay() {
     return (
-        <section id="day" aria-labelledby="day-title" className="bg-canvas py-14 md:py-24">
+        <section id="features" aria-labelledby="day-title" className="bg-canvas py-14 md:py-24">
             <div className="mx-auto px-4 inline-full max-inline-7xl md:px-8">
                 <SectionHeader
                     id="day-title"
