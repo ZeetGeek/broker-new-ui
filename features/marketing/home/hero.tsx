@@ -118,7 +118,7 @@ export function LandingHero() {
                             size="lg"
                             variant="highlight"
                             icon={<UserPlus aria-hidden="true" />}
-                            className="max-sm:px-3 max-sm:[&>[data-icon]]:hidden"
+                            className="max-sm:px-3 max-sm:*:data-icon:hidden"
                         >
                             <span className="sm:hidden">Create account</span>
                             <span className="max-sm:hidden">Create free account</span>
