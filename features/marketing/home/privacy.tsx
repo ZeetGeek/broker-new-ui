@@ -68,7 +68,7 @@ export function LandingPrivacy() {
 
                 {/* Dark glass cards, same as "How it starts": icon and number, title, one line,
                     then the promise in a tinted panel. Subgrid rows keep the panels level. */}
-                <RevealList className="mbs-10 grid gap-3 md:mbs-14 md:grid-cols-3 md:gap-5">
+                <RevealList className="mbs-10 grid gap-3 md:mbs-14 md:gap-5 lg:grid-cols-3">
                     {PROMISES.map(({ icon: Icon, title, body, point }, i) => (
                         <RevealItem
                             key={title}
@@ -78,6 +78,7 @@ export function LandingPrivacy() {
                               transition-[translate,border-color,background-color] duration-160 ease-out
                               hover:-translate-y-1 hover:border-canvas/20 hover:bg-canvas/8
                               motion-reduce:transition-none md:p-8
+                              md:max-lg:row-span-1 md:max-lg:grid-cols-2 md:max-lg:grid-rows-none md:max-lg:gap-x-8
                             "
                         >
                             <div className="flex flex-col gap-4">
@@ -96,7 +97,7 @@ export function LandingPrivacy() {
                                     </span>
                                     <span
                                         aria-hidden="true"
-                                        className="eyebrow tabular text-canvas/50"
+                                        className="eyebrow tabular text-canvas/50 md:max-lg:hidden"
                                     >
                                         {String(i + 1).padStart(2, "0")}
                                     </span>
@@ -104,9 +105,12 @@ export function LandingPrivacy() {
                                 <h3 className="h4 text-canvas">{title}</h3>
                             </div>
 
-                            <p className="body pbs-2 pbe-6 text-pretty text-canvas/70">{body}</p>
+                            <p className="body pbs-2 pbe-6 text-pretty text-canvas/70 md:max-lg:pbe-0">
+                                {body}
+                            </p>
 
-                            <div className="flex items-start gap-3 rounded-inner border border-canvas/10 bg-canvas/10 p-3 sm:p-4">
+                            {/* Tablets: the promise panel sits beside the title instead of under it. */}
+                            <div className="flex items-start gap-3 rounded-inner border border-canvas/10 bg-canvas/10 p-3 sm:p-4 md:max-lg:col-start-2 md:max-lg:row-span-2 md:max-lg:row-start-1 md:max-lg:self-center">
                                 <Pop className="mbs-0.5 grid shrink-0 place-items-center rounded-full bg-highlight/20 text-highlight block-5 inline-5">
                                     <Check className="block-3 inline-3" stroke={3} />
                                 </Pop>

@@ -15,6 +15,7 @@ import { TRIAL_DAYS } from "@/config/pricing";
 import { ActionLink } from "./action-link";
 import { LandingLogo } from "./landing-logo";
 import { BROKER_SIGNUP_HREF, LOGIN_HREF, SECTION_LINKS } from "./links";
+import { clearSectionHash } from "./use-clean-section-links";
 
 /** Stagger step for the CSS `animate-landing-rise` entrance. */
 function riseDelay(ms: number) {
@@ -45,8 +46,8 @@ export function LandingMenu({ solid, active }: { solid: boolean; active: string 
         if (isOpen || !pendingTarget.current) return;
         const id = pendingTarget.current;
         pendingTarget.current = null;
-        window.history.replaceState(null, "", `#${id}`);
         document.getElementById(id)?.scrollIntoView();
+        clearSectionHash();
     }
 
     return (
@@ -64,8 +65,8 @@ export function LandingMenu({ solid, active }: { solid: boolean; active: string 
                         className={cn(
                             "md:hidden",
                             solid
-                                ? "text-ink hover:bg-ink/5 hover:text-ink"
-                                : "text-canvas hover:bg-canvas/10 hover:text-canvas",
+                                ? "bg-ink/5 text-ink hover:bg-ink/10 hover:text-ink"
+                                : "bg-canvas/10 text-canvas hover:bg-canvas/15 hover:text-canvas",
                         )}
                     />
                 }

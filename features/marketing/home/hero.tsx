@@ -77,7 +77,7 @@ export function LandingHero() {
                 <div
                     className={cn(
                         CONTAINER,
-                        "flex flex-1 flex-col items-center justify-center pbs-6 pbe-8 text-center md:pbs-24 md:pbe-12",
+                        "flex flex-1 flex-col items-center justify-center pbs-10 pbe-8 text-center md:pbs-24 md:pbe-12",
                     )}
                 >
                     <p

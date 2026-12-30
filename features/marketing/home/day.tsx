@@ -136,7 +136,7 @@ export function LandingDay() {
                         // reach the screen: on a phone they are stacked and arrive in turn.
                         <li
                             key={row.label}
-                            className="grid items-center gap-8 md:grid-cols-2 md:gap-16"
+                            className="grid items-center gap-8 md:grid-cols-2 lg:gap-16"
                         >
                             <Reveal effect="settle" className={cn(i % 2 === 1 && "md:order-2")}>
                                 {row.scene ? (
