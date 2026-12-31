@@ -347,3 +347,13 @@ export const STAGE_EXTRAS: Record<string, Record<string, unknown>> = {
     "Hannah Lee": { finalPrice: "listed" },
     "Ryan Thompson": { lostReason: "Bought somewhere else" },
 };
+
+/** Seeded tasks: `day` is days from today. "9am due 10am" gives a start and a due time (overdue once past). */
+export const TASKS: { day: number; text: string }[] = [
+    { day: 0, text: "Call Emily to confirm the Zilker showing 10am" },
+    { day: 0, text: "Send Daniel the inspection report 12pm" },
+    { day: 0, text: "Check in with Michael after the duplex showing 7pm" },
+    { day: 1, text: "Call Daniel about the counteroffer 11am" },
+    { day: 2, text: "Follow up with Sophia on the Zilker bungalow 10am" },
+    { day: 3, text: "Prep the Hyde Park open house 9am" },
+];

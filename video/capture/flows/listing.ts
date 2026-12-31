@@ -8,6 +8,9 @@ import { button, combo, goto, setStepper, spin, textbox } from "./common.ts";
 export type ListingInput = {
     listingFor: "Sell" | "Rent" | "Both";
     propertyType: string;
+    /** Defaults to the US story world (Texas / Austin). */
+    state?: string;
+    city?: string;
     locality: string;
     pin: string;
     project: string;
@@ -66,8 +69,8 @@ export async function addListing(
     // 1. Basics
     if (l.listingFor !== "Sell") await a.choose(combo(page, "Listing for"), l.listingFor);
     await a.choose(combo(page, "Property type"), l.propertyType);
-    await a.pick(combo(page, "State"), "Texas", "Texas");
-    await a.pick(combo(page, "City"), "Austin", "Austin");
+    await a.pick(combo(page, "State"), l.state ?? "Texas", l.state ?? "Texas");
+    await a.pick(combo(page, "City"), l.city ?? "Austin", l.city ?? "Austin");
     await a.pick(combo(page, "Locality"), l.locality);
     await a.type(textbox(page, "PIN code"), l.pin);
     await a.type(textbox(page, "Project or society"), l.project);

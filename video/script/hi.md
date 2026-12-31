@@ -12,12 +12,12 @@
 
 ## The cast (create these in the Hindi account before recording)
 
-| Who / what         | Details                                                                                                                                                                                                           |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Neha Kapoor**    | Buyer. Looking to buy in Powai, Andheri East or Chandivali, budget ₹1.7 Cr–₹1.95 Cr.                                                                                                                              |
-| **The Powai flat** | 2 BHK, 2 bathrooms, about 950 sq ft, for sale at ₹1.85 Cr, sale commission 2% (₹3.7 L). Title: "Powai lake-view 2BHK".                                                                                            |
-| **Rajesh Mehta**   | The owner of the Powai flat.                                                                                                                                                                                      |
-| Supporting records | 6–8 more listings (Andheri West, Bandra, Thane, Malad, Goregaon, Chembur; sale and rent), clients, deals, visits and tasks, so the dashboard, pipeline and earnings look like a real working month. Indian names. |
+| Who / what         | Details                                                                                                                                                                                                         |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Neha Kapoor**    | Buyer. Looking to buy in Powai, Andheri East or Chandivali, budget ₹1.7 Cr–₹1.95 Cr.                                                                                                                            |
+| **The Powai flat** | 2 BHK, 2 bathrooms, about 950 sq ft, for sale at ₹1.85 Cr, sale commission 2% (₹3.7 L). Title: "Powai lake-view 2BHK".                                                                                          |
+| **Rajesh Mehta**   | The owner of the Powai flat.                                                                                                                                                                                    |
+| Supporting records | 6 more listings (Andheri West, Andheri East, Bandra West, Powai, Malad West, Chembur; sale and rent), 5 owners, 8 clients, 8 deals across every stage, 2 visits today and 6 tasks. All in `capture/data/hi.ts`. |
 
 ## On-screen story text (scenes 1, 7 and 10)
 
