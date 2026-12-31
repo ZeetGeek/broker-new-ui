@@ -4,88 +4,98 @@
         "name": "Brian",
         "id": "nPczCjzI2devNBz1zQrb"
     },
-    "modelId": "eleven_v3",
-    "totalSeconds": 204.595,
+    "modelId": "eleven_multilingual_v2",
+    "totalSeconds": 198.996,
     "scenes": [
         {
             "id": "scene-01",
             "number": 1,
             "title": "Cold open: the text at 9:41 PM",
             "file": "voice/en/scene-01.mp3",
-            "durationSeconds": 28.484,
-            "spokenText": "It's nine-forty at night. Your phone buzzes.\n\nIt's Sarah. She wants to see the Maple Street house… this weekend.\n\nAnd you freeze. Is it still available? What did the owner say about the price? Where's his number? Your texts? Your email? That notebook in the car?\n\nBy the time you've pieced it all together… it's morning.\n\nAnd Sarah has already booked a showing. With someone else."
+            "durationSeconds": 27.168,
+            "spokenText": "It's nine-forty at night. Your phone buzzes.\n\nIt's Sarah. She wants to see the Maple Street house… this weekend.\n\nAnd you freeze. Is it still available? What did the owner say about the price? Where's his number? Your texts? Your email? That notebook in the car?\n\nBy the time you've pieced it all together… it's morning.\n\nAnd Sarah has already booked a showing. With someone else.",
+            "modelId": "eleven_multilingual_v2"
         },
         {
             "id": "scene-02",
             "number": 2,
             "title": "The turn: it's not you",
             "file": "voice/en/scene-02.mp3",
-            "durationSeconds": 13.045,
-            "spokenText": "That deal didn't slip away because you're bad at this. You're GOOD at this.\n\nIt slipped away because your business lives in ten different places.\n\nSo let's put it in one.\n\nThis is Ogently."
+            "durationSeconds": 11.192,
+            "spokenText": "That deal didn't slip away because you're bad at this. You're GOOD at this.\n\nIt slipped away because your business lives in ten different places.\n\nSo let's put it in one.\n\nThis is Ogently.",
+            "modelId": "eleven_multilingual_v2"
         },
         {
             "id": "scene-03",
             "number": 3,
             "title": "Getting started",
             "file": "voice/en/scene-03.mp3",
-            "durationSeconds": 15.28,
-            "spokenText": "Getting started takes about a minute.\n\nChoose the country you work in, so prices and places match your market.\n\nSign up with Google, or with your email.\n\nConfirm your email… and you're in.\n\nYour first sixty days are free. No credit card needed."
+            "durationSeconds": 15.325,
+            "spokenText": "Getting started takes about a minute.\n\nChoose the country you work in, so prices and places match your market.\n\nSign up with Google, or with your email.\n\nConfirm your email… and you're in.\n\nYour first sixty days are free. No credit card needed.",
+            "modelId": "eleven_multilingual_v2"
         },
         {
             "id": "scene-04",
             "number": 4,
             "title": "Your day on one screen",
             "file": "voice/en/scene-04.mp3",
-            "durationSeconds": 18.001,
-            "spokenText": "Once you're set up, this is your day, on one screen.\n\nToday's showings. The follow-ups you're behind on. Every deal you have open… and what it's worth.\n\nYour next showing sits right at the top, with your client one click away.\n\nNo more piecing your day together from memory."
+            "durationSeconds": 17.508,
+            "spokenText": "Once you're set up, this is your day, on one screen.\n\nToday's showings. The follow-ups you're behind on. Every deal you have open… and what it's worth.\n\nYour next showing sits right at the top, with your client one click away.\n\nNo more piecing your day together from memory.",
+            "modelId": "eleven_multilingual_v2"
         },
         {
             "id": "scene-05",
             "number": 5,
             "title": "Add the Maple Street house",
             "file": "voice/en/scene-05.mp3",
-            "durationSeconds": 28.24,
-            "spokenText": "Let's add Maple Street.\n\nFor sale or for rent? Pick the type of property, and where it is.\n\nAdd the bedrooms, the size, and a few lines about what makes it special.\n\nNow the price… and your commission. Ogently shows you, right there, exactly what this sale pays you.\n\nAdd the photos, attach the owner, David… and publish.\n\nNeed to send it to someone? It's one link. Text it, email it, post it."
+            "durationSeconds": 29.118,
+            "spokenText": "Let's add Maple Street.\n\nFor sale or for rent? Pick the type of property, and where it is.\n\nAdd the bedrooms, the size, and a few lines about what makes it special.\n\nNow the price… and your commission. Ogently shows you, right there, exactly what this sale pays you.\n\nAdd the photos, attach the owner, David… and publish.\n\nNeed to send it to someone? It's one link. Text it, email it, post it.",
+            "modelId": "eleven_multilingual_v2"
         },
         {
             "id": "scene-06",
             "number": 6,
             "title": "Sarah, in one place",
             "file": "voice/en/scene-06.mp3",
-            "durationSeconds": 20.32,
-            "spokenText": "Now… Sarah.\n\nHer name, her number, whether she's buying or renting, the neighborhoods she loves, and her budget.\n\nEverything you know about her lives on one card, not scattered across your phone.\n\nAttach Maple Street to Sarah… and Ogently opens the deal for you. Automatically."
+            "durationSeconds": 21.873,
+            "spokenText": "Now… Sarah.\n\nHer name, her number, whether she's buying or renting, the neighborhoods she loves, and her budget.\n\nEverything you know about her lives on one card, not scattered across your phone.\n\nAttach Maple Street to Sarah… and Ogently opens the deal for you. Automatically.",
+            "modelId": "eleven_multilingual_v2"
         },
         {
             "id": "scene-07",
             "number": 7,
             "title": "The pipeline, and the showing you don't miss",
             "file": "voice/en/scene-07.mp3",
-            "durationSeconds": 22.498,
-            "spokenText": "Every deal lives in your pipeline.\n\nNew. Contacted. Site visit. Negotiation.\n\nAt a glance, you know where every deal stands… and how much money is moving through each stage.\n\nSarah wants to see the house? Drag her deal to Site visit.\n\nPick Saturday. Pick a time. Set a reminder.\n\nAnd this time… you didn't miss it."
+            "durationSeconds": 23.592,
+            "spokenText": "Every deal lives in your pipeline.\n\nNew. Contacted. Site visit. Negotiation.\n\nAt a glance, you know where every deal stands… and how much money is moving through each stage.\n\nSarah wants to see the house? Drag her deal to Site visit.\n\nPick Saturday. Pick a time. Set a reminder.\n\nAnd this time… you didn't miss it.",
+            "modelId": "eleven_multilingual_v2"
         },
         {
             "id": "scene-08",
             "number": 8,
             "title": "Keep every promise",
             "file": "voice/en/scene-08.mp3",
-            "durationSeconds": 14.241,
-            "spokenText": "And all those little promises… \"I'll send you the floor plan,\" \"I'll call you after the inspection\"… become tasks.\n\nType it the way you'd say it.\n\nOgently sets the date. You keep your word."
+            "durationSeconds": 13.328,
+            "spokenText": "And all those little promises… \"I'll send you the floor plan,\" \"I'll call you after the inspection\"… become tasks.\n\nType it the way you'd say it.\n\nOgently sets the date. You keep your word.",
+            "modelId": "eleven_multilingual_v2"
         },
         {
             "id": "scene-09",
             "number": 9,
             "title": "The yes, and what it's worth",
             "file": "voice/en/scene-09.mp3",
-            "durationSeconds": 26.32,
-            "spokenText": "Sarah makes an offer. Drag the deal to Negotiation, and record it.\n\nAnd when she says yes…\n\nmark it sold, and confirm the final price.\n\nOgently works out your commission, and adds it to your earnings.\n\nDeal by deal. Neighborhood by neighborhood. Your win rate. And the money still waiting in your pipeline.\n\nFinally… you can see what all that work is REALLY worth."
+            "durationSeconds": 23.638,
+            "spokenText": "Sarah makes an offer. Drag the deal to Negotiation, and record it.\n\nAnd when she says yes…\n\nmark it sold, and confirm the final price.\n\nOgently works out your commission, and adds it to your earnings.\n\nDeal by deal. Neighborhood by neighborhood. Your win rate. And the money still waiting in your pipeline.\n\nFinally… you can see what all that work is REALLY worth.",
+            "modelId": "eleven_multilingual_v2"
         },
         {
             "id": "scene-10",
             "number": 10,
             "title": "Next time",
             "file": "voice/en/scene-10.mp3",
-            "durationSeconds": 18.166,
-            "spokenText": "So the next time your phone buzzes at nine-forty at night…\n\nyou'll have the answer before she's even put her phone down.\n\nYour listings, clients, showings, deals and earnings, all in one place. On your laptop, and on your phone.\n\nTry Ogently free for sixty days."
+            "durationSeconds": 16.254,
+            "spokenText": "So the next time your phone buzzes at nine-forty at night…\n\nyou'll have the answer before she's even put her phone down.\n\nYour listings, clients, showings, deals and earnings, all in one place. On your laptop, and on your phone.\n\nTry Ogently free for sixty days.",
+            "modelId": "eleven_multilingual_v2"
         }
     ]
 }

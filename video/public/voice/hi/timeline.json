@@ -1,0 +1,136 @@
+{
+    "fps": 30,
+    "scenes": [
+        {
+            "id": "scene-01",
+            "number": 1,
+            "kind": "cold",
+            "start": 0,
+            "durationInFrames": 871,
+            "anchors": [
+                {
+                    "voiceAt": 0,
+                    "t": 1
+                }
+            ]
+        },
+        {
+            "id": "scene-02",
+            "number": 2,
+            "kind": "turn",
+            "start": 859,
+            "durationInFrames": 448,
+            "anchors": [
+                {
+                    "voiceAt": 0,
+                    "t": 0.4
+                }
+            ]
+        },
+        {
+            "id": "scene-03",
+            "number": 3,
+            "kind": "screen",
+            "start": 1295,
+            "durationInFrames": 609,
+            "anchors": [
+                {
+                    "voiceAt": 0,
+                    "t": 0.8
+                }
+            ]
+        },
+        {
+            "id": "scene-04",
+            "number": 4,
+            "kind": "screen",
+            "start": 1892,
+            "durationInFrames": 548,
+            "anchors": [
+                {
+                    "voiceAt": 0,
+                    "t": 0.8
+                }
+            ]
+        },
+        {
+            "id": "scene-05",
+            "number": 5,
+            "kind": "screen",
+            "start": 2428,
+            "durationInFrames": 824,
+            "anchors": [
+                {
+                    "voiceAt": 0,
+                    "t": 0.8
+                }
+            ]
+        },
+        {
+            "id": "scene-06",
+            "number": 6,
+            "kind": "screen",
+            "start": 3240,
+            "durationInFrames": 665,
+            "anchors": [
+                {
+                    "voiceAt": 0,
+                    "t": 0.8
+                }
+            ]
+        },
+        {
+            "id": "scene-07",
+            "number": 7,
+            "kind": "screen",
+            "start": 3893,
+            "durationInFrames": 677,
+            "anchors": [
+                {
+                    "voiceAt": 0,
+                    "t": 0.8
+                }
+            ]
+        },
+        {
+            "id": "scene-08",
+            "number": 8,
+            "kind": "screen",
+            "start": 4558,
+            "durationInFrames": 454,
+            "anchors": [
+                {
+                    "voiceAt": 0,
+                    "t": 0.8
+                }
+            ]
+        },
+        {
+            "id": "scene-09",
+            "number": 9,
+            "kind": "screen",
+            "start": 5000,
+            "durationInFrames": 850,
+            "anchors": [
+                {
+                    "voiceAt": 0,
+                    "t": 0.8
+                }
+            ]
+        },
+        {
+            "id": "scene-10",
+            "number": 10,
+            "kind": "next",
+            "start": 5838,
+            "durationInFrames": 654,
+            "anchors": [
+                {
+                    "voiceAt": 0,
+                    "t": 0.6
+                }
+            ]
+        }
+    ],
+    "totalFrames": 6492
+}

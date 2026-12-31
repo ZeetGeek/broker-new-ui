@@ -19,7 +19,7 @@ import { parseArgs } from "node:util";
 
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
 
-import { type Lang, readScript, type ScriptScene } from "./script-parser.ts";
+import { type Lang, readScript, type ScriptScene, stripTags } from "./script-parser.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -29,8 +29,25 @@ type VoiceConfig = {
     sampleVoiceNames: string[];
     modelId: string;
     languageCode: string;
-    settings: { stability: number; similarityBoost: number; useSpeakerBoost: boolean };
+    /** Same seed every take, so a re-generated scene sounds like its neighbours. */
+    seed?: number;
+    settings: {
+        stability: number;
+        similarityBoost: number;
+        style?: number;
+        useSpeakerBoost: boolean;
+        speed?: number;
+    };
 };
+
+/** Eleven v3 reads [audio tags]; the other models would speak them, and can spell out CAPS words. */
+const isV3 = (modelId: string) => modelId === "eleven_v3";
+
+function textFor(scene: ScriptScene): string {
+    if (isV3(config.modelId)) return scene.voiceLine;
+    const text = stripTags(scene.voiceLine).replace(/\b[A-Z]{2,}\b/g, (w) => w.toLowerCase());
+    return values.pad ? `… ${text}` : text;
+}
 
 type Timing = { characters: string[]; starts: number[]; ends: number[] };
 
@@ -41,6 +58,7 @@ type ManifestScene = {
     file: string;
     durationSeconds: number;
     spokenText: string;
+    modelId?: string;
 };
 
 const { values } = parseArgs({
@@ -50,6 +68,10 @@ const { values } = parseArgs({
         force: { type: "boolean", default: false },
         samples: { type: "boolean", default: false },
         "dry-run": { type: "boolean", default: false },
+        /** Override the configured seed for a re-take (e.g. a take that starts clipped). */
+        seed: { type: "string" },
+        /** Lead the text with a pause ("… "): stops a take whose first sound starts at sample 0, clipped. */
+        pad: { type: "boolean", default: false },
     },
 });
 
@@ -99,13 +121,20 @@ async function resolveVoice(): Promise<{ name: string; id: string }> {
     throw new Error(`None of these voices exist in the account: ${names.join(", ")}`);
 }
 
-async function speak(voiceId: string, text: string): Promise<{ audio: Buffer; timing: Timing }> {
+async function speak(
+    voiceId: string,
+    text: string,
+    context: { previousText?: string; nextText?: string } = {},
+): Promise<{ audio: Buffer; timing: Timing }> {
     const response = await client.textToSpeech.convertWithTimestamps(voiceId, {
         text,
         modelId: config.modelId,
         languageCode: config.languageCode,
         outputFormat: "mp3_44100_128",
         voiceSettings: config.settings,
+        seed: values.seed ? Number(values.seed) : config.seed,
+        // Neighbouring lines keep tone and pace continuous across scene files (not supported by v3).
+        ...(isV3(config.modelId) ? {} : context),
     });
     const alignment = response.alignment ?? response.normalizedAlignment;
     return {
@@ -132,7 +161,7 @@ async function generateSamples(): Promise<void> {
             console.warn(`Sample voice "${name}" not found, skipped.`);
             continue;
         }
-        const { audio, timing } = await speak(id, first.voiceLine);
+        const { audio, timing } = await speak(id, textFor(first));
         const file = resolve(dir, `${first.id}-${name.toLowerCase()}.mp3`);
         writeFileSync(file, audio);
         console.log(`sample  ${name.padEnd(10)} ${durationOf(timing).toFixed(1)}s  ${file}`);
@@ -158,12 +187,19 @@ async function generateScenes(): Promise<void> {
     for (const scene of targets) {
         const mp3 = resolve(outDir, `${scene.id}.mp3`);
         const known = byId.get(scene.id);
-        const unchanged = known?.spokenText === scene.spokenText && existsSync(mp3);
+        const unchanged =
+            known?.spokenText === scene.spokenText &&
+            known?.modelId === config.modelId &&
+            existsSync(mp3);
         if (unchanged && !values.force && !only) {
             console.log(`skip    ${scene.id}  (already generated, text unchanged)`);
             continue;
         }
-        const { audio, timing } = await speak(voice.id, scene.voiceLine);
+        const i = scenes.indexOf(scene);
+        const { audio, timing } = await speak(voice.id, textFor(scene), {
+            // No previousText: with it, the model sometimes starts mid-syllable (first sound cut off).
+            nextText: i < scenes.length - 1 ? textFor(scenes[i + 1]) : undefined,
+        });
         writeFileSync(mp3, audio);
         writeFileSync(resolve(outDir, `${scene.id}.json`), JSON.stringify(timing));
         const entry: ManifestScene = {
@@ -173,6 +209,7 @@ async function generateScenes(): Promise<void> {
             file: `voice/${lang}/${scene.id}.mp3`,
             durationSeconds: Number(durationOf(timing).toFixed(3)),
             spokenText: scene.spokenText,
+            modelId: config.modelId,
         };
         byId.set(scene.id, entry);
         console.log(`done    ${scene.id}  ${entry.durationSeconds.toFixed(1)}s  ${scene.title}`);

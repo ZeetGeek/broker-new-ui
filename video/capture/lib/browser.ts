@@ -13,7 +13,10 @@ const authFile = (lang: Lang) => resolve(ROOT, "capture", ".auth", `${lang}.json
  * Open a headed Chromium signed in to the language's account.
  * Background-throttling flags stay on so frames keep flowing when the window is not focused.
  */
-export async function openSession(lang: Lang, opts: { headed?: boolean } = {}): Promise<Session> {
+export async function openSession(
+    lang: Lang,
+    opts: { headed?: boolean; signedIn?: boolean } = {},
+): Promise<Session> {
     const account = ACCOUNTS[lang];
     if (!account.email || !account.password)
         throw new Error(`Missing login for "${lang}" in video/.env`);
@@ -34,11 +37,11 @@ export async function openSession(lang: Lang, opts: { headed?: boolean } = {}): 
         deviceScaleFactor: DEVICE_SCALE,
         locale: account.locale,
         timezoneId: account.timezoneId,
-        storageState: existsSync(stored) ? stored : undefined,
+        storageState: opts.signedIn !== false && existsSync(stored) ? stored : undefined,
     });
     const page = await context.newPage();
     const session = { browser, context, page, baseUrl: account.url };
-    await ensureSignedIn(session, lang);
+    if (opts.signedIn !== false) await ensureSignedIn(session, lang);
     return session;
 }
 

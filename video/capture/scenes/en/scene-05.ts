@@ -51,7 +51,7 @@ const scene: SceneScript = {
             await a.pick(combo(page, "State"), "Texas", "Texas");
             await a.pick(combo(page, "City"), "Austin", "Austin");
         });
-        await a.pick(combo(page, "Locality"), l.locality);
+        await a.pick(combo(page, "Locality"), l.locality, undefined, { cutWait: true });
         await a.offCamera(async () => {
             await a.type(textbox(page, "PIN code"), l.pin);
             await a.type(textbox(page, "Project or society"), l.project);
@@ -76,7 +76,7 @@ const scene: SceneScript = {
             await a.type(spin(page, "Carpet area"), String(l.carpetSqft));
         });
         await beat("a few lines", 0.3);
-        await a.type(textbox(page, "Description"), l.description, { delay: 9 });
+        await a.type(textbox(page, "Description"), l.description, { delay: 30 });
         await a.offCamera(async () => {
             await a.click(button(page, "Continue"));
             await step(page, "Price & deal");
@@ -131,7 +131,7 @@ const scene: SceneScript = {
         await a.offCamera(() => waitForPhotos(page, files.length));
         await a.hold(500);
         await beat("attach the owner", 0.4);
-        await attachOwner(a, l.owner);
+        await attachOwner(a, l.owner, { search: false });
         await beat("and publish", 0.3);
         await a.click(page.getByRole("button", { name: "Publish", exact: true }).last());
         await a.offCamera(async () => {
