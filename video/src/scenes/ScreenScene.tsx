@@ -9,7 +9,7 @@ import {
     useCurrentFrame,
 } from "remotion";
 
-import type { Box, RecEvent, SceneData } from "../data";
+import { sceneToRecording, type Box, type RecEvent, type SceneData } from "../data";
 import { Captions } from "../parts/Captions";
 import { Notification } from "../parts/Phone";
 import { C, FONT, FPS, WIDTH, HEIGHT } from "../theme";
@@ -200,8 +200,11 @@ export const ScreenScene = ({ scene, overlay }: { scene: SceneData; overlay?: Ov
 
 const RecordedScene = ({ scene, overlay }: { scene: SceneData; overlay?: Overlay }) => {
     const frame = useCurrentFrame();
-    const t = frame / FPS;
+    /** Scene time: voice, captions and overlays. */
+    const st = frame / FPS;
     const rec = scene.recording!;
+    /** Recording time: the video frame, cursor, clicks and zoom all follow it. */
+    const t = rec.video ? sceneToRecording(rec.video, st) : st;
     const lastFrame = Math.floor(rec.duration * FPS) - 2;
     const camera = useMemo(() => buildCamera(rec.events), [rec.events]);
     const cursor = useMemo(() => buildCursor(rec.events), [rec.events]);
@@ -246,8 +249,8 @@ const RecordedScene = ({ scene, overlay }: { scene: SceneData; overlay?: Overlay
                         transform: `translate(${tx}px, ${ty}px) scale(${cam.s})`,
                     }}
                 >
-                    {/* A new voice take can run past the recording: hold its last frame. */}
-                    <Freeze frame={Math.min(frame, lastFrame)} active={frame > lastFrame}>
+                    {/* The recording follows the voice: show the mapped frame (held past the end). */}
+                    <Freeze frame={Math.max(0, Math.min(Math.round(t * FPS), lastFrame))}>
                         <OffthreadVideo
                             src={staticFile(rec.src)}
                             muted
@@ -272,7 +275,7 @@ const RecordedScene = ({ scene, overlay }: { scene: SceneData; overlay?: Overlay
                     </div>
                 </div>
             </div>
-            {overlay ? <ReplyOverlay overlay={overlay} t={t} /> : null}
+            {overlay ? <ReplyOverlay overlay={overlay} t={st} /> : null}
             <Captions voice={scene.voice} />
         </AbsoluteFill>
     );

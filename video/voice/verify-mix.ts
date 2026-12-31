@@ -97,7 +97,12 @@ for (const [k, scene] of timeline.scenes.entries()) {
     const from = scene.start / FPS;
     const next = timeline.scenes[k + 1];
     const to = (next ? next.start : scene.start + scene.durationInFrames) / FPS;
-    const expected = words(script.find((s) => s.id === scene.id)?.spokenText ?? "");
+    // The words as mixed (connecting line included); older timelines fall back to the script.
+    const expected = words(
+        scene.words?.map((w) => w.text).join(" ") ??
+            script.find((s) => s.id === scene.id)?.spokenText ??
+            "",
+    );
     const got = words(await hear(from, to - from));
     // Word-level diff (LCS) so a repeat or a skip shows exactly where it is.
     const n = expected.length;

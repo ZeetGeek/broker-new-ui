@@ -1,17 +1,19 @@
 import { staticFile } from "remotion";
 
 import {
+    sceneToRecording,
     toWords,
     voiceToScene,
     type Anchor,
+    type VideoPiece,
     type SceneKind,
     type Timing,
     type TimelineScene,
     type Word,
 } from "./timeline";
 
-export { voiceToScene };
-export type { Anchor, SceneKind, Word };
+export { sceneToRecording, voiceToScene };
+export type { Anchor, SceneKind, VideoPiece, Word };
 
 export type Lang = "en" | "hi";
 
@@ -37,7 +39,8 @@ export type SceneData = {
     start: number;
     durationInFrames: number;
     voice: Voice;
-    recording?: { src: string; duration: number; events: RecEvent[] };
+    /** `video`: which recording time shows at each scene time (the recording follows the voice). */
+    recording?: { src: string; duration: number; events: RecEvent[]; video?: VideoPiece[] };
 };
 
 export type WalkthroughProps = {
@@ -70,8 +73,10 @@ export const loadWalkthrough = async (
     ]);
     const scenes = await Promise.all(
         timeline.scenes.map(async (s): Promise<SceneData> => {
-            const words = toWords(await getJson<Timing>(`voice/${lang}/${s.id}.json`));
-            const duration = manifest.scenes.find((m) => m.id === s.id)?.durationSeconds ?? 0;
+            // The mixer stores the take as mixed (trimmed pauses, connecting line); older timelines don't.
+            const words = s.words ?? toWords(await getJson<Timing>(`voice/${lang}/${s.id}.json`));
+            const duration =
+                s.voiceDuration ?? manifest.scenes.find((m) => m.id === s.id)?.durationSeconds ?? 0;
             const base: SceneData = {
                 id: s.id,
                 number: s.number,
@@ -93,6 +98,7 @@ export const loadWalkthrough = async (
                     src: `${dir}/video.mp4`,
                     duration: rec.durationSeconds,
                     events: rec.events,
+                    video: s.video,
                 },
             };
         }),

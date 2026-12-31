@@ -24,6 +24,7 @@ import {
     type BeatEvent,
     type SceneInput,
     type Timing,
+    type Word,
 } from "../src/timeline.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -68,6 +69,12 @@ const decode = (file: string): Float32Array => {
     const pcm = new Float32Array(samples);
     for (let i = 0; i < samples; i++) pcm[i] = wav.readInt16LE(data + i * 2) / 32768;
     return pcm;
+};
+
+/** A take brought to the common speech level, so a connecting line matches the take after it. */
+const scaled = (pcm: Float32Array): Float32Array => {
+    const g = levelGain(pcm);
+    return pcm.map((x) => x * g);
 };
 
 const rmsAt = (pcm: Float32Array, from: number, len: number): number => {
@@ -132,6 +139,74 @@ const pauseSnapper = (pcm: Float32Array) => {
     };
 };
 
+/** Quiet 10 ms blocks of a take, as [from, to) second ranges at least `min` long. */
+const silences = (pcm: Float32Array, min: number): { from: number; to: number }[] => {
+    const block = Math.round(0.01 * RATE);
+    const out: { from: number; to: number }[] = [];
+    let runStart = -1;
+    const blocks = Math.floor(pcm.length / block);
+    for (let k = 0; k <= blocks; k++) {
+        const quiet =
+            k < blocks && 20 * Math.log10(rmsAt(pcm, k * block, block) + 1e-9) < SILENCE_DB;
+        if (quiet && runStart < 0) runStart = k;
+        if (!quiet && runStart >= 0) {
+            if ((k - runStart) * 0.01 >= min) out.push({ from: runStart * 0.01, to: k * 0.01 });
+            runStart = -1;
+        }
+    }
+    return out;
+};
+
+/**
+ * Tighten a take the way an editor would: no dead air before the first word or after the last, and
+ * (screen scenes) no pause inside the line longer than `maxPause`. Word times move with the audio.
+ */
+const LEAD_KEEP = 0.03;
+const TRAIL_KEEP = 0.12;
+const SCREEN_MAX_PAUSE = 0.45;
+const STORY_MAX_PAUSE = 1.1;
+const tighten = (pcm: Float32Array, words: Word[], maxPause: number) => {
+    const dur = pcm.length / RATE;
+    const quiet = silences(pcm, 0.05);
+    const cuts: { from: number; to: number }[] = [];
+    for (const q of quiet) {
+        if (q.from <= 0.001) cuts.push({ from: 0, to: Math.max(0, q.to - LEAD_KEEP) });
+        else if (q.to >= dur - 0.011) cuts.push({ from: q.from + TRAIL_KEEP, to: dur });
+        else if (q.to - q.from > maxPause) {
+            const keep = maxPause / 2;
+            cuts.push({ from: q.from + keep, to: q.to - keep });
+        }
+    }
+    const kept: Float32Array[] = [];
+    let at = 0;
+    for (const c of cuts.filter((c) => c.to - c.from > 0.005)) {
+        kept.push(pcm.subarray(Math.round(at * RATE), Math.round(c.from * RATE)));
+        at = c.to;
+    }
+    kept.push(pcm.subarray(Math.round(at * RATE)));
+    const out = new Float32Array(kept.reduce((n, k) => n + k.length, 0));
+    let o = 0;
+    for (const k of kept) {
+        out.set(k, o);
+        o += k.length;
+    }
+    const map = (t: number) => {
+        let removed = 0;
+        for (const c of cuts) {
+            if (t >= c.to) removed += c.to - c.from;
+            else if (t > c.from) return c.from - removed;
+        }
+        return t - removed;
+    };
+    return {
+        pcm: out,
+        words: words.map((w) => ({ ...w, start: map(w.start), end: map(w.end) })),
+    };
+};
+
+/** Silence between a connecting line and the scene's own take. */
+const INTRO_GAP = 0.28;
+
 // Scene inputs: words from the current voice take, beats from the recordings, pauses from the audio.
 const pcms = new Map<string, Float32Array>();
 const inputs: SceneInput[] = manifest.scenes.map((s) => {
@@ -146,13 +221,40 @@ const inputs: SceneInput[] = manifest.scenes.map((s) => {
               return { duration: rec.durationSeconds, beats };
           })()
         : undefined;
-    const pcm = decode(resolve(voiceDir, `${s.id}.mp3`));
+    const screen = recording !== undefined || ![1, 2, 10].includes(s.number);
+    const main = tighten(
+        scaled(decode(resolve(voiceDir, `${s.id}.mp3`))),
+        words,
+        screen ? SCREEN_MAX_PAUSE : STORY_MAX_PAUSE,
+    );
+    let pcm = main.pcm;
+    let allWords = main.words;
+    let searchFrom = 0;
+    const introMp3 = resolve(voiceDir, "intro", `${s.id}.mp3`);
+    if (existsSync(introMp3)) {
+        const intro = tighten(
+            scaled(decode(introMp3)),
+            toWords(readJson<Timing>(resolve(voiceDir, "intro", `${s.id}.json`))),
+            SCREEN_MAX_PAUSE,
+        );
+        const gap = Math.round(INTRO_GAP * RATE);
+        const shift = (intro.pcm.length + gap) / RATE;
+        pcm = new Float32Array(intro.pcm.length + gap + main.pcm.length);
+        pcm.set(intro.pcm, 0);
+        pcm.set(main.pcm, intro.pcm.length + gap);
+        allWords = [
+            ...intro.words,
+            ...main.words.map((w) => ({ ...w, start: w.start + shift, end: w.end + shift })),
+        ];
+        searchFrom = intro.words.length;
+    }
     pcms.set(s.id, pcm);
     return {
         id: s.id,
         number: s.number,
-        voiceDuration: s.durationSeconds,
-        words,
+        voiceDuration: pcm.length / RATE,
+        words: allWords,
+        searchFrom,
         recording,
         snap: pauseSnapper(pcm),
     };
@@ -163,7 +265,7 @@ const out = new Float32Array(Math.ceil((timeline.totalFrames / FPS) * RATE));
 
 for (const scene of timeline.scenes) {
     const pcm = pcms.get(scene.id)!;
-    const gain = levelGain(pcm);
+    const gain = 1; // each take was levelled on decode (scaled)
     // Segments split at the anchors, which already sit in the middle of real pauses.
     const cuts = scene.anchors.map((a) => Math.round(a.voiceAt * RATE));
     cuts.push(pcm.length);
@@ -181,7 +283,7 @@ for (const scene of timeline.scenes) {
         }
     });
     console.log(
-        `${scene.id}  gain ${(20 * Math.log10(gain)).toFixed(1).padStart(5)} dB  ${scene.anchors.length} segments  ` +
+        `${scene.id}  ${scene.anchors.length} segments  ` +
             `${(scene.durationInFrames / FPS).toFixed(1)}s`,
     );
 }
