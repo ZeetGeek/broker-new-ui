@@ -134,8 +134,13 @@ export async function addListing(
             if (await more.isVisible().catch(() => false)) await a.click(more);
             chip = button(page, amenity);
         }
-        if (await chip.isVisible().catch(() => false)) await a.click(chip);
-        else console.warn(`      amenity "${amenity}" not offered for ${l.propertyType}, skipped`);
+        if (await chip.isVisible().catch(() => false)) {
+            await chip.scrollIntoViewIfNeeded().catch(() => {});
+            await page.waitForTimeout(300);
+            await a.click(chip).catch(() => chip.click({ force: true }));
+            await page.waitForTimeout(600); // chips reflow into "Selected"
+        } else
+            console.warn(`      amenity "${amenity}" not offered for ${l.propertyType}, skipped`);
     }
     await beats.afterAmenities?.();
     await a.click(button(page, "Continue"));
@@ -166,7 +171,8 @@ async function pickFirstDate(a: Actor, field: import("playwright").Locator): Pro
     const day = (await today.isVisible().catch(() => false))
         ? today
         : grid.locator("button:not([disabled])").first();
-    await a.click(day);
+    await page.waitForTimeout(500); // popover settles before the day is clickable
+    await a.click(day).catch(() => day.click({ force: true }));
     await page.waitForTimeout(400);
     if (await grid.isVisible().catch(() => false)) await page.keyboard.press("Escape");
 }

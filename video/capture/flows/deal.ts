@@ -90,6 +90,17 @@ export async function fillVisitForm(
               : v.day;
     await a.click(page.getByRole("grid").last().getByRole("button", { name: target }));
     await page.waitForTimeout(800);
+    // Picking the already-selected day leaves the calendar open over the time slots.
+    if (
+        await page
+            .getByRole("grid")
+            .last()
+            .isVisible()
+            .catch(() => false)
+    ) {
+        await sheet.getByText("When", { exact: true }).first().click();
+        await page.waitForTimeout(400);
+    }
     let slot = sheet.getByRole("button", { name: v.time, exact: true });
     if (!(await slot.isVisible().catch(() => false))) {
         slot = sheet.getByRole("button", { name: /^\d{1,2}:\d{2} (AM|PM)$/ }).first();

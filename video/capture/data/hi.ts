@@ -355,12 +355,12 @@ export const STAGE_EXTRAS: Record<string, Record<string, unknown>> = {
     "Arjun Malhotra": {
         visit: {
             day: "today",
-            time: "11:00 AM",
+            time: "6:30 PM",
             remind: "1 hour before",
             notes: "Society gate pe milna.",
         },
     },
-    "Ananya Rao": { visit: { day: "today", time: "3:00 PM", remind: "30 minutes before" } },
+    "Ananya Rao": { visit: { day: "today", time: "5:00 PM", remind: "30 minutes before" } },
     "Meera Pillai": { offer: 53_000_000 },
     "Karan Singh": { finalPrice: "listed" },
     "Pooja Gupta": { finalPrice: "listed" },
