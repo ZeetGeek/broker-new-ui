@@ -1,44 +1,48 @@
-# Brief: Ogently favicon, light and dark
+# Brief: Ogently growth, SEO and social roadmap
 
-Target: Replace the Next.js default favicon with the Ogently app mark,
-shipped as two theme-aware variants.
+Started: 2027-01-01. Run type: strategy document (Cook loop adapted; no renders).
 
-- Browser theme **dark** → show the **light** artwork (cream field, brand
-  green mark).
-- Browser theme **light** → show the **dark** artwork (brand-deep field,
-  highlight mark — the existing app icon).
+## Ask (user's words, cleaned of speech-to-text)
 
-References: `cook/refs/R01.png` (existing `ogently-app-icon.svg`, the dark
-tile), `R02.png` (the bare mark, `ogently-logo.svg`). These are the source
-of truth for the artwork; `docs/DESIGN.md` §4.9 is the rulebook.
+"Act like an SEO and marketing head. Make Ogently the top broker CRM on the
+internet, so that brokers see Ogently first. Onboard as many clients (brokers)
+as possible. Give a proper roadmap of what we can do and what we can't. Think
+deeply about social media. Competitor: Follow Up Boss; analyse it."
 
-Bar (10-point, critic-scored): 16px recognisable 9 | 32px crisp 9 |
-theme mapping correct 10 | palette legal per DESIGN.md §4.9 10 |
-head markup correct 10 | legacy paths covered 9.
+## Deliverable
 
-Calibration offset: none (no user score given yet).
+`docs/marketing/GROWTH-ROADMAP.md`: one roadmap document, indexed in
+`docs/README.md`. Nothing is published, posted, deployed or committed.
 
-Rules: brand tokens only. `#0F3D2E` brand-deep, `#C9F24D` highlight,
-`#EFEAE0` canvas, `#1B7A5A` brand. Lime never on cream. Never urgent
-or danger. No gradients. No rotation, no outline, no drop shadow.
-Favicon is the one place the mark may drop the diagonal wedge: at 16px
-the 22% white overlay reads as dirt, not light. Windows may be nudged
-for 16px legibility. No new hue. No third-party asset.
+## Assumptions (no intake questions asked; each is a logged decision)
 
-Time: hard cap ~2h. Started: 2026-12-14 10:46 IST.
+1. "Follow Boss" means Follow Up Boss (followupboss.com, owned by Zillow).
+2. Team: founders + 1 to 2 people on marketing. Budget: bootstrapped; paid ads
+   small and only after organic proof. Plan shows what changes with more money.
+3. Acquisition beachhead: India (founders, hand onboarding, INR founding price),
+   with English-language global SEO from day one. Product copy stays global per
+   `AGENTS.md`. Flagged for the user to confirm.
+4. Horizon: 12 months, in 0-30 / 31-90 / 91-180 / 181-365 day blocks.
+5. Hard rules from `AGENTS.md` bind the plan: Phase 1 brokers only, no owner
+   or marketplace promises, no fabricated claims or counts, no deferred scope
+   (AI, WhatsApp API, payments UI, chat, reviews, team UI), pricing only from
+   `config/pricing.ts`, no invented answers to open questions.
 
-Usage: normal session.
+## Bar (critic-scored, 10 point, fresh-context critics)
 
-Hardware: browser UI, 1x and 2x device pixel ratio.
+| Dimension                                                    | Target |
+| ------------------------------------------------------------ | ------ |
+| Evidence: claims about competitors and market cite sources   | 9      |
+| Honesty: no fabricated numbers, scope and pricing match repo | 10     |
+| Specificity: each move has owner, steps, metric, effort      | 9      |
+| Prioritisation: clear sequence, first 30 days unmistakable   | 9      |
+| Can / can't clarity incl. legal and platform rules           | 9      |
+| Fit: non-technical brokers on cheap Android phones           | 9      |
 
-Deliverable: two SVG favicons in `public/logo/`, a 180px Apple touch
-icon, a 32px `/favicon.ico`, and `app/layout.tsx` metadata wiring with
-`media` conditions. Verified in a real browser with both schemes.
+Stop: critic median >= 9 on every dimension, or two rounds with no
+material findings left.
 
-Permissions: download no, push no, publish no.
+## Permissions
 
-User's words: "use that new logo as a favicon" / "if the browser theme
-is dark, show the light version, and if the browser theme is light, you
-have to show the dark version" / "Dark version means use a
-brand-coloured green logo in a dark, and in light, use a white one or
-anything else which fits better."
+Read web, fetch public pages, browse headed. No posting, no account
+creation, no outreach, no commits, no deploys.

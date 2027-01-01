@@ -10,17 +10,21 @@
         "compositions": "remotion compositions src/index.ts",
         "typecheck": "tsc --noEmit",
         "voice": "node voice/generate.ts",
-        "voice:verify": "node voice/verify.ts"
+        "voice:verify": "node voice/verify.ts",
+        "voice:mix": "node voice/mix.ts",
+        "voice:check": "node voice/verify-mix.ts"
     },
     "dependencies": {
         "@elevenlabs/elevenlabs-js": "2.86.0",
         "@remotion/cli": "4.0.552",
+        "@remotion/google-fonts": "4.0.552",
         "dotenv": "18.0.10",
         "react": "19.2.4",
         "react-dom": "19.2.4",
         "remotion": "4.0.552"
     },
     "devDependencies": {
+        "@remotion/install-whisper-cpp": "^4.0.552",
         "@types/node": "26.6.12",
         "@types/react": "19.3.4",
         "playwright": "1.66.1",

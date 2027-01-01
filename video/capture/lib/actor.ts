@@ -91,7 +91,7 @@ export class Actor {
     async moveTo(x: number, y: number): Promise<void> {
         const from = { ...this.mouse };
         const distance = Math.hypot(x - from.x, y - from.y);
-        const duration = this.rec ? Math.min(900, 250 + distance * 0.6) : 0;
+        const duration = this.rec && distance > 3 ? Math.min(850, 160 + distance * 0.55) : 0;
         this.rec?.log({ t: this.t(), type: "move", x: from.x, y: from.y });
         if (duration > 0) {
             // Time-based, so each step's own latency doesn't stretch the move.
@@ -122,10 +122,10 @@ export class Actor {
         for (let i = 0; i < 100 && !(await target.isEnabled().catch(() => true)); i++)
             await sleep(100);
         const box = await this.hover(target);
-        await this.pause(180);
+        await this.pause(130);
         this.rec?.log({ t: this.t(), type: "click", x: this.mouse.x, y: this.mouse.y, box, label });
         await this.page.mouse.click(this.mouse.x, this.mouse.y);
-        await this.pause(250);
+        await this.pause(200);
     }
 
     /** Click a field and type into it, a key at a time on camera. */
@@ -141,8 +141,16 @@ export class Actor {
         }
         const box = await target.boundingBox().catch(() => null);
         const start = this.t();
-        if (this.rec) await target.pressSequentially(text, { delay: opts.delay ?? 55 });
-        else await target.fill(text);
+        if (!this.rec) await target.fill(text);
+        else {
+            // Key events are slow while the screencast runs (~300 ms each), so text goes in as
+            // small chunks. On screen it reads as quick typing.
+            const size = text.length > 40 ? 6 : 2;
+            for (let i = 0; i < text.length; i += size) {
+                await this.page.keyboard.insertText(text.slice(i, i + size));
+                await sleep(opts.delay ?? 45);
+            }
+        }
         this.rec?.log({
             t: start,
             type: "type",
@@ -157,8 +165,19 @@ export class Actor {
      * Search a combobox and choose an option with the keyboard (more reliable than clicking for
      * place-search lists). `option` picks a specific entry; otherwise the first match is used.
      */
-    async pick(combobox: Locator, query: string, option?: string | RegExp): Promise<void> {
-        await this.type(combobox, query, { clear: true, delay: 70 });
+    async pick(
+        combobox: Locator,
+        query: string,
+        option?: string | RegExp,
+        opts: { cutWait?: boolean } = {},
+    ): Promise<void> {
+        await this.type(combobox, query, { clear: true, delay: opts.cutWait ? 40 : 70 });
+        // cutWait: hide the wait for search results behind a jump cut.
+        if (opts.cutWait) return this.offCamera(() => this.choosePlace(query, option));
+        await this.choosePlace(query, option);
+    }
+
+    private async choosePlace(query: string, option?: string | RegExp): Promise<void> {
         const listOption = this.page.getByRole("option");
         await listOption.first().waitFor({ state: "visible", timeout: 15_000 });
         // Results lag the typing: wait until the list answers this query, not an earlier prefix.
@@ -183,6 +202,32 @@ export class Actor {
         }
         await this.page.keyboard.press("Enter");
         await sleep(this.rec ? 700 : 900);
+    }
+
+    /**
+     * Press on `source` at `grab` (px from its top-left; default its centre), carry it to the
+     * top part of `target` and drop. Works with dnd-kit's mouse sensor.
+     */
+    async drag(source: Locator, target: Locator, grab?: { x: number; y: number }): Promise<void> {
+        const from = await this.boxOf(source);
+        const gx = grab
+            ? from.x + (grab.x < 0 ? from.width + grab.x : grab.x)
+            : from.x + from.width / 2;
+        const gy = grab ? from.y + grab.y : from.y + from.height / 2;
+        await this.moveTo(gx, gy);
+        await this.pause(200);
+        this.rec?.log({ t: this.t(), type: "mark", name: "drag-start", box: from });
+        await this.page.mouse.down();
+        // Nudge past the drag activation distance before the long move.
+        await this.moveTo(this.mouse.x + 12, this.mouse.y + 6);
+        const to = await target.boundingBox();
+        if (!to) throw new Error(`No box for drop target ${target}`);
+        const top = Math.max(to.y, 110);
+        await this.moveTo(to.x + to.width / 2, top + 150);
+        await this.pause(350);
+        await this.page.mouse.up();
+        this.rec?.log({ t: this.t(), type: "mark", name: "drag-end", box: to });
+        await this.pause(300);
     }
 
     /** Open a plain (non-search) combobox and click an option by name. */

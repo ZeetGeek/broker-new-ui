@@ -3,16 +3,30 @@
         "voiceName": "Brian",
         "fallbackVoiceNames": ["Eric", "Chris", "Will"],
         "sampleVoiceNames": ["Brian", "Eric", "Chris", "Jessica"],
-        "modelId": "eleven_v3",
+        "modelId": "eleven_multilingual_v2",
         "languageCode": "en",
-        "settings": { "stability": 0.5, "similarityBoost": 0.75, "useSpeakerBoost": true }
+        "settings": {
+            "stability": 0.6,
+            "similarityBoost": 0.8,
+            "style": 0.12,
+            "useSpeakerBoost": true,
+            "speed": 0.96
+        },
+        "seed": 4242
     },
     "hi": {
-        "voiceName": null,
+        "voiceName": "Brian",
         "fallbackVoiceNames": [],
-        "sampleVoiceNames": [],
-        "modelId": "eleven_v3",
+        "sampleVoiceNames": ["Brian"],
+        "modelId": "eleven_multilingual_v2",
         "languageCode": "hi",
-        "settings": { "stability": 0.5, "similarityBoost": 0.75, "useSpeakerBoost": true }
+        "seed": 4242,
+        "settings": {
+            "stability": 0.6,
+            "similarityBoost": 0.8,
+            "style": 0.12,
+            "useSpeakerBoost": true,
+            "speed": 0.96
+        }
     }
 }

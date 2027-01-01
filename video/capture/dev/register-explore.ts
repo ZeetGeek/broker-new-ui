@@ -1,0 +1,10 @@
+import { writeFileSync } from "node:fs";
+import { closeSession, openSession } from "../lib/browser.ts";
+const s = await openSession("en", { signedIn: false });
+const page = s.page;
+await page.goto(`${s.baseUrl}/register`);
+await page.waitForLoadState("networkidle").catch(() => {});
+await page.waitForTimeout(1500);
+await page.screenshot({ path: "capture/dev/out/reg-1.png" });
+writeFileSync("capture/dev/out/reg-1.yml", await page.locator("body").ariaSnapshot());
+await closeSession(s);

@@ -32,7 +32,7 @@ const script = (
     await import(pathToFileURL(resolve(ROOT, "capture", "scenes", lang, `${id}.ts`)).href)
 ).default as SceneScript;
 const cues = loadCues(lang, id);
-const session = await openSession(lang);
+const session = await openSession(lang, { signedIn: script.signedIn });
 const { page, baseUrl } = session;
 
 if (script.clock) await page.clock.setFixedTime(new Date(script.clock));

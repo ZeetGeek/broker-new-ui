@@ -29,6 +29,8 @@ export type SceneScript = {
      * "starts in" from it, so a take looks the same whatever day it is recorded.
      */
     clock?: string;
+    /** Start signed out (the sign-up scene). Defaults to signed in. */
+    signedIn?: boolean;
     /** Off camera: go to the starting page and get it into its first frame. */
     setup(ctx: SceneContext): Promise<void>;
     /** On camera, paced to the voice with `until(cues.at(...))`. */

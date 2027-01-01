@@ -8,6 +8,9 @@ import { button, combo, goto, setStepper, spin, textbox } from "./common.ts";
 export type ListingInput = {
     listingFor: "Sell" | "Rent" | "Both";
     propertyType: string;
+    /** Defaults to the US story world (Texas / Austin). */
+    state?: string;
+    city?: string;
     locality: string;
     pin: string;
     project: string;
@@ -66,8 +69,8 @@ export async function addListing(
     // 1. Basics
     if (l.listingFor !== "Sell") await a.choose(combo(page, "Listing for"), l.listingFor);
     await a.choose(combo(page, "Property type"), l.propertyType);
-    await a.pick(combo(page, "State"), "Texas", "Texas");
-    await a.pick(combo(page, "City"), "Austin", "Austin");
+    await a.pick(combo(page, "State"), l.state ?? "Texas", l.state ?? "Texas");
+    await a.pick(combo(page, "City"), l.city ?? "Austin", l.city ?? "Austin");
     await a.pick(combo(page, "Locality"), l.locality);
     await a.type(textbox(page, "PIN code"), l.pin);
     await a.type(textbox(page, "Project or society"), l.project);
@@ -131,8 +134,13 @@ export async function addListing(
             if (await more.isVisible().catch(() => false)) await a.click(more);
             chip = button(page, amenity);
         }
-        if (await chip.isVisible().catch(() => false)) await a.click(chip);
-        else console.warn(`      amenity "${amenity}" not offered for ${l.propertyType}, skipped`);
+        if (await chip.isVisible().catch(() => false)) {
+            await chip.scrollIntoViewIfNeeded().catch(() => {});
+            await page.waitForTimeout(300);
+            await a.click(chip).catch(() => chip.click({ force: true }));
+            await page.waitForTimeout(600); // chips reflow into "Selected"
+        } else
+            console.warn(`      amenity "${amenity}" not offered for ${l.propertyType}, skipped`);
     }
     await beats.afterAmenities?.();
     await a.click(button(page, "Continue"));
@@ -163,7 +171,8 @@ async function pickFirstDate(a: Actor, field: import("playwright").Locator): Pro
     const day = (await today.isVisible().catch(() => false))
         ? today
         : grid.locator("button:not([disabled])").first();
-    await a.click(day);
+    await page.waitForTimeout(500); // popover settles before the day is clickable
+    await a.click(day).catch(() => day.click({ force: true }));
     await page.waitForTimeout(400);
     if (await grid.isVisible().catch(() => false)) await page.keyboard.press("Escape");
 }
@@ -217,32 +226,48 @@ export async function waitForPhotos(page: import("playwright").Page, count: numb
         .catch(() => {});
 }
 
-export async function attachOwner(a: Actor, owner: string): Promise<void> {
+export async function attachOwner(
+    a: Actor,
+    owner: string,
+    opts: { search?: boolean } = {},
+): Promise<void> {
     const { page } = a;
     await a.click(button(page, "Choose an owner"));
     const dialog = page
         .getByRole("dialog")
         .filter({ has: page.getByRole("heading", { name: "Select owner" }) });
     await dialog.waitFor({ timeout: 15_000 });
-    const search = dialog
-        .getByRole("textbox")
-        .or(dialog.getByRole("searchbox"))
-        .or(dialog.getByRole("combobox"))
-        .first();
-    if (await search.isVisible().catch(() => false)) await a.type(search, owner);
-    await page.waitForTimeout(800);
-    const row = dialog
-        .locator("label, [role=radio], [role=option], [role=button], button, li")
-        .filter({ hasText: owner })
-        .last();
-    await a.click(row);
-    await page.waitForTimeout(600);
+    const row = () =>
+        dialog
+            .locator("label, [role=radio], [role=option], [role=button], button, li")
+            .filter({ hasText: owner })
+            .last();
+    // search: false clicks the owner straight from the list when it's already shown.
+    const listed = await row()
+        .waitFor({ timeout: 4000 })
+        .then(
+            () => true,
+            () => false,
+        );
+    if ((opts.search ?? true) || !listed) {
+        const search = dialog
+            .getByRole("textbox")
+            .or(dialog.getByRole("searchbox"))
+            .or(dialog.getByRole("combobox"))
+            .first();
+        if (await search.isVisible().catch(() => false)) await a.type(search, owner);
+        await page.waitForTimeout(800);
+    }
+    await a.click(row());
+    await page.waitForTimeout(300);
     if (await dialog.isVisible().catch(() => false)) {
         const confirm = dialog
             .getByRole("button", { name: /^(Attach|Done|Select|Confirm|Use)/ })
             .first();
         if (await confirm.isVisible().catch(() => false)) await a.click(confirm);
     }
-    await dialog.waitFor({ state: "hidden", timeout: 10_000 });
-    await page.getByText(owner).first().waitFor({ timeout: 10_000 });
+    await a.offCamera(async () => {
+        await dialog.waitFor({ state: "hidden", timeout: 10_000 });
+        await page.getByText(owner).first().waitFor({ timeout: 10_000 });
+    });
 }
