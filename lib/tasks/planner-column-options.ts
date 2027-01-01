@@ -1,6 +1,9 @@
 export const PLANNER_DAY_COUNTS = [1, 3, 5, 7] as const;
 
-/** Show an N-day control only when there are more than N populated date columns. */
+/**
+ * History offers the usual steps plus "every populated day" when that fits, so a few
+ * dates are never hidden behind the arrows. A single choice is not worth a control.
+ */
 export function plannerColumnPickerOptions(
     populatedDayCount: number,
     viewportMax: number,
@@ -10,8 +13,11 @@ export function plannerColumnPickerOptions(
         const fits = PLANNER_DAY_COUNTS.filter((count) => count <= viewportMax);
         return fits.length > 1 ? [...fits] : [];
     }
-    if (populatedDayCount <= 0) return [];
-    return PLANNER_DAY_COUNTS.filter((count) => populatedDayCount > count && count <= viewportMax);
+    const maxVisible = Math.min(viewportMax, populatedDayCount);
+    const counts: number[] = PLANNER_DAY_COUNTS.filter((count) => count <= maxVisible);
+    if (populatedDayCount <= viewportMax && !counts.includes(populatedDayCount))
+        counts.push(populatedDayCount);
+    return counts.length > 1 ? counts : [];
 }
 
 export function resolvePlannerVisibleColumns(
