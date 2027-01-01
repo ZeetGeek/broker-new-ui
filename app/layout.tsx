@@ -34,6 +34,11 @@ export const metadata: Metadata = {
         title: APP_NAME,
         statusBarStyle: "default",
     },
+    verification: {
+        other: {
+            "msvalidate.01": process.env.BEING_WEBMASTER_GOOGLE || "",
+        },
+    },
     formatDetection: { telephone: false },
     // Two theme-matched marks: the browser's (not the app's) colour scheme
     // decides which field is readable in its tab strip.
