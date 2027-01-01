@@ -7,21 +7,25 @@ import {
     resolvePlannerVisibleColumns,
 } from "@/lib/tasks/planner-column-options";
 
-test("column picker options appear only when there are more populated days than the step", () => {
+test("history column options include every populated day when they fit", () => {
     assert.deepEqual(plannerColumnPickerOptions(0, 7), []);
     assert.deepEqual(plannerColumnPickerOptions(1, 7), []);
-    assert.deepEqual(plannerColumnPickerOptions(2, 7), [1]);
-    assert.deepEqual(plannerColumnPickerOptions(6, 7), [1, 3, 5]);
+    assert.deepEqual(plannerColumnPickerOptions(2, 7), [1, 2]);
+    assert.deepEqual(plannerColumnPickerOptions(3, 7), [1, 3]);
+    assert.deepEqual(plannerColumnPickerOptions(6, 7), [1, 3, 5, 6]);
     assert.deepEqual(plannerColumnPickerOptions(8, 7), [1, 3, 5, 7]);
     assert.deepEqual(plannerColumnPickerOptions(10, 3), [1, 3]);
+    assert.deepEqual(plannerColumnPickerOptions(10, 1), []);
 });
 
 test("visible columns clamp to viewport, populated days, and the chosen step", () => {
     assert.equal(resolvePlannerVisibleColumns(5, 8, 7, [1, 3, 5, 7]), 5);
     assert.equal(resolvePlannerVisibleColumns(7, 8, 7, [1, 3, 5, 7]), 7);
-    assert.equal(resolvePlannerVisibleColumns(5, 3, 7, [1]), 1);
+    assert.equal(resolvePlannerVisibleColumns(5, 3, 7, [1, 3]), 3);
     assert.equal(resolvePlannerVisibleColumns(5, 0, 7, []), 5);
-    assert.equal(resolvePlannerVisibleColumns(7, 2, 7, [1]), 1);
+    assert.equal(resolvePlannerVisibleColumns(7, 2, 7, [1, 2]), 2);
+    assert.equal(resolvePlannerVisibleColumns(1, 2, 7, [1, 2]), 1);
+    assert.equal(resolvePlannerVisibleColumns(5, 2, 1, []), 1);
 });
 
 test("column picker options are named as columns", () => {

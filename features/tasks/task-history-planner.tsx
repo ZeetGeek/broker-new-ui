@@ -44,7 +44,9 @@ export function TaskHistoryPlanner({
     const days = groupTaskHistory(tasks, tab, sort, now);
     const { frame, columns, pickerOptions, setPreferredColumns } = usePlannerColumns(days.length);
     const index = anchor ? days.findIndex((day) => day.date >= anchor) : 0;
-    const start = index < 0 ? Math.max(0, days.length - columns) : index;
+    // Keep every column filled, so jumping to the last date never hides dates that fit.
+    const lastStart = Math.max(0, days.length - columns);
+    const start = index < 0 ? lastStart : Math.min(index, lastStart);
     const visible = days.slice(start, start + columns);
     const first = visible[0]?.date;
     const last = visible.at(-1)?.date;
