@@ -374,23 +374,23 @@
     border-color: color-mix(in srgb, var(--task-priority-color) 30%, transparent);
     background: color-mix(in srgb, var(--task-priority-color) 12%, var(--color-surface));
 }
-.taskLineIcon[data-priority="urgent"],
-.priorityText[data-priority="urgent"] {
+.taskLineIcon[data-priority="medium"],
+.priorityText[data-priority="medium"] {
     --task-priority-color: #3b6bdc;
 }
 .taskLineIcon[data-priority="high"],
 .priorityText[data-priority="high"] {
     --task-priority-color: #a16207;
 }
-.taskLineIcon[data-priority="medium"],
-.priorityText[data-priority="medium"] {
+.taskLineIcon[data-priority="urgent"],
+.priorityText[data-priority="urgent"] {
     --task-priority-color: var(--color-danger);
 }
 .taskLineIcon[data-priority="low"],
 .priorityText[data-priority="low"] {
     --task-priority-color: var(--color-ink-muted);
 }
-/* Priority 4 stays neutral: white, like the drawer background. */
+/* Low stays neutral: white, like the drawer background. */
 .taskLineIcon[data-priority="low"] {
     border-color: var(--color-border-warm);
     background: var(--color-surface);

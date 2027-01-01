@@ -15,10 +15,11 @@ import { type TaskRepeat, taskRepeatSchema } from "./recurrence";
 export const TASK_TIME_ZONE = "Asia/Kolkata";
 export type TaskPriority = "low" | "medium" | "high" | "urgent";
 export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
-    urgent: "Priority 1",
-    high: "Priority 2",
-    medium: "Priority 3",
-    low: "Priority 4",
+    urgent: "Urgent",
+    high: "High",
+    // Stored as `medium`; shown as Normal.
+    medium: "Normal",
+    low: "Low",
 };
 export const TASK_PRIORITY_RANK: Record<TaskPriority, number> = {
     low: 1,
@@ -101,7 +102,7 @@ export const taskSchema = z
         createdAt: z.iso.datetime(),
         updatedAt: z.iso.datetime(),
         priority: z.enum(["low", "medium", "high", "urgent"]),
-        /** Title offset where the typed P1–P4 chip sat; the label itself is not in the title. */
+        /** Title offset where the typed !urgent–!low chip sat; the label itself is not in the title. */
         priorityAt: z.number().int().min(0).nullable().optional(),
         deliveredReminderKeys: z.array(z.string().min(1)),
     })

@@ -24,8 +24,8 @@ const SHORTCUTS = [
     },
     {
         label: "Priority",
-        examples: ["p1", "p2", "p3", "p4"],
-        tip: "p1 is urgent. The row colour shows it after you save.",
+        examples: ["!urgent", "!high", "!normal", "!low"],
+        tip: "The row colour shows it after you save.",
     },
     {
         label: "Property",

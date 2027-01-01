@@ -203,13 +203,13 @@
     background: var(--task-row-bg, transparent);
     pointer-events: none;
 }
-.taskLine[data-priority="urgent"] {
+.taskLine[data-priority="medium"] {
     --task-row-bg: color-mix(in srgb, #3b6bdc 20%, var(--color-surface));
 }
 .taskLine[data-priority="high"] {
     --task-row-bg: color-mix(in srgb, #eab308 20%, var(--color-surface));
 }
-.taskLine[data-priority="medium"] {
+.taskLine[data-priority="urgent"] {
     --task-row-bg: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface));
 }
 .taskLine[data-priority="low"] {

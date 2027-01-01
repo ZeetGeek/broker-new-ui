@@ -30,6 +30,7 @@ const eslintConfig = defineConfig([
         "**/*.temp",
         "**/*.bak",
         "tmp/**",
+        "video/**",
         ".tmp/**",
         ".agents/skills/**",
         ".claude/skills/**",

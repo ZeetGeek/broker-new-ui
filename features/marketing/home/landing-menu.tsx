@@ -7,10 +7,12 @@ import { Dialog } from "@base-ui/react/dialog";
 
 import { cn } from "@/lib/utils";
 
-import { ArrowRight, MenuIcon, X } from "@/components/shared/icons";
+import { ArrowRight, Download, MenuIcon, X } from "@/components/shared/icons";
 import { Button } from "@/components/ui/button";
 
+import { APP_NAME } from "@/config";
 import { TRIAL_DAYS } from "@/config/pricing";
+import { openInstallSheet, useInstallAvailable } from "@/features/pwa/install-store";
 
 import { ActionLink } from "./action-link";
 import { LandingLogo } from "./landing-logo";
@@ -34,6 +36,14 @@ export function LandingMenu({ solid, active }: { solid: boolean; active: string 
     const pendingTarget = useRef<string | null>(null);
     // Focus the close button on open, not the logo, so no ring flashes on the first link.
     const closeRef = useRef<HTMLButtonElement>(null);
+    // Shown only where the browser can install the app and it is not installed yet.
+    const canInstall = useInstallAvailable();
+    const pendingInstall = useRef(false);
+
+    function startInstall() {
+        pendingInstall.current = true;
+        setOpen(false);
+    }
 
     function goTo(event: MouseEvent<HTMLAnchorElement>, id: string) {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -43,7 +53,14 @@ export function LandingMenu({ solid, active }: { solid: boolean; active: string 
     }
 
     function handleOpenChangeComplete(isOpen: boolean) {
-        if (isOpen || !pendingTarget.current) return;
+        if (isOpen) return;
+        // Open the install sheet once this one has gone, so the two never stack.
+        if (pendingInstall.current) {
+            pendingInstall.current = false;
+            openInstallSheet();
+            return;
+        }
+        if (!pendingTarget.current) return;
         const id = pendingTarget.current;
         pendingTarget.current = null;
         document.getElementById(id)?.scrollIntoView();
@@ -174,6 +191,35 @@ export function LandingMenu({ solid, active }: { solid: boolean; active: string 
                         style={riseDelay(60 + SECTION_LINKS.length * 40)}
                         className="mbs-auto animate-landing-rise px-4 pbs-10 pbe-6"
                     >
+                        {canInstall ? (
+                            <button
+                                type="button"
+                                onClick={startInstall}
+                                className="
+                                  group mbe-6 flex items-center gap-3 rounded-card border border-canvas/10 bg-canvas/5 p-3 text-start inline-full
+                                  focus-visible:outline-2 focus-visible:outline-highlight
+                                "
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="flex shrink-0 items-center justify-center rounded-inner bg-highlight/15 text-highlight block-11 inline-11"
+                                >
+                                    <Download className="block-5 inline-5" />
+                                </span>
+                                <span className="flex-1 min-inline-0">
+                                    <span className="body block font-semibold text-canvas">
+                                        Install {APP_NAME}
+                                    </span>
+                                    <span className="body-sm block text-canvas/70">
+                                        Open it from your home screen
+                                    </span>
+                                </span>
+                                <ArrowRight
+                                    aria-hidden="true"
+                                    className="text-canvas/40 transition-transform duration-150 block-5 inline-5 group-hover:translate-x-0.5"
+                                />
+                            </button>
+                        ) : null}
                         <p className="body-sm mbe-4 text-center text-canvas/70">
                             {TRIAL_DAYS} days free. No card needed.
                         </p>

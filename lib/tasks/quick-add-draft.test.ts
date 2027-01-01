@@ -249,13 +249,13 @@ test("due is optional, needs start date+time, and cannot be earlier than start",
 
 test("saved titles keep chips in place; edit opens them there, not at the end", () => {
     const title =
-        "I've to show this @Aarav Shah client this #Happy Elegance property tomorrow at 11am p1";
+        "I've to show this @Aarav Shah client this #Happy Elegance property tomorrow at 11am !urgent";
     const typed = (() => {
         let draft = type(newQuickAddDraft("2030-11-16"), "I've to show this @aar").draft;
         draft = pick(draft, "client-aarav", "Aarav Shah").draft;
         draft = type(draft, `${draft.text}client this #hap`).draft;
         draft = pick(draft, "prop-happy", "Happy Elegance").draft;
-        return type(draft, `${draft.text}property tomorrow at 11am p1`).draft;
+        return type(draft, `${draft.text}property tomorrow at 11am !urgent`).draft;
     })();
     const saved = resolveQuickAddValues(typed, parse(typed), now);
     assert.equal(saved.title, title);
@@ -286,7 +286,7 @@ test("saved titles keep chips in place; edit opens them there, not at the end", 
         ["@Aarav Shah", "#Happy Elegance"],
     );
 
-    const lessened = cut(cut(draft, "p1"), "@Aarav Shah");
+    const lessened = cut(cut(draft, "!urgent"), "@Aarav Shah");
     const values = resolveQuickAddValues(lessened, parse(lessened), now);
     assert.equal(values.priority, null);
     assert.equal(values.clientId, null);
@@ -295,7 +295,7 @@ test("saved titles keep chips in place; edit opens them there, not at the end", 
 });
 
 test("pasting # / @ labels re-links catalog chips in place", () => {
-    const pasted = "today at 11:30pm meeting with @Aarav Shah about #Happy Elegance p1";
+    const pasted = "today at 11:30pm meeting with @Aarav Shah about #Happy Elegance !urgent";
     const draft = syncQuickAddEntities(
         changeQuickAddText(newQuickAddDraft("2030-11-16"), pasted, {
             caret: pasted.length,
@@ -387,7 +387,7 @@ test("modal save encodes fields as end-of-title chips like quick-add", () => {
         priority: "high",
     };
     const title = encodeTaskDraftTitle(draft, catalogs, now);
-    assert.equal(title, "I've a visit today 12pm #Happy Elegance @Aarav Shah due 6pm p2 !15m");
+    assert.equal(title, "I've a visit today 12pm #Happy Elegance @Aarav Shah due 6pm !high !15m");
     const entities = entitiesFromCatalogText(title, catalogs);
     const parsed = parseQuickAdd(title, { now, baseDate: draft.startDate, entities });
     assert.equal(parsed.startDate, "2030-11-16");

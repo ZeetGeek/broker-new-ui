@@ -147,7 +147,7 @@ function mirrorText(
 }
 
 /**
- * Todoist-style quick add on one native textarea: words like “tomorrow 5pm p1”
+ * Todoist-style quick add on one native textarea: words like “tomorrow 5pm !urgent”
  * have highlight backgrounds in a mirror underneath and are saved as task fields.
  */
 export function QuickAddComposer({

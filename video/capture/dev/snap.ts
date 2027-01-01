@@ -1,0 +1,12 @@
+import { writeFileSync } from "node:fs";
+import { closeSession, openSession } from "../lib/browser.ts";
+const [path, name] = process.argv.slice(2);
+const s = await openSession("en");
+await s.page.goto(`${s.baseUrl}${path}`);
+await s.page.getByRole("navigation", { name: "Portal" }).waitFor();
+await s.page.waitForLoadState("networkidle").catch(() => {});
+await s.page.waitForTimeout(2500);
+await s.page.screenshot({ path: `capture/dev/out/${name}.png`, fullPage: true });
+writeFileSync(`capture/dev/out/${name}.yml`, await s.page.locator("body").ariaSnapshot());
+console.log("height", await s.page.evaluate(() => document.documentElement.scrollHeight));
+await closeSession(s);

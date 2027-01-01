@@ -160,19 +160,19 @@
 }
 
 /* Priority flags in the Add/Edit task select. Colours match the task quick menu
-   (task-actions-menu.module.css) so Priority 1–4 read the same everywhere. */
+   (task-actions-menu.module.css) so Urgent, High, Normal and Low read the same everywhere. */
 .priorityFlag {
     flex: none;
     inline-size: 1rem;
     block-size: 1rem;
 }
-.priorityFlag[data-priority="urgent"] {
+.priorityFlag[data-priority="medium"] {
     color: #3b6bdc;
 }
 .priorityFlag[data-priority="high"] {
     color: #eab308;
 }
-.priorityFlag[data-priority="medium"] {
+.priorityFlag[data-priority="urgent"] {
     color: var(--color-danger);
 }
 .priorityFlag[data-priority="low"] {
