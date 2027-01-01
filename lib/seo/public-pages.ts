@@ -1,10 +1,18 @@
-/** Only pages explicitly approved for search belong in this catalog. */
+// Relative on purpose: next.config.ts loads this file (through ./policy), and the
+// config loader does not resolve the "@/" alias. An "@/" import here breaks every build.
+import { TRIAL_DAYS } from "../../config/pricing";
+
+/**
+ * Only pages explicitly approved for search belong in this catalog.
+ *
+ * Copy here must stay true: there is no free plan, only a free trial of
+ * `TRIAL_DAYS` followed by a paid plan (`config/pricing.ts`).
+ */
 export const PUBLIC_PAGES = {
     home: {
         path: "/",
-        title: "Free Real Estate CRM for Agents and Brokers",
-        description:
-            "A real estate CRM for agents and brokers with a free plan. Manage listings, clients and leads, book viewings and track every deal to closing from your phone.",
+        title: "Real Estate CRM for Brokers, Built for Your Phone",
+        description: `The CRM for independent property brokers. Listings, clients, site visits, deals and commission in one app on your phone. ${TRIAL_DAYS} days free, no card.`,
     },
     terms: {
         path: "/terms",

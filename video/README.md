@@ -33,6 +33,16 @@ npm run render -- Walkthrough-en out/walkthrough-en.mp4
 npm run typecheck
 ```
 
+## Ads (Meta + Google)
+
+Four cuts from two English ads: `Ad-Meta-9x16`, `Ad-Meta-4x5`, `Ad-Google-16x9`, `Ad-Google-9x16`.
+Brief, timings and pre-publish checklist: `script/ads.md`. Lines and caption phrases: `src/ads/script.ts`.
+
+```bash
+npm run voice:ads                                   # ElevenLabs takes for changed ad lines
+npx remotion render src/index.ts Ad-Meta-9x16 out/ads/Ad-Meta-9x16.mp4 --crf=18
+```
+
 ## Voice pipeline (run in this order)
 
 ```bash

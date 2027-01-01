@@ -5,6 +5,11 @@ import { FPS, HEIGHT, WIDTH } from "./theme";
 import { Walkthrough } from "./Walkthrough";
 import { COPY } from "./copy";
 import { R1, r1Frames, r1Timing, type R1Props } from "./reels/R1";
+import { GoogleAd, type GoogleAdProps } from "./ads/GoogleAd";
+import { MetaAd, type MetaAdProps } from "./ads/MetaAd";
+import { END_HOLD, SIZE, type Fmt } from "./ads/parts";
+import type { AdId } from "./ads/script";
+import { loadAdVoice } from "./ads/voice";
 
 const REEL_W = 1080;
 const REEL_H = 1920;
@@ -29,6 +34,25 @@ const calculateMetadata: CalculateMetadataFunction<WalkthroughProps> = async ({ 
     if (!data) return { durationInFrames: 1, props };
     return { durationInFrames: data.totalFrames, props: { ...props, ...data } };
 };
+
+/** Ads: length follows the voice, plus the end card hold. */
+const adMetadata =
+    (id: AdId): CalculateMetadataFunction<MetaAdProps | GoogleAdProps> =>
+    async ({ props }) => {
+        const voice = await loadAdVoice(id);
+        return {
+            durationInFrames: Math.ceil((voice.end + END_HOLD) * FPS),
+            props: { ...props, voice },
+        };
+    };
+
+/** Meta: Reels/Stories 9:16 and Feed 4:5. Google: YouTube in-stream 16:9 and Shorts 9:16. */
+const ADS: { id: string; ad: AdId; fmt: Fmt }[] = [
+    { id: "Ad-Meta-9x16", ad: "meta", fmt: "9x16" },
+    { id: "Ad-Meta-4x5", ad: "meta", fmt: "4x5" },
+    { id: "Ad-Google-16x9", ad: "google", fmt: "16x9" },
+    { id: "Ad-Google-9x16", ad: "google", fmt: "9x16" },
+];
 
 export const Root = () => (
     <>
@@ -63,6 +87,19 @@ export const Root = () => (
                 fps={FPS}
                 width={REEL_W}
                 height={REEL_H}
+            />
+        ))}
+        {ADS.map(({ id, ad, fmt }) => (
+            <Composition
+                key={id}
+                id={id}
+                component={ad === "meta" ? MetaAd : GoogleAd}
+                defaultProps={{ fmt }}
+                calculateMetadata={adMetadata(ad)}
+                durationInFrames={FPS}
+                fps={FPS}
+                width={SIZE[fmt].w}
+                height={SIZE[fmt].h}
             />
         ))}
     </>

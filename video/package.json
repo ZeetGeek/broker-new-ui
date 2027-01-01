@@ -12,7 +12,9 @@
         "voice": "node voice/generate.ts",
         "voice:verify": "node voice/verify.ts",
         "voice:mix": "node voice/mix.ts",
-        "voice:check": "node voice/verify-mix.ts"
+        "voice:check": "node voice/verify-mix.ts",
+        "voice:ads": "node voice/ads.ts",
+        "render:ads": "node render-ads.ts"
     },
     "dependencies": {
         "@elevenlabs/elevenlabs-js": "2.86.0",

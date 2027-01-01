@@ -71,7 +71,7 @@ next open task, and update the progress table._
 Goal: stop saying anything untrue, know our deadlines, see our own numbers,
 and get ready to onboard.
 
-- [ ] **0.1 Fix the untrue home title and description** · Dev · S · S6.1
+- [x] **0.1 Fix the untrue home title and description** · Dev · S · S6.1
     - The live title says "Free Real Estate CRM" and the description says "with a
       free plan". Pricing is 60 days free, then paid.
     - Edit `home` in `lib/seo/public-pages.ts`. Suggested title: "Real Estate CRM
@@ -82,6 +82,23 @@ and get ready to onboard.
     - Run `npm run check` and `npm run test`; deploy; check with
       `curl -s https://ogently.com | grep "<title>"`.
     - Done when: the live page shows the new title and description.
+    - Progress 2027-01-01 (Claude Code): code done, **waiting for deploy**.
+        - `lib/seo/public-pages.ts`: new title and description; trial length
+          reads `TRIAL_DAYS`. Import is relative because `next.config.ts` loads
+          this file and cannot resolve `@/`.
+        - JSON-LD (`components/seo/home-structured-data.tsx`): removed the stale
+          "Free and Pro plans" comment; `operatingSystem` now says "Web browser
+          (Android, iOS, Windows, macOS)" so it does not suggest native apps.
+          Offers, prices and features were already true.
+        - Social card ("Real estate CRM for brokers"): already true, unchanged.
+        - New test in `lib/seo/metadata.test.ts` fails if the home copy ever says
+          "free plan" or "free CRM" again; 4 of 4 SEO tests pass.
+        - `npm run typecheck` passes; the changed files lint and format clean.
+          `npm run lint` has 13 errors and `npm run test` 4 failures, all in
+          untouched files and present before this change (same 4 failures with
+          the change removed).
+        - Local check on `http://127.0.0.1:3000`: new title and description
+          render, no console errors, `/social-card` returns a PNG.
     - Done:
 
 - [ ] **0.2 Make the "any country" FAQ answer true** · Dev + Founder · S · S1

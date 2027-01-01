@@ -19,7 +19,7 @@ type HomeStructuredDataProps = {
 
 /**
  * One linked graph for the homepage: who makes it (Organization), the site, the page,
- * the product (a web app with Free and Pro plans), and the page's questions. Every value is either shown
+ * the product (a web app with one paid plan and a free trial), and the page's questions. Every value is either shown
  * on the page or a plain fact about the product; nothing here is invented.
  */
 export function HomeStructuredData({ origin, faqs }: HomeStructuredDataProps) {
@@ -79,7 +79,8 @@ export function HomeStructuredData({ origin, faqs }: HomeStructuredDataProps) {
                         description: PUBLIC_PAGES.home.description,
                         applicationCategory: "BusinessApplication",
                         applicationSubCategory: "Real estate CRM",
-                        operatingSystem: "Web browser, Android, iOS, Windows, macOS",
+                        // A web app: it runs in the browser on these systems. There is no native app yet.
+                        operatingSystem: "Web browser (Android, iOS, Windows, macOS)",
                         image: new URL(SOCIAL_IMAGE_PATH, origin).href,
                         inLanguage: SITE_LANGUAGE,
                         offers: (["INR", "USD"] as const).map((priceCurrency) => ({

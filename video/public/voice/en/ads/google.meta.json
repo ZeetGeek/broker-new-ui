@@ -1,0 +1,12 @@
+{
+    "line": "Quick test, broker. Where's the owner's number for that villa? Who needs a follow-up today? And what have you earned so far? Had to think? With Ogently, it's all one tap away. Your listings, clients, follow-ups and earnings, in one app on your phone. Start your sixty-day free trial today. No card needed.",
+    "duration": 19.551,
+    "settings": {
+        "stability": 0.5,
+        "similarityBoost": 0.8,
+        "style": 0.22,
+        "useSpeakerBoost": true,
+        "speed": 1.02
+    },
+    "seed": 11
+}

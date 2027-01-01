@@ -7,13 +7,19 @@ import test from "node:test";
 import { HomeStructuredData } from "@/components/seo/home-structured-data";
 
 import { APP_NAME } from "@/config";
-import { PLAN_PRICES } from "@/config/pricing";
+import { PLAN_PRICES, TRIAL_DAYS } from "@/config/pricing";
 
 import { pageMetadata } from "./metadata";
 import { PUBLIC_PAGES, SITE_LANGUAGE, SOCIAL_IMAGE_SIZE } from "./public-pages";
 
 const origin = "https://broker.example.com";
-const landingTitle = `Free Real Estate CRM for Agents and Brokers · ${APP_NAME}`;
+const landingTitle = `Real Estate CRM for Brokers, Built for Your Phone · ${APP_NAME}`;
+
+test("landing copy never promises a free plan; it names the free trial", () => {
+    const copy = `${PUBLIC_PAGES.home.title} ${PUBLIC_PAGES.home.description}`;
+    assert.doesNotMatch(copy, /free plan|free (real estate )?crm|forever free/i);
+    assert.match(PUBLIC_PAGES.home.description, new RegExp(`${TRIAL_DAYS} days free`));
+});
 
 test("published landing metadata uses the global positioning, brand and official origin", () => {
     const metadata = pageMetadata({ ...PUBLIC_PAGES.home, origin, indexable: true });
