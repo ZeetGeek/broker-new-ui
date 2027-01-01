@@ -14,6 +14,13 @@ phase, and the hard constraints. This folder holds the detail.
 | `TEST-LAB.md`                                                                  | The dev-only Test lab panel and sample data modes                                                |
 | `property-form-backend-followups.md`, `property-lifecycle-backend-contract.md` | Open items agreed with the backend repo                                                          |
 
+## Marketing and growth
+
+| Doc                     | What it covers                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `marketing/ROADMAP.md`  | Step-by-step marketing and SEO task list. Work from here; tick each task with proof when done       |
+| `marketing/STRATEGY.md` | The why behind the roadmap: audit, positioning, Follow Up Boss analysis, SEO, social, can and can't |
+
 ## Engineering rules
 
 | Doc              | Read before…                                                         |
