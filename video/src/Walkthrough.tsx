@@ -43,7 +43,11 @@ export const Walkthrough = ({ lang, scenes, narration }: WalkthroughProps) => {
     const copy = COPY[lang];
     return (
         <CopyContext.Provider value={copy}>
-            <AbsoluteFill style={{ background: C.ink }}>
+            <AbsoluteFill
+                style={{
+                    background: C.ink,
+                }}
+            >
                 {scenes.map((s, i) => (
                     <Sequence
                         key={s.id}

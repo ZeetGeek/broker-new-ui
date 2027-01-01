@@ -1,6 +1,7 @@
 import { useCurrentFrame, interpolate } from "remotion";
 
 import { voiceToScene, type Voice, type Word } from "../data";
+import { useVertical } from "../layout";
 import { C, FONT, FPS } from "../theme";
 
 type Line = { words: (Word & { at: number; to: number })[]; from: number; to: number };
@@ -8,7 +9,7 @@ type Line = { words: (Word & { at: number; to: number })[]; from: number; to: nu
 const MAX_CHARS = 52;
 
 /** Groups words into caption lines: break after a sentence, or before the line grows too long. */
-const toLines = (voice: Voice): Line[] => {
+const toLines = (voice: Voice, maxChars = MAX_CHARS): Line[] => {
     const lines: Line[] = [];
     let cur: Line["words"] = [];
     let len = 0;
@@ -19,14 +20,14 @@ const toLines = (voice: Voice): Line[] => {
         len = 0;
     };
     for (const w of voice.words) {
-        if (len && len + w.text.length + 1 > MAX_CHARS) push();
+        if (len && len + w.text.length + 1 > maxChars) push();
         cur.push({
             ...w,
             at: voiceToScene(voice.anchors, w.start),
             to: voiceToScene(voice.anchors, w.end),
         });
         len += w.text.length + 1;
-        if (/[.?!…]["”]?$/.test(w.text)) push();
+        if (/[.?!…।]["”]?$/.test(w.text)) push();
     }
     push();
     return lines;
@@ -35,8 +36,9 @@ const toLines = (voice: Voice): Line[] => {
 /** Spoken words in full ink, the rest of the line dimmed, so muted viewers can follow. */
 export const Captions = ({ voice, until }: { voice: Voice; until?: number }) => {
     const t = useCurrentFrame() / FPS;
+    const vertical = useVertical();
     if (until !== undefined && t > until) return null;
-    const lines = toLines(voice);
+    const lines = toLines(voice, vertical ? 30 : MAX_CHARS);
     const idx = lines.findIndex((l, i) => {
         const next = lines[i + 1];
         const end = Math.min(l.to + 0.6, next ? next.from - 0.05 : Infinity);
@@ -54,7 +56,7 @@ export const Captions = ({ voice, until }: { voice: Voice; until?: number }) => 
                 position: "absolute",
                 left: 0,
                 right: 0,
-                bottom: 70,
+                bottom: vertical ? 470 : 70,
                 display: "flex",
                 justifyContent: "center",
                 pointerEvents: "none",
@@ -62,14 +64,14 @@ export const Captions = ({ voice, until }: { voice: Voice; until?: number }) => 
         >
             <div
                 style={{
-                    maxWidth: 1500,
+                    maxWidth: vertical ? 880 : 1500,
                     padding: "14px 30px 16px",
                     borderRadius: 16,
                     background: "rgba(11, 31, 23, 0.86)",
                     color: C.canvas,
                     fontFamily: FONT.sans,
                     fontWeight: 500,
-                    fontSize: 40,
+                    fontSize: vertical ? 50 : 40,
                     lineHeight: 1.3,
                     letterSpacing: -0.2,
                     textAlign: "center",

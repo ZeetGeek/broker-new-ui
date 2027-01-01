@@ -5,6 +5,7 @@ import { cue, type SceneData } from "../data";
 import { Captions } from "../parts/Captions";
 import { Fragment, type FragmentKind } from "../parts/Fragments";
 import { LockScreen, Notification, Phone } from "../parts/Phone";
+import { useVertical } from "../layout";
 import { FPS } from "../theme";
 
 const clampOpts = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -31,6 +32,8 @@ export const ColdOpen = ({ scene }: { scene: SceneData }) => {
     const t = useCurrentFrame() / FPS;
     const v = scene.voice;
     const copy = useCopy().cold;
+    const vertical = useVertical();
+    const base = vertical ? 1.42 : 1;
     const q = copy.cues;
     const buzzAt = cue(v, q.buzz) + 0.4;
     const sarahAt = cue(v, q.sender);
@@ -91,7 +94,7 @@ export const ColdOpen = ({ scene }: { scene: SceneData }) => {
                 <div
                     style={{
                         opacity: phoneIn,
-                        transform: `translate(${buzz(t, buzzAt) + buzz(t, lostAt + 0.2)}px, ${(1 - phoneIn) * 40 + (zoom - 1) * 260}px) scale(${zoom})`,
+                        transform: `translate(${buzz(t, buzzAt) + buzz(t, lostAt + 0.2)}px, ${(1 - phoneIn) * 40 + (zoom - 1) * 260 + (vertical ? 110 : 0)}px) scale(${zoom * base})`,
                     }}
                 >
                     <Phone>

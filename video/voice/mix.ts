@@ -161,7 +161,7 @@ const silences = (pcm: Float32Array, min: number): { from: number; to: number }[
  * Tighten a take the way an editor would: no dead air before the first word or after the last, and
  * (screen scenes) no pause inside the line longer than `maxPause`. Word times move with the audio.
  */
-const LEAD_KEEP = 0.03;
+const LEAD_KEEP = 0.08;
 const TRAIL_KEEP = 0.12;
 const SCREEN_MAX_PAUSE = 0.45;
 const STORY_MAX_PAUSE = 1.1;

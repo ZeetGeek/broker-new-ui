@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AbsoluteFill } from "remotion";
 
 import { useCopy } from "../copy";
+import { useVertical } from "../layout";
 import { C, FONT } from "../theme";
 
 export type FragmentKind = "texts" | "inbox" | "notebook";
@@ -51,11 +52,12 @@ const Bubble = ({ mine, children }: { mine?: boolean; children: ReactNode }) => 
 
 const Texts = () => {
     const { bubbles } = useCopy().fragments;
+    const v = useVertical();
     return (
         <AbsoluteFill
             style={{
                 background: "#121513",
-                padding: "80px 360px",
+                padding: v ? "300px 130px" : "80px 360px",
                 display: "flex",
                 flexDirection: "column",
                 gap: 26,
@@ -72,8 +74,9 @@ const Texts = () => {
 
 const Inbox = () => {
     const { inbox } = useCopy().fragments;
+    const v = useVertical();
     return (
-        <AbsoluteFill style={{ background: C.surface, padding: "70px 220px" }}>
+        <AbsoluteFill style={{ background: C.surface, padding: v ? "300px 110px" : "70px 220px" }}>
             <div
                 style={{
                     fontFamily: FONT.heading,
@@ -94,13 +97,13 @@ const Inbox = () => {
                         padding: "26px 0",
                         borderBottom: `2px solid ${C.borderWarm}`,
                         fontFamily: FONT.sans,
-                        fontSize: 40,
+                        fontSize: v ? 36 : 40,
                         color: C.ink,
                     }}
                 >
-                    <span style={{ width: 340, fontWeight: 700 }}>{from}</span>
+                    <span style={{ width: v ? 250 : 340, fontWeight: 700 }}>{from}</span>
                     <span style={{ flex: 1 }}>{subject}</span>
-                    <span style={{ color: C.inkMuted }}>{date}</span>
+                    {v ? null : <span style={{ color: C.inkMuted }}>{date}</span>}
                 </div>
             ))}
         </AbsoluteFill>
@@ -127,14 +130,15 @@ const Struck = ({ children }: { children: ReactNode }) => (
 
 const Notebook = () => {
     const { notebook } = useCopy().fragments;
+    const v = useVertical();
     return (
         <AbsoluteFill
             style={{
                 background: `repeating-linear-gradient(180deg, ${C.canvas} 0px, ${C.canvas} 86px, ${C.borderWarm} 86px, ${C.borderWarm} 90px)`,
-                padding: "120px 300px",
+                padding: v ? "330px 140px" : "120px 300px",
                 fontFamily: FONT.heading,
                 fontWeight: 600,
-                fontSize: 66,
+                fontSize: v ? 56 : 66,
                 lineHeight: "90px",
                 color: C.ink,
                 whiteSpace: "pre",

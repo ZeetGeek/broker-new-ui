@@ -16,13 +16,17 @@ const SCREEN_TAIL = 0.7;
  * The voice leads; the recording follows it. Between two beats the recording may play up to this much
  * faster before its slack (loading, waiting) is cut out, and down to MIN_SPEED before it holds a frame.
  */
-const MAX_SPEED = 1.6;
-const MIN_SPEED = 0.85;
+const MAX_SPEED = 1.4;
+const MIN_SPEED = 0.5;
+/** Slowest the opening lead-in is stretched to cover a connecting line, instead of freezing. */
+const MIN_OPEN_SPEED = 0.25;
+/** Gaps shorter than this play at 1x and cut once on the next phrase, instead of fast-forwarding. */
+const SHORT_GAP = 1.5;
 /** Speed the picture is eased towards by a breath added at a sentence end, when it is running long. */
 const EASY_SPEED = 1.25;
 /** Longest breath added between two sentences (after a comma: COMMA_BREATH). Never inside a phrase. */
-const MAX_BREATH = 0.45;
-const COMMA_BREATH = 0.15;
+const MAX_BREATH = 0.3;
+const COMMA_BREATH = 0.1;
 /** Recording kept before each beat across a cut or hold: the cursor's approach to the next target. */
 const PREROLL = 0.7;
 
@@ -189,8 +193,11 @@ const screenLayout = (
     const r0 = knots[0].b - tau[0];
     if (r0 >= 0) piece(0, tau[0], r0, knots[0].b);
     else {
-        piece(0, -r0, 0, 0);
-        piece(-r0, tau[0], 0, knots[0].b);
+        // A connecting line opens the scene: stretch the short lead-in (slow motion) rather than
+        // freezing the first frame; hold only what is left beyond MIN_OPEN_SPEED.
+        const play = Math.min(tau[0], knots[0].b / MIN_OPEN_SPEED);
+        piece(0, tau[0] - play, 0, 0);
+        piece(tau[0] - play, tau[0], 0, knots[0].b);
     }
     for (let k = 1; k < knots.length; k++) {
         const ta = tau[k - 1];
@@ -200,11 +207,17 @@ const screenLayout = (
         const dt = tb - ta;
         const dr = rb - ra;
         if (dr <= dt * MAX_SPEED && dr >= dt * MIN_SPEED) piece(ta, tb, ra, rb);
-        else if (dr < dt * MIN_SPEED) {
+        else if (dr > dt * MAX_SPEED && dt < SHORT_GAP) {
+            // Short gap: keep the action at normal speed and cut once, on the next phrase.
+            piece(ta, tb, ra, ra + dt);
+        } else if (dr < dt * MIN_SPEED) {
             // Picture is short: play on, hold just before the approach to the next beat, then approach.
+            // Picture is short: play it slowed (down to MIN_SPEED); hold only the rest, just before
+            // the approach to the next beat.
             const h = Math.max(ra, rb - PREROLL);
-            piece(ta, ta + (h - ra), ra, h);
-            piece(ta + (h - ra), tb - (rb - h), h, h);
+            const slow = Math.min(dt - (rb - h), (h - ra) / MIN_SPEED);
+            piece(ta, ta + slow, ra, h);
+            piece(ta + slow, tb - (rb - h), h, h);
             piece(tb - (rb - h), tb, h, rb);
         } else {
             // Picture is long: play at MAX_SPEED and cut its idle middle, keeping the approach.

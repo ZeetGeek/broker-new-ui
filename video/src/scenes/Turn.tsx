@@ -4,6 +4,7 @@ import { useCopy } from "../copy";
 import { cue, type SceneData } from "../data";
 import { WordReveal } from "../parts/WordReveal";
 import { Wordmark } from "../parts/Wordmark";
+import { useVertical } from "../layout";
 import { C, FONT, FPS } from "../theme";
 
 const clampOpts = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -22,10 +23,25 @@ const PLACES: { label: string; x: number; y: number; r: number }[] = [
     { label: "Memory", x: 36, y: 90, r: -2 },
 ];
 
+/** 9:16 reel: the same ten places, kept in bands above and below the text. */
+const VERTICAL_PLACES: { x: number; y: number }[] = [
+    { x: 24, y: 11 },
+    { x: 74, y: 11 },
+    { x: 26, y: 77 },
+    { x: 74, y: 25 },
+    { x: 24, y: 90 },
+    { x: 74, y: 77 },
+    { x: 50, y: 18 },
+    { x: 50, y: 84 },
+    { x: 24, y: 25 },
+    { x: 74, y: 90 },
+];
+
 export const Turn = ({ scene }: { scene: SceneData }) => {
     const t = useCurrentFrame() / FPS;
     const v = scene.voice;
     const copy = useCopy().turn;
+    const vertical = useVertical();
     const slipAt = cue(v, copy.cues.slipped);
     const tenAt = cue(v, copy.cues.ten);
     const oneAt = cue(v, copy.cues.one);
@@ -48,11 +64,12 @@ export const Turn = ({ scene }: { scene: SceneData }) => {
     const text = {
         fontFamily: FONT.heading,
         fontWeight: 700,
-        fontSize: 84,
+        fontSize: vertical ? 82 : 84,
         lineHeight: 1.12,
         letterSpacing: -2,
         color: C.ink,
-        maxWidth: 1400,
+        maxWidth: vertical ? 900 : 1400,
+        padding: vertical ? "0 40px" : 0,
     } as const;
 
     return (
@@ -65,8 +82,10 @@ export const Turn = ({ scene }: { scene: SceneData }) => {
                     easing: Easing.out(Easing.back(1.5)),
                 });
                 if (k <= 0) return null;
-                const x = p.x + (50 - p.x) * gather;
-                const y = p.y + (50 - p.y) * gather;
+                const px = vertical ? VERTICAL_PLACES[i].x : p.x;
+                const x = px + (50 - px) * gather;
+                const py = vertical ? VERTICAL_PLACES[i].y : p.y;
+                const y = py + (50 - py) * gather;
                 return (
                     <div
                         key={label}
@@ -122,7 +141,7 @@ export const Turn = ({ scene }: { scene: SceneData }) => {
                     from={slipAt}
                     to={oneAt}
                     t={t}
-                    style={{ ...text, maxWidth: 1200 }}
+                    style={{ ...text, maxWidth: vertical ? 900 : 1200 }}
                     emphasis={copy.emphasis.ten}
                     emphasisColor={C.brand}
                 />

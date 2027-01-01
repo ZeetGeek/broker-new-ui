@@ -94,7 +94,8 @@ const hear = async (from: number, seconds: number): Promise<string> => {
 
 let problems = 0;
 for (const [k, scene] of timeline.scenes.entries()) {
-    const from = scene.start / FPS;
+    // Start a little early: whisper drops a word spoken in the first instant of a slice.
+    const from = Math.max(0, scene.start / FPS - 0.5);
     const next = timeline.scenes[k + 1];
     const to = (next ? next.start : scene.start + scene.durationInFrames) / FPS;
     // The words as mixed (connecting line included); older timelines fall back to the script.
